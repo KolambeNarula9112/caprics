@@ -1,0 +1,124 @@
+import 'package:caprics/screens/auth/forgotPassword/forgot_password_screen.dart';
+import 'package:caprics/screens/auth/register_screen.dart';
+import 'package:caprics/widgets/auth_screens_widgets.dart';
+import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:caprics/widgets/text_widgets.dart';
+import 'package:flutter/material.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginState();
+}
+
+class _LoginState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  TextEditingController emailController = TextEditingController();
+  TextEditingController passwordController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Form(
+          key:  _formKey,
+          child: Column(
+            children: [
+              logoAndTitle('Login'),
+              const SizedBox(height: 20,),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 38.0),
+                child: Column(
+                  children: [
+                    TextFormField(
+                      cursorColor: Colors.black,
+                      textAlignVertical: TextAlignVertical.center,
+                      decoration: textInputDecoration.copyWith(
+                        hintText: 'Email',
+                        hintStyle: setTextStyle(16, FontWeight.w500, Colors.black.withOpacity(0.5)),
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.only(left: 15, right: 25),
+                          child: Image.asset('assets/icons/email.png'),
+                        ),
+                        prefixIconConstraints: const BoxConstraints(
+                          maxHeight: 16,
+                          // maxWidth: 60
+                        )
+                      ),
+                      controller: emailController,
+                      validator: (email){
+                        if(email!.isEmpty) return 'Email can not be empty';
+                        return RegExp(
+                            r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
+                            .hasMatch(email)
+                            ? null
+                            : "Please enter a valid email";
+                      },
+                      style: setTextStyle(14.0, FontWeight.w400),
+                    ),
+                    const SizedBox(height: 30,),
+                    TextFormField(
+                      cursorColor: Colors.black,
+                      textAlignVertical: TextAlignVertical.center,
+                      decoration: textInputDecoration.copyWith(
+                          hintText: 'Password',
+                          hintStyle: setTextStyle(16, FontWeight.w500, Colors.black.withOpacity(0.5)),
+                          prefixIcon: Padding(
+                            padding: const EdgeInsets.only(left: 15, right: 25),
+                            child: Image.asset('assets/icons/password.png'),
+                          ),
+                          prefixIconConstraints: const BoxConstraints(
+                            maxHeight: 20,
+                          ),
+                          suffixIcon: Padding(
+                            padding: const EdgeInsets.only(left: 15, right: 20),
+                            child: Image.asset('assets/icons/passwordVisibility.png'),
+                          ),
+                          suffixIconConstraints: const BoxConstraints(
+                            maxHeight: 15,
+                          )),
+                      controller: passwordController,
+                      validator: (password){
+                        return null;
+                      },
+                      style: setTextStyle(14.0, FontWeight.w400),
+                    ),
+                    const SizedBox(height: 5,),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: GestureDetector(
+                        onTap: () {
+                          nextScreen(context, const ForgotPasswordScreen());
+                        },
+                        child: Text('Forgot Password?', style: setTextStyle(14, FontWeight.w400),),
+                      ),
+                    ),
+                    const SizedBox(height: 30,),
+                    yellowRoundedButton(login, 'Log In'),
+                    const SizedBox(height: 25,),
+                    Text('OR', style: setTextStyle(20, FontWeight.w600),),
+                    const SizedBox(height: 18,),
+                    GestureDetector(
+                        onTap: () {
+                          nextScreen(context, const RegisterScreen());
+                        },
+                        child: Text('Registration', style: setTextStyle(20, FontWeight.w300, Colors.black.withOpacity(0.58)),)),
+                  ],
+                ),
+              ),
+              const Expanded(child: SizedBox()),
+              socialMediaAuth()
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+  login() {
+
+  }
+}

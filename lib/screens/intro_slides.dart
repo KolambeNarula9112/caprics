@@ -1,11 +1,13 @@
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/widgets/app_bar.dart';
+import 'package:caprics/screens/auth/login_screen.dart';
+import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:caprics/widgets/text_widgets.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 class IntroSlides extends StatefulWidget {
   const IntroSlides({super.key});
@@ -31,13 +33,18 @@ class _IntroSlidesState extends State<IntroSlides> {
       body: Column(
         children: [
           const SizedBox(height: 30,),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 30.0),
-              child: Text(
-                'Skip',
-                style: setTextStyle(18, FontWeight.w400),
+          GestureDetector(
+            onTap: () {
+              nextScreenReplacement(context, const LoginScreen());
+            },
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 30.0),
+                child: Text(
+                  'Skip',
+                  style: setTextStyle(18, FontWeight.w400),
+                ),
               ),
             ),
           ),
@@ -69,7 +76,7 @@ class _IntroSlidesState extends State<IntroSlides> {
               autoPlay: currentIndex !=2? true: false,
               reverse: false,
               enableInfiniteScroll: false,
-              autoPlayInterval: const Duration(seconds: 2),
+              autoPlayInterval: const Duration(seconds: 3),
               autoPlayAnimationDuration: const Duration(milliseconds: 1000),
               onPageChanged: (index, reason) {
                 setState(() {
@@ -82,36 +89,22 @@ class _IntroSlidesState extends State<IntroSlides> {
             decorator: DotsDecorator(
                 activeColor:const Color.fromRGBO(21, 22, 23, 1),
                 color: const Color.fromRGBO(227, 227, 227, 1),
-                size: const Size(15, 7),
-                activeSize: const Size(35,7),
+                size: const Size(12, 5),
+                activeSize: const Size(32,5),
                 activeShape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(4)
                 ),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(4),
                 ),
-                spacing: const EdgeInsets.all(5)),
+                spacing: const EdgeInsets.symmetric(horizontal: 3)
+            ),
             dotsCount: introSlides.length,
             position: currentIndex,
           ),
           const SizedBox(height: 80,),
-          currentIndex==2?
-          ElevatedButton(
-            onPressed: () {
-
-            },
-            style: ElevatedButton.styleFrom(
-                backgroundColor: appColorYellow,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50000))
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
-              child: Text(
-                'Get Started',
-                style: setTextStyle(20.0, FontWeight.w600),
-              ),
-            ),
-          ):
+          currentIndex==introSlides.length-1?
+          yellowRoundedButton(goToLogin, 'Get Started',  90):
           Flexible(
             child: Column(
               children: [
@@ -124,5 +117,9 @@ class _IntroSlidesState extends State<IntroSlides> {
         ],
       ),
     );
+  }
+
+  goToLogin() {
+    nextScreenReplacement(context, const LoginScreen());
   }
 }

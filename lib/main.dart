@@ -1,4 +1,4 @@
-import 'package:caprics/pages/intro_slides.dart';
+import 'package:caprics/screens/intro_slides.dart';
 import 'package:flutter/material.dart';
 
 void main() {
