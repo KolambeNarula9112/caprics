@@ -12,7 +12,7 @@ AppBar appBar = AppBar(
   scrolledUnderElevation: 0,
 );
 
-getAppBar(){
+getAppBar(context){
   return AppBar(
     automaticallyImplyLeading: false,
     backgroundColor: Colors.white,
@@ -22,15 +22,19 @@ getAppBar(){
     ),
     scrolledUnderElevation: 0,
     // toolbarHeight: 0,
-    leading: Padding(
-      padding: const EdgeInsets.all(5.0),
-      child: IconButton(
-        onPressed: (){},
-        icon: const ImageIcon(
-          AssetImage('assets/icons/menu.png'),
-          size: 21,
-        ),
-      ),
+    leading: Builder(
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(5.0),
+          child: IconButton(
+            onPressed: () => Scaffold.of(context).openDrawer(),
+            icon: const ImageIcon(
+              AssetImage('assets/icons/menu.png'),
+              size: 21,
+            ),
+          ),
+        );
+      }
     ),
     titleSpacing: 0,
     // title: Text(title, style: setTextStyle(17.0, FontWeight.w700, Colors.white),),

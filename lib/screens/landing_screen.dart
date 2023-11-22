@@ -25,24 +25,24 @@ class _LandingScreenState extends State<LandingScreen> {
     const SchoolScreen(),
     const ProfileScreen()
   ];
-
+  TextStyle selectedStyle = setTextStyle(14, FontWeight.w800), unselectedStyle = setTextStyle(12, FontWeight.w400);
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: getAppBar(),
+      appBar: getAppBar(context),
       drawer: Drawer(
-        // shape: Border.all(
-        //     color: Colors.white,
-        //     strokeAlign: BorderSide.strokeAlignOutside
-        // ),
-        child: Text('drawer'),
+        shape: Border.all(
+            color: Colors.white,
+            strokeAlign: BorderSide.strokeAlignOutside
+        ),
+        child: bodyWithReturnArgs(),
       ),
       body: Center(
         child: navigationScreens.elementAt(_selectedIndex),
       ),
       bottomNavigationBar: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: Stack(
           clipBehavior: Clip.none,
           alignment: AlignmentDirectional.center,
@@ -65,46 +65,10 @@ class _LandingScreenState extends State<LandingScreen> {
               child: Row(
                 // crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Expanded(
-                      flex: 9,
-                      child: GestureDetector(
-                          // color: Colors.red,
-                          onTap: (){
-                            setState(() {
-                              _selectedIndex = 0;
-                            });
-                          },
-                          child: Text('Home', textAlign: TextAlign.center,))),
-                  Expanded(
-                      flex: 11,
-                      child: GestureDetector(
-                          // color: Colors.cyan,
-                          onTap: (){
-                            setState(() {
-                              _selectedIndex = 1;
-                            });
-                          },
-                          child: Text('Learning Lab', textAlign: TextAlign.center,))),
-                  Expanded(
-                      flex: 11,
-                      child: GestureDetector(
-                          // color: Colors.red,
-                          onTap: (){
-                            setState(() {
-                              _selectedIndex = 2;
-                            });
-                          },
-                          child: Text('School', textAlign: TextAlign.center,))),
-                  Expanded(
-                      flex: 9,
-                      child: GestureDetector(
-                          // color: Colors.cyan,
-                          onTap: (){
-                            setState(() {
-                              _selectedIndex = 3;
-                            });
-                          },
-                          child: Text('Profile', textAlign: TextAlign.center,))),
+                  bottomNavbarTitle(9, 0, 'Home'),
+                  bottomNavbarTitle(11, 1, 'Learning Lab'),
+                  bottomNavbarTitle(11, 2, 'School'),
+                  bottomNavbarTitle(9, 3, 'Profile'),
                 ],
               ),
             ),
@@ -112,151 +76,14 @@ class _LandingScreenState extends State<LandingScreen> {
               bottom: 30,
               left: 1,
               right: 1,
-              child: Container(
+              child: SizedBox(
                 height: 65,
                 child: Row(
-                  // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    Expanded(
-                        flex: 9,
-                        child: GestureDetector(
-                          // color: Colors.red,
-                          onTap: (){
-                            setState(() {
-                              _selectedIndex = 0;
-                            });
-                          },
-                          child: Container(
-                            decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: Colors.grey.withOpacity(0.5),
-                                      offset: const Offset(0, 0),
-                                      blurRadius: 0,
-                                      spreadRadius: 0
-                                  )
-                                ],
-                                color: const Color.fromRGBO(251, 251, 251, 1)
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(5.0),
-                              child: CircleAvatar(
-                                backgroundColor: appColorYellow,
-                                child: const ImageIcon(
-                                    AssetImage('assets/bottomNavbar/home.png'),
-                                    size: 18,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                            ),
-                          ),
-                        ),),
-                    Expanded(
-                      flex: 11,
-                      child: GestureDetector(
-                        // color: Colors.cyan,
-                        onTap: (){
-                          setState(() {
-                            _selectedIndex = 1;
-                          });
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    offset: const Offset(0, 0),
-                                    blurRadius: 0,
-                                    spreadRadius: 0
-                                )
-                              ],
-                              color: const Color.fromRGBO(251, 251, 251, 1)
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(5.0),
-                            child: CircleAvatar(
-                              backgroundColor: appColorYellow,
-                              child: const ImageIcon(
-                                AssetImage('assets/bottomNavbar/learningLab.png'),
-                            size: 25,
-                            color: Colors.white,
-                          ),
-                            ),
-                          ),
-                        ),
-                      ),),
-                    Expanded(
-                      flex: 11,
-                      child: GestureDetector(
-                        // color: Colors.red,
-                        onTap: (){
-                          setState(() {
-                            _selectedIndex = 2;
-                          });
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    offset: const Offset(0, 0),
-                                    blurRadius: 0,
-                                    spreadRadius: 0
-                                )
-                              ],
-                              color: const Color.fromRGBO(251, 251, 251, 1)
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(5.0),
-                            child: CircleAvatar(
-                              backgroundColor: appColorYellow,
-                              child: const ImageIcon(
-                                AssetImage('assets/bottomNavbar/school.png'),
-                                size: 22,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),),
-                    Expanded(
-                      flex: 9,
-                      child: GestureDetector(
-                        // color: Colors.cyan,
-                        onTap: (){
-                          setState(() {
-                            _selectedIndex = 3;
-                          });
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    offset: const Offset(0, 0),
-                                    blurRadius: 0,
-                                    spreadRadius: 0
-                                )
-                              ],
-                              color: const Color.fromRGBO(251, 251, 251, 1)
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(5.0),
-                            child: CircleAvatar(
-                              backgroundColor: appColorYellow,
-                              child: const ImageIcon(
-                                AssetImage('assets/bottomNavbar/profile.png'),
-                                size: 18,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),),
+                    bottomNavbarIcon(9, 0, 'assets/bottomNavbar/home.png'),
+                    bottomNavbarIcon(11, 1, 'assets/bottomNavbar/learningLab.png'),
+                    bottomNavbarIcon(11, 2, 'assets/bottomNavbar/school.png'),
+                    bottomNavbarIcon(9, 3, 'assets/bottomNavbar/profile.png'),
                   ]
                 ),
               ),
@@ -352,12 +179,60 @@ class _LandingScreenState extends State<LandingScreen> {
 
   Widget bodyWithReturnArgs() {
     return SafeArea(
-        child: Container(
-          alignment: Alignment.center,
-          child: Text('drawer'),
-        ),
+          child: Scaffold(
+            backgroundColor: Colors.white,
+            body: Container(
+              alignment: Alignment.center,
+              child: Text('drawer'),
+            ),
+          ),
     );
+  }
 
+  bottomNavbarTitle(flex, position, title) {
+    return Expanded(
+        flex: flex,
+        child: GestureDetector(
+            onTap: (){
+              setState(() {
+                _selectedIndex = position;
+              });
+            },
+            child: Text(title, textAlign: TextAlign.center,style: _selectedIndex==position?selectedStyle: unselectedStyle,)
+        )
+    );
+  }
 
+  bottomNavbarIcon(flex, position, imagePath) {
+    return Expanded(
+        flex: flex,
+        child: _selectedIndex==position?
+        Container(
+          decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                    color: Colors.grey.withOpacity(0.5),
+                    offset: const Offset(0, 10),
+                    blurRadius: 40,
+                    spreadRadius: 1
+                )
+              ],
+              color: const Color.fromRGBO(251, 251, 251, 1)
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(5.0),
+            child: CircleAvatar(
+              backgroundColor: appColorYellow,
+              child: ImageIcon(
+                AssetImage(imagePath),
+                size: 18,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ):
+        const SizedBox.shrink()
+    );
   }
 }
