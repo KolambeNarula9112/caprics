@@ -27,94 +27,95 @@ class _IntroSlidesState extends State<IntroSlides> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: appBar,
-      body: Column(
-        children: [
-          const SizedBox(height: 30,),
-          GestureDetector(
-            onTap: () {
-              nextScreenReplacement(context, const LoginScreen());
-            },
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 30.0),
-                child: Text(
-                  'Skip',
-                  style: setTextStyle(18, FontWeight.w400),
+    return SafeArea(
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: Column(
+          children: [
+            const SizedBox(height: 30,),
+            GestureDetector(
+              onTap: () {
+                nextScreenReplacement(context, const LoginScreen());
+              },
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 30.0),
+                  child: Text(
+                    'Skip',
+                    style: setTextStyle(18, FontWeight.w400),
+                  ),
                 ),
               ),
             ),
-          ),
-          CarouselSlider.builder(
-            itemCount: introSlides.length,
-            itemBuilder: (context, index, currentIndex) {
-              return Column(
-                // mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(left: 35, right: 35, top: 20, bottom: 40),
-                    child: Image.asset(introSlides[index][0], fit: BoxFit.fill,),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 90),
-                    child: Text(
-                        introSlides[index][1],
-                        textAlign: TextAlign.center,
-                        style: setTextStyle(18, FontWeight.w400),
+            CarouselSlider.builder(
+              itemCount: introSlides.length,
+              itemBuilder: (context, index, currentIndex) {
+                return Column(
+                  // mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(left: 35, right: 35, top: 20, bottom: 40),
+                      child: Image.asset(introSlides[index][0], fit: BoxFit.fill,),
                     ),
-                  ),
-                ],
-              );
-            },
-            options: CarouselOptions(
-              viewportFraction: 1.0,
-              aspectRatio: 0.8,
-              // autoPlay: true,
-              autoPlay: currentIndex !=2? true: false,
-              reverse: false,
-              enableInfiniteScroll: false,
-              autoPlayInterval: const Duration(seconds: 3),
-              autoPlayAnimationDuration: const Duration(milliseconds: 1000),
-              onPageChanged: (index, reason) {
-                setState(() {
-                  currentIndex = index;
-                });
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 90),
+                      child: Text(
+                          introSlides[index][1],
+                          textAlign: TextAlign.center,
+                          style: setTextStyle(18, FontWeight.w400),
+                      ),
+                    ),
+                  ],
+                );
               },
+              options: CarouselOptions(
+                viewportFraction: 1.0,
+                aspectRatio: 0.8,
+                // autoPlay: true,
+                autoPlay: currentIndex !=2? true: false,
+                reverse: false,
+                enableInfiniteScroll: false,
+                autoPlayInterval: const Duration(seconds: 3),
+                autoPlayAnimationDuration: const Duration(milliseconds: 1000),
+                onPageChanged: (index, reason) {
+                  setState(() {
+                    currentIndex = index;
+                  });
+                },
+              ),
             ),
-          ),
-          DotsIndicator(
-            decorator: DotsDecorator(
-                activeColor:const Color.fromRGBO(21, 22, 23, 1),
-                color: const Color.fromRGBO(227, 227, 227, 1),
-                size: const Size(12, 5),
-                activeSize: const Size(32,5),
-                activeShape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(4)
-                ),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(4),
-                ),
-                spacing: const EdgeInsets.symmetric(horizontal: 3)
+            DotsIndicator(
+              decorator: DotsDecorator(
+                  activeColor:const Color.fromRGBO(21, 22, 23, 1),
+                  color: const Color.fromRGBO(227, 227, 227, 1),
+                  size: const Size(12, 5),
+                  activeSize: const Size(32,5),
+                  activeShape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4)
+                  ),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
+                  ),
+                  spacing: const EdgeInsets.symmetric(horizontal: 3)
+              ),
+              dotsCount: introSlides.length,
+              position: currentIndex,
             ),
-            dotsCount: introSlides.length,
-            position: currentIndex,
-          ),
-          const SizedBox(height: 80,),
-          currentIndex==introSlides.length-1?
-          yellowRoundedButton(goToLogin, 'Get Started',  90):
-          Flexible(
-            child: Column(
-              children: [
-                const Expanded(child: SizedBox()),
-                introWelcomeText(context),
-                const SizedBox(height: 5,)
-              ],
-            ),
-          )
-        ],
+            const SizedBox(height: 80,),
+            currentIndex==introSlides.length-1?
+            yellowRoundedButton(goToLogin, 'Get Started',  90):
+            Flexible(
+              child: Column(
+                children: [
+                  const Expanded(child: SizedBox()),
+                  introWelcomeText(context),
+                  const SizedBox(height: 5,)
+                ],
+              ),
+            )
+          ],
+        ),
       ),
     );
   }

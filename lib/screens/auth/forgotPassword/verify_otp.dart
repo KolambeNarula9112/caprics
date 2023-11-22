@@ -1,5 +1,7 @@
+import 'package:caprics/screens/auth/forgotPassword/create_new_password.dart';
 import 'package:caprics/widgets/auth_screens_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:otp_text_field/otp_text_field.dart';
@@ -80,7 +82,7 @@ class _VerifyOtpState extends State<VerifyOtp> {
                 OTPTextField(
                   controller: otpController,
                   length: 4,
-                  width: MediaQuery.of(context).size.width,
+                  width: 270, //MediaQuery.of(context).size.width,
                   textFieldAlignment: MainAxisAlignment.spaceAround,
                   fieldWidth: 45,
                   otpFieldStyle: OtpFieldStyle(
@@ -91,7 +93,7 @@ class _VerifyOtpState extends State<VerifyOtp> {
                   fieldStyle: FieldStyle.box,
                   outlineBorderRadius: 20,
                   contentPadding: const EdgeInsets.symmetric(vertical: 20),
-                  style: const TextStyle(fontSize: 17),
+                  style: const TextStyle(fontSize: 15),
                   onChanged: (pin) {
                     setState(() {
 
@@ -114,7 +116,7 @@ class _VerifyOtpState extends State<VerifyOtp> {
                         otpController.clear();
                       });
                     },
-                    child: Text('Resend OTP')
+                    child: Text('Resend OTP', style: setTextStyle(15.0, FontWeight.w400),)
                 ):
                 Text(
                   'Resend otp in ${duration <10 ? '0$duration': '$duration'}',
@@ -130,6 +132,6 @@ class _VerifyOtpState extends State<VerifyOtp> {
   }
 
   verifyOtp() {
-
+    nextScreenReplacement(context, const CreateNewPassword());
   }
 }

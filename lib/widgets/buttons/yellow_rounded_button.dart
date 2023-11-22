@@ -14,7 +14,7 @@ yellowRoundedButton(onTap, text, [buttonPadding = 0]) {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50000))
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Text(
           text,
           style: setTextStyle(20.0, FontWeight.w600),

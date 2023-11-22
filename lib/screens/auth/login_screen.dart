@@ -1,11 +1,13 @@
 import 'package:caprics/screens/auth/forgotPassword/forgot_password_screen.dart';
 import 'package:caprics/screens/auth/register_screen.dart';
+import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/widgets/auth_screens_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:caprics/widgets/text_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -18,6 +20,7 @@ class _LoginState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
+  bool showPassword = false;
 
   @override
   Widget build(BuildContext context) {
@@ -62,10 +65,12 @@ class _LoginState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 30,),
                     TextFormField(
+                      controller: passwordController,
                       cursorColor: Colors.black,
                       textAlignVertical: TextAlignVertical.center,
+                      obscureText: !showPassword,
                       decoration: textInputDecoration.copyWith(
-                          hintText: 'Password',
+                          hintText: showPassword? 'Password': '********',
                           hintStyle: setTextStyle(16, FontWeight.w500, Colors.black.withOpacity(0.5)),
                           prefixIcon: Padding(
                             padding: const EdgeInsets.only(left: 15, right: 25),
@@ -74,14 +79,21 @@ class _LoginState extends State<LoginScreen> {
                           prefixIconConstraints: const BoxConstraints(
                             maxHeight: 20,
                           ),
-                          suffixIcon: Padding(
-                            padding: const EdgeInsets.only(left: 15, right: 20),
-                            child: Image.asset('assets/icons/passwordVisibility.png'),
+                          suffixIcon: GestureDetector(
+                            onTap: (){
+                              setState(() {
+                                showPassword = !showPassword;
+                              });
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 15, right: 20),
+                              child: showPassword? SvgPicture.asset('assets/icons/passwordHide.svg'): Image.asset('assets/icons/passwordShow.png'),
+                            ),
                           ),
                           suffixIconConstraints: const BoxConstraints(
                             maxHeight: 15,
                           )),
-                      controller: passwordController,
+
                       validator: (password){
                         return null;
                       },
@@ -104,7 +116,7 @@ class _LoginState extends State<LoginScreen> {
                     const SizedBox(height: 18,),
                     GestureDetector(
                         onTap: () {
-                          nextScreen(context, const RegisterScreen());
+                          nextScreenReplacement(context, const RegisterScreen());
                         },
                         child: Text('Registration', style: setTextStyle(20, FontWeight.w300, Colors.black.withOpacity(0.58)),)),
                   ],
@@ -119,6 +131,6 @@ class _LoginState extends State<LoginScreen> {
     );
   }
   login() {
-
+    nextScreenReplacement(context, const LandingScreen());
   }
 }

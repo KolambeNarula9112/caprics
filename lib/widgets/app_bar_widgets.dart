@@ -1,3 +1,5 @@
+import 'package:caprics/colors/colors.dart';
+import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,3 +11,51 @@ AppBar appBar = AppBar(
   toolbarHeight: 0,
   scrolledUnderElevation: 0,
 );
+
+getAppBar(){
+  return AppBar(
+    automaticallyImplyLeading: false,
+    backgroundColor: Colors.white,
+    systemOverlayStyle: const SystemUiOverlayStyle(
+        statusBarColor: Colors.white,
+        statusBarIconBrightness: Brightness.dark
+    ),
+    scrolledUnderElevation: 0,
+    // toolbarHeight: 0,
+    leading: Padding(
+      padding: const EdgeInsets.all(5.0),
+      child: IconButton(
+        onPressed: (){},
+        icon: const ImageIcon(
+          AssetImage('assets/icons/menu.png'),
+          size: 21,
+        ),
+      ),
+    ),
+    titleSpacing: 0,
+    // title: Text(title, style: setTextStyle(17.0, FontWeight.w700, Colors.white),),
+    actions: [
+      Visibility(
+        visible: true,
+        child: IconButton(
+          onPressed: (){},
+          icon: const ImageIcon(
+            AssetImage('assets/icons/search.png'),
+            size: 21,
+          ),
+        ),
+      ),
+      Visibility(
+        visible: true,
+        child: IconButton(
+            onPressed: (){},
+            icon: ImageIcon(
+              const AssetImage('assets/icons/notification.png'),
+              color: appColorYellow,
+              size: 21,
+            )
+        ),
+      ),
+    ],
+  );
+}

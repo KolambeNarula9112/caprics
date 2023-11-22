@@ -5,6 +5,7 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:caprics/widgets/text_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -19,6 +20,7 @@ class _RegisterState extends State<RegisterScreen> {
   TextEditingController nameController = TextEditingController();
   TextEditingController phoneNumberController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
+  bool showPassword = false;
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +92,7 @@ class _RegisterState extends State<RegisterScreen> {
                         controller: phoneNumberController,
                         cursorColor: Colors.black,
                         textAlignVertical: TextAlignVertical.center,
+                        keyboardType: TextInputType.number,
                         decoration: textInputDecoration.copyWith(
                             hintText: 'Phone Number',
                             hintStyle: setTextStyle(16, FontWeight.w500, Colors.black.withOpacity(0.5)),
@@ -112,8 +115,9 @@ class _RegisterState extends State<RegisterScreen> {
                         controller: passwordController,
                         cursorColor: Colors.black,
                         textAlignVertical: TextAlignVertical.center,
+                        obscureText: !showPassword,
                         decoration: textInputDecoration.copyWith(
-                            hintText: 'Password',
+                            hintText: showPassword? 'Password': '********',
                             hintStyle: setTextStyle(16, FontWeight.w500, Colors.black.withOpacity(0.5)),
                             prefixIcon: Padding(
                               padding: const EdgeInsets.only(left: 15, right: 25),
@@ -122,9 +126,16 @@ class _RegisterState extends State<RegisterScreen> {
                             prefixIconConstraints: const BoxConstraints(
                               maxHeight: 20,
                             ),
-                            suffixIcon: Padding(
-                              padding: const EdgeInsets.only(left: 15, right: 20),
-                              child: Image.asset('assets/icons/passwordVisibility.png'),
+                            suffixIcon: GestureDetector(
+                              onTap: (){
+                                setState(() {
+                                  showPassword = !showPassword;
+                                });
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 15, right: 20),
+                                child: showPassword? SvgPicture.asset('assets/icons/passwordHide.svg'): Image.asset('assets/icons/passwordShow.png'),
+                              ),
                             ),
                             suffixIconConstraints: const BoxConstraints(
                               maxHeight: 15,
@@ -148,7 +159,7 @@ class _RegisterState extends State<RegisterScreen> {
                       ),
                       GestureDetector(
                           onTap: () {
-                            nextScreen(context, const LoginScreen());
+                            nextScreenReplacement(context, const LoginScreen());
                           },
                           child: Text(
                             'Login',
