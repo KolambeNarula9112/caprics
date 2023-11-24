@@ -29,6 +29,7 @@ class _IntroSlidesState extends State<IntroSlides> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
+        appBar: appBar,
         backgroundColor: Colors.white,
         body: Column(
           children: [

@@ -2,6 +2,7 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 AppBar appBar = AppBar(
   automaticallyImplyLeading: false,
@@ -12,7 +13,28 @@ AppBar appBar = AppBar(
   scrolledUnderElevation: 0,
 );
 
-getAppBar(context){
+getBackButtonAppBar(context, title) {
+    return AppBar(
+      backgroundColor: Colors.white,
+      automaticallyImplyLeading: false,
+      systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarColor: Colors.white,
+          statusBarIconBrightness: Brightness.dark
+      ),
+      scrolledUnderElevation: 0,
+      leading: Padding(
+        padding: const EdgeInsets.all(10.0),
+        child: IconButton(
+          onPressed: (){Navigator.pop(context);},
+          icon: SvgPicture.asset('assets/icons/backArrow.svg', height: 22,),
+        ),
+      ),
+      titleSpacing: 0,
+      title: Text(title, style: setTextStyle(19, FontWeight.w700),),
+    );
+  }
+
+getMenuAppBar(context){
   return AppBar(
     automaticallyImplyLeading: false,
     backgroundColor: Colors.white,

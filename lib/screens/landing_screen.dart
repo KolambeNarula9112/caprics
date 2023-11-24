@@ -30,7 +30,7 @@ class _LandingScreenState extends State<LandingScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: getAppBar(context),
+      appBar: getMenuAppBar(context),
       drawer: Drawer(
         shape: Border.all(
             color: Colors.white,
@@ -221,7 +221,7 @@ class _LandingScreenState extends State<LandingScreen> {
               color: const Color.fromRGBO(251, 251, 251, 1)
           ),
           child: Padding(
-            padding: const EdgeInsets.all(5.0),
+            padding: const EdgeInsets.all(3),
             child: CircleAvatar(
               backgroundColor: appColorYellow,
               child: ImageIcon(

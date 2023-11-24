@@ -11,4 +11,6 @@ Color appColorYellowGreenLight = const Color.fromRGBO(240, 24, 230, 0.1);
 Color appColorYellowGreenDark = const Color.fromRGBO(240, 24, 230, 0.3);
 Color appColorSeaBlueLight = const Color.fromRGBO(230, 249, 255, 1);
 Color appColorSeaBlueDark = const Color.fromRGBO(213, 245, 255, 1);
+Color appColorGreen = const Color.fromRGBO(46, 198, 91, 1);
+
 

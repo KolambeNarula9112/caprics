@@ -1,9 +1,13 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/dummyData/dummy_data.dart';
+import 'package:caprics/screens/school/my_classes_view_all.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:percent_indicator/circular_percent_indicator.dart';
 
 class SchoolData extends StatefulWidget {
   const SchoolData({super.key});
@@ -68,12 +72,16 @@ class _SchoolDataState extends State<SchoolData> {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(
               children: [
-                const SizedBox(height: 30),
+                const SizedBox(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('My Classes', style: setTextStyle(20, FontWeight.w600),),
-                    Text('View all', style: setTextStyle(12, FontWeight.w400),),
+                    GestureDetector(
+                        onTap: () {
+                          nextScreen(context, const MyClassesViewAll());
+                        },
+                        child: Text('View all', style: setTextStyle(12, FontWeight.w400),)),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -138,7 +146,7 @@ class _SchoolDataState extends State<SchoolData> {
                 ),
                 const SizedBox(height: 10),
                 SizedBox(
-                  height: 330,
+                  height: 300,
                   child: GridView.builder(
                       shrinkWrap: true,
                       scrollDirection: Axis.horizontal,
@@ -147,7 +155,7 @@ class _SchoolDataState extends State<SchoolData> {
                         crossAxisCount: 1,
                         crossAxisSpacing: 4,
                         mainAxisSpacing: 4,
-                        childAspectRatio: 1.2
+                        childAspectRatio: 1.0
                       ),
                       itemBuilder: (context, index) {
                         return Card(
@@ -157,12 +165,58 @@ class _SchoolDataState extends State<SchoolData> {
                           child: Column(
                             children: [
                               Flexible(
-                                child: AspectRatio(
-                                  aspectRatio: 2.0,
-                                  child: ClipRRect(
-                                      borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10)),
-                                      child: Image.asset('assets/images/schoolEmptyTab.png', fit: BoxFit.fill,)
-                                  ),
+                                child: Stack(
+                                  children: [
+                                    AspectRatio(
+                                      aspectRatio: 1.5,
+                                      child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(10),
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(5.0),
+                                            child: Image.asset('assets/images/course.png', fit: BoxFit.fill,),
+                                          )
+                                      ),
+                                    ),
+                                    Positioned(
+                                      top: 10,
+                                      left: 10,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(40),
+                                          color: appColorYellow
+                                        ),
+                                        child: const Padding(
+                                          padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 2),
+                                          child: Text('Grade 1'),
+                                        ),
+                                      ),
+                                    ),Positioned(
+                                      bottom: 10,
+                                      left: 10,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(40),
+                                          color: const Color.fromRGBO(255, 231, 247, 1)
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              decoration: const BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  color: Color.fromRGBO(255, 211, 241, 1)
+                                              ),
+                                              height: 32,
+                                              padding: const EdgeInsets.all(8),
+                                              child: Image.asset('assets/icons/category.png', fit: BoxFit.fill,),
+                                            ),
+                                            const SizedBox(width: 8,),
+                                            Text('Category 1', style: setTextStyle(12, FontWeight.w500),),
+                                            const SizedBox(width: 8,)
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                               Padding(
@@ -172,87 +226,44 @@ class _SchoolDataState extends State<SchoolData> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text('HTML and CSS for beginners and advance developers', maxLines: 1, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),),
-                                        Text('Grade 1, Math', maxLines: 1, overflow: TextOverflow.ellipsis, style: setTextStyle(12, FontWeight.w400)),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Flexible(child: Text('What are things made of', maxLines: 1, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(26),
+                                                color: const Color.fromRGBO(141, 205, 251, 1)
+                                              ),
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                              child: Text('Physics', style: setTextStyle(12, FontWeight.w500),),
+                                            )
+                                          ],
+                                        ),
+                                        Row(
+                                          children: [
+                                            SvgPicture.asset('assets/icons/duration.svg', height: 18,),
+                                            const SizedBox(width: 10,),
+                                            Text('20 Minutes', style: setTextStyle(12, FontWeight.w400)),
+                                          ],
+                                        ),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          children: [
+                                            CircularPercentIndicator(
+                                              radius: 22.0,
+                                              lineWidth: 6.0,
+                                              percent: 0.25,
+                                              center: Text("25%", style: setTextStyle(12, FontWeight.w500, appColorGreen),),
+                                              progressColor: appColorGreen,
+                                              backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
+                                            ),
+                                          ],
+                                        ),
+
                                       ]
                                   )
                               ),
-                              const Divider(),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            const ImageIcon(
-                                                AssetImage('assets/icons/courseCategory.png')
-                                            ),
-                                            const SizedBox(width: 10,),
-                                            Text('Course Category', style: setTextStyle(14, FontWeight.w400)),
-                                          ],
-                                        ),
-                                        const Icon(Icons.check_rounded, size: 22,)
-                                      ],
-                                    ),
-                                    const SizedBox(height: 5),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            const ImageIcon(
-                                                AssetImage('assets/icons/mode.png')
-                                            ),
-                                            const SizedBox(width: 10,),
-                                            Text('Online', style: setTextStyle(14, FontWeight.w400)),
-                                          ],
-                                        ),
-                                        const Icon(Icons.check_rounded, size: 22,)
-                                      ],
-                                    ),
-                                    const SizedBox(height: 5),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            const ImageIcon(
-                                                AssetImage('assets/icons/duration.png')
-                                            ),
-                                            const SizedBox(width: 10,),
-                                            Text('20 Minutes', style: setTextStyle(14, FontWeight.w400)),
-                                          ],
-                                        ),
-                                        const Icon(Icons.check_rounded, size: 22,)
-                                      ],
-                                    ),
-                                    const SizedBox(height: 5),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            const ImageIcon(
-                                                AssetImage('assets/icons/language.png'),
-                                            ),
-                                            const SizedBox(width: 10,),
-                                            Text('Hindi', style: setTextStyle(14, FontWeight.w400)),
-                                          ],
-                                        ),
-                                        const Icon(Icons.check_rounded, size: 22,)
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              )
                             ],
                           ),
                         );

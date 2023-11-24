@@ -1,4 +1,5 @@
 import 'package:caprics/screens/auth/login_screen.dart';
+import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/auth_screens_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';

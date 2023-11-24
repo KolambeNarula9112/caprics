@@ -1,4 +1,5 @@
 import 'package:caprics/screens/intro_slides.dart';
+import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -40,8 +41,9 @@ class _CapricsState extends State<Caprics> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: IntroSlides(),
+    return Scaffold(
+      appBar: appBar,
+      body: const IntroSlides(),
     );
   }
 }
