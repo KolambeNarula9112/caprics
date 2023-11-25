@@ -1,6 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/bottomNavigationBar/home_screen.dart';
-import 'package:caprics/screens/bottomNavigationBar/learning_lab_screen.dart';
+import 'package:caprics/screens/bottomNavigationBar/nurture_lab_screen.dart';
 import 'package:caprics/screens/bottomNavigationBar/profile_screen.dart';
 import 'package:caprics/screens/bottomNavigationBar/school_screen.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -10,7 +10,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class LandingScreen extends StatefulWidget {
-  const LandingScreen({super.key});
+  final dynamic landingIndex;
+  const LandingScreen({this.landingIndex = 0, super.key});
 
   @override
   State<LandingScreen> createState() => _LandingScreenState();
@@ -19,9 +20,15 @@ class LandingScreen extends StatefulWidget {
 class _LandingScreenState extends State<LandingScreen> {
 
   int _selectedIndex = 0;
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    _selectedIndex = widget.landingIndex;
+  }
   static List<dynamic> navigationScreens = [
     const HomeScreen(),
-    const LearningLabScreen(),
+    const NurtureLabScreen(),
     const SchoolScreen(),
     const ProfileScreen()
   ];
@@ -30,14 +37,6 @@ class _LandingScreenState extends State<LandingScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: getMenuAppBar(context),
-      drawer: Drawer(
-        shape: Border.all(
-            color: Colors.white,
-            strokeAlign: BorderSide.strokeAlignOutside
-        ),
-        child: bodyWithReturnArgs(),
-      ),
       body: Center(
         child: navigationScreens.elementAt(_selectedIndex),
       ),
@@ -66,7 +65,7 @@ class _LandingScreenState extends State<LandingScreen> {
                 // crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   bottomNavbarTitle(9, 0, 'Home'),
-                  bottomNavbarTitle(11, 1, 'Learning Lab'),
+                  bottomNavbarTitle(11, 1, 'Nurture Lab'),
                   bottomNavbarTitle(11, 2, 'School'),
                   bottomNavbarTitle(9, 3, 'Profile'),
                 ],
@@ -81,7 +80,7 @@ class _LandingScreenState extends State<LandingScreen> {
                 child: Row(
                   children: [
                     bottomNavbarIcon(9, 0, 'assets/bottomNavbar/home.png'),
-                    bottomNavbarIcon(11, 1, 'assets/bottomNavbar/learningLab.png'),
+                    bottomNavbarIcon(11, 1, 'assets/bottomNavbar/nurtureLab.png'),
                     bottomNavbarIcon(11, 2, 'assets/bottomNavbar/school.png'),
                     bottomNavbarIcon(9, 3, 'assets/bottomNavbar/profile.png'),
                   ]
@@ -177,17 +176,6 @@ class _LandingScreenState extends State<LandingScreen> {
   }
 
 
-  Widget bodyWithReturnArgs() {
-    return SafeArea(
-          child: Scaffold(
-            backgroundColor: Colors.white,
-            body: Container(
-              alignment: Alignment.center,
-              child: Text('drawer'),
-            ),
-          ),
-    );
-  }
 
   bottomNavbarTitle(flex, position, title) {
     return Expanded(

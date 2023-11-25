@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/bottomSheets/filters.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -43,20 +44,25 @@ class _MyClassesViewAllState extends State<MyClassesViewAll> {
                   const SizedBox(
                     width: 10,
                   ),
-                  Container(
-                    decoration: BoxDecoration(
-                        border: Border.all(
-                            color: const Color.fromRGBO(26, 35, 47, 0.1),
-                            width: 1),
-                        borderRadius: BorderRadius.circular(20)),
-                    height: 50,
-                    width: 35,
-                    // padding: EdgeInsets.all(8),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      child: Image.asset(
-                        'assets/icons/filter.png',
-                        scale: 1.6,
+                  GestureDetector(
+                    onTap: () {
+                      showFiltersBottomSheet(context);
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                          border: Border.all(
+                              color: const Color.fromRGBO(26, 35, 47, 0.1),
+                              width: 1),
+                          borderRadius: BorderRadius.circular(20)),
+                      height: 50,
+                      width: 35,
+                      // padding: EdgeInsets.all(8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        child: Image.asset(
+                          'assets/icons/filter.png',
+                          scale: 1.6,
+                        ),
                       ),
                     ),
                   )

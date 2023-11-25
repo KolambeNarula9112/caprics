@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
@@ -14,6 +15,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      appBar: getMenuAppBar(context),
+      drawer: Drawer(
+        shape: Border.all(
+            color: Colors.white,
+            strokeAlign: BorderSide.strokeAlignOutside
+        ),
+        child: bodyWithReturnArgs(),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -35,6 +44,19 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+
+  Widget bodyWithReturnArgs() {
+    return SafeArea(
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: Container(
+          alignment: Alignment.center,
+          child: Text('drawer'),
         ),
       ),
     );
