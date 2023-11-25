@@ -26,7 +26,7 @@ logoAndTitle(text) {
   );
 }
 
-socialMediaAuth() {
+socialMediaAuth(context) {
   return Stack(
     children: [
       Container(
@@ -135,8 +135,8 @@ socialMediaAuth() {
           top: 21,
           // bottom: 5,
           child: SizedBox(
-              height: 85,
-              width: 85,
+              // height: 85,
+              width: MediaQuery.of(context).size.width*0.21,
               child: Image.asset('assets/blur.png'))
       )
     ],

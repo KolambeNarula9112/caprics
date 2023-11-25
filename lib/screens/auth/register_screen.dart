@@ -171,7 +171,7 @@ class _RegisterState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 10,),
-                socialMediaAuth()
+                socialMediaAuth(context)
               ],
             ),
           ),
