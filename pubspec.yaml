@@ -20,6 +20,8 @@ dependencies:
   flutter_svg: ^2.0.9
   percent_indicator: ^4.2.3
   syncfusion_flutter_sliders: ^23.2.4
+  dropdown_button2: ^2.3.9
+  expandable: ^5.0.1
 
 dev_dependencies:
   flutter_test:

@@ -4,6 +4,7 @@ Color appColorBlack = const Color.fromRGBO(21, 22, 23, 1);
 Color appColorYellow = const Color.fromRGBO(255, 195, 39, 1);
 Color appColorCream = const Color.fromRGBO(255, 231, 169, 1);
 Color appColorBlue = const Color.fromRGBO(8, 104, 248, 1);
+Color appColorLightRed = const Color.fromRGBO(255, 204, 211, 1);
 Color appColorPinkGreenDark = const Color.fromRGBO(212, 255, 218, 1);
 Color appColorPinkGreenLight = const Color.fromRGBO(230, 255, 233, 1);
 Color appColorBabyPinkDark = Colors.orangeAccent.shade100;

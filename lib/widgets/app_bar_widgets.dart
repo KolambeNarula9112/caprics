@@ -43,7 +43,7 @@ getBackButtonAppBar(context, title) {
     );
   }
 
-getBackButtonSliverAppBar(context, title) {
+getBackButtonSliverAppBar(context, title, {search= false, more = false}) {
   return SliverAppBar(
     automaticallyImplyLeading: false,
     floating: true,
@@ -54,7 +54,7 @@ getBackButtonSliverAppBar(context, title) {
         statusBarIconBrightness: Brightness.dark
     ),
     leading: Padding(
-      padding: const EdgeInsets.all(10.0),
+      padding: const EdgeInsets.all(0),
       child: IconButton(
         onPressed: (){
           if (Navigator.of(context).canPop()) {
@@ -63,11 +63,33 @@ getBackButtonSliverAppBar(context, title) {
             nextScreenReplacement(context, const LandingScreen(landingIndex: 0,));
           }
         },
-        icon: SvgPicture.asset('assets/icons/backArrow.svg', height: 22,),
+        icon: SvgPicture.asset('assets/icons/backArrow.svg', height: 18,),
       ),
     ),
     titleSpacing: 0,
     title: Text(title, style: setTextStyle(17.0, FontWeight.w700),),
+    actions: [
+      Visibility(
+        visible: search,
+        child: IconButton(
+          visualDensity: const VisualDensity(horizontal: -4.0,),
+          onPressed: () {
+
+          },
+          icon: Image.asset('assets/icons/search.png', height: 22, scale: 1.8,),
+        ),
+      ),
+      Visibility(
+        visible: more,
+        child: IconButton(
+          visualDensity: const VisualDensity(horizontal: -4.0,),
+          onPressed: () {
+
+          },
+          icon: const Icon(Icons.more_vert_rounded, size: 22,)
+        ),
+      ),
+    ],
   );
 
 }
