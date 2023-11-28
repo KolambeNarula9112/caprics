@@ -5,7 +5,6 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class LessonPlanOverview extends StatefulWidget {
   const LessonPlanOverview({super.key});

@@ -38,7 +38,7 @@ getBackButtonAppBar(context, title) {
           icon: SvgPicture.asset('assets/icons/backArrow.svg', height: 22,),
         ),
       ),
-      titleSpacing: 0,
+      titleSpacing: 100,
       title: Text(title, style: setTextStyle(19, FontWeight.w700),),
     );
   }
@@ -67,7 +67,14 @@ getBackButtonSliverAppBar(context, title, {search= false, more = false}) {
       ),
     ),
     titleSpacing: 0,
-    title: Text(title, style: setTextStyle(17.0, FontWeight.w700),),
+    title: Row(
+      children: [
+        Expanded(
+            flex: 3,
+            child: Text(title, style: setTextStyle(17.0, FontWeight.w700),)),
+        const Expanded(child: SizedBox()),
+      ],
+    ),
     actions: [
       Visibility(
         visible: search,

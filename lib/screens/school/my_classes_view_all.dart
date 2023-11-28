@@ -3,7 +3,6 @@ import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/filters.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 
 class MyClassesViewAll extends StatefulWidget {
   const MyClassesViewAll({super.key});
