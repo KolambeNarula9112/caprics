@@ -19,7 +19,7 @@ class _Category1State extends State<Category1> {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: 8,
-      itemExtent: 160,
+      itemExtent: 140,
       itemBuilder: (context, index) {
         return Card(
           surfaceTintColor: Colors.white,
@@ -30,6 +30,7 @@ class _Category1State extends State<Category1> {
             children: [
               Flexible(
                 child: Stack(
+                  fit: StackFit.expand,
                   children: [
                     AspectRatio(
                       aspectRatio: 1.2,
@@ -73,7 +74,7 @@ class _Category1State extends State<Category1> {
                               padding: const EdgeInsets.all(8),
                               child: Image.asset('assets/icons/category1.png', fit: BoxFit.fill,),
                             ),
-                            const SizedBox(width: 8,),
+                            const SizedBox(width: 4,),
                             Text('Category 1', style: setTextStyle(12, FontWeight.w500),),
                             const SizedBox(width: 8,)
                           ],

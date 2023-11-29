@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -92,7 +93,7 @@ showAssignToClassBottomSheet(context) {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Course Name', style: setTextStyle(16, FontWeight.w500),),
+                                Text('Course Name', style: setTextStyle(16, FontWeight.w600),),
                                 const SizedBox(height: 10,),
                                 GridView.builder(
                                     shrinkWrap: true,
@@ -102,7 +103,7 @@ showAssignToClassBottomSheet(context) {
                                       crossAxisCount: 2,
                                       crossAxisSpacing: 15,
                                       mainAxisSpacing: 10,
-                                      childAspectRatio: 1.25
+                                      childAspectRatio: 1.2
                                     ),
                                     itemBuilder: (context, index) {
                                       return Container(
@@ -208,17 +209,7 @@ showAssignToClassBottomSheet(context) {
                                   maxLines: 5,
                                 ),
                                 const SizedBox(height: 15,),
-                                Align(
-                                  alignment: AlignmentDirectional.center,
-                                  child: ElevatedButton(
-                                      style: ElevatedButton.styleFrom(
-                                        minimumSize: Size(MediaQuery.of(context).size.width*0.6, 50),
-                                        backgroundColor: appColorYellow
-                                      ),
-                                      onPressed: (){},
-                                      child: Text('Assign', style: setTextStyle(19, FontWeight.w600),),
-                                  ),
-                                ),
+                                bottomSheetsButton(context, 'Assign', () {}),
                                 const SizedBox(height: 10,),
                               ],
                             ),

@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -174,17 +175,7 @@ showFiltersBottomSheet(context) {
                       ],
                     ),
                   ),
-                  Align(
-                    alignment: AlignmentDirectional.center,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                          minimumSize: Size(MediaQuery.of(context).size.width*0.6, 50),
-                          backgroundColor: appColorYellow
-                      ),
-                      onPressed: (){},
-                      child: Text('Apply', style: setTextStyle(19, FontWeight.w600),),
-                    ),
-                  ),
+                  bottomSheetsButton(context, 'Apply', () {}),
                   const SizedBox(height: 20,),
                 ],
               )
