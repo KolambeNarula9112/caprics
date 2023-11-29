@@ -1,7 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/topic_screen_functions.dart';
+import 'package:caprics/screens/nurtureLab/lessonPlanOverview/sub_topic.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
-import 'package:caprics/widgets/nurtureLab/lessonPlanOverview/sub_topic.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -165,56 +165,52 @@ class _TopicScreenState extends State<TopicScreen> {
                                   ],
                                 ),
                               ),
-                              Flexible(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: const Color.fromRGBO(211, 237, 255, 1),
-                                  ),
-                                  // padding: const EdgeInsets.all(2),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Container(
-                                        decoration: const BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: Color.fromRGBO(181, 223, 253, 1),
-                                        ),
-                                        height: 35,
-                                        padding: const EdgeInsets.all(5),
-                                        child: Image.asset('assets/icons/topicCount.png'),
+                              Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  color: const Color.fromRGBO(211, 237, 255, 1),
+                                ),
+                                // padding: const EdgeInsets.all(2),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Color.fromRGBO(181, 223, 253, 1),
                                       ),
-                                      const SizedBox(width: 4,),
-                                      Text('1 Topic', style: setTextStyle(13, FontWeight.w500), overflow: TextOverflow.ellipsis,),
-                                      const SizedBox(width: 8,),
-                                    ],
-                                  ),
+                                      height: 35,
+                                      padding: const EdgeInsets.all(5),
+                                      child: Image.asset('assets/icons/topicCount.png'),
+                                    ),
+                                    const SizedBox(width: 4,),
+                                    Text('1 Topic', style: setTextStyle(13, FontWeight.w500), overflow: TextOverflow.ellipsis,),
+                                    const SizedBox(width: 8,),
+                                  ],
                                 ),
                               ),
-                              Flexible(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: const Color.fromRGBO(169, 251, 218, 1),
-                                  ),
-                                  // padding: const EdgeInsets.all(2),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Container(
-                                        decoration: const BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: Color.fromRGBO(206, 249, 219, 1),
-                                        ),
-                                        height: 35,
-                                        padding: const EdgeInsets.all(5),
-                                        child: Image.asset('assets/icons/courseCount.png'),
+                              Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  color: const Color.fromRGBO(169, 251, 218, 1),
+                                ),
+                                // padding: const EdgeInsets.all(2),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Color.fromRGBO(206, 249, 219, 1),
                                       ),
-                                      const SizedBox(width: 4,),
-                                      Flexible(child: Text('2 Course', style: setTextStyle(13, FontWeight.w500), overflow: TextOverflow.ellipsis,)),
-                                      const SizedBox(width: 8,),
-                                    ],
-                                  ),
+                                      height: 35,
+                                      padding: const EdgeInsets.all(5),
+                                      child: Image.asset('assets/icons/courseCount.png'),
+                                    ),
+                                    const SizedBox(width: 4,),
+                                    Flexible(child: Text('2 Course', style: setTextStyle(13, FontWeight.w500), overflow: TextOverflow.ellipsis,)),
+                                    const SizedBox(width: 8,),
+                                  ],
                                 ),
                               ),
                             ],
@@ -350,7 +346,6 @@ class _TopicScreenState extends State<TopicScreen> {
                       ),
                     ),
                   ),
-
                 ],
               ),
             ),

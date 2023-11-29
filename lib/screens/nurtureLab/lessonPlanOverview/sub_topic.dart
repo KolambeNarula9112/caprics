@@ -4,6 +4,9 @@ import 'package:caprics/widgets/bottomSheets/filters.dart';
 import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';
 import 'package:caprics/widgets/nurtureLab/my_courses.dart';
 import 'package:caprics/widgets/nurtureLab/purchased_courses.dart';
+import 'package:caprics/widgets/nurtureLab/sub_topic_categories/category_1.dart';
+import 'package:caprics/widgets/nurtureLab/sub_topic_categories/category_2.dart';
+import 'package:caprics/widgets/nurtureLab/sub_topic_categories/category_3.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
@@ -24,6 +27,12 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin{
     super.initState();
     tabController = TabController(length: 3, vsync: this);
   }
+
+  List categoryWidgets = [
+    Category1(),
+    Category2(),
+    Category3()
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +101,9 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin{
                       )
                     ],
                   ),
+                  const SizedBox(
+                    height: 10,
+                  ),
                   Container(
                     // width: double.maxFinite,
                     decoration: BoxDecoration(
@@ -104,32 +116,21 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin{
                         splashFactory: NoSplash.splashFactory,
                         dividerColor: Colors.transparent,
                         indicatorColor: Colors.transparent,
-                        padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
-                        labelPadding: const EdgeInsets.symmetric(vertical: 5),
+                        indicatorWeight: 0.1,
+                        padding: const EdgeInsets.all(5),
+                        labelPadding: const EdgeInsets.symmetric(vertical: 0),
                         onTap: (index) {
                           setState(() {
-
                           });
                         },
                         tabs: [
-                          tabBarText('Assigned Courses', 0),
-                          tabBarText('My Courses', 1),
-                          tabBarText('Purchased Courses', 2),
+                          tabBarText('Category 1', 0),
+                          tabBarText('Category 2', 1),
+                          tabBarText('Category 3', 2),
                         ]
                     ),
                   ),
-
-                  Flexible(
-                    child: TabBarView(
-                      controller: tabController,
-                      physics: const NeverScrollableScrollPhysics(),
-                      children: const [
-                        AssignedCourses(),
-                        MyCourses(),
-                        PurchasedCourses()
-                      ],
-                    ),
-                  )
+                  categoryWidgets.elementAt(tabController.index)
                 ],
               ),
             ),
@@ -141,13 +142,13 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin{
 
   tabBarText(title, tab) {
     return Container(
-      // width: double.maxFinite,
+      width: double.maxFinite,
         decoration: BoxDecoration(
             color: tabController.index==tab?appColorYellow: Colors.transparent,
             borderRadius: BorderRadius.circular(100)
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 5),
+          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 0),
           child: Text(title, style: setTextStyle(12, tabController.index==tab? FontWeight.w600: FontWeight.w400), textAlign: TextAlign.center,),
         ));
   }

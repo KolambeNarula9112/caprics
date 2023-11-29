@@ -1,6 +1,6 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/nurtureLab/lessonPlanOverview/topic_screen.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
-import 'package:caprics/widgets/nurtureLab/lessonPlanOverview/topic_screen.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';

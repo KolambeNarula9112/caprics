@@ -51,9 +51,7 @@ showFiltersBottomSheet(context) {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(
-                    height: 15,
-                  ),
+                  const SizedBox(height: 15),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -159,7 +157,7 @@ showFiltersBottomSheet(context) {
                           showTicks: false,
                           showLabels: false,
                           enableTooltip: true,
-                          shouldAlwaysShowTooltip: true,
+                          shouldAlwaysShowTooltip: false,
                           activeColor: appColorYellow,
                           // tooltipShape: const SfPaddleTooltipShape(),
                           stepSize: 1,
@@ -176,6 +174,18 @@ showFiltersBottomSheet(context) {
                       ],
                     ),
                   ),
+                  Align(
+                    alignment: AlignmentDirectional.center,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                          minimumSize: Size(MediaQuery.of(context).size.width*0.6, 50),
+                          backgroundColor: appColorYellow
+                      ),
+                      onPressed: (){},
+                      child: Text('Apply', style: setTextStyle(19, FontWeight.w600),),
+                    ),
+                  ),
+                  const SizedBox(height: 20,),
                 ],
               )
             ],

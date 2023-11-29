@@ -1,6 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/widgets/courses_horizontail_grid.dart';
-import 'package:caprics/widgets/nurtureLab/lessonPlanOverview/lesson_plan_overview.dart';
+import 'package:caprics/screens/nurtureLab/lesson_plan_overview.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/student_class_cards_grid.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -23,43 +23,64 @@ class _AssignedCoursesState extends State<AssignedCourses> {
         children: [
           const SizedBox(height: 30,),
           Row(
+            // spacing: 10,
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              GestureDetector(
-                onTap: () {
-                  nextScreen(context, const LessonPlanOverview());
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(100),
-                    color: appColorCream
-                  ),
-                  padding: const EdgeInsets.all(10),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                          width: 25,
-                          child: Image.asset('assets/images/LPO.png',)),
-                      const SizedBox(width: 8,),
-                      Text('Lesson Plan Overview', style: setTextStyle(13, FontWeight.w600),)
-                    ],
+              Expanded(
+                flex: 20,
+                child: GestureDetector(
+                  onTap: () {
+                    nextScreen(context, const LessonPlanOverview());
+                  },
+                  child: Container(
+                    // width: double.maxFinite,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      color: appColorCream
+                    ),
+                    padding: const EdgeInsets.all(10),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                            width: 25,
+                            child: Image.asset('assets/images/LPO.png',)),
+                        const Flexible(child: SizedBox(width: 8,)),
+                        Text('Lesson Plan Overview', style: setTextStyle(13, FontWeight.w600),)
+                      ],
+                    ),
                   ),
                 ),
               ),
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(100),
-                  color: appColorCream
-                ),
-                padding: const EdgeInsets.all(10),
-                child: Row(
-                  children: [
-                    SizedBox(
-                        width: 25,
-                        child: Image.asset('assets/images/UP.png',)),
-                    const SizedBox(width: 8,),
-                    Text('Update Progress', style: setTextStyle(13, FontWeight.w600),)
-                  ],
+              const Expanded(
+                  flex: 1,
+                  child: SizedBox()),
+              Expanded(
+                flex: 20,
+                child: GestureDetector(
+                  onTap: () {
+
+                  },
+                  child: Container(
+                    // width: double.maxFinite,
+                    alignment: AlignmentDirectional.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      color: appColorCream
+                    ),
+                    padding: const EdgeInsets.all(10),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                            width: 25,
+                            child: Image.asset('assets/images/UP.png',)),
+                        const Flexible(child: SizedBox(width: 8,)),
+                        Text('Update Progress', style: setTextStyle(13, FontWeight.w600),)
+                      ],
+                    ),
+                  ),
                 ),
               )
             ],

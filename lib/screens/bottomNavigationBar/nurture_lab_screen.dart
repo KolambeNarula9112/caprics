@@ -54,8 +54,9 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                       splashFactory: NoSplash.splashFactory,
                       dividerColor: Colors.transparent,
                       indicatorColor: Colors.transparent,
-                      padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
-                      labelPadding: const EdgeInsets.symmetric(vertical: 5),
+                      indicatorWeight: 0.1,
+                      padding: const EdgeInsets.all(5),
+                      labelPadding: const EdgeInsets.symmetric(vertical: 0),
                       onTap: (index) {
                         setState(() {
 
@@ -90,7 +91,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
 
   tabBarText(title, tab) {
     return Container(
-        // width: double.maxFinite,
+        width: double.maxFinite,
         decoration: BoxDecoration(
           color: tabController.index==tab?appColorYellow: Colors.transparent,
           borderRadius: BorderRadius.circular(100)

@@ -28,7 +28,7 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 300,
+          height: 240,
           child: GridView.builder(
               shrinkWrap: true,
               scrollDirection: Axis.horizontal,
@@ -50,7 +50,7 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
                         child: Stack(
                           children: [
                             AspectRatio(
-                              aspectRatio: 1.5,
+                              aspectRatio: 1.6,
                               child: ClipRRect(
                                   borderRadius: BorderRadius.circular(10),
                                   child: Padding(
@@ -122,27 +122,28 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
                                     )
                                   ],
                                 ),
+                                const SizedBox(height: 10,),
                                 Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    SvgPicture.asset('assets/icons/duration.svg', height: 18,),
-                                    const SizedBox(width: 10,),
-                                    Text('20 Minutes', style: setTextStyle(12, FontWeight.w400)),
-                                  ],
-                                ),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
+                                    Row(
+                                      children: [
+                                        SvgPicture.asset('assets/icons/duration.svg', height: 18,),
+                                        const SizedBox(width: 10,),
+                                        Text('20 Minutes', style: setTextStyle(12, FontWeight.w400)),
+                                      ],
+                                    ),
                                     CircularPercentIndicator(
-                                      radius: 22.0,
-                                      lineWidth: 6.0,
-                                      percent: 0.25,
-                                      center: Text("25%", style: setTextStyle(12, FontWeight.w500, appColorGreen),),
+                                      radius: 18.0,
+                                      lineWidth: 4.0,
+                                      percent: 0.50,
+                                      center: Text("50%", style: setTextStyle(11, FontWeight.w500, appColorGreen),),
                                       progressColor: appColorGreen,
                                       backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
                                     ),
                                   ],
                                 ),
-
                               ]
                           )
                       ),
