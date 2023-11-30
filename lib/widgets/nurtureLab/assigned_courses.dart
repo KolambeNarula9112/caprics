@@ -1,11 +1,12 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/nurtureLab/courseCategory/categoriy_details.dart';
+import 'package:caprics/screens/nurtureLab/updateProgress/update_progress.dart';
 import 'package:caprics/widgets/courses_horizontail_grid.dart';
-import 'package:caprics/screens/nurtureLab/lesson_plan_overview.dart';
+import 'package:caprics/screens/nurtureLab/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/student_class_cards_grid.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class AssignedCourses extends StatefulWidget {
   const AssignedCourses({super.key});
@@ -24,7 +25,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
           const SizedBox(height: 30,),
           Row(
             // spacing: 10,
-            mainAxisSize: MainAxisSize.min,
+            // mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               GestureDetector(
@@ -50,10 +51,10 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                   ),
                 ),
               ),
-              Flexible(child: const SizedBox(width: 20,)),
+              const Flexible(child: SizedBox(width: 20,)),
               GestureDetector(
                 onTap: () {
-
+                  nextScreen(context, const UpdateProgress());
                 },
                 child: Container(
                   // width: double.maxFinite,
@@ -91,21 +92,26 @@ class _AssignedCoursesState extends State<AssignedCourses> {
               ),
               itemCount: 5,
               itemBuilder: (context, index) {
-                return Container(
-                  decoration: BoxDecoration(
-                    color: getBGColor(index),
-                    borderRadius: BorderRadius.circular(10)
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Row(
-                    children: [
-                      ImageIcon(
-                        const AssetImage('assets/icons/category1.png'),
-                        color: getIconColor(index),
-                      ),
-                      const Flexible(child: SizedBox(width: 8,)),
-                      Text('Category ${index+1}', style: setTextStyle(16, FontWeight.w600),)
-                    ],
+                return GestureDetector(
+                  onTap: () {
+                    nextScreen(context, const CategoryDetails());
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: getBGColor(index),
+                      borderRadius: BorderRadius.circular(10)
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(
+                      children: [
+                        ImageIcon(
+                          const AssetImage('assets/icons/category1.png'),
+                          color: getIconColor(index),
+                        ),
+                        const Flexible(child: SizedBox(width: 8,)),
+                        Text('Category ${index+1}', style: setTextStyle(16, FontWeight.w600),)
+                      ],
+                    ),
                   ),
                 );
               }

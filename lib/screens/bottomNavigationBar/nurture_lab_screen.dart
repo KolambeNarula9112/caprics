@@ -3,6 +3,7 @@ import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';
 import 'package:caprics/widgets/nurtureLab/my_courses.dart';
 import 'package:caprics/widgets/nurtureLab/purchased_courses.dart';
+import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
@@ -63,9 +64,9 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                         });
                       },
                       tabs: [
-                        tabBarText('Assigned Courses', 0),
-                        tabBarText('My Courses', 1),
-                        tabBarText('Purchased Courses', 2),
+                        tabBarText('Assigned Courses', 0, tabController.index),
+                        tabBarText('My Courses', 1, tabController.index),
+                        tabBarText('Purchased Courses', 2, tabController.index),
                       ]
                   ),
                 ),
@@ -89,16 +90,4 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
     );
   }
 
-  tabBarText(title, tab) {
-    return Container(
-        width: double.maxFinite,
-        decoration: BoxDecoration(
-          color: tabController.index==tab?appColorYellow: Colors.transparent,
-          borderRadius: BorderRadius.circular(100)
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 5),
-          child: Text(title, style: setTextStyle(12, tabController.index==tab? FontWeight.w600: FontWeight.w400), textAlign: TextAlign.center,),
-        ));
-  }
 }

@@ -71,29 +71,43 @@ getBackButtonSliverAppBar(context, title, {search= false, more = false}) {
       children: [
         Expanded(
             flex: 3,
-            child: Text(title, style: setTextStyle(17.0, FontWeight.w700),)),
+            child: Text(
+              title,
+              style: setTextStyle(19.0, FontWeight.w600),
+            ),
+        ),
         const Expanded(child: SizedBox()),
       ],
     ),
     actions: [
       Visibility(
         visible: search,
-        child: IconButton(
-          visualDensity: const VisualDensity(horizontal: -4.0,),
-          onPressed: () {
+        child: Row(
+          children: [
+            IconButton(
+              visualDensity: const VisualDensity(horizontal: -4.0,),
+              onPressed: () {
 
-          },
-          icon: Image.asset('assets/icons/search.png', height: 22, scale: 1.8,),
+              },
+              icon: Image.asset('assets/icons/search.png', height: 22, scale: 1.8,),
+            ),
+            if(more == false) const SizedBox(width: 10,)
+          ],
         ),
       ),
       Visibility(
         visible: more,
-        child: IconButton(
-          visualDensity: const VisualDensity(horizontal: -4.0,),
-          onPressed: () {
+        child: Row(
+          children: [
+            IconButton(
+              visualDensity: const VisualDensity(horizontal: -4.0,),
+              onPressed: () {
 
-          },
-          icon: const Icon(Icons.more_vert_rounded, size: 22,)
+              },
+              icon: const Icon(Icons.more_vert_rounded, size: 22,)
+            ),
+            const SizedBox(width: 10,)
+          ],
         ),
       ),
     ],

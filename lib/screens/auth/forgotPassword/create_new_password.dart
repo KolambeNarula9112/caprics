@@ -1,7 +1,7 @@
 import 'package:caprics/widgets/auth_screens_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:caprics/widgets/text_widgets.dart';
+import 'package:caprics/widgets/textWidgets/intro_welcome_text.dart';
 import 'package:flutter/material.dart';
 
 class CreateNewPassword extends StatefulWidget {

@@ -37,7 +37,7 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
                   crossAxisCount: 1,
                   crossAxisSpacing: 4,
                   mainAxisSpacing: 4,
-                  childAspectRatio: 1.0
+                  childAspectRatio: 1.1
               ),
               itemBuilder: (context, index) {
                 return Card(
@@ -48,16 +48,14 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
                     children: [
                       Flexible(
                         child: Stack(
+                          fit: StackFit.expand,
                           children: [
-                            AspectRatio(
-                              aspectRatio: 1.6,
-                              child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(5.0),
-                                    child: Image.asset('assets/images/course.png', fit: BoxFit.fill,),
-                                  )
-                              ),
+                            ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(5.0),
+                                  child: Image.asset('assets/images/course.png', fit: BoxFit.fill,),
+                                )
                             ),
                             Positioned(
                               top: 10,
@@ -69,7 +67,7 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
                                 ),
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2),
-                                  child: Text('Grade 1', style: setTextStyle(14, FontWeight.w500),),
+                                  child: Text('Grade 1', style: setTextStyle(12, FontWeight.w500),),
                                 ),
                               ),
                             ),Positioned(
@@ -87,12 +85,12 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
                                           shape: BoxShape.circle,
                                           color: Color.fromRGBO(255, 211, 241, 1)
                                       ),
-                                      height: 40,
+                                      height: 35,
                                       padding: const EdgeInsets.all(8),
                                       child: Image.asset('assets/icons/category1.png', fit: BoxFit.fill,),
                                     ),
                                     const SizedBox(width: 8,),
-                                    Text('Category 1', style: setTextStyle(14, FontWeight.w500),),
+                                    Text('Category 1', style: setTextStyle(12, FontWeight.w500),),
                                     const SizedBox(width: 8,)
                                   ],
                                 ),
@@ -112,6 +110,7 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Flexible(child: Text('What are things made of', maxLines: 1, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
+                                    const SizedBox(width: 10,),
                                     Container(
                                       decoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(26),
@@ -130,15 +129,15 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
                                     Row(
                                       children: [
                                         SvgPicture.asset('assets/icons/duration.svg', height: 18,),
-                                        const SizedBox(width: 10,),
+                                        const SizedBox(width: 5,),
                                         Text('20 Minutes', style: setTextStyle(12, FontWeight.w400)),
                                       ],
                                     ),
                                     CircularPercentIndicator(
-                                      radius: 18.0,
+                                      radius: 15.0,
                                       lineWidth: 4.0,
                                       percent: 0.50,
-                                      center: Text("50%", style: setTextStyle(11, FontWeight.w500, appColorGreen),),
+                                      center: Text("50%", style: setTextStyle(10, FontWeight.w500, appColorGreen),),
                                       progressColor: appColorGreen,
                                       backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
                                     ),
