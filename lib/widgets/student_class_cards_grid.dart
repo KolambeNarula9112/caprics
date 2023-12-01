@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/dummyData/dummy_data.dart';
+import 'package:caprics/screens/nurtureLab/studentProgress/grade_details.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -39,41 +40,46 @@ class _StudentClassCardsGridState extends State<StudentClassCardsGrid> {
                 childAspectRatio: 2.3
             ),
             itemBuilder: (context, index) {
-              return Container(
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: getColorLight(index)
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(myClasses[index]['grade'].toString(), style: setTextStyle(16, FontWeight.w600),),
-                          Container(
-                              decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: getColorDark(index),
-                                  boxShadow: [
-                                    BoxShadow(
-                                        color: Colors.grey.withOpacity(0.4),
-                                        offset: const Offset(0, 1),
-                                        blurRadius: 20,
-                                        spreadRadius: 1
-                                    )
-                                  ]
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(6.0),
-                                child: Text(myClasses[index]['subGrade'].toString(), style: setTextStyle(14, FontWeight.w600),),
-                              )),
-                        ],
-                      ),
-                      Text('${myClasses[index]['noOfStudents']} Students', style: setTextStyle(16, FontWeight.w400),)
-                    ],
+              return GestureDetector(
+                onTap: () {
+                  nextScreen(context, const GradeDetails());
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      color: getColorLight(index)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(myClasses[index]['grade'].toString(), style: setTextStyle(16, FontWeight.w600),),
+                            Container(
+                                decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: getColorDark(index),
+                                    boxShadow: [
+                                      BoxShadow(
+                                          color: Colors.grey.withOpacity(0.4),
+                                          offset: const Offset(0, 1),
+                                          blurRadius: 20,
+                                          spreadRadius: 1
+                                      )
+                                    ]
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(6.0),
+                                  child: Text(myClasses[index]['subGrade'].toString(), style: setTextStyle(14, FontWeight.w600),),
+                                )),
+                          ],
+                        ),
+                        Text('${myClasses[index]['noOfStudents']} Students', style: setTextStyle(16, FontWeight.w400),)
+                      ],
+                    ),
                   ),
                 ),
               );

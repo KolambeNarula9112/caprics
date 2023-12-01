@@ -51,11 +51,12 @@ class _Category1State extends State<Category1> {
                             color: appColorYellow
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2),
-                          child: Text('Grade 1', style: setTextStyle(12, FontWeight.w500),),
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                          child: Text('Grade 1', style: setTextStyle(10, FontWeight.w500),),
                         ),
                       ),
-                    ),Positioned(
+                    ),
+                    Positioned(
                       bottom: 10,
                       left: 10,
                       child: Container(
@@ -70,13 +71,13 @@ class _Category1State extends State<Category1> {
                                   shape: BoxShape.circle,
                                   color: Color.fromRGBO(255, 211, 241, 1)
                               ),
-                              height: 30,
-                              padding: const EdgeInsets.all(8),
+                              height: 25,
+                              padding: const EdgeInsets.all(5),
                               child: Image.asset('assets/icons/category1.png', fit: BoxFit.fill,),
                             ),
-                            const SizedBox(width: 4,),
-                            Text('Category 1', style: setTextStyle(12, FontWeight.w500),),
-                            const SizedBox(width: 8,)
+                            const SizedBox(width: 3,),
+                            Text('Category 1', style: setTextStyle(10, FontWeight.w500),),
+                            const SizedBox(width: 5,)
                           ],
                         ),
                       ),

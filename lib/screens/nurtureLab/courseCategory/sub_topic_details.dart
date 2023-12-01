@@ -1,8 +1,5 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/landing_screen.dart';
-import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';
-import 'package:caprics/widgets/nurtureLab/my_courses.dart';
-import 'package:caprics/widgets/nurtureLab/purchased_courses.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/subTopicDetailsTabs/classroom_activity.dart';
 import 'package:caprics/widgets/subTopicDetailsTabs/lesson_plan.dart';

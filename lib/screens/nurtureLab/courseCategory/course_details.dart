@@ -2,7 +2,6 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/topic_screen_functions.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/sub_topic_details.dart';
-import 'package:caprics/screens/nurtureLab/lessonPlanOverview/topic_screen.dart';
 import 'package:caprics/widgets/bottomSheets/knowledge.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -101,8 +100,61 @@ class _CourseDetailsState extends State<CourseDetails> {
           ],
           body: SingleChildScrollView(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
+                SizedBox(
+                  height: 280,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(5.0),
+                        child: Image.asset('assets/images/course.png', fit: BoxFit.fill,),
+                      ),
+                      Positioned(
+                        top: 10,
+                        left: 10,
+                        child: Container(
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(40),
+                              color: appColorYellow
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                            child: Text('Grade 1', style: setTextStyle(10, FontWeight.w500),),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 10,
+                        left: 10,
+                        child: Container(
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(40),
+                              color: const Color.fromRGBO(255, 231, 247, 1)
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Color.fromRGBO(255, 211, 241, 1)
+                                ),
+                                height: 25,
+                                padding: const EdgeInsets.all(5),
+                                child: Image.asset('assets/icons/category1.png', fit: BoxFit.fill,),
+                              ),
+                              const SizedBox(width: 3,),
+                              Text('Category 1', style: setTextStyle(10, FontWeight.w500),),
+                              const SizedBox(width: 5,)
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
