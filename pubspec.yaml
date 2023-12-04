@@ -22,6 +22,7 @@ dependencies:
   syncfusion_flutter_sliders: ^23.2.4
   dropdown_button2: ^2.3.9
   expandable: ^5.0.1
+  intl:
 
 dev_dependencies:
   flutter_test:

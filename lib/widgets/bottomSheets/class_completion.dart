@@ -85,6 +85,9 @@ showClassCompletionBottomSheet(context) {
                               Checkbox(
                                   value: classes[i][1],
                                   activeColor: appColorYellow,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
                                   materialTapTargetSize:
                                   MaterialTapTargetSize.shrinkWrap,
                                   visualDensity:

@@ -44,7 +44,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                     children: [
                       SizedBox(
                           width: 25,
-                          child: Image.asset('assets/images/LPO.png',)),
+                          child: Image.asset('assets/icons/LPO.png',)),
                       const Flexible(child: SizedBox(width: 5,)),
                       Flexible(child: Text('Lesson Plan Overview', style: setTextStyle(13, FontWeight.w600),))
                     ],
@@ -69,7 +69,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                     children: [
                       SizedBox(
                           width: 25,
-                          child: Image.asset('assets/images/UP.png',)),
+                          child: Image.asset('assets/icons/UP.png',)),
                       const Flexible(child: SizedBox(width: 5,)),
                       Flexible(child: Text('Update Progress', style: setTextStyle(13, FontWeight.w600), overflow: TextOverflow.ellipsis,))
                     ],

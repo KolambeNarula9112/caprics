@@ -1,0 +1,204 @@
+import 'package:caprics/colors/colors.dart';
+import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:percent_indicator/circular_percent_indicator.dart';
+
+class StudentProgressViewDetails extends StatefulWidget {
+  const StudentProgressViewDetails({super.key});
+
+  @override
+  State<StudentProgressViewDetails> createState() => _StudentProgressViewDetailsState();
+}
+
+class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails> {
+
+  List studentsList = [
+    ['assets/images/course.png', 'Student 1', 'student1@gmai.com',0],
+    ['assets/images/course.png', 'Student 2', 'student2@gmai.com',1],
+    ['assets/images/course.png', 'Student 3', 'student3@gmai.com',2],
+    ['assets/images/course.png', 'Student 4', 'student4@gmai.com',0],
+    ['assets/images/course.png', 'Student 5', 'student5@gmai.com',2],
+    ['assets/images/course.png', 'Student 6', 'student6@gmai.com',1],
+    ['assets/images/course.png', 'Student 7', 'student7@gmai.com',0],
+    ['assets/images/course.png', 'Student 8', 'student8@gmai.com',1],
+    ['assets/images/course.png', 'Student 9', 'student9@gmai.com',2],
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: NestedScrollView(
+          floatHeaderSlivers: true,
+          headerSliverBuilder: (context, innerBoxIsScrolled) => [
+            getBackButtonSliverAppBar(
+                context, 'Student Progress')
+          ],
+          body: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Flexible(child: Text('HTML and CSS for amateur and advance level', style: setTextStyle(18, FontWeight.w500), overflow: TextOverflow.ellipsis,)),
+                      const SizedBox(width: 30,),
+                      Text('Class 1A', style: setTextStyle(18, FontWeight.w500, appColorYellow),)
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            decoration: textInputDecoration.copyWith(
+                              contentPadding:
+                              const EdgeInsets.symmetric(horizontal: 20),
+                              hintText: 'Search...',
+                              hintStyle: setTextStyle(14, FontWeight.w400),
+                              suffixIcon: const Padding(
+                                padding:
+                                EdgeInsets.only(top: 12, bottom: 12, right: 20),
+                                child:
+                                ImageIcon(AssetImage('assets/icons/search.png')),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(
+                          width: 10,
+                        ),
+                        GestureDetector(
+                          onTap: () {
+
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                                border: Border.all(
+                                    color: const Color.fromRGBO(26, 35, 47, 0.05),
+                                    width: 1),
+                                borderRadius: BorderRadius.circular(20)),
+                            height: 50,
+                            width: 35,
+                            // padding: EdgeInsets.all(8),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 5),
+                              child: Image.asset(
+                                'assets/icons/filter.png',
+                                scale: 1.6,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(
+                          width: 10,
+                        ),
+                        GestureDetector(
+                          onTap: () {
+
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                                border: Border.all(
+                                    color: const Color.fromRGBO(26, 35, 47, 0.05),
+                                    width: 1),
+                                borderRadius: BorderRadius.circular(20)),
+                            height: 50,
+                            width: 35,
+                            // padding: EdgeInsets.all(8),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 5),
+                              child: Image.asset(
+                                'assets/icons/sort.png',
+                                scale: 1.6,
+                              ),
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                  Column(
+                      children: studentsList.map((student) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                minRadius: 25,
+                                maxRadius: 25,
+                                foregroundImage: AssetImage(student[0]),
+                              ),
+                              const SizedBox(width: 10,),
+                              Expanded(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(student[1], style: setTextStyle(16, FontWeight.w400),),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(26),
+                                                color: student[3] == 0? appColorRed: (student[3] ==1? appColorGreen: appColorOrange),
+                                              ),
+                                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                                              child: Text(fetchStatusText(student[3]), style: setTextStyle(12, FontWeight.w500, Colors.white),),
+                                            ),
+                                            const SizedBox(width: 10,),
+                                            Text('Monday - ', style: setTextStyle(12, FontWeight.w500),),
+                                            Text('2 days ago', style: setTextStyle(12, FontWeight.w500, appColorRed),),
+                                          ],
+                                        ),
+
+                                        // Flexible(child: SizedBox()),
+                                        if(student[3]==2)
+                                        CircularPercentIndicator(
+                                          radius: 13.0,
+                                          lineWidth: 3.0,
+                                          percent: 0.50,
+                                          center: Text("50%", style: setTextStyle(9, FontWeight.w500, appColorGreen),),
+                                          progressColor: appColorGreen,
+                                          backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
+                                        ),
+                                      ],
+                                    )
+                                  ],
+                                ),
+                              )
+                            ],
+                          ),
+                        );
+                      }).toList()
+                  ),
+
+                ],
+              ),
+            )
+          ),
+
+        ),
+      ),
+    );
+  }
+
+  fetchStatusText(status) {
+    String statusTitle = '';
+    switch(status) {
+      case 0: statusTitle = 'Not Started';
+      break;
+      case 1: statusTitle = 'Completed';
+      break;
+      case 2: statusTitle = 'In progress';
+      break;
+    }
+    return statusTitle;
+  }
+}

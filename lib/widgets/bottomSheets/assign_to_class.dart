@@ -124,6 +124,9 @@ showAssignToClassBottomSheet(context) {
                                                       value: courses[index][1],
                                                       activeColor: appColorYellow,
                                                       side: BorderSide(color: appColorYellow),
+                                                      shape: RoundedRectangleBorder(
+                                                        borderRadius: BorderRadius.circular(5),
+                                                      ),
                                                       materialTapTargetSize:
                                                       MaterialTapTargetSize.shrinkWrap,
                                                       visualDensity:
