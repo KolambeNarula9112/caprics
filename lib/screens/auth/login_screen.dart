@@ -169,7 +169,6 @@ class _LoginState extends State<LoginScreen> {
   loginValidation() {
     if(_formKey.currentState!.validate()){
       login(context, emailController.text, passwordController.text);
-      // nextScreenReplacement(context, const LandingScreen());
     }
   }
 }

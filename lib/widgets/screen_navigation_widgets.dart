@@ -13,6 +13,6 @@ void nextScreenPushAndRemoveUntil(context, page) {
       builder: (context) => page), (Route route) => false);
 }
 
-void showSnackBar(context, message){
+void showSnackbar(context, message){
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 }

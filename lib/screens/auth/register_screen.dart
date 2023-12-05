@@ -1,4 +1,5 @@
 import 'package:caprics/screens/auth/login_screen.dart';
+import 'package:caprics/services/auth/register.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/auth_screens_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
@@ -57,7 +58,7 @@ class _RegisterState extends State<RegisterScreen> {
                             )
                         ),
                         validator: (email){
-                          if(email!.isEmpty) return 'Email can not be empty';
+                          if(email!.isEmpty) return 'Please enter email';
                           return RegExp(
                               r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
                               .hasMatch(email)
@@ -83,7 +84,8 @@ class _RegisterState extends State<RegisterScreen> {
                               // maxWidth: 60
                             )
                         ),
-                        validator: (email){
+                        validator: (name){
+                          if(name!.isEmpty) return 'Please enter name';
                           return null;
                         },
                         style: setTextStyle(14.0, FontWeight.w400),
@@ -106,7 +108,12 @@ class _RegisterState extends State<RegisterScreen> {
                               // maxWidth: 60
                             )
                         ),
-                        validator: (email){
+                        validator: (phone){
+                          if(phone!.isEmpty) {
+                            return 'Please enter phone no.';
+                          } else if(phone.length!=10) {
+                            return 'Phone No. must be 10 digits long';
+                          }
                           return null;
                         },
                         style: setTextStyle(14.0, FontWeight.w400),
@@ -148,7 +155,7 @@ class _RegisterState extends State<RegisterScreen> {
                             return 'Please enter password';
                           } else {
                             if (!regex.hasMatch(password)) {
-                              return 'Required:\n1.Minimum 1 upper case.\n2.Minimum 1 lowercase.\n3.Minimum 1 numeric number.\n4.Minimum 1 special character,\n   common allowed characters ( ! @ # \$ & * ~ ).';
+                              return 'Required Format:\n1.Minimum 1 upper case.\n2.Minimum 1 lowercase.\n3.Minimum 1 numeric number.\n4.Minimum 1 special character,\n   common allowed characters ( ! @ # \$ & * ~ ).';
                             } else {
                               return null;
                             }
@@ -157,7 +164,7 @@ class _RegisterState extends State<RegisterScreen> {
                         style: setTextStyle(14.0, FontWeight.w400),
                       ),
                       const SizedBox(height: 30,),
-                      yellowRoundedButton(register, 'Register'),
+                      yellowRoundedButton(registerValidation, 'Register'),
                       const SizedBox(
                         height: 25,
                       ),
@@ -189,7 +196,9 @@ class _RegisterState extends State<RegisterScreen> {
       ),
     );
   }
-  register() {
-
+  registerValidation() {
+    if(_formKey.currentState!.validate()){
+      register(context, emailController.text, passwordController.text, nameController.text, phoneNumberController.text);
+    }
   }
 }
