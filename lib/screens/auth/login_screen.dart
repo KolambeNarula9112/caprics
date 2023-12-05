@@ -1,6 +1,7 @@
 import 'package:caprics/screens/auth/forgotPassword/forgot_password_screen.dart';
 import 'package:caprics/screens/auth/register_screen.dart';
 import 'package:caprics/screens/landing_screen.dart';
+import 'package:caprics/services/auth/login.dart';
 import 'package:caprics/widgets/auth_screens_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -51,7 +52,7 @@ class _LoginState extends State<LoginScreen> {
                     children: [
                       TextFormField(
                         cursorColor: Colors.black,
-                        textAlignVertical: TextAlignVertical.center,
+                        // textAlignVertical: TextAlignVertical.center,
                         decoration: textInputDecoration.copyWith(
                           hintText: 'Email',
                           hintStyle: setTextStyle(16, FontWeight.w500, Colors.black.withOpacity(0.5)),
@@ -104,10 +105,20 @@ class _LoginState extends State<LoginScreen> {
                             ),
                             suffixIconConstraints: const BoxConstraints(
                               maxHeight: 15,
-                            )),
-
+                            ),
+                        ),
                         validator: (password){
-                          return null;
+                          RegExp regex =
+                          RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[!@#\$&*~]).{8,}$');
+                          if (password!.isEmpty) {
+                            return 'Please enter password';
+                          } else {
+                            if (!regex.hasMatch(password)) {
+                              return 'Enter valid password';
+                            } else {
+                              return null;
+                            }
+                          }
                         },
                         style: setTextStyle(14.0, FontWeight.w400),
                       ),
@@ -122,7 +133,7 @@ class _LoginState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 30,),
-                      yellowRoundedButton(login, 'Log In'),
+                      yellowRoundedButton(loginValidation, 'Log In'),
                       const SizedBox(height: 25,),
                       Text('OR', style: setTextStyle(20, FontWeight.w600),),
                       const SizedBox(height: 18,),
@@ -148,17 +159,17 @@ class _LoginState extends State<LoginScreen> {
   getHeight() {
     final widgetHeight = _containerKey.currentContext?.size?.height;
     final screenHeight = MediaQuery.of(context).size.height;
-    // final height = renderBox.size.height;
-    // print("widgetHeight: $widgetHeight // screenHeight: $screenHeight");
     if(widgetHeight! < screenHeight){
       setState(() {
         gapHeight = screenHeight-widgetHeight-20;
       });
     }
-    // return gapHeight;
   }
 
-  login() {
-    nextScreenReplacement(context, const LandingScreen());
+  loginValidation() {
+    if(_formKey.currentState!.validate()){
+      login(context, emailController.text, passwordController.text);
+      // nextScreenReplacement(context, const LandingScreen());
+    }
   }
 }

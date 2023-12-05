@@ -3,6 +3,7 @@ import 'package:caprics/dummyData/dummy_data.dart';
 import 'package:caprics/screens/nurtureLab/studentProgress/grade_details.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 
 class StudentClassCardsGrid extends StatefulWidget {
@@ -15,6 +16,9 @@ class StudentClassCardsGrid extends StatefulWidget {
 
 class _StudentClassCardsGridState extends State<StudentClassCardsGrid> {
   final myClasses = DummyData.dummyClasses;
+  String? selectedClass;
+  List<String> classList = ['Class 1', 'Class 2', 'Class 3'];
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -23,9 +27,46 @@ class _StudentClassCardsGridState extends State<StudentClassCardsGrid> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(widget.title, style: setTextStyle(20, FontWeight.w600),),
-            GestureDetector(
-                onTap: widget.onTap,
-                child: Text('View all', style: setTextStyle(12, FontWeight.w400),)),
+            PopupMenuButton(
+              surfaceTintColor: Colors.white,
+              padding: EdgeInsets.all(0),
+              constraints: BoxConstraints(
+                maxHeight: 110
+              ),
+              icon: DecoratedBox(
+                  decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color.fromRGBO(26, 35, 47, 0.2), width: 1)
+                    // shape: BoxShape.circle
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 10, right: 5, top: 5, bottom: 5),
+                    child: Row(
+                      children: [
+                        Text(selectedClass?? 'Grade', style: setTextStyle(12, FontWeight.w400, const Color.fromRGBO(21, 22, 23, 0.7)),),
+                        const SizedBox(width: 5,),
+                        const Icon(Icons.keyboard_arrow_down_rounded, size: 20,)
+                      ],
+                    ),
+                  )
+              ),
+              onSelected: (val) {
+                setState(() {
+                  selectedClass = val;
+                });
+              },
+              itemBuilder: (context) {
+                return classList.map((subject) {
+                  return PopupMenuItem(
+                      height: 40,
+                      value: subject,
+                      child: Text(
+                        subject,
+                        style: setTextStyle(14.0, FontWeight.w400),
+                      ));
+                }).toList();
+              },
+            ),
           ],
         ),
         const SizedBox(height: 10),

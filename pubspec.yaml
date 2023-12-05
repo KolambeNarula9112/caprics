@@ -23,6 +23,8 @@ dependencies:
   dropdown_button2: ^2.3.9
   expandable: ^5.0.1
   intl:
+  http:
+  http_parser:
 
 dev_dependencies:
   flutter_test:

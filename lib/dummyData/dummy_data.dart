@@ -21,85 +21,36 @@ class DummyData {
       'grade': 'Grade 1',
       'subGrade': '1A',
       'noOfStudents': 50,
-      'studentImages': [
-        {'person': 'assets/images/classStudent1.png'},
-        {'person': 'assets/images/classStudent2.png'},
-        {'person': 'assets/images/classStudent3.png'},
-        {'person': 'assets/images/classStudent4.png'},
-        {'person': 'assets/images/classStudent5.png'},
-      ]
     },
     {
       'grade': 'Grade 1',
       'subGrade': '1A',
       'noOfStudents': 50,
-      'studentImages': [
-        {'person': 'assets/images/classStudent1.png'},
-        {'person': 'assets/images/classStudent2.png'},
-        {'person': 'assets/images/classStudent3.png'},
-        {'person': 'assets/images/classStudent4.png'},
-        {'person': 'assets/images/classStudent5.png'},
-      ]
     },
     {
       'grade': 'Grade 1',
       'subGrade': '1A',
       'noOfStudents': 50,
-      'studentImages': [
-        {'person': 'assets/images/classStudent1.png'},
-        {'person': 'assets/images/classStudent2.png'},
-        {'person': 'assets/images/classStudent3.png'},
-        {'person': 'assets/images/classStudent4.png'},
-        {'person': 'assets/images/classStudent5.png'},
-      ]
     },
     {
       'grade': 'Grade 1',
       'subGrade': '1A',
       'noOfStudents': 50,
-      'studentImages': [
-        {'person': 'assets/images/classStudent1.png'},
-        {'person': 'assets/images/classStudent2.png'},
-        {'person': 'assets/images/classStudent3.png'},
-        {'person': 'assets/images/classStudent4.png'},
-        {'person': 'assets/images/classStudent5.png'},
-      ]
     },
     {
       'grade': 'Grade 1',
       'subGrade': '1A',
       'noOfStudents': 50,
-      'studentImages': [
-        {'person': 'assets/images/classStudent1.png'},
-        {'person': 'assets/images/classStudent2.png'},
-        {'person': 'assets/images/classStudent3.png'},
-        {'person': 'assets/images/classStudent4.png'},
-        {'person': 'assets/images/classStudent5.png'},
-      ]
     },
     {
       'grade': 'Grade 1',
       'subGrade': '1A',
       'noOfStudents': 50,
-      'studentImages': [
-        {'person': 'assets/images/classStudent1.png'},
-        {'person': 'assets/images/classStudent2.png'},
-        {'person': 'assets/images/classStudent3.png'},
-        {'person': 'assets/images/classStudent4.png'},
-        {'person': 'assets/images/classStudent5.png'},
-      ]
     },
     {
       'grade': 'Grade 1',
       'subGrade': '1A',
       'noOfStudents': 50,
-      'studentImages': [
-        {'person': 'assets/images/classStudent1.png'},
-        {'person': 'assets/images/classStudent2.png'},
-        {'person': 'assets/images/classStudent3.png'},
-        {'person': 'assets/images/classStudent4.png'},
-        {'person': 'assets/images/classStudent5.png'},
-      ]
     },
   ];
 }

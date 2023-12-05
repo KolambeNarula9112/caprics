@@ -1,11 +1,14 @@
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';
 import 'package:caprics/widgets/nurtureLab/my_courses.dart';
 import 'package:caprics/widgets/nurtureLab/purchased_courses.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/svg.dart';
 
 class NurtureLabScreen extends StatefulWidget {
   const NurtureLabScreen({super.key});
@@ -17,6 +20,9 @@ class NurtureLabScreen extends StatefulWidget {
 class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProviderStateMixin {
   late TabController tabController;
   TextStyle selectedStyle = setTextStyle(14, FontWeight.w600, appColorYellow), unselectedStyle = setTextStyle(14, FontWeight.w600);
+  String selectedBranch = 'Branch';
+  List<String> branchList = ['Branch 1', 'Branch 2', 'Branch 3'];
+
   @override
   void initState() {
     // TODO: implement initState
@@ -36,18 +42,100 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
         child: NestedScrollView(
           floatHeaderSlivers: true,
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
-            getBackButtonSliverAppBar(context, 'Courses')
+            SliverAppBar(
+              automaticallyImplyLeading: false,
+              floating: true,
+              scrolledUnderElevation: 0,
+              backgroundColor: Colors.white,
+              systemOverlayStyle: const SystemUiOverlayStyle(
+                  statusBarColor: Colors.white,
+                  statusBarIconBrightness: Brightness.dark),
+              leading: Padding(
+                padding: const EdgeInsets.all(0),
+                child: IconButton(
+                  onPressed: () {
+                    if (Navigator.of(context).canPop()) {
+                      Navigator.pop(context);
+                    } else {
+                      nextScreenReplacement(
+                          context,
+                          const LandingScreen(
+                            landingIndex: 0,
+                          ));
+                    }
+                  },
+                  icon: SvgPicture.asset(
+                    'assets/icons/backArrow.svg',
+                    height: 18,
+                  ),
+                ),
+              ),
+              titleSpacing: 0,
+              title: Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Text(
+                      'Courses',
+                      style: setTextStyle(19.0, FontWeight.w600),
+                    ),
+                  ),
+                  const Expanded(child: SizedBox()),
+                ],
+              ),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: PopupMenuButton(
+                      surfaceTintColor: Colors.white,
+                      icon: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: const Color.fromRGBO(26, 35, 47, 0.2), width: 1)
+                            // shape: BoxShape.circle
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 10, right: 5, top: 5, bottom: 5),
+                            child: Row(
+                              children: [
+                                Text(selectedBranch, style: setTextStyle(12, FontWeight.w400, const Color.fromRGBO(21, 22, 23, 0.7)),),
+                                const SizedBox(width: 5,),
+                                const Icon(Icons.keyboard_arrow_down_rounded, size: 20,)
+                              ],
+                            ),
+                          )
+                      ),
+                      onSelected: (val) {
+                        setState(() {
+                          selectedBranch = val;
+                        });
+                      },
+                      itemBuilder: (context) {
+                        return branchList.map((subject) {
+                          return PopupMenuItem(
+                              height: 40,
+                              value: subject,
+                              child: Text(
+                                subject,
+                                style: setTextStyle(14.0, FontWeight.w400),
+                              ));
+                        }).toList();
+                      },
+                  ),
+                )
+              ],
+            )
           ],
-          body: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
+          body: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
                   // width: double.maxFinite,
                   decoration: BoxDecoration(
                     color: appColorYellow.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(100)
+                    borderRadius: BorderRadius.circular(100),
                   ),
                   child: TabBar(
                       controller: tabController,
@@ -70,20 +158,20 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                       ]
                   ),
                 ),
+              ),
 
-                Flexible(
-                  child: TabBarView(
-                    controller: tabController,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: const [
-                      AssignedCourses(),
-                      MyCourses(),
-                      PurchasedCourses()
-                    ],
-                  ),
-                )
-              ],
-            ),
+              Flexible(
+                child: TabBarView(
+                  controller: tabController,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: const [
+                    AssignedCourses(),
+                    MyCourses(),
+                    PurchasedCourses()
+                  ],
+                ),
+              )
+            ],
           ),
         ),
       ),

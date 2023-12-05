@@ -9,72 +9,85 @@ import 'package:flutter_svg/flutter_svg.dart';
 AppBar appBar = AppBar(
   automaticallyImplyLeading: false,
   systemOverlayStyle: const SystemUiOverlayStyle(
-      statusBarColor: Colors.white,
-      statusBarIconBrightness: Brightness.dark),
+      statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
   toolbarHeight: 0,
   scrolledUnderElevation: 0,
 );
 
 getBackButtonAppBar(context, title) {
-    return AppBar(
-      backgroundColor: Colors.white,
-      automaticallyImplyLeading: false,
-      systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Colors.white,
-          statusBarIconBrightness: Brightness.dark
-      ),
-      scrolledUnderElevation: 0,
-      leading: Padding(
-        padding: const EdgeInsets.all(10.0),
-        child: IconButton(
-          onPressed: (){
-            if (Navigator.of(context).canPop()) {
-              Navigator.pop(context);
-            } else {
-              nextScreenReplacement(context, const LandingScreen(landingIndex: 0,));
-            }
-          },
-          // onPressed: (){Navigator.pop(context);},
-          icon: SvgPicture.asset('assets/icons/backArrow.svg', height: 22,),
+  return AppBar(
+    backgroundColor: Colors.white,
+    automaticallyImplyLeading: false,
+    systemOverlayStyle: const SystemUiOverlayStyle(
+        statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
+    scrolledUnderElevation: 0,
+    leading: Padding(
+      padding: const EdgeInsets.all(10.0),
+      child: IconButton(
+        onPressed: () {
+          if (Navigator.of(context).canPop()) {
+            Navigator.pop(context);
+          } else {
+            nextScreenReplacement(
+                context,
+                const LandingScreen(
+                  landingIndex: 0,
+                ));
+          }
+        },
+        // onPressed: (){Navigator.pop(context);},
+        icon: SvgPicture.asset(
+          'assets/icons/backArrow.svg',
+          height: 22,
         ),
       ),
-      titleSpacing: 100,
-      title: Text(title, style: setTextStyle(19, FontWeight.w700),),
-    );
-  }
+    ),
+    titleSpacing: 100,
+    title: Text(
+      title,
+      style: setTextStyle(19, FontWeight.w700),
+    ),
+  );
+}
 
-getBackButtonSliverAppBar(context, title, {search= false, more = false}) {
+
+getBackButtonSliverAppBar(context, title, {search = false, more = false}) {
   return SliverAppBar(
     automaticallyImplyLeading: false,
     floating: true,
     scrolledUnderElevation: 0,
     backgroundColor: Colors.white,
     systemOverlayStyle: const SystemUiOverlayStyle(
-        statusBarColor: Colors.white,
-        statusBarIconBrightness: Brightness.dark
-    ),
+        statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
     leading: Padding(
       padding: const EdgeInsets.all(0),
       child: IconButton(
-        onPressed: (){
+        onPressed: () {
           if (Navigator.of(context).canPop()) {
             Navigator.pop(context);
           } else {
-            nextScreenReplacement(context, const LandingScreen(landingIndex: 0,));
+            nextScreenReplacement(
+                context,
+                const LandingScreen(
+                  landingIndex: 0,
+                ));
           }
         },
-        icon: SvgPicture.asset('assets/icons/backArrow.svg', height: 18,),
+        icon: SvgPicture.asset(
+          'assets/icons/backArrow.svg',
+          height: 18,
+        ),
       ),
     ),
     titleSpacing: 0,
     title: Row(
       children: [
         Expanded(
-            flex: 3,
-            child: Text(
-              title,
-              style: setTextStyle(19.0, FontWeight.w600),
-            ),
+          flex: 3,
+          child: Text(
+            title,
+            style: setTextStyle(19.0, FontWeight.w600),
+          ),
         ),
         const Expanded(child: SizedBox()),
       ],
@@ -85,13 +98,20 @@ getBackButtonSliverAppBar(context, title, {search= false, more = false}) {
         child: Row(
           children: [
             IconButton(
-              visualDensity: const VisualDensity(horizontal: -4.0,),
-              onPressed: () {
-
-              },
-              icon: Image.asset('assets/icons/search.png', height: 22, scale: 1.8,),
+              visualDensity: const VisualDensity(
+                horizontal: -4.0,
+              ),
+              onPressed: () {},
+              icon: Image.asset(
+                'assets/icons/search.png',
+                height: 22,
+                scale: 1.8,
+              ),
             ),
-            if(more == false) const SizedBox(width: 10,)
+            if (more == false)
+              const SizedBox(
+                width: 10,
+              )
           ],
         ),
       ),
@@ -100,52 +120,51 @@ getBackButtonSliverAppBar(context, title, {search= false, more = false}) {
         child: Row(
           children: [
             IconButton(
-              visualDensity: const VisualDensity(horizontal: -4.0,),
-              onPressed: () {
-
-              },
-              icon: const Icon(Icons.more_vert_rounded, size: 22,)
-            ),
-            const SizedBox(width: 10,)
+                visualDensity: const VisualDensity(
+                  horizontal: -4.0,
+                ),
+                onPressed: () {},
+                icon: const Icon(
+                  Icons.more_vert_rounded,
+                  size: 22,
+                )),
+            const SizedBox(
+              width: 10,
+            )
           ],
         ),
       ),
     ],
   );
-
 }
 
-getMenuAppBar(context){
+getMenuAppBar(context) {
   return AppBar(
     automaticallyImplyLeading: false,
     backgroundColor: Colors.white,
     systemOverlayStyle: const SystemUiOverlayStyle(
-        statusBarColor: Colors.white,
-        statusBarIconBrightness: Brightness.dark
-    ),
+        statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
     scrolledUnderElevation: 0,
     // toolbarHeight: 0,
-    leading: Builder(
-      builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.all(5.0),
-          child: IconButton(
-            onPressed: () => Scaffold.of(context).openDrawer(),
-            icon: const ImageIcon(
-              AssetImage('assets/icons/menu.png'),
-              size: 21,
-            ),
+    leading: Builder(builder: (context) {
+      return Padding(
+        padding: const EdgeInsets.all(5.0),
+        child: IconButton(
+          onPressed: () => Scaffold.of(context).openDrawer(),
+          icon: const ImageIcon(
+            AssetImage('assets/icons/menu.png'),
+            size: 21,
           ),
-        );
-      }
-    ),
+        ),
+      );
+    }),
     titleSpacing: 0,
     // title: Text(title, style: setTextStyle(17.0, FontWeight.w700, Colors.white),),
     actions: [
       Visibility(
         visible: true,
         child: IconButton(
-          onPressed: (){},
+          onPressed: () {},
           icon: const ImageIcon(
             AssetImage('assets/icons/search.png'),
             size: 21,
@@ -155,13 +174,12 @@ getMenuAppBar(context){
       Visibility(
         visible: true,
         child: IconButton(
-            onPressed: (){},
+            onPressed: () {},
             icon: ImageIcon(
               const AssetImage('assets/icons/notification.png'),
               color: appColorYellow,
               size: 21,
-            )
-        ),
+            )),
       ),
     ],
   );

@@ -141,8 +141,18 @@ class _RegisterState extends State<RegisterScreen> {
                             suffixIconConstraints: const BoxConstraints(
                               maxHeight: 15,
                             )),
-                        validator: (password){
-                          return null;
+                        validator: (password) {
+                          RegExp regex = RegExp(
+                              r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[!@#\$&*~]).{8,}$');
+                          if (password!.isEmpty) {
+                            return 'Please enter password';
+                          } else {
+                            if (!regex.hasMatch(password)) {
+                              return 'Required:\n1.Minimum 1 upper case.\n2.Minimum 1 lowercase.\n3.Minimum 1 numeric number.\n4.Minimum 1 special character,\n   common allowed characters ( ! @ # \$ & * ~ ).';
+                            } else {
+                              return null;
+                            }
+                          }
                         },
                         style: setTextStyle(14.0, FontWeight.w400),
                       ),
