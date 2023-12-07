@@ -1,6 +1,12 @@
+import 'package:caprics/screens/auth/login_screen.dart';
 import 'package:caprics/screens/intro_slides.dart';
+import 'package:caprics/screens/landing_screen.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,12 +44,58 @@ class Caprics extends StatefulWidget {
 
 class _CapricsState extends State<Caprics> {
 
+  bool firstTimeLogin = false;
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  getSignInStatus() async{
+    SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+    if(sharedPreferences.getBool(Constants.userLoggedInKey) == null) {
+      firstTimeLogin = true;
+    }
+    if((sharedPreferences.getString(Constants.accessToken) != null) && (sharedPreferences.getString(Constants.accessToken) != '')){
+      Constants.accessTokenValue = sharedPreferences.getString(Constants.accessToken)!;
+    }
+    return sharedPreferences.getBool(Constants.userLoggedInKey)?? false;
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: appBar,
-      body: const IntroSlides(),
+    return FutureBuilder(
+        future: getSignInStatus(),
+        builder: (context, snapshot) {
+          if(snapshot.hasError) {
+            nextScreenPushAndRemoveUntil(context, const LoginScreen());
+            showSnackbar(context, snapshot.error.toString());
+          }
+          else if(!snapshot.hasData) {
+            return const Scaffold(
+              backgroundColor: Colors.white,
+              body: Center(
+                child: CircularProgressIndicator(),
+              ),
+            );
+          }
+          else if(snapshot.hasData) {
+            if(snapshot.data == true) {
+              return const LandingScreen();
+            }
+            else {
+              if(firstTimeLogin){
+                return Scaffold(
+                  appBar: appBar,
+                  body: const IntroSlides(),
+                );
+              }
+              return const LoginScreen();
+            }
+          }
+          return const SizedBox.shrink();
+        }
     );
+
   }
 }

@@ -25,6 +25,7 @@ dependencies:
   intl:
   http:
   http_parser:
+  shared_preferences:
 
 dev_dependencies:
   flutter_test:

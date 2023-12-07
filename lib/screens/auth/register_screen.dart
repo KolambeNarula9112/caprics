@@ -1,11 +1,9 @@
 import 'package:caprics/screens/auth/login_screen.dart';
 import 'package:caprics/services/auth/register.dart';
-import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/auth_screens_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:caprics/widgets/textWidgets/intro_welcome_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
@@ -60,7 +58,7 @@ class _RegisterState extends State<RegisterScreen> {
                         validator: (email){
                           if(email!.isEmpty) return 'Please enter email';
                           return RegExp(
-                              r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
+                              r"^[a-zA-Z0-9.a-zA-Z0-9!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
                               .hasMatch(email)
                               ? null
                               : "Please enter a valid email";
@@ -150,7 +148,7 @@ class _RegisterState extends State<RegisterScreen> {
                             )),
                         validator: (password) {
                           RegExp regex = RegExp(
-                              r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[!@#\$&*~]).{8,}$');
+                              r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[!@#$&*~]).{8,}$');
                           if (password!.isEmpty) {
                             return 'Please enter password';
                           } else {

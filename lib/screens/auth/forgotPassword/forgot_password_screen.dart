@@ -1,13 +1,16 @@
 import 'package:caprics/screens/auth/forgotPassword/verify_otp.dart';
+import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/auth_screens_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:caprics/widgets/textWidgets/intro_welcome_text.dart';
 import 'package:flutter/material.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
-  const ForgotPasswordScreen({super.key});
+  final bool otpGenerationFailed;
+  final String errorMsg;
+  const ForgotPasswordScreen({this.otpGenerationFailed = false, this.errorMsg = 'Could not generate otp try again later!', super.key});
 
   @override
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
@@ -18,9 +21,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   TextEditingController emailController = TextEditingController();
 
   @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    if(widget.otpGenerationFailed){
+      showSnackbar(context, widget.errorMsg);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      appBar: getBackButtonAppBar(context, ''),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -51,7 +64,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       validator: (email){
                         if(email!.isEmpty) return 'Email can not be empty';
                         return RegExp(
-                            r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
+                            r"^[a-zA-Z0-9.a-zA-Z0-9!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
                             .hasMatch(email)
                             ? null
                             : "Please enter a valid email";
@@ -71,6 +84,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   sendOtp() {
-    nextScreen(context, const VerifyOtp());
+    if(_formKey.currentState!.validate()){
+      nextScreen(context, VerifyOtp(email: emailController.text,));
+    }
   }
 }

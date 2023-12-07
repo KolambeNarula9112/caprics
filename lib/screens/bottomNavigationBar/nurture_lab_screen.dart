@@ -88,7 +88,8 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: PopupMenuButton(
                       surfaceTintColor: Colors.white,
-                      icon: DecoratedBox(
+                      position: PopupMenuPosition.under,
+                      child: DecoratedBox(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: const Color.fromRGBO(26, 35, 47, 0.2), width: 1)

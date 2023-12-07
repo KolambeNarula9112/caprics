@@ -29,22 +29,25 @@ class _StudentClassCardsGridState extends State<StudentClassCardsGrid> {
             Text(widget.title, style: setTextStyle(20, FontWeight.w600),),
             PopupMenuButton(
               surfaceTintColor: Colors.white,
-              padding: EdgeInsets.all(0),
-              constraints: BoxConstraints(
+              padding: const EdgeInsets.all(0),
+              constraints: const BoxConstraints(
                 maxHeight: 110
               ),
-              icon: DecoratedBox(
+              position: PopupMenuPosition.under,
+              splashRadius: 0.1,
+              child: DecoratedBox(
                   decoration: BoxDecoration(
+                      color: const Color.fromRGBO(227, 227, 227, 0.3),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: const Color.fromRGBO(26, 35, 47, 0.2), width: 1)
                     // shape: BoxShape.circle
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 10, right: 5, top: 5, bottom: 5),
+                    padding: const EdgeInsets.only(left: 10, right: 5, top: 10, bottom: 10),
                     child: Row(
                       children: [
-                        Text(selectedClass?? 'Grade', style: setTextStyle(12, FontWeight.w400, const Color.fromRGBO(21, 22, 23, 0.7)),),
-                        const SizedBox(width: 5,),
+                        Text(selectedClass?? 'Grade', style: setTextStyle(14, FontWeight.w400, const Color.fromRGBO(21, 22, 23, 0.7)),),
+                        const SizedBox(width: 10,),
                         const Icon(Icons.keyboard_arrow_down_rounded, size: 20,)
                       ],
                     ),

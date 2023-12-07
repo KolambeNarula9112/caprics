@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
@@ -16,11 +17,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          child: Column(
-            children: [
-              const SizedBox(height: 206,),
-              Center(
-                child: RichText(
+          child: Center(
+            child: Column(
+              children: [
+                const SizedBox(height: 206,),
+                RichText(
                   text: TextSpan(
                       text: 'Welcome to\n',
                       style: setTextStyle(25, FontWeight.w400, appColorBlack.withOpacity(0.5)),
@@ -32,8 +33,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ]
                   ),
                 ),
-              ),
-            ],
+                ElevatedButton(
+                    onPressed: () {
+                      Constants.singOut(context);
+                    },
+                    child: Text('Sign Out')
+                )
+              ],
+            ),
           ),
         ),
       ),

@@ -1,8 +1,8 @@
 import 'package:caprics/screens/auth/login_screen.dart';
-import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:flutter/material.dart';
 
 register(context, email, password, name, phoneNo) async{
