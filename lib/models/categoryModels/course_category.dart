@@ -42,9 +42,9 @@ class CourseCategoryModel {
     createdAt = json['createdAt'];
     updatedAt = json['updatedAt'];
     V = json['__v'];
-    colorCode = json['colorCode'];
-    courseAliasPlural = json['courseAliasPlural'];
-    courseAliasSingular = json['courseAliasSingular'];
+    colorCode = json['colorCode'] ?? '#FFFFFF';
+    courseAliasPlural = json['courseAliasPlural'] ?? 'Courses';
+    courseAliasSingular = json['courseAliasSingular']?? 'Course';
   }
 
   Map<String, dynamic> toJson() {

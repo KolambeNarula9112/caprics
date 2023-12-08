@@ -56,9 +56,9 @@ class CourseModel {
     courseCategoryId = json['courseCategoryId'];
     versionId = json['versionId'];
     name = json['name'];
-    originalName = json['originalName'];
-    fileName = json['fileName'];
-    filePath = json['filePath'];
+    originalName = json['originalName'] ?? 'Original Name';
+    fileName = json['fileName'] ?? 'File Name';
+    filePath = json['filePath'] ?? 'File Path';
     status = json['status'];
     modeOfDelivery = json['modeOfDelivery'];
     accessibility = json['accessibility'];

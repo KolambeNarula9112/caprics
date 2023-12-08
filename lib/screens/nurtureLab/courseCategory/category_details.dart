@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/course_details.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -9,14 +10,16 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 
 class CategoryDetails extends StatefulWidget {
-  const CategoryDetails({super.key});
+  final List<CourseModel> courses;
+  final String categoryId, categoryName;
+  const CategoryDetails({required this.courses, required this.categoryId, required this.categoryName, super.key});
 
   @override
   State<CategoryDetails> createState() => _CategoryDetailsState();
 }
 
 class _CategoryDetailsState extends State<CategoryDetails> {
-
+  late final List<CourseModel> courses;
   ExpandableController expandableController = ExpandableController();
   String? selectedClass ,
       selectedSubject;
@@ -28,6 +31,14 @@ class _CategoryDetailsState extends State<CategoryDetails> {
     'Physics',
     'Art'
   ];
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    courses = widget.courses;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
