@@ -4,6 +4,7 @@ import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/category_details.dart';
 import 'package:caprics/screens/nurtureLab/updateProgress/update_progress.dart';
 import 'package:caprics/services/nurtureLab/get_categories.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/widgets/courses_horizontal_grid.dart';
 import 'package:caprics/screens/nurtureLab/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -20,12 +21,13 @@ class AssignedCourses extends StatefulWidget {
 
 class _AssignedCoursesState extends State<AssignedCourses> {
   late Future getCategoriesApiCall;
+  late Future getGradesApiCall;
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     getCategoriesApiCall = getCategories(context);
+    getGradesApiCall = getGrades(context);
   }
 
   @override

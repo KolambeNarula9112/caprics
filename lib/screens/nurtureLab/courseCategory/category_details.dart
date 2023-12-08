@@ -198,7 +198,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                 child: Image.asset('assets/icons/category1.png', fit: BoxFit.fill,),
                                               ),
                                               const SizedBox(width: 3,),
-                                              Text('Category 1', style: setTextStyle(10, FontWeight.w500),),
+                                              Text(widget.categoryName, style: setTextStyle(10, FontWeight.w500),),
                                               const SizedBox(width: 5,)
                                             ],
                                           ),
