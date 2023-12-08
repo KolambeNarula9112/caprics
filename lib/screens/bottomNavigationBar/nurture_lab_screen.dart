@@ -10,6 +10,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../models/branchModels/branch.dart';
+import '../../services/nurtureLab/get_branches.dart';
+
 class NurtureLabScreen extends StatefulWidget {
   const NurtureLabScreen({super.key});
 
@@ -19,13 +22,20 @@ class NurtureLabScreen extends StatefulWidget {
 
 class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProviderStateMixin {
   late TabController tabController;
-  TextStyle selectedStyle = setTextStyle(14, FontWeight.w600, appColorYellow), unselectedStyle = setTextStyle(14, FontWeight.w600);
-  String selectedBranch = 'Branch';
-  List<String> branchList = ['Branch 1', 'Branch 2', 'Branch 3'];
+  String selectedBranch = '';
+  List<Branch> branchList = [];
+  bool branchesFetched = false;
+  int currentBranch = 0;
 
   @override
   void initState() {
-    // TODO: implement initState
+    getBranches(context).then((list) {
+      branchList = list;
+      branchesFetched = true;
+      selectedBranch = branchList[currentBranch].name;
+      debugPrint("BRANCHES: $branchList $branchesFetched");
+      setState(() {});
+    });
     super.initState();
     tabController = TabController(
       length: 3,
@@ -84,99 +94,117 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                 ],
               ),
               actions: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: PopupMenuButton(
+                if (branchesFetched)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: PopupMenuButton(
                       surfaceTintColor: Colors.white,
                       position: PopupMenuPosition.under,
                       child: DecoratedBox(
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color.fromRGBO(26, 35, 47, 0.2), width: 1)
-                            // shape: BoxShape.circle
-                          ),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                  color: const Color.fromRGBO(26, 35, 47, 0.2),
+                                  width: 1)
+                              // shape: BoxShape.circle
+                              ),
                           child: Padding(
-                            padding: const EdgeInsets.only(left: 10, right: 5, top: 5, bottom: 5),
+                            padding: const EdgeInsets.only(
+                                left: 10, right: 5, top: 5, bottom: 5),
                             child: Row(
                               children: [
-                                Text(selectedBranch, style: setTextStyle(12, FontWeight.w400, const Color.fromRGBO(21, 22, 23, 0.7)),),
-                                const SizedBox(width: 5,),
-                                const Icon(Icons.keyboard_arrow_down_rounded, size: 20,)
+                                Text(
+                                  selectedBranch,
+                                  style: setTextStyle(12, FontWeight.w400,
+                                      const Color.fromRGBO(21, 22, 23, 0.7)),
+                                ),
+                                const SizedBox(
+                                  width: 5,
+                                ),
+                                const Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 20,
+                                )
                               ],
                             ),
-                          )
-                      ),
+                          )),
                       onSelected: (val) {
                         setState(() {
                           selectedBranch = val;
                         });
                       },
                       itemBuilder: (context) {
-                        return branchList.map((subject) {
+                        return branchList.map((branch) {
                           return PopupMenuItem(
-                              height: 40,
-                              value: subject,
-                              child: Text(
-                                subject,
-                                style: setTextStyle(14.0, FontWeight.w400),
-                              ));
+                            height: 40,
+                            value: branch.name,
+                            child: Text(
+                              branch.name,
+                              style: setTextStyle(14.0, FontWeight.w400),
+                            ),
+                            onTap: () {
+                              setState(() {
+                                currentBranch = branchList.indexOf(branch);
+                              });
+                              debugPrint('current branch: $currentBranch');
+                            },
+                          );
                         }).toList();
                       },
-                  ),
-                )
+                    ),
+                  )
               ],
             )
           ],
           body: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  // width: double.maxFinite,
-                  decoration: BoxDecoration(
-                    color: appColorYellow.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                  child: TabBar(
-                      controller: tabController,
-                      // isScrollable: true,
-                      splashFactory: NoSplash.splashFactory,
-                      dividerColor: Colors.transparent,
-                      indicatorColor: Colors.transparent,
-                      indicatorWeight: 0.1,
-                      padding: const EdgeInsets.all(5),
-                      labelPadding: const EdgeInsets.symmetric(vertical: 0),
-                      onTap: (index) {
-                        setState(() {
-
-                        });
-                      },
-                      tabs: [
-                        tabBarText('Assigned Courses', 0, tabController.index),
-                        tabBarText('My Courses', 1, tabController.index),
-                        tabBarText('Purchased Courses', 2, tabController.index),
-                      ]
+              if (branchesFetched)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Container(
+                    // width: double.maxFinite,
+                    decoration: BoxDecoration(
+                      color: appColorYellow.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(100),
+                    ),
+                    child: TabBar(
+                        controller: tabController,
+                        // isScrollable: true,
+                        splashFactory: NoSplash.splashFactory,
+                        dividerColor: Colors.transparent,
+                        indicatorColor: Colors.transparent,
+                        indicatorWeight: 0.1,
+                        padding: const EdgeInsets.all(5),
+                        labelPadding: const EdgeInsets.symmetric(vertical: 0),
+                        onTap: (index) {
+                          setState(() {});
+                        },
+                        tabs: [
+                          tabBarText(
+                              'Assigned Courses', 0, tabController.index),
+                          tabBarText('My Courses', 1, tabController.index),
+                          tabBarText(
+                              'Purchased Courses', 2, tabController.index),
+                        ]),
                   ),
                 ),
-              ),
-
-              Flexible(
-                child: TabBarView(
-                  controller: tabController,
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: const [
-                    AssignedCourses(),
-                    MyCourses(),
-                    PurchasedCourses()
-                  ],
-                ),
-              )
+              if (branchesFetched)
+                Flexible(
+                  child: TabBarView(
+                    controller: tabController,
+                    physics: const NeverScrollableScrollPhysics(),
+                    children: [
+                      AssignedCourses(branchList[currentBranch].id),
+                      MyCourses(),
+                      PurchasedCourses()
+                    ],
+                  ),
+                )
             ],
           ),
         ),
       ),
     );
   }
-
 }

@@ -3,17 +3,22 @@ import 'package:caprics/models/categoryModels/assigned_courses_all_categories.da
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/category_details.dart';
 import 'package:caprics/screens/nurtureLab/updateProgress/update_progress.dart';
-import 'package:caprics/services/nurtureLab/get_categories.dart';
-import 'package:caprics/services/nurtureLab/get_grades.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/get_grades.dart';
 import 'package:caprics/widgets/courses_horizontal_grid.dart';
 import 'package:caprics/screens/nurtureLab/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:caprics/widgets/student_class_cards_grid.dart';
+import 'package:caprics/widgets/student_grades_card_grid.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
+import '../../models/branchModels/branch.dart';
+import '../../models/categoryModels/course.dart';
+import '../../utility/constants.dart';
+
 class AssignedCourses extends StatefulWidget {
-  const AssignedCourses({super.key});
+  final String currentBranchId;
+  const AssignedCourses(this.currentBranchId, {super.key});
 
   @override
   State<AssignedCourses> createState() => _AssignedCoursesState();
@@ -21,13 +26,12 @@ class AssignedCourses extends StatefulWidget {
 
 class _AssignedCoursesState extends State<AssignedCourses> {
   late Future getCategoriesApiCall;
-  late Future getGradesApiCall;
+
 
   @override
   void initState() {
     super.initState();
     getCategoriesApiCall = getCategories(context);
-    getGradesApiCall = getGrades(context);
   }
 
   @override
@@ -38,9 +42,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(
-              height: 30,
-            ),
+            const SizedBox(height: 30,),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -131,16 +133,9 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                 )
               ],
             ),
-            const SizedBox(
-              height: 20,
-            ),
-            Text(
-              'Course Category',
-              style: setTextStyle(20, FontWeight.w600),
-            ),
-            const SizedBox(
-              height: 20,
-            ),
+            const SizedBox(height: 20,),
+            Text('Course Category', style: setTextStyle(20, FontWeight.w600),),
+            const SizedBox(height: 20,),
             FutureBuilder(
                 future: getCategoriesApiCall,
                 builder: (context, snapshot) {
@@ -169,23 +164,24 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                 childAspectRatio: 4.0),
                         itemCount: categories.length,
                         itemBuilder: (context, index) {
-                          var code =
-                              '0xff${categories[index].colorCode.substring(1)}';
+                          // var code =
+                          //     '0xff${categories[index].colorCode.substring(1)}';
                           return GestureDetector(
                             onTap: () {
                               nextScreen(
-                                  context,
-                                  CategoryDetails(
-                                    courses: assignedCoursesAllCategoriesModel.bundle.courses,
-                                    categoryId: categories[index].id,
-                                    categoryName: categories[index].name,
-                                  ),
+                                context,
+                                CategoryDetails(
+                                  courses: assignedCoursesAllCategoriesModel
+                                      .bundle.courses,
+                                  categoryId: categories[index].id,
+                                  categoryName: categories[index].name,
+                                ),
                               );
                             },
                             child: Container(
                               decoration: BoxDecoration(
-                                  color: /*Color(int.parse(code)),*/
-                                      getBGColor(index),
+                                  color: getColorFromHexString(
+                                      categories[index].colorCode),
                                   borderRadius: BorderRadius.circular(10),
                                   boxShadow: [
                                     BoxShadow(
@@ -199,8 +195,8 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                               child: Row(
                                 children: [
                                   ImageIcon(
-                                    const AssetImage(
-                                        'assets/icons/category1.png'),
+                                    NetworkImage(Constants.capricsUploadsAPI +
+                                        categories[index].logo),
                                     color: getIconColor(index),
                                   ),
                                   const SizedBox(
@@ -219,18 +215,31 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                         });
                   }
                 }),
-            const SizedBox(
-              height: 20,
-            ),
+            const SizedBox(height: 20,),
             CoursesHorizontalGrid(title: 'Recent Courses', onTap: () {}),
-            const SizedBox(
-              height: 20,
-            ),
-            StudentClassCardsGrid(title: 'Student Progress', onTap: () {}),
+            const SizedBox(height: 20,),
+            StudentGradesCardGrid(title: 'Student Progress', currentBranchId: widget.currentBranchId,),
           ],
         ),
       ),
     );
+  }
+
+  List<CourseModel> getCategoryCourses(String categoryId) {
+    List<CourseModel> returnList = [];
+
+    return returnList;
+  }
+
+  Color getColorFromHexString(String hexString) {
+    final buffer = StringBuffer();
+    if (hexString.length == 6 || hexString.length == 7) {
+      buffer.write("ff");
+    }
+    buffer.write(hexString.replaceFirst("#", ""));
+    Color returnColor = Color(int.parse(buffer.toString(), radix: 16));
+    debugPrint("Return Color $returnColor");
+    return returnColor;
   }
 
   getBGColor(index) {

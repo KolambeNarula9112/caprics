@@ -12,7 +12,11 @@ import 'package:percent_indicator/circular_percent_indicator.dart';
 class CategoryDetails extends StatefulWidget {
   final List<CourseModel> courses;
   final String categoryId, categoryName;
-  const CategoryDetails({required this.courses, required this.categoryId, required this.categoryName, super.key});
+  const CategoryDetails(
+      {required this.courses,
+      required this.categoryId,
+      required this.categoryName,
+      super.key});
 
   @override
   State<CategoryDetails> createState() => _CategoryDetailsState();
@@ -21,16 +25,9 @@ class CategoryDetails extends StatefulWidget {
 class _CategoryDetailsState extends State<CategoryDetails> {
   late final List<CourseModel> courses;
   ExpandableController expandableController = ExpandableController();
-  String? selectedClass ,
-      selectedSubject;
+  String? selectedClass, selectedSubject;
   List<String> classList = ['Class 1', 'Class 2', 'Class 3'];
-  List<String> subjectList = [
-    'English',
-    'Urdu',
-    'Maths',
-    'Physics',
-    'Art'
-  ];
+  List<String> subjectList = ['English', 'Urdu', 'Maths', 'Physics', 'Art'];
 
   @override
   void initState() {
@@ -47,7 +44,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
         child: NestedScrollView(
           floatHeaderSlivers: true,
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
-            getBackButtonSliverAppBar(context, 'Category Name', search: true)
+            getBackButtonSliverAppBar(context, widget.categoryName,
+                search: true)
           ],
           body: SingleChildScrollView(
             child: Padding(
@@ -64,7 +62,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                           menuMaxHeight: 150,
                           hint: Text(
                             'Class',
-                            style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
+                            style: setTextStyle(
+                                12.0, FontWeight.w700, Colors.grey),
                           ),
                           icon: const Icon(Icons.keyboard_arrow_down),
                           items: classList.map((String item) {
@@ -72,8 +71,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                 value: item,
                                 child: Text(
                                   item,
-                                  style:
-                                  setTextStyle(14.0, FontWeight.w400),
+                                  style: setTextStyle(14.0, FontWeight.w400),
                                 ));
                           }).toList(),
                           onChanged: (String? gender) {
@@ -81,15 +79,14 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                               selectedClass = gender!;
                             });
                           },
-                          validator: (String? loc){
+                          validator: (String? loc) {
                             //debugPrint('location: $loc');
-                            if(loc == null){
+                            if (loc == null) {
                               return 'Please select a gender.';
                             }
                             return null;
                           },
-                          decoration: textInputDecoration.copyWith(
-                          ),
+                          decoration: textInputDecoration.copyWith(),
                         ),
                       ),
                       const Expanded(flex: 1, child: SizedBox()),
@@ -101,7 +98,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                           menuMaxHeight: 150,
                           hint: Text(
                             'Subject',
-                            style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
+                            style: setTextStyle(
+                                12.0, FontWeight.w700, Colors.grey),
                           ),
                           icon: const Icon(Icons.keyboard_arrow_down),
                           items: subjectList.map((String item) {
@@ -109,8 +107,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                 value: item,
                                 child: Text(
                                   item,
-                                  style:
-                                  setTextStyle(14.0, FontWeight.w400),
+                                  style: setTextStyle(14.0, FontWeight.w400),
                                 ));
                           }).toList(),
                           onChanged: (String? lang) {
@@ -118,30 +115,31 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                               selectedSubject = lang!;
                             });
                           },
-                          validator: (String? loc){
+                          validator: (String? loc) {
                             //debugPrint('location: $loc');
-                            if(loc == null){
+                            if (loc == null) {
                               return 'Please select a language.';
                             }
                             return null;
                           },
-                          decoration: textInputDecoration.copyWith(
-                          ),
+                          decoration: textInputDecoration.copyWith(),
                         ),
                       )
                     ],
                   ),
-                  const SizedBox(height: 15,),
+                  const SizedBox(
+                    height: 15,
+                  ),
                   GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 10,
-                          mainAxisSpacing: 5,
-                          childAspectRatio: 0.7
-                      ),
-                      itemCount: 8,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 10,
+                              mainAxisSpacing: 5,
+                              childAspectRatio: 0.7),
+                      itemCount: widget.courses.length,
                       itemBuilder: (context, index) {
                         return GestureDetector(
                           onTap: () {
@@ -158,23 +156,31 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                     fit: StackFit.expand,
                                     children: [
                                       ClipRRect(
-                                          borderRadius: BorderRadius.circular(10),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
                                           child: Padding(
                                             padding: const EdgeInsets.all(5.0),
-                                            child: Image.asset('assets/images/course.png', fit: BoxFit.fill,),
-                                          )
-                                      ),
+                                            child: Image.asset(
+                                              'assets/images/course.png',
+                                              fit: BoxFit.fill,
+                                            ),
+                                          )),
                                       Positioned(
                                         top: 10,
                                         left: 10,
                                         child: Container(
                                           decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(40),
-                                              color: appColorYellow
-                                          ),
+                                              borderRadius:
+                                                  BorderRadius.circular(40),
+                                              color: appColorYellow),
                                           child: Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                            child: Text('Grade 1', style: setTextStyle(10, FontWeight.w500),),
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 5, vertical: 2),
+                                            child: Text(
+                                              'Grade 1',
+                                              style: setTextStyle(
+                                                  10, FontWeight.w500),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -183,19 +189,24 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                         left: 10,
                                         child: Container(
                                           decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(40),
-                                              color: const Color.fromRGBO(255, 231, 247, 1)
-                                          ),
+                                              borderRadius:
+                                                  BorderRadius.circular(40),
+                                              color: const Color.fromRGBO(
+                                                  255, 231, 247, 1)),
                                           child: Row(
                                             children: [
                                               Container(
                                                 decoration: const BoxDecoration(
                                                     shape: BoxShape.circle,
-                                                    color: Color.fromRGBO(255, 211, 241, 1)
-                                                ),
+                                                    color: Color.fromRGBO(
+                                                        255, 211, 241, 1)),
                                                 height: 25,
-                                                padding: const EdgeInsets.all(5),
-                                                child: Image.asset('assets/icons/category1.png', fit: BoxFit.fill,),
+                                                padding:
+                                                    const EdgeInsets.all(5),
+                                                child: Image.asset(
+                                                  'assets/icons/category1.png',
+                                                  fit: BoxFit.fill,
+                                                ),
                                               ),
                                               const SizedBox(width: 3,),
                                               Text(widget.categoryName, style: setTextStyle(10, FontWeight.w500),),
@@ -212,10 +223,11 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                         horizontal: 12, vertical: 5),
                                     child: Column(
                                         crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
                                               Flexible(
                                                   child: Text(
@@ -225,53 +237,93 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                 style: setTextStyle(
                                                     14, FontWeight.w600),
                                               )),
-                                              const SizedBox(width: 10,),
+                                              const SizedBox(
+                                                width: 10,
+                                              ),
                                               Container(
                                                 decoration: BoxDecoration(
-                                                    borderRadius: BorderRadius.circular(26),
-                                                    color: const Color.fromRGBO(141, 205, 251, 1)
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            26),
+                                                    color: const Color.fromRGBO(
+                                                        141, 205, 251, 1)),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 8,
+                                                        vertical: 2),
+                                                child: Text(
+                                                  'Physics',
+                                                  style: setTextStyle(
+                                                      10, FontWeight.w500),
                                                 ),
-                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                                child: Text('Physics', style: setTextStyle(10, FontWeight.w500),),
                                               )
                                             ],
                                           ),
-                                          const SizedBox(height: 10,),
+                                          const SizedBox(
+                                            height: 10,
+                                          ),
                                           Row(
                                             children: [
-                                              SvgPicture.asset('assets/icons/duration.svg', height: 16,),
-                                              const SizedBox(width: 5,),
-                                              Text('20 Minutes', style: setTextStyle(11, FontWeight.w400)),
+                                              SvgPicture.asset(
+                                                'assets/icons/duration.svg',
+                                                height: 16,
+                                              ),
+                                              const SizedBox(
+                                                width: 5,
+                                              ),
+                                              Text('20 Minutes',
+                                                  style: setTextStyle(
+                                                      11, FontWeight.w400)),
                                             ],
                                           ),
                                           Row(
-                                            mainAxisAlignment: MainAxisAlignment.end,
-                                            crossAxisAlignment: CrossAxisAlignment.end,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.end,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.end,
                                             children: [
-                                              (index%2)==0?
-                                              const ImageIcon(AssetImage('assets/icons/loop.png'), color: Color.fromRGBO(155, 155, 155, 1),):
-                                              ImageIcon(const AssetImage('assets/icons/loopDone.png'), color: appColorYellow,),
-                                              const SizedBox(width: 3,),
+                                              (index % 2) == 0
+                                                  ? const ImageIcon(
+                                                      AssetImage(
+                                                          'assets/icons/loop.png'),
+                                                      color: Color.fromRGBO(
+                                                          155, 155, 155, 1),
+                                                    )
+                                                  : ImageIcon(
+                                                      const AssetImage(
+                                                          'assets/icons/loopDone.png'),
+                                                      color: appColorYellow,
+                                                    ),
+                                              const SizedBox(
+                                                width: 3,
+                                              ),
                                               CircularPercentIndicator(
                                                 radius: 14.0,
                                                 lineWidth: 3.0,
                                                 percent: 0.50,
-                                                center: Text("50%", style: setTextStyle(10, FontWeight.w500, appColorGreen),),
+                                                center: Text(
+                                                  "50%",
+                                                  style: setTextStyle(
+                                                      10,
+                                                      FontWeight.w500,
+                                                      appColorGreen),
+                                                ),
                                                 progressColor: appColorGreen,
-                                                backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
+                                                backgroundColor:
+                                                    const Color.fromRGBO(
+                                                        155, 155, 155, 1),
                                               ),
                                             ],
                                           ),
-                                        ]
-                                    )
-                                ),
+                                        ])),
                               ],
                             ),
                           ),
                         );
-                      }
-                  ),
-                  const SizedBox(height: 10,)
+                      }),
+                  const SizedBox(
+                    height: 10,
+                  )
                 ],
               ),
             ),
