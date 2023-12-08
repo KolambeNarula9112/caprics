@@ -12,7 +12,7 @@ createNewPassword(context, email, newPassword) async{
   };
   
   APICalls apiCalls = APICalls(path: APIPath.createNewPassword, body: createNewPasswordJsonBody);
-  dynamic response = await apiCalls.postData(accessToken: 'accessToken');
+  dynamic response = await apiCalls.postData();
   debugPrint('response of create pass: $response');
   showSnackbar(context, response['message']);
   nextScreenPushAndRemoveUntil(context, const LoginScreen());

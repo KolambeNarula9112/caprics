@@ -3,7 +3,6 @@ import 'package:caprics/dummyData/dummy_data.dart';
 import 'package:caprics/screens/nurtureLab/studentProgress/grade_details.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 
 class StudentClassCardsGrid extends StatefulWidget {
@@ -18,6 +17,12 @@ class _StudentClassCardsGridState extends State<StudentClassCardsGrid> {
   final myClasses = DummyData.dummyClasses;
   String? selectedClass;
   List<String> classList = ['Class 1', 'Class 2', 'Class 3'];
+
+  @override
+  void initState() {
+    super.initState();
+
+  }
 
   @override
   Widget build(BuildContext context) {

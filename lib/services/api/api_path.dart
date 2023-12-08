@@ -4,4 +4,6 @@ class APIPath {
   static String sendOTP = 'auth/send/otp/';
   static String verifyOTP = 'auth/verify/otp';
   static String createNewPassword = 'auth/forgot/password';
+  static String getGrades = 'school-admin/section/grades/';
+  static String getCategories = 'school-admin/bundle/assigned/courses/';
 }

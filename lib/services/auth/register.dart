@@ -17,7 +17,7 @@ register(context, email, password, name, phoneNo) async{
   };
 
   APICalls apiCalls = APICalls(path: APIPath.registerAPI, body: registerJsonData);
-  var response = await apiCalls.postData(accessToken: '');
+  var response = await apiCalls.postData();
   debugPrint('response: $response}');
   if(response['status'] == 'success') {
     showSnackbar(context, 'Check your mail for email verification and login.');

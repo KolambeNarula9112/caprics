@@ -16,13 +16,13 @@ class APICalls {
 
   APICalls({required this.path,this.body, this.file});
 
-  Future<dynamic> getData({bool withHeader = false, required var accessToken}) async {
+  Future<dynamic> getData({bool withHeader = false}) async {
     try {
       if (withHeader) {
         response = await http.get(
           Uri.parse(Constants.capricsBaseAPI + path),
           headers: {
-            'Authorization': 'Bearer $accessToken',
+            'Authorization': 'Bearer ${Constants.accessTokenValue}',
             'Content-Type': 'application/json',
           },
         );
@@ -38,14 +38,14 @@ class APICalls {
     return null;
   }
 
-  Future<dynamic> postData({bool withHeader = false, required var accessToken}) async {
+  Future<dynamic> postData({bool withHeader = false}) async {
     // try {
     if (withHeader) {
       response = await http.post(
         Uri.parse(Constants.capricsBaseAPI + path),
         body: convert.jsonEncode(body),
         headers: {
-          'Authorization': 'Bearer $accessToken',
+          'Authorization': 'Bearer ${Constants.accessTokenValue}',
           'Content-Type': 'application/json'
         },
       );
@@ -61,7 +61,7 @@ class APICalls {
     return convert.jsonDecode((response?.body)!);
   }
 
-  Future multipartPostData({bool withHeader = false, required var accessToken, Map<String, String>? multipartBody}) async{
+  Future multipartPostData({bool withHeader = false, Map<String, String>? multipartBody}) async{
     var request = http.MultipartRequest('POST', Uri.parse(Constants.capricsBaseAPI+path));
 
     request.files.add(http.MultipartFile(
@@ -75,7 +75,7 @@ class APICalls {
     request.fields.addAll(multipartBody!);
     if(withHeader){
       Map<String, String> headers = {
-        "Authorization": "Bearer $accessToken",
+        "Authorization": "Bearer ${Constants.accessTokenValue}",
         "Content-type": "multipart/form-data"
       };
       request.headers.addAll(headers);
@@ -108,14 +108,14 @@ class APICalls {
   }
 
 
-  Future<Map<String, dynamic>?>? putData({bool withHeader = true, required var accessToken}) async {
+  Future<Map<String, dynamic>?>? putData({bool withHeader = true}) async {
     try {
       if (withHeader) {
-        debugPrint('before request $accessToken ${convert.jsonEncode(body)}');
+        debugPrint('before request ${Constants.accessTokenValue} ${convert.jsonEncode(body)}');
         response = await http.put(
           Uri.parse(Constants.capricsBaseAPI + path),
           headers: {
-            'Authorization': 'Bearer $accessToken',
+            'Authorization': 'Bearer ${Constants.accessTokenValue}',
             'Content-Type': 'application/json'
           },
           body: convert.jsonEncode(body),

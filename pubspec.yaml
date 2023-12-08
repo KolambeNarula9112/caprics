@@ -26,6 +26,7 @@ dependencies:
   http:
   http_parser:
   shared_preferences:
+  appinio_video_player: ^1.2.2
 
 dev_dependencies:
   flutter_test:
@@ -40,6 +41,7 @@ flutter:
     - assets/icons/
     - assets/bottomNavbar/
     - assets/appIntroSlides/
+    - assets/videos/
   fonts:
     - family: Poppins
       fonts:

@@ -1,7 +1,7 @@
 import 'package:caprics/screens/auth/forgotPassword/forgot_password_screen.dart';
 import 'package:caprics/screens/auth/forgotPassword/verify_otp.dart';
-import 'package:caprics/services/forgotPassword/create_new_password.dart';
-import 'package:caprics/services/forgotPassword/verify_otp.dart';
+import 'package:caprics/services/auth/forgotPassword/create_new_password.dart';
+import 'package:caprics/services/auth/forgotPassword/verify_otp.dart';
 import 'package:caprics/widgets/auth_screens_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';

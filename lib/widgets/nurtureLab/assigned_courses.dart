@@ -1,7 +1,8 @@
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/screens/nurtureLab/courseCategory/categoriy_details.dart';
+import 'package:caprics/screens/nurtureLab/courseCategory/category_details.dart';
 import 'package:caprics/screens/nurtureLab/updateProgress/update_progress.dart';
-import 'package:caprics/widgets/courses_horizontail_grid.dart';
+import 'package:caprics/services/nurtureLab/get_categories.dart';
+import 'package:caprics/widgets/courses_horizontal_grid.dart';
 import 'package:caprics/screens/nurtureLab/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/student_class_cards_grid.dart';
@@ -16,6 +17,13 @@ class AssignedCourses extends StatefulWidget {
 }
 
 class _AssignedCoursesState extends State<AssignedCourses> {
+  late Future getCategoriesApiCall;
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    getCategoriesApiCall = getCategories(context);
+  }
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(

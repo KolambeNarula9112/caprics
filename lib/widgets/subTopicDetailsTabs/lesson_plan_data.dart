@@ -12,7 +12,9 @@ class LessonPlanData extends StatefulWidget {
 }
 
 class _LessonPlanDataState extends State<LessonPlanData> {
-  late dynamic title, color, icon, image, code;
+
+  final GlobalKey _containerKey = GlobalKey();
+  late dynamic title, color, icon, image, code, positionFromRight = 0.0;
   final String dummyText = 'Lorem ipsum dolor sit amet consectetur. Vel et dui id orci vehi donec vehicula placerat tortor. Eu fames adipiscing praesent at. Nullam malesuada pellentesque enim malesuada scelerisque diam aliquam. Elementum id elementum odio venenatis sed amet.Lorem ipsum dolor sit amet consectetur lam malesuada pellentesque enim.';
 
   @override
@@ -23,6 +25,7 @@ class _LessonPlanDataState extends State<LessonPlanData> {
     color = widget.color;
     image = widget.image;
     code = widget.code;
+    WidgetsBinding.instance.addPostFrameCallback((_) => getWidth());
   }
 
   @override
@@ -77,7 +80,7 @@ class _LessonPlanDataState extends State<LessonPlanData> {
                       Container(
                         decoration: BoxDecoration(
                           color: Colors.black,
-                          borderRadius: BorderRadius.circular(6)
+                          borderRadius: BorderRadius.circular(4)
                         ),
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
                         child: Image.asset('assets/images/sumCode.png', fit: BoxFit.fill,),
@@ -111,27 +114,27 @@ class _LessonPlanDataState extends State<LessonPlanData> {
                         ),
                       ),
                       Positioned(
-                        top: -14,
-                        right: 1,
+                        top: -15,
+                        right: 0,
                         child: Stack(
                           alignment: Alignment.center,
                           clipBehavior: Clip.none,
                           children: [
                             Container(
-                              width: 60,
+                              key: _containerKey,
                               decoration: BoxDecoration(
                                   color: color,
-                                  borderRadius: const BorderRadius.only(topRight: Radius.circular(4))
+                                  borderRadius: const BorderRadius.only(topRight: Radius.circular(6))
                               ),
                               alignment: AlignmentDirectional.centerEnd,
                               padding: const EdgeInsets.all(4),
                               child: Text(
                                 'Knowledge',
-                                style: setTextStyle(11, FontWeight.w400, Colors.white),
+                                style: setTextStyle(11.5, FontWeight.w400, Colors.white),
                               ),
                             ),
                             Positioned(
-                              right: 52,
+                              right: positionFromRight,
                               child: Container(
                                 decoration: BoxDecoration(
                                     color: color,
@@ -158,5 +161,12 @@ class _LessonPlanDataState extends State<LessonPlanData> {
         )
       ],
     );
+  }
+
+  getWidth() {
+    final textWidth = _containerKey.currentContext?.size?.width;
+    setState(() {
+      positionFromRight = textWidth! - 5;
+    });
   }
 }

@@ -1,6 +1,6 @@
 import 'package:caprics/screens/auth/forgotPassword/create_new_password.dart';
 import 'package:caprics/screens/auth/forgotPassword/forgot_password_screen.dart';
-import 'package:caprics/services/forgotPassword/send_otp.dart';
+import 'package:caprics/services/auth/forgotPassword/send_otp.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/auth_screens_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
@@ -33,7 +33,6 @@ class _VerifyOtpState extends State<VerifyOtp> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     future = sendOTP(context, widget.email);
     future.then((value) {
@@ -77,7 +76,6 @@ class _VerifyOtpState extends State<VerifyOtp> {
 
   @override
   void dispose() {
-    // TODO: implement dispose
     countdownTimer?.cancel();
     super.dispose();
   }

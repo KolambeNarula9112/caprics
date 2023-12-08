@@ -4,7 +4,7 @@ import 'package:caprics/widgets/snackbar.dart';
 
 sendOTP(context, email) async{
   APICalls apiCalls = APICalls(path: '${APIPath.sendOTP}$email');
-  var response = await apiCalls.getData(accessToken: 'accessToken');
+  var response = await apiCalls.getData();
   // debugPrint('response of send otp: $response');
   if(response['status'] == 'success') {
     return true;

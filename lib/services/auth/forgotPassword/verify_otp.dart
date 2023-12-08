@@ -9,7 +9,7 @@ verifyOTP(context, email, otp) async{
   };
 
   APICalls apiCalls = APICalls(path: APIPath.verifyOTP, body: verifyOtpJsonBody);
-  dynamic response = await apiCalls.postData(accessToken: 'accessToken');
+  dynamic response = await apiCalls.postData();
   debugPrint('response of verify otp: $response');
   if(response['status'] == 'success') {
     return 'true';

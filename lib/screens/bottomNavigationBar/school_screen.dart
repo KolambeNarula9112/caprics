@@ -1,7 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/dummyData/dummy_data.dart';
 import 'package:caprics/screens/school/my_classes_view_all.dart';
-import 'package:caprics/widgets/courses_horizontail_grid.dart';
+import 'package:caprics/widgets/courses_horizontal_grid.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/student_class_cards_grid.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';

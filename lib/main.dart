@@ -58,6 +58,7 @@ class _CapricsState extends State<Caprics> {
     }
     if((sharedPreferences.getString(Constants.accessToken) != null) && (sharedPreferences.getString(Constants.accessToken) != '')){
       Constants.accessTokenValue = sharedPreferences.getString(Constants.accessToken)!;
+      Constants.userIdValue = sharedPreferences.getString(Constants.userId)!;
     }
     return sharedPreferences.getBool(Constants.userLoggedInKey)?? false;
   }
