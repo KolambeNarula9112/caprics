@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
-
 class APICalls {
   final String path;
   final Map<String, dynamic>? body;
@@ -14,9 +13,10 @@ class APICalls {
   late final http.Response? response;
   late final http.StreamedResponse? streamedResponse;
 
-  APICalls({required this.path,this.body, this.file});
+  APICalls({required this.path, this.body, this.file});
 
   Future<dynamic> getData({bool withHeader = false}) async {
+    print(Constants.accessTokenValue);
     try {
       if (withHeader) {
         response = await http.get(
@@ -50,30 +50,28 @@ class APICalls {
         },
       );
     } else {
-      response = await http.post(
-          Uri.parse(Constants.capricsBaseAPI + path),
+      response = await http.post(Uri.parse(Constants.capricsBaseAPI + path),
           body: convert.jsonEncode(body),
-          headers: {
-            'Content-Type': 'application/json'
-          }
-      );
+          headers: {'Content-Type': 'application/json'});
     }
     return convert.jsonDecode((response?.body)!);
   }
 
-  Future multipartPostData({bool withHeader = false, Map<String, String>? multipartBody}) async{
-    var request = http.MultipartRequest('POST', Uri.parse(Constants.capricsBaseAPI+path));
+  Future multipartPostData(
+      {bool withHeader = false, Map<String, String>? multipartBody}) async {
+    var request = http.MultipartRequest(
+        'POST', Uri.parse(Constants.capricsBaseAPI + path));
 
     request.files.add(http.MultipartFile(
       'file',
       file!.readAsBytes().asStream(),
       file!.lengthSync(),
       filename: file!.path,
-      contentType: MediaType('image','jpeg'),
+      contentType: MediaType('image', 'jpeg'),
     ));
 
     request.fields.addAll(multipartBody!);
-    if(withHeader){
+    if (withHeader) {
       Map<String, String> headers = {
         "Authorization": "Bearer ${Constants.accessTokenValue}",
         "Content-type": "multipart/form-data"
@@ -88,16 +86,14 @@ class APICalls {
 
   Future<Map<String, dynamic>?> deleteData({bool withHeader = true}) async {
     try {
-      response = await http.delete(
-          Uri.parse(Constants.capricsBaseAPI + path),
+      response = await http.delete(Uri.parse(Constants.capricsBaseAPI + path),
           body: convert.jsonEncode(body),
-          headers: withHeader?
-          {
-            'Authorization': 'Bearer ${Constants.accessTokenValue}',
-            'Content-Type': 'application/json'
-          } :
-          {'Content-Type': 'application/json'}
-      );
+          headers: withHeader
+              ? {
+                  'Authorization': 'Bearer ${Constants.accessTokenValue}',
+                  'Content-Type': 'application/json'
+                }
+              : {'Content-Type': 'application/json'});
 
       return convert.jsonDecode((response?.body)!);
     } catch (e) {
@@ -107,11 +103,11 @@ class APICalls {
     return null;
   }
 
-
   Future<Map<String, dynamic>?>? putData({bool withHeader = true}) async {
     try {
       if (withHeader) {
-        debugPrint('before request ${Constants.accessTokenValue} ${convert.jsonEncode(body)}');
+        debugPrint(
+            'before request ${Constants.accessTokenValue} ${convert.jsonEncode(body)}');
         response = await http.put(
           Uri.parse(Constants.capricsBaseAPI + path),
           headers: {

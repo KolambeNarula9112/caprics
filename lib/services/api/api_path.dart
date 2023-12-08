@@ -7,4 +7,5 @@ class APIPath {
   static String getGrades = 'school-admin/section/grades/';
   static String getCategories = 'school-admin/bundle/assigned/courses/';
   static String getBranches = 'school-admin/branches/';
+  static String courseDetails = 'course/read/details/';
 }

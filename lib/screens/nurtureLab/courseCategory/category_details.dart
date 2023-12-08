@@ -9,13 +9,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 
+import '../../../models/categoryModels/course_category.dart';
+import '../../../utility/constants.dart';
+
 class CategoryDetails extends StatefulWidget {
   final List<CourseModel> courses;
   final String categoryId, categoryName;
-  const CategoryDetails(
+  final List<CourseCategoryModel> categories;
+  CategoryDetails(
       {required this.courses,
       required this.categoryId,
       required this.categoryName,
+      required this.categories,
       super.key});
 
   @override
@@ -23,7 +28,6 @@ class CategoryDetails extends StatefulWidget {
 }
 
 class _CategoryDetailsState extends State<CategoryDetails> {
-  late final List<CourseModel> courses;
   ExpandableController expandableController = ExpandableController();
   String? selectedClass, selectedSubject;
   List<String> classList = ['Class 1', 'Class 2', 'Class 3'];
@@ -31,10 +35,73 @@ class _CategoryDetailsState extends State<CategoryDetails> {
 
   @override
   void initState() {
-    // TODO: implement initState
+    // getCategoryWiseCourses();
     super.initState();
-    courses = widget.courses;
   }
+
+  Color getColorFromHexString(String hexString) {
+    final buffer = StringBuffer();
+    if (hexString.length == 6 || hexString.length == 7) {
+      buffer.write("ff");
+    }
+    buffer.write(hexString.replaceFirst("#", ""));
+    Color returnColor = Color(int.parse(buffer.toString(), radix: 16));
+    debugPrint("Return Color $returnColor");
+    return returnColor;
+  }
+
+  getCategoryWidget(String id) {
+    for (int i = 0; i < widget.categories.length; i++) {
+      if (widget.categories[i].id == id) {
+        return Container(
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(40),
+              color: getColorFromHexString(widget.categories[i].colorCode)),
+          child: Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color:
+                        getColorFromHexString(widget.categories[i].colorCode)),
+                height: 25,
+                padding: const EdgeInsets.all(5),
+                child: Image.network(
+                  Constants.capricsUploadsAPI + widget.categories[i].logo,
+                  fit: BoxFit.fill,
+                ),
+              ),
+              const SizedBox(
+                width: 3,
+              ),
+              Text(
+                widget.categories[i].name,
+                style: setTextStyle(10, FontWeight.w500),
+              ),
+              const SizedBox(
+                width: 5,
+              )
+            ],
+          ),
+        );
+      }
+    }
+    return SizedBox.shrink();
+  }
+
+  // getCategoryWiseCourses() {
+  //   // courses = [];
+  //   // classList = [];
+  //   // subjectList = [];
+  // for (int i = 0; i < widget.courses.length; i++) {
+  //   var course = courses
+  //       .firstWhere((itemToCheck) => itemToCheck.id == widget.courses[i].id);
+  //   print("COURSE : $course");
+  //   if (widget.courses[i].courseCategoryId == widget.categoryId) {
+  //     // if (course.length > 0) courses.add(widget.courses[i]);
+  //   }
+  // }
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +210,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                       itemBuilder: (context, index) {
                         return GestureDetector(
                           onTap: () {
-                            nextScreen(context, const CourseDetails());
+                            nextScreen(
+                                context, CourseDetails(widget.courses[index]));
                           },
                           child: Card(
                             surfaceTintColor: Colors.white,
@@ -160,9 +228,11 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                               BorderRadius.circular(10),
                                           child: Padding(
                                             padding: const EdgeInsets.all(5.0),
-                                            child: Image.asset(
-                                              'assets/images/course.png',
-                                              fit: BoxFit.fill,
+                                            child: Image.network(
+                                              Constants.capricsUploadsAPI +
+                                                  widget
+                                                      .courses[index].fileName,
+                                              fit: BoxFit.cover,
                                             ),
                                           )),
                                       Positioned(
@@ -187,41 +257,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                       Positioned(
                                         bottom: 10,
                                         left: 10,
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(40),
-                                              color: const Color.fromRGBO(
-                                                  255, 231, 247, 1)),
-                                          child: Row(
-                                            children: [
-                                              Container(
-                                                decoration: const BoxDecoration(
-                                                    shape: BoxShape.circle,
-                                                    color: Color.fromRGBO(
-                                                        255, 211, 241, 1)),
-                                                height: 25,
-                                                padding:
-                                                    const EdgeInsets.all(5),
-                                                child: Image.asset(
-                                                  'assets/icons/category1.png',
-                                                  fit: BoxFit.fill,
-                                                ),
-                                              ),
-                                              const SizedBox(
-                                                width: 3,
-                                              ),
-                                              Text(
-                                                'Category 1',
-                                                style: setTextStyle(
-                                                    10, FontWeight.w500),
-                                              ),
-                                              const SizedBox(
-                                                width: 5,
-                                              )
-                                            ],
-                                          ),
-                                        ),
+                                        child: getCategoryWidget(widget
+                                            .courses[index].courseCategoryId),
                                       ),
                                     ],
                                   ),
@@ -239,8 +276,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                             children: [
                                               Flexible(
                                                   child: Text(
-                                                'What are things made of',
-                                                maxLines: 1,
+                                                widget.courses[index].name,
+                                                maxLines: 2,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: setTextStyle(
                                                     14, FontWeight.w600),
@@ -279,7 +316,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                               const SizedBox(
                                                 width: 5,
                                               ),
-                                              Text('20 Minutes',
+                                              Text(
+                                                  '${widget.courses[index].durationValue} ${widget.courses[index].durationUnit}',
                                                   style: setTextStyle(
                                                       11, FontWeight.w400)),
                                             ],

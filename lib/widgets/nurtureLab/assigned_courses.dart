@@ -177,13 +177,18 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                           //     '0xff${categories[index].colorCode.substring(1)}';
                           return GestureDetector(
                             onTap: () {
+                              List<CourseModel> listCourses =
+                                  getCategoryCourses(
+                                      categories[index].id,
+                                      assignedCoursesAllCategoriesModel
+                                          .bundle.courses);
                               nextScreen(
                                 context,
                                 CategoryDetails(
-                                  courses: assignedCoursesAllCategoriesModel
-                                      .bundle.courses,
+                                  courses: listCourses,
                                   categoryId: categories[index].id,
                                   categoryName: categories[index].name,
+                                  categories: categories,
                                 ),
                               );
                             },
@@ -238,9 +243,22 @@ class _AssignedCoursesState extends State<AssignedCourses> {
     );
   }
 
-  List<CourseModel> getCategoryCourses(String categoryId) {
+  List<CourseModel> getCategoryCourses(
+      String categoryId, List<CourseModel> courses) {
     List<CourseModel> returnList = [];
+    for (int i = 0; i < courses.length; i++) {
+      if (courses[i].courseCategoryId == categoryId) {
+        bool found = false;
+        // for (int j = 0; j < returnList.length; j++) {
+        //   if (returnList[j].id == courses[i].id) {
+        //     found = true;
+        //     break;
+        //   }
+        // }
 
+        if (!found) returnList.add(courses[i]);
+      }
+    }
     return returnList;
   }
 

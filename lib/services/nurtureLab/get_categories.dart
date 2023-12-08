@@ -9,7 +9,7 @@ getCategories(context) async {
   APICalls apiCalls =
       APICalls(path: '${APIPath.getCategories}${Constants.userIdValue}');
   dynamic response = await apiCalls.getData(withHeader: true);
-  debugPrint('categories: ${response}');
+  // debugPrint('categories: ${response}');
   AssignedCoursesAllCategoriesModel assignedCoursesAllCategoriesModel =
       AssignedCoursesAllCategoriesModel.fromJson(
           response['assignedCourses'][0]);
