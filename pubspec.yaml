@@ -31,8 +31,8 @@ dependencies:
   flutter_widget_from_html: ^0.14.9
   html_unescape:
   flutter_highlighter: ^0.1.1
-  just_audio: ^0.9.36
-  url_launcher: ^6.2.2
+  just_audio: 
+  url_launcher: 
 
 dev_dependencies:
   flutter_test:

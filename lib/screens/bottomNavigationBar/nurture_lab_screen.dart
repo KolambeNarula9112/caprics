@@ -33,7 +33,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
       branchList = list;
       branchesFetched = true;
       selectedBranch = branchList[currentBranch].name;
-      debugPrint("BRANCHES: $branchList $branchesFetched");
+      // debugPrint("BRANCHES: $branchList $branchesFetched");
       setState(() {});
     });
     super.initState();
