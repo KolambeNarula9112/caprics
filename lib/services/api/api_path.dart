@@ -6,4 +6,5 @@ class APIPath {
   static String createNewPassword = 'auth/forgot/password';
   static String getGrades = 'school-admin/section/grades/';
   static String getCategories = 'school-admin/bundle/assigned/courses/';
+  static String getBranches = 'school-admin/branches/';
 }

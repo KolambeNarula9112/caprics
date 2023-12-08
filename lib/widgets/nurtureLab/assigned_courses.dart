@@ -11,8 +11,14 @@ import 'package:caprics/widgets/student_class_cards_grid.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
+import '../../models/branch.dart';
+import '../../models/categoryModels/course.dart';
+import '../../utility/constants.dart';
+
 class AssignedCourses extends StatefulWidget {
-  const AssignedCourses({super.key});
+  final String selectedBranch;
+  final List<Branch> allBranches;
+  const AssignedCourses(this.selectedBranch, this.allBranches, {super.key});
 
   @override
   State<AssignedCourses> createState() => _AssignedCoursesState();
@@ -167,23 +173,24 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                 childAspectRatio: 4.0),
                         itemCount: categories.length,
                         itemBuilder: (context, index) {
-                          var code =
-                              '0xff${categories[index].colorCode.substring(1)}';
+                          // var code =
+                          //     '0xff${categories[index].colorCode.substring(1)}';
                           return GestureDetector(
                             onTap: () {
                               nextScreen(
-                                  context,
-                                  CategoryDetails(
-                                    courses: assignedCoursesAllCategoriesModel.bundle.courses,
-                                    categoryId: categories[index].id,
-                                    categoryName: categories[index].name,
-                                  ),
+                                context,
+                                CategoryDetails(
+                                  courses: assignedCoursesAllCategoriesModel
+                                      .bundle.courses,
+                                  categoryId: categories[index].id,
+                                  categoryName: categories[index].name,
+                                ),
                               );
                             },
                             child: Container(
                               decoration: BoxDecoration(
-                                  color: /*Color(int.parse(code)),*/
-                                      getBGColor(index),
+                                  color: getColorFromHexString(
+                                      categories[index].colorCode),
                                   borderRadius: BorderRadius.circular(10),
                                   boxShadow: [
                                     BoxShadow(
@@ -197,8 +204,8 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                               child: Row(
                                 children: [
                                   ImageIcon(
-                                    const AssetImage(
-                                        'assets/icons/category1.png'),
+                                    NetworkImage(Constants.capricsUploadsAPI +
+                                        categories[index].logo),
                                     color: getIconColor(index),
                                   ),
                                   const SizedBox(
@@ -229,6 +236,23 @@ class _AssignedCoursesState extends State<AssignedCourses> {
         ),
       ),
     );
+  }
+
+  List<CourseModel> getCategoryCourses(String categoryId) {
+    List<CourseModel> returnList = [];
+
+    return returnList;
+  }
+
+  Color getColorFromHexString(String hexString) {
+    final buffer = StringBuffer();
+    if (hexString.length == 6 || hexString.length == 7) {
+      buffer.write("ff");
+    }
+    buffer.write(hexString.replaceFirst("#", ""));
+    Color returnColor = Color(int.parse(buffer.toString(), radix: 16));
+    debugPrint("Return Color $returnColor");
+    return returnColor;
   }
 
   getBGColor(index) {

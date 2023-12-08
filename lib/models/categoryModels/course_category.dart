@@ -1,20 +1,20 @@
 class CourseCategoryModel {
-  CourseCategoryModel({
-    required this.id,
-    required this.name,
-    required this.status,
-    required this.topicAliasSingular,
-    required this.topicAliasPlural,
-    required this.subTopicAliasSingular,
-    required this.subTopicAliasPlural,
-    required this.createdBy,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.V,
-    required this.colorCode,
-    required this.courseAliasPlural,
-    required this.courseAliasSingular,
-  });
+  CourseCategoryModel(
+      {required this.id,
+      required this.name,
+      required this.status,
+      required this.topicAliasSingular,
+      required this.topicAliasPlural,
+      required this.subTopicAliasSingular,
+      required this.subTopicAliasPlural,
+      required this.createdBy,
+      required this.createdAt,
+      required this.updatedAt,
+      required this.V,
+      required this.colorCode,
+      required this.courseAliasPlural,
+      required this.courseAliasSingular,
+      required this.logo});
   late final String id;
   late final String name;
   late final String status;
@@ -29,8 +29,9 @@ class CourseCategoryModel {
   late final String colorCode;
   late final String courseAliasPlural;
   late final String courseAliasSingular;
+  late final String logo;
 
-  CourseCategoryModel.fromJson(Map<String, dynamic> json){
+  CourseCategoryModel.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
     name = json['name'];
     status = json['status'];
@@ -44,7 +45,8 @@ class CourseCategoryModel {
     V = json['__v'];
     colorCode = json['colorCode'] ?? '#FFFFFF';
     courseAliasPlural = json['courseAliasPlural'] ?? 'Courses';
-    courseAliasSingular = json['courseAliasSingular']?? 'Course';
+    courseAliasSingular = json['courseAliasSingular'] ?? 'Course';
+    logo = json['logo'];
   }
 
   Map<String, dynamic> toJson() {
