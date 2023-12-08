@@ -27,6 +27,12 @@ dependencies:
   http_parser:
   shared_preferences:
   appinio_video_player: ^1.2.2
+  flutter_html: 
+  flutter_widget_from_html: ^0.14.9
+  html_unescape:
+  flutter_highlighter: ^0.1.1
+  just_audio: ^0.9.36
+  url_launcher: ^6.2.2
 
 dev_dependencies:
   flutter_test:

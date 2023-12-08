@@ -8,4 +8,8 @@ class APIPath {
   static String getCategories = 'school-admin/bundle/assigned/courses/';
   static String getBranches = 'school-admin/branches/';
   static String courseDetails = 'course/read/details/';
+  static String fetchDomains = 'domain/read';
+  static String fetchTaxanomies = 'taxonomy/read';
+  static String fetchCourseContent = 'course-conten/';
+  static String getContent = 'content/read/single';
 }

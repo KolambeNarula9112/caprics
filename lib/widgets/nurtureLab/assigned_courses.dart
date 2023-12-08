@@ -3,22 +3,22 @@ import 'package:caprics/models/categoryModels/assigned_courses_all_categories.da
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/category_details.dart';
 import 'package:caprics/screens/nurtureLab/updateProgress/update_progress.dart';
-import 'package:caprics/services/nurtureLab/get_categories.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/get_grades.dart';
 import 'package:caprics/widgets/courses_horizontal_grid.dart';
 import 'package:caprics/screens/nurtureLab/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:caprics/widgets/student_class_cards_grid.dart';
+import 'package:caprics/widgets/student_grades_card_grid.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
-import '../../models/branch.dart';
+import '../../models/branchModels/branch.dart';
 import '../../models/categoryModels/course.dart';
 import '../../utility/constants.dart';
 
 class AssignedCourses extends StatefulWidget {
-  final String selectedBranch;
-  final List<Branch> allBranches;
-  const AssignedCourses(this.selectedBranch, this.allBranches, {super.key});
+  final String currentBranchId;
+  const AssignedCourses(this.currentBranchId, {super.key});
 
   @override
   State<AssignedCourses> createState() => _AssignedCoursesState();
@@ -29,7 +29,6 @@ class _AssignedCoursesState extends State<AssignedCourses> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     getCategoriesApiCall = getCategories(context);
   }
@@ -236,7 +235,10 @@ class _AssignedCoursesState extends State<AssignedCourses> {
             const SizedBox(
               height: 20,
             ),
-            StudentClassCardsGrid(title: 'Student Progress', onTap: () {}),
+            StudentGradesCardGrid(
+              title: 'Student Progress',
+              currentBranchId: widget.currentBranchId,
+            ),
           ],
         ),
       ),

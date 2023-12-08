@@ -8,10 +8,13 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../models/categoryModels/course.dart';
-import '../../../services/common/get_course_details.dart';
+import '../../../models/course_details_model.dart';
+import '../../../services/nurtureLab/get_course_details.dart';
+import '../../../utility/constants.dart';
 
 class CourseDetails extends StatefulWidget {
   CourseModel course;
@@ -23,12 +26,16 @@ class CourseDetails extends StatefulWidget {
 
 class _CourseDetailsState extends State<CourseDetails> {
   ExpandableController expandableController = ExpandableController();
-  List skills = ['Skill 1', 'Skill 2', 'Skill 3', 'Skill 4', 'Skill 5'];
-  List methodology = ['Method 1', 'Method 2', 'Method 3', 'Method 4'];
+  late final CourseDetailsModel courseDets;
+  bool courseFetched = false;
 
   @override
   initState() {
-    getCourseDetails(context, widget.course.id);
+    getCourseDetails(context, widget.course.id).then((course) {
+      courseDets = course;
+      courseFetched = true;
+      setState(() {});
+    });
     super.initState();
   }
 
@@ -74,7 +81,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                   Expanded(
                       flex: 3,
                       child: Text(
-                        'Course Name',
+                        widget.course.name,
                         style: setTextStyle(19.0, FontWeight.w600),
                       )),
                   const Expanded(child: SizedBox()),
@@ -119,8 +126,8 @@ class _CourseDetailsState extends State<CourseDetails> {
                     children: [
                       Padding(
                         padding: const EdgeInsets.all(5.0),
-                        child: Image.asset(
-                          'assets/images/course.png',
+                        child: Image.network(
+                          Constants.capricsUploadsAPI + widget.course.fileName,
                           fit: BoxFit.fill,
                         ),
                       ),
@@ -186,7 +193,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'Course Overview',
+                            'Course Outcome',
                             style: setTextStyle(18, FontWeight.w600),
                           ),
                           Row(
@@ -219,7 +226,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                     width: 5,
                                   ),
                                   Text(
-                                    '20 min',
+                                    '${widget.course.durationValue} ${widget.course.durationUnit}',
                                     style: setTextStyle(14, FontWeight.w400),
                                   ),
                                 ],
@@ -230,347 +237,331 @@ class _CourseDetailsState extends State<CourseDetails> {
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(
-                          'Lorem Ipsum is simply dummy text of the printing and type setting industry. Lorem Ipsum has been the industry\'s standard dummy text ever since the 1500s,',
-                          style: setTextStyle(14, FontWeight.w400),
-                          textAlign: TextAlign.justify,
+                        child: Html(
+                          data: widget.course.outcome,
                         ),
                       )
                     ],
                   ),
                 ),
                 const Divider(),
-                for (int i = 0; i < 3; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(
-                        top: 20, bottom: 10, left: 20, right: 20),
-                    child: Container(
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          color: Colors.white,
-                          boxShadow: [
-                            BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                offset: const Offset(0, 1),
-                                blurRadius: 4,
-                                spreadRadius: 0.5)
-                          ]),
-                      child: ExpandablePanel(
-                          controller: expandableController
-                            ..addListener(() {
-                              setState(() {});
-                            }),
-                          theme: const ExpandableThemeData(
-                              hasIcon: false,
-                              useInkWell: false,
-                              animationDuration: Duration(milliseconds: 200)),
-                          header: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: expandableController.expanded
-                                  ? const BorderRadius.only(
-                                      topLeft: Radius.circular(10),
-                                      topRight: Radius.circular(10))
-                                  : BorderRadius.circular(10),
-                              color: appColorCream,
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.only(
-                                  left: 15, right: 15, top: 10, bottom: 20),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      expandableController.expanded
-                                          ? const Icon(
-                                              Icons.keyboard_arrow_up_rounded,
-                                            )
-                                          : const Icon(
-                                              Icons.keyboard_arrow_down_rounded,
-                                            ),
-                                      const SizedBox(
-                                        width: 8,
-                                      ),
-                                      Text(
-                                        'Course Name',
-                                        style:
-                                            setTextStyle(16, FontWeight.w600),
-                                      ),
-                                    ],
-                                  ),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        '2 Topics',
-                                        style:
-                                            setTextStyle(14, FontWeight.w400),
-                                      ),
-                                      expandableController.expanded
-                                          ? const SizedBox.shrink()
-                                          : Row(
-                                              children: [
-                                                const SizedBox(
-                                                  width: 5,
-                                                ),
-                                                const Icon(
-                                                  Icons.access_time_rounded,
-                                                  size: 18,
-                                                ),
-                                                const SizedBox(
-                                                  width: 5,
-                                                ),
-                                                Text(
-                                                  '20 min',
-                                                  style: setTextStyle(
-                                                      14, FontWeight.w400),
-                                                ),
-                                              ],
-                                            )
-                                    ],
-                                  ),
-                                ],
+                if (courseFetched)
+                  for (int i = 0; i < courseDets.topics.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(
+                          top: 20, bottom: 10, left: 20, right: 20),
+                      child: Container(
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            color: Colors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                  color: Colors.grey.withOpacity(0.5),
+                                  offset: const Offset(0, 1),
+                                  blurRadius: 4,
+                                  spreadRadius: 0.5)
+                            ]),
+                        child: ExpandablePanel(
+                            controller: expandableController
+                              ..addListener(() {
+                                setState(() {});
+                              }),
+                            theme: const ExpandableThemeData(
+                                hasIcon: false,
+                                useInkWell: false,
+                                animationDuration: Duration(milliseconds: 200)),
+                            header: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: expandableController.expanded
+                                    ? const BorderRadius.only(
+                                        topLeft: Radius.circular(10),
+                                        topRight: Radius.circular(10))
+                                    : BorderRadius.circular(10),
+                                color: appColorCream,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                    left: 15, right: 15, top: 10, bottom: 20),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        expandableController.expanded
+                                            ? const Icon(
+                                                Icons.keyboard_arrow_up_rounded,
+                                              )
+                                            : const Icon(
+                                                Icons
+                                                    .keyboard_arrow_down_rounded,
+                                              ),
+                                        const SizedBox(
+                                          width: 8,
+                                        ),
+                                        Text(
+                                          courseDets.topics[i].topicName,
+                                          style:
+                                              setTextStyle(16, FontWeight.w600),
+                                        ),
+                                      ],
+                                    ),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          '${courseDets.topics[i].subTopics.length} subtopics',
+                                          style:
+                                              setTextStyle(14, FontWeight.w400),
+                                        ),
+                                        // expandableController.expanded
+                                        //     ? const SizedBox.shrink()
+                                        //     : Row(
+                                        //         children: [
+                                        //           const SizedBox(
+                                        //             width: 5,
+                                        //           ),
+                                        //           const Icon(
+                                        //             Icons.access_time_rounded,
+                                        //             size: 18,
+                                        //           ),
+                                        //           const SizedBox(
+                                        //             width: 5,
+                                        //           ),
+                                        //           Text(
+                                        //             '20 min',
+                                        //             style: setTextStyle(
+                                        //                 14, FontWeight.w400),
+                                        //           ),
+                                        //         ],
+                                        //       )
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                          collapsed: Container(),
-                          expanded: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 15, horizontal: 12),
-                            child: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    const Icon(
-                                      Icons.access_time_rounded,
-                                      size: 18,
-                                    ),
-                                    const SizedBox(
-                                      width: 5,
-                                    ),
-                                    Text(
-                                      '20 min',
-                                      style: setTextStyle(14, FontWeight.w400),
-                                    ),
-                                    const SizedBox(
-                                      width: 12,
-                                    ),
-                                    const ImageIcon(
-                                      AssetImage('assets/icons/link.png'),
-                                      size: 15,
-                                    ),
-                                    const SizedBox(
-                                      width: 5,
-                                    ),
-                                  ],
-                                ),
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 5),
-                                  child: Text(
-                                    'Lorem ipsum dolor sit amet consectetur. Vel et dui id orci vehicula donec vehicula placerat tortor.Lorem ipsum dolor sit amet consectetur.',
-                                    textAlign: TextAlign.justify,
-                                    style: setTextStyle(12, FontWeight.w500,
-                                        const Color.fromRGBO(21, 22, 23, 0.5)),
-                                  ),
-                                ),
-                                const SizedBox(
-                                  height: 12,
-                                ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      'Skills',
-                                      style: setTextStyle(14, FontWeight.w600),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: SingleChildScrollView(
-                                        scrollDirection: Axis.horizontal,
-                                        child: Wrap(
-                                          spacing: 8,
-                                          children: skills.map((skill) {
-                                            final index = skills.indexOf(skill);
-                                            return Container(
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color:
-                                                    getSkillsIconBgColor(index),
-                                              ),
-                                              height: 26,
-                                              padding: const EdgeInsets.all(5),
-                                              child: Image.asset(
-                                                  'assets/icons/skill.png',
-                                                  color: getSkillsIconColor(
-                                                      index)),
-                                            );
-                                          }).toList(),
-                                        ),
+                            collapsed: Container(),
+                            expanded: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 15, horizontal: 12),
+                              child: Column(
+                                children: [
+                                  // Row(
+                                  //   mainAxisAlignment: MainAxisAlignment.end,
+                                  //   children: [
+                                  //     const Icon(
+                                  //       Icons.access_time_rounded,
+                                  //       size: 18,
+                                  //     ),
+                                  //     const SizedBox(
+                                  //       width: 5,
+                                  //     ),
+                                  //     Text(
+                                  //       '20 min',
+                                  //       style:
+                                  //           setTextStyle(14, FontWeight.w400),
+                                  //     ),
+                                  //     const SizedBox(
+                                  //       width: 12,
+                                  //     ),
+                                  //     const ImageIcon(
+                                  //       AssetImage('assets/icons/link.png'),
+                                  //       size: 15,
+                                  //     ),
+                                  //     const SizedBox(
+                                  //       width: 5,
+                                  //     ),
+                                  //   ],
+                                  // ),
+                                  if (courseDets
+                                      .topics[i].learningObjective.isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 5),
+                                      child: Html(
+                                        data: courseDets
+                                            .topics[i].learningObjective,
+                                        // textAlign: TextAlign.justify,
+                                        // style: setTextStyle(
+                                        //     12,
+                                        //     FontWeight.w500,
+                                        //     const Color.fromRGBO(
+                                        //         21, 22, 23, 0.5)
+                                        // ),
                                       ),
                                     ),
-                                  ],
-                                ),
-                                const SizedBox(
-                                  height: 20,
-                                ),
-                                Row(
-                                  children: [
-                                    Text('Methodology',
-                                        style:
-                                            setTextStyle(14, FontWeight.w600)),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: SingleChildScrollView(
-                                        scrollDirection: Axis.horizontal,
-                                        child: Wrap(
-                                          spacing: 8,
-                                          children: methodology.map((method) {
-                                            final index =
-                                                methodology.indexOf(method);
-                                            return Container(
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color:
-                                                    getMethodologyIconBgColor(
-                                                        index),
-                                              ),
-                                              height: 30,
-                                              padding: const EdgeInsets.all(5),
-                                              child: Image.asset(
-                                                  'assets/icons/methodology.png',
-                                                  color:
-                                                      getMethodologyIconColor(
-                                                          index)),
-                                            );
-                                          }).toList(),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(
-                                  height: 12,
-                                ),
-                                GestureDetector(
-                                  onTap: () {
-                                    nextScreen(
-                                        context, const SubTopicDetails());
-                                  },
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                            color: const Color.fromRGBO(
-                                                45, 45, 69, 0.1))),
-                                    padding: const EdgeInsets.all(10),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                  const SizedBox(
+                                    height: 12,
+                                  ),
+                                  if (courseDets.topics[i].skills.isNotEmpty)
+                                    Row(
                                       children: [
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text(
-                                              'Sub-Topic',
-                                              style: setTextStyle(
-                                                  16, FontWeight.w500),
-                                            ),
-                                            const Row(
-                                              children: [
-                                                ImageIcon(
-                                                  AssetImage(
-                                                      'assets/icons/link.png'),
-                                                  size: 15,
-                                                ),
-                                                SizedBox(
-                                                  width: 8,
-                                                ),
-                                                Icon(
-                                                  Icons.remove_red_eye,
-                                                  size: 18,
-                                                ),
-                                              ],
-                                            )
-                                          ],
-                                        ),
                                         Text(
-                                          'Lorem ipsum dolor sit amet consectetur. Vel et dui id orci vehicula donec vehicula placerat tortor.',
+                                          'Skills',
                                           style:
-                                              setTextStyle(13, FontWeight.w400),
-                                          softWrap: true,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                        )
+                                              setTextStyle(14, FontWeight.w600),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: SingleChildScrollView(
+                                            scrollDirection: Axis.horizontal,
+                                            child: Wrap(
+                                              spacing: 8,
+                                              children: courseDets
+                                                  .topics[i].skills
+                                                  .map((skill) {
+                                                final index = courseDets
+                                                    .topics[i].skills
+                                                    .indexOf(skill);
+                                                return Container(
+                                                  // decoration: BoxDecoration(
+                                                  //   shape: BoxShape.circle,
+                                                  //   color: getSkillsIconBgColor(
+                                                  //       index),
+                                                  // ),
+                                                  height: 26,
+                                                  padding:
+                                                      const EdgeInsets.all(5),
+                                                  child: Image.network(
+                                                      Constants
+                                                              .capricsUploadsAPI +
+                                                          skill.fileName,
+                                                      fit: BoxFit.fill),
+                                                );
+                                              }).toList(),
+                                            ),
+                                          ),
+                                        ),
                                       ],
                                     ),
+                                  const SizedBox(
+                                    height: 20,
                                   ),
-                                ),
-                                const SizedBox(
-                                  height: 10,
-                                ),
-                                GestureDetector(
-                                  onTap: () {},
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                            color: const Color.fromRGBO(
-                                                45, 45, 69, 0.1))),
-                                    padding: const EdgeInsets.all(10),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                  if (courseDets
+                                      .topics[i].methodologies.isNotEmpty)
+                                    Row(
                                       children: [
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text(
-                                              'Sub-Topic',
-                                              style: setTextStyle(
-                                                  16, FontWeight.w500),
+                                        Text('Methodology',
+                                            style: setTextStyle(
+                                                14, FontWeight.w600)),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: SingleChildScrollView(
+                                            scrollDirection: Axis.horizontal,
+                                            child: Wrap(
+                                              spacing: 8,
+                                              children: courseDets
+                                                  .topics[i].methodologies
+                                                  .map((method) {
+                                                final index = courseDets
+                                                    .topics[i].methodologies
+                                                    .indexOf(method);
+                                                return Container(
+                                                  // decoration: BoxDecoration(
+                                                  //   shape: BoxShape.circle,
+                                                  //   color:
+                                                  //       getMethodologyIconBgColor(
+                                                  //           index),
+                                                  // ),
+                                                  height: 30,
+                                                  padding:
+                                                      const EdgeInsets.all(5),
+                                                  child: Image.network(
+                                                    Constants
+                                                            .capricsUploadsAPI +
+                                                        method.fileName,
+                                                  ),
+                                                );
+                                              }).toList(),
                                             ),
-                                            const Row(
-                                              children: [
-                                                ImageIcon(
-                                                  AssetImage(
-                                                      'assets/icons/link.png'),
-                                                  size: 15,
-                                                ),
-                                                SizedBox(
-                                                  width: 8,
-                                                ),
-                                                Icon(
-                                                  Icons.remove_red_eye,
-                                                  size: 18,
-                                                ),
-                                              ],
-                                            )
-                                          ],
+                                          ),
                                         ),
-                                        Text(
-                                          'Lorem ipsum dolor sit amet consectetur. Vel et dui id orci vehicula donec vehicula placerat tortor.',
-                                          style:
-                                              setTextStyle(13, FontWeight.w400),
-                                          softWrap: true,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                        )
                                       ],
                                     ),
+                                  const SizedBox(
+                                    height: 12,
                                   ),
-                                ),
-                              ],
-                            ),
-                          )),
+                                  for (int j = 0;
+                                      j < courseDets.topics[i].subTopics.length;
+                                      j++)
+                                    Column(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () {
+                                            nextScreen(
+                                                context,
+                                                SubTopicDetails(courseDets
+                                                    .topics[i].subTopics[j]));
+                                          },
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                                border: Border.all(
+                                                    color: const Color.fromRGBO(
+                                                        45, 45, 69, 0.1))),
+                                            padding: const EdgeInsets.all(10),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Text(
+                                                      courseDets.topics[i]
+                                                          .subTopics[j].name,
+                                                      style: setTextStyle(
+                                                          16, FontWeight.w500),
+                                                    ),
+                                                    const Row(
+                                                      children: [
+                                                        ImageIcon(
+                                                          AssetImage(
+                                                              'assets/icons/link.png'),
+                                                          size: 15,
+                                                        ),
+                                                        SizedBox(
+                                                          width: 8,
+                                                        ),
+                                                        Icon(
+                                                          Icons.remove_red_eye,
+                                                          size: 18,
+                                                        ),
+                                                      ],
+                                                    )
+                                                  ],
+                                                ),
+                                                Text(
+                                                  courseDets.topics[i]
+                                                      .subTopics[j].description,
+                                                  style: setTextStyle(
+                                                      13, FontWeight.w400),
+                                                  softWrap: true,
+                                                  maxLines: 4,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                )
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(
+                                          height: 10,
+                                        ),
+                                      ],
+                                    ),
+                                ],
+                              ),
+                            )),
+                      ),
                     ),
-                  ),
                 Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 15, vertical: 5),

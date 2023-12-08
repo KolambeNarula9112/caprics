@@ -1,0 +1,45 @@
+import 'package:caprics/models/content_model.dart';
+import 'package:caprics/models/taxanomy_model.dart';
+import 'package:flutter/cupertino.dart';
+
+import '../../models/course_details_model.dart';
+import '../../models/domain_model.dart';
+import '../../utility/constants.dart';
+import '../api/api_calls.dart';
+import '../api/api_path.dart';
+
+getCourseDetails(context, String courseid) async {
+  APICalls apiCalls = APICalls(path: '${APIPath.courseDetails}$courseid');
+  dynamic response = await apiCalls.getData(withHeader: true);
+  debugPrint('categories: ${APIPath.courseDetails}$courseid');
+  CourseDetailsModel courseDetails =
+      CourseDetailsModel.fromJson(response['course']);
+  return courseDetails;
+}
+
+getDomains() async {
+  APICalls apiCalls = APICalls(path: APIPath.fetchDomains);
+  dynamic response = await apiCalls.getData(withHeader: true);
+  List<DomainModel> domains = [];
+  for (int i = 0; i < response['domains'].length; i++) {
+    domains.add(DomainModel.fromJson(response['domains'][i]));
+  }
+  return domains;
+}
+
+getTaxanomies() async {
+  APICalls apiCalls = APICalls(path: APIPath.fetchTaxanomies);
+  dynamic response = await apiCalls.getData(withHeader: true);
+  List<TaxanomyModel> taxonomies = [];
+  for (int i = 0; i < response['taxonomies'].length; i++) {
+    taxonomies.add(TaxanomyModel.fromJson(response['taxonomies'][i]));
+  }
+  return taxonomies;
+}
+
+getContent(String contentId) async {
+  APICalls apiCalls = APICalls(path: '${APIPath.getContent}/$contentId');
+  dynamic response = await apiCalls.getData(withHeader: true);
+  ContentModel content = ContentModel.fromJson(response['content']);
+  return content;
+}

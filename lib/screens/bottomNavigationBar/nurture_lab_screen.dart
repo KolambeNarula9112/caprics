@@ -10,8 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../models/branch.dart';
-import '../../services/common/get_branches.dart';
+import '../../models/branchModels/branch.dart';
+import '../../services/nurtureLab/get_branches.dart';
 
 class NurtureLabScreen extends StatefulWidget {
   const NurtureLabScreen({super.key});
@@ -20,22 +20,20 @@ class NurtureLabScreen extends StatefulWidget {
   State<NurtureLabScreen> createState() => _NurtureLabScreenState();
 }
 
-class _NurtureLabScreenState extends State<NurtureLabScreen>
-    with TickerProviderStateMixin {
+class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProviderStateMixin {
   late TabController tabController;
-  TextStyle selectedStyle = setTextStyle(14, FontWeight.w600, appColorYellow),
-      unselectedStyle = setTextStyle(14, FontWeight.w600);
   String selectedBranch = '';
   List<Branch> branchList = [];
   bool branchesFetched = false;
+  int currentBranch = 0;
 
   @override
   void initState() {
     getBranches(context).then((list) {
       branchList = list;
       branchesFetched = true;
-      selectedBranch = branchList.first.name;
-      print("BRANCHES: $branchList $branchesFetched");
+      selectedBranch = branchList[currentBranch].name;
+      debugPrint("BRANCHES: $branchList $branchesFetched");
       setState(() {});
     });
     super.initState();
@@ -138,12 +136,19 @@ class _NurtureLabScreenState extends State<NurtureLabScreen>
                       itemBuilder: (context) {
                         return branchList.map((branch) {
                           return PopupMenuItem(
-                              height: 40,
-                              value: branch.name,
-                              child: Text(
-                                branch.name,
-                                style: setTextStyle(14.0, FontWeight.w400),
-                              ));
+                            height: 40,
+                            value: branch.name,
+                            child: Text(
+                              branch.name,
+                              style: setTextStyle(14.0, FontWeight.w400),
+                            ),
+                            onTap: () {
+                              setState(() {
+                                currentBranch = branchList.indexOf(branch);
+                              });
+                              debugPrint('current branch: $currentBranch');
+                            },
+                          );
                         }).toList();
                       },
                     ),
@@ -190,7 +195,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen>
                     controller: tabController,
                     physics: const NeverScrollableScrollPhysics(),
                     children: [
-                      AssignedCourses(selectedBranch, branchList),
+                      AssignedCourses(branchList[currentBranch].id),
                       MyCourses(),
                       PurchasedCourses()
                     ],

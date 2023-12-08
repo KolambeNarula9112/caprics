@@ -1,5 +1,4 @@
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
-import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/utility/constants.dart';
@@ -9,7 +8,7 @@ getCategories(context) async {
   APICalls apiCalls =
       APICalls(path: '${APIPath.getCategories}${Constants.userIdValue}');
   dynamic response = await apiCalls.getData(withHeader: true);
-  // debugPrint('categories: ${response}');
+  debugPrint('categories: ${response}');
   AssignedCoursesAllCategoriesModel assignedCoursesAllCategoriesModel =
       AssignedCoursesAllCategoriesModel.fromJson(
           response['assignedCourses'][0]);

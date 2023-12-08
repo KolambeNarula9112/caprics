@@ -3,7 +3,7 @@ import 'package:caprics/dummyData/dummy_data.dart';
 import 'package:caprics/screens/school/my_classes_view_all.dart';
 import 'package:caprics/widgets/courses_horizontal_grid.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:caprics/widgets/student_class_cards_grid.dart';
+import 'package:caprics/widgets/student_grades_card_grid.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
@@ -74,7 +74,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                 child: Column(
                   children: [
                     const SizedBox(height: 20),
-                    StudentClassCardsGrid(title: 'My Classes', onTap: () {nextScreen(context, const MyClassesViewAll());}),
+                    // const StudentGradesCardGrid(title: 'My Classes'),
                     const SizedBox(height: 25),
                     CoursesHorizontalGrid(title: 'My Courses', onTap: (){})
                   ],

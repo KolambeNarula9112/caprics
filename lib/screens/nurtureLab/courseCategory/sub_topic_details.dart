@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/subTopicDetailsTabs/classroom_activity.dart';
@@ -11,13 +12,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
 class SubTopicDetails extends StatefulWidget {
-  const SubTopicDetails({super.key});
+  SubTopicModel subtopic;
+  SubTopicDetails(this.subtopic, {super.key});
 
   @override
   State<SubTopicDetails> createState() => _SubTopicDetailsState();
 }
 
-class _SubTopicDetailsState extends State<SubTopicDetails> with SingleTickerProviderStateMixin{
+class _SubTopicDetailsState extends State<SubTopicDetails>
+    with SingleTickerProviderStateMixin {
   late TabController tabController;
 
   @override
@@ -25,7 +28,7 @@ class _SubTopicDetailsState extends State<SubTopicDetails> with SingleTickerProv
     // TODO: implement initState
     super.initState();
     tabController = TabController(
-      length: 3,
+      length: widget.subtopic.tabs.length,
       vsync: this,
     );
   }
@@ -69,11 +72,16 @@ class _SubTopicDetailsState extends State<SubTopicDetails> with SingleTickerProv
               titleSpacing: 0,
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Text('Course Name > Topic Name', style: setTextStyle(10, FontWeight.w400),),
                   Text(
-                    'Sub-Topic Name',
-                    style: setTextStyle(19.0, FontWeight.w600), overflow: TextOverflow.ellipsis,
+                    'Course Name > Topic Name',
+                    style: setTextStyle(10, FontWeight.w400),
+                  ),
+                  Text(
+                    widget.subtopic.name,
+                    style: setTextStyle(19.0, FontWeight.w600),
+                    overflow: TextOverflow.ellipsis,
                   )
                 ],
               ),
@@ -85,48 +93,52 @@ class _SubTopicDetailsState extends State<SubTopicDetails> with SingleTickerProv
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  // width: double.maxFinite,
+                  width: double.maxFinite,
+                  height: 60,
                   decoration: BoxDecoration(
                       color: appColorYellow.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(100)
-                  ),
+                      borderRadius: BorderRadius.circular(100)),
                   child: TabBar(
                       controller: tabController,
-                      // isScrollable: true,
+                      isScrollable: true,
                       splashFactory: NoSplash.splashFactory,
                       dividerColor: Colors.transparent,
                       indicatorColor: Colors.transparent,
                       indicatorWeight: 0.1,
                       padding: const EdgeInsets.all(5),
-                      labelPadding: const EdgeInsets.symmetric(vertical: 0),
+                      labelPadding: const EdgeInsets.symmetric(
+                          vertical: 0, horizontal: 5),
+                      labelColor: Colors.black,
+                      labelStyle: setTextStyle(12, FontWeight.w600),
+                      unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
+                      indicator: BoxDecoration(
+                          color: appColorYellow,
+                          borderRadius: BorderRadius.circular(100)),
                       onTap: (index) {
-                        setState(() {
-
-                        });
+                        setState(() {});
                       },
                       tabs: [
-                        tabBarText('Lesson Plan', 0, tabController.index),
-                        tabBarText('Material Required', 1, tabController.index),
-                        tabBarText('Classroom Activity', 2, tabController.index),
-                      ]
-                  ),
+                        for (int i = 0; i < widget.subtopic.tabs.length; i++)
+                          // SizedBox(
+                          //   width: 120,
+                          //   child: Tab(
+                          //     text: widget.subtopic.tabs[i].name,
+                          //     height: 55,
+                          //   ),
+                          // )
+                          tabBarText(widget.subtopic.tabs[i].name, i,
+                              tabController.index),
+                      ]),
                 ),
-
                 Flexible(
-                  child: TabBarView(
-                    controller: tabController,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: const [
-                      LessonPlan(),
-                      MaterialRequired(),
-                      ClassroomActivity()
-                    ],
-                  ),
+                  child: widget.subtopic.tabs.isNotEmpty
+                      ? LessonPlan(
+                          widget.subtopic.tabs[tabController.index].page)
+                      : SizedBox.shrink(),
                 )
               ],
             ),
           ),
-
         ),
       ),
     );

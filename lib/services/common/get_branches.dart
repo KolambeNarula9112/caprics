@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
-import '../../models/branch.dart';
+import '../../models/branchModels/branch.dart';
 import '../../utility/constants.dart';
 import '../api/api_calls.dart';
 import '../api/api_path.dart';
