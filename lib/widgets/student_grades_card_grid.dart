@@ -17,14 +17,14 @@ class StudentGradesCardGrid extends StatefulWidget {
 
 class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
   final myClasses = DummyData.dummyClasses;
-  late Future getGradesApiCall;
-  String? selectedClass;
-  List<String> classList = ['Class 1', 'Class 2', 'Class 3'];
+  // late Future getGradesApiCall;
+  String selectedGrade = 'All';
+  List<String> gradeFilterList = ['All']; //['Class 1', 'Class 2', 'Class 3'];
 
   @override
   void initState() {
     super.initState();
-    getGradesApiCall = getGrades(context, widget.currentBranchId);
+    // getGradesApiCall = getGrades(context, widget.currentBranchId);
 
   }
 
@@ -55,7 +55,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                     padding: const EdgeInsets.only(left: 10, right: 5, top: 10, bottom: 10),
                     child: Row(
                       children: [
-                        Text(selectedClass?? 'Grade', style: setTextStyle(14, FontWeight.w400, const Color.fromRGBO(21, 22, 23, 0.7)),),
+                        Text(selectedGrade?? 'Grade', style: setTextStyle(14, FontWeight.w400, const Color.fromRGBO(21, 22, 23, 0.7)),),
                         const SizedBox(width: 10,),
                         const Icon(Icons.keyboard_arrow_down_rounded, size: 20,)
                       ],
@@ -64,11 +64,11 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
               ),
               onSelected: (val) {
                 setState(() {
-                  selectedClass = val;
+                  selectedGrade = val;
                 });
               },
               itemBuilder: (context) {
-                return classList.map((subject) {
+                return gradeFilterList.map((subject) {
                   return PopupMenuItem(
                       height: 40,
                       value: subject,
@@ -83,7 +83,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
         ),
         const SizedBox(height: 10),
         FutureBuilder(
-            future: getGradesApiCall,
+            future: getGrades(context, widget.currentBranchId),
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return const Center(
@@ -95,11 +95,15 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                 );
               } else {
                 List<GradeModel> gradesList = snapshot.data;
-                debugPrint('grades list length: ${gradesList.length}');
+                List<GradeModel> filteredList = gradesList;
+                // debugPrint('grades list length: ${gradesList.length} // ${snapshot.data.length}');
+                if(selectedGrade != 'All' ){
+                  filteredList.removeWhere((element) => element.gradeName != selectedGrade);
+                }
                 return GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    itemCount: gradesList.length,
+                    itemCount: filteredList.length,
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,
                         crossAxisSpacing: 10,
@@ -107,7 +111,12 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                         childAspectRatio: 2.3
                     ),
                     itemBuilder: (context, index) {
-                      GradeModel grade = gradesList[index];
+                      if(!gradeFilterList.contains(gradesList[index].gradeName)){
+                        gradeFilterList.add(gradesList[index].gradeName);
+                      }
+                      gradeFilterList.sort();
+                      GradeModel grade = filteredList[index];
+                      // if(selectedGrade)
                       return GestureDetector(
                         onTap: () {
                           nextScreen(context, const GradeDetails());
