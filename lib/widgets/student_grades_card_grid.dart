@@ -17,14 +17,14 @@ class StudentGradesCardGrid extends StatefulWidget {
 
 class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
   final myClasses = DummyData.dummyClasses;
-  // late Future getGradesApiCall;
+  late Future getGradesApiCall;
   String selectedGrade = 'All';
   List<String> gradeFilterList = ['All']; //['Class 1', 'Class 2', 'Class 3'];
 
   @override
   void initState() {
     super.initState();
-    // getGradesApiCall = getGrades(context, widget.currentBranchId);
+    getGradesApiCall = getGrades(context, widget.currentBranchId);
 
   }
 
@@ -83,7 +83,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
         ),
         const SizedBox(height: 10),
         FutureBuilder(
-            future: getGrades(context, widget.currentBranchId),
+            future: getGradesApiCall, // getGrades(context, widget.currentBranchId),
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return const Center(
@@ -95,7 +95,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                 );
               } else {
                 List<GradeModel> gradesList = snapshot.data;
-                List<GradeModel> filteredList = gradesList;
+                List<GradeModel> filteredList = [...gradesList];
                 // debugPrint('grades list length: ${gradesList.length} // ${snapshot.data.length}');
                 if(selectedGrade != 'All' ){
                   filteredList.removeWhere((element) => element.gradeName != selectedGrade);

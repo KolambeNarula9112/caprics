@@ -1,6 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/course_details.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/courseCategory/get_grade_and_subject_name.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -16,27 +17,39 @@ class CategoryDetails extends StatefulWidget {
   final List<CourseModel> courses;
   final String categoryId, categoryName;
   final List<CourseCategoryModel> categories;
-  CategoryDetails(
-      {required this.courses,
-      required this.categoryId,
-      required this.categoryName,
-      required this.categories,
-      super.key});
+  const CategoryDetails({
+    required this.courses,
+    required this.categoryId,
+    required this.categoryName,
+    required this.categories,
+    super.key
+  });
 
   @override
   State<CategoryDetails> createState() => _CategoryDetailsState();
 }
 
 class _CategoryDetailsState extends State<CategoryDetails> {
+  late final List<CourseModel> courses;
   ExpandableController expandableController = ExpandableController();
-  String? selectedClass, selectedSubject;
-  List<String> classList = ['Class 1', 'Class 2', 'Class 3'];
-  List<String> subjectList = ['English', 'Urdu', 'Maths', 'Physics', 'Art'];
+  // String gradeName = 'GRADE_NAME', subjectName = 'SUBJECT_NAME';
+  String selectedGrade = 'All', selectedSubject = 'All';
+  List<String> gradeList = ['All']; //, 'CBSE - Class 1', 'Class 3'];
+  List<String> subjectList = ['All']; //, 'English', 'Urdu', 'Math', 'Physics', 'Art'];
 
   @override
   void initState() {
     // getCategoryWiseCourses();
     super.initState();
+    courses = widget.courses;
+    for(int i=0; i<courses.length; i++) {
+      if(!gradeList.contains(courses[i].gradeId.name)){
+        gradeList.add(courses[i].gradeId.name);
+      }
+      if(!subjectList.contains(courses[i].subjectId.name)){
+        subjectList.add(courses[i].subjectId.name);
+      }
+    }
   }
 
   Color getColorFromHexString(String hexString) {
@@ -105,6 +118,24 @@ class _CategoryDetailsState extends State<CategoryDetails> {
 
   @override
   Widget build(BuildContext context) {
+    final List<CourseModel> filteredCourses = [...courses];
+
+    if(selectedGrade != 'All'){
+      filteredCourses.removeWhere((element) {
+        return element.gradeId.name != selectedGrade;
+      });
+      for(int i=0; i<filteredCourses.length; i++) {
+        if(!subjectList.contains(filteredCourses[i].subjectId.name)){
+          subjectList.add(filteredCourses[i].subjectId.name);
+        }
+      }
+    }
+    if(selectedSubject != 'All'){
+      filteredCourses.removeWhere((element) {
+        return element.subjectId.name != selectedSubject;
+      });
+    }
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -125,7 +156,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                         flex: 9,
                         child: DropdownButtonFormField(
                           isExpanded: true,
-                          value: selectedClass,
+                          value: selectedGrade,
                           menuMaxHeight: 150,
                           hint: Text(
                             'Class',
@@ -133,7 +164,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                 12.0, FontWeight.w700, Colors.grey),
                           ),
                           icon: const Icon(Icons.keyboard_arrow_down),
-                          items: classList.map((String item) {
+                          items: gradeList.map((String item) {
                             return DropdownMenuItem(
                                 value: item,
                                 child: Text(
@@ -141,17 +172,11 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                   style: setTextStyle(14.0, FontWeight.w400),
                                 ));
                           }).toList(),
-                          onChanged: (String? gender) {
+                          onChanged: (String? grade) {
                             setState(() {
-                              selectedClass = gender!;
+                              selectedGrade = grade!;
+                              
                             });
-                          },
-                          validator: (String? loc) {
-                            //debugPrint('location: $loc');
-                            if (loc == null) {
-                              return 'Please select a gender.';
-                            }
-                            return null;
                           },
                           decoration: textInputDecoration.copyWith(),
                         ),
@@ -177,26 +202,17 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                   style: setTextStyle(14.0, FontWeight.w400),
                                 ));
                           }).toList(),
-                          onChanged: (String? lang) {
+                          onChanged: (String? subject) {
                             setState(() {
-                              selectedSubject = lang!;
+                              selectedSubject = subject!;
                             });
-                          },
-                          validator: (String? loc) {
-                            //debugPrint('location: $loc');
-                            if (loc == null) {
-                              return 'Please select a language.';
-                            }
-                            return null;
                           },
                           decoration: textInputDecoration.copyWith(),
                         ),
                       )
                     ],
                   ),
-                  const SizedBox(
-                    height: 15,
-                  ),
+                  const SizedBox(height: 15),
                   GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -206,12 +222,19 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                               crossAxisSpacing: 10,
                               mainAxisSpacing: 5,
                               childAspectRatio: 0.7),
-                      itemCount: widget.courses.length,
+                      itemCount: filteredCourses.length,
                       itemBuilder: (context, index) {
                         return GestureDetector(
                           onTap: () {
                             nextScreen(
-                                context, CourseDetails(widget.courses[index]));
+                                context,
+                                CourseDetails(
+                                    filteredCourses[index],
+                                    filteredCourses[index].gradeId.name,
+                                    filteredCourses[index].subjectId.name,
+                                    getCategoryWidget(filteredCourses[index].courseCategoryId)
+                                ),
+                            );
                           },
                           child: Card(
                             surfaceTintColor: Colors.white,
@@ -224,30 +247,30 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                     fit: StackFit.expand,
                                     children: [
                                       ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(5.0),
-                                            child: Image.network(
-                                              Constants.capricsUploadsAPI +
-                                                  widget
-                                                      .courses[index].fileName,
-                                              fit: BoxFit.cover,
-                                            ),
-                                          )),
+                                        borderRadius:
+                                        BorderRadius.circular(10),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(5.0),
+                                          child: Image.network(
+                                            Constants.capricsUploadsAPI +
+                                                filteredCourses[index].fileName,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        ),
+                                      ),
                                       Positioned(
                                         top: 10,
                                         left: 10,
                                         child: Container(
                                           decoration: BoxDecoration(
                                               borderRadius:
-                                                  BorderRadius.circular(40),
+                                              BorderRadius.circular(40),
                                               color: appColorYellow),
                                           child: Padding(
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 5, vertical: 2),
                                             child: Text(
-                                              'Grade 1',
+                                              filteredCourses[index].gradeId.name,
                                               style: setTextStyle(
                                                   10, FontWeight.w500),
                                             ),
@@ -257,8 +280,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                       Positioned(
                                         bottom: 10,
                                         left: 10,
-                                        child: getCategoryWidget(widget
-                                            .courses[index].courseCategoryId),
+                                        child: getCategoryWidget(filteredCourses[index].courseCategoryId),
                                       ),
                                     ],
                                   ),
@@ -268,36 +290,36 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                         horizontal: 12, vertical: 5),
                                     child: Column(
                                         crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
+                                            MainAxisAlignment.spaceBetween,
                                             children: [
                                               Flexible(
                                                   child: Text(
-                                                widget.courses[index].name,
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: setTextStyle(
-                                                    14, FontWeight.w600),
-                                              )),
+                                                    filteredCourses[index].name,
+                                                    maxLines: 2,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: setTextStyle(
+                                                        14, FontWeight.w600),
+                                                  )),
                                               const SizedBox(
                                                 width: 10,
                                               ),
                                               Container(
                                                 decoration: BoxDecoration(
                                                     borderRadius:
-                                                        BorderRadius.circular(
-                                                            26),
+                                                    BorderRadius.circular(
+                                                        26),
                                                     color: const Color.fromRGBO(
                                                         141, 205, 251, 1)),
                                                 padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 8,
-                                                        vertical: 2),
+                                                const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 2),
                                                 child: Text(
-                                                  'Physics',
+                                                  filteredCourses[index].subjectId.name,
                                                   style: setTextStyle(
                                                       10, FontWeight.w500),
                                                 ),
@@ -317,29 +339,29 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                 width: 5,
                                               ),
                                               Text(
-                                                  '${widget.courses[index].durationValue} ${widget.courses[index].durationUnit}',
+                                                  '${filteredCourses[index].durationValue} ${filteredCourses[index].durationUnit}',
                                                   style: setTextStyle(
                                                       11, FontWeight.w400)),
                                             ],
                                           ),
                                           Row(
                                             mainAxisAlignment:
-                                                MainAxisAlignment.end,
+                                            MainAxisAlignment.end,
                                             crossAxisAlignment:
-                                                CrossAxisAlignment.end,
+                                            CrossAxisAlignment.end,
                                             children: [
                                               (index % 2) == 0
                                                   ? const ImageIcon(
-                                                      AssetImage(
-                                                          'assets/icons/loop.png'),
-                                                      color: Color.fromRGBO(
-                                                          155, 155, 155, 1),
-                                                    )
+                                                AssetImage(
+                                                    'assets/icons/loop.png'),
+                                                color: Color.fromRGBO(
+                                                    155, 155, 155, 1),
+                                              )
                                                   : ImageIcon(
-                                                      const AssetImage(
-                                                          'assets/icons/loopDone.png'),
-                                                      color: appColorYellow,
-                                                    ),
+                                                const AssetImage(
+                                                    'assets/icons/loopDone.png'),
+                                                color: appColorYellow,
+                                              ),
                                               const SizedBox(
                                                 width: 3,
                                               ),
@@ -356,8 +378,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                 ),
                                                 progressColor: appColorGreen,
                                                 backgroundColor:
-                                                    const Color.fromRGBO(
-                                                        155, 155, 155, 1),
+                                                const Color.fromRGBO(
+                                                    155, 155, 155, 1),
                                               ),
                                             ],
                                           ),

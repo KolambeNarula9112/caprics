@@ -1,8 +1,9 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/categoryModels/course_knowledge_gained.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
-showKnowledgeBottomSheet(context) {
+showKnowledgeBottomSheet(context, List<CourseKnowledgeGained> knowledgeGained) {
   showModalBottomSheet(
     context: context,
     // isDismissible: false,
@@ -57,25 +58,34 @@ showKnowledgeBottomSheet(context) {
                       ],
                     ),
                   ),
-                  for(int i=0; i<4; i++)
-                  Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text('Category In', style: setTextStyle(16, FontWeight.w500), textAlign: TextAlign.center,),
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: knowledgeGained.length,
+                    itemBuilder: (context, i) {
+                      CourseKnowledgeGained categoryOfKnowledge = knowledgeGained[i];
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(categoryOfKnowledge.name, style: setTextStyle(16, FontWeight.w500), textAlign: TextAlign.center,),
+                                ),
+                                Expanded(
+                                  child: Text('${categoryOfKnowledge.points.toString()} pts', style: setTextStyle(16, FontWeight.w500), textAlign: TextAlign.center,),
+                                ),
+                              ],
                             ),
-                            Expanded(
-                              child: Text('1 Pts', style: setTextStyle(16, FontWeight.w500), textAlign: TextAlign.center,),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if(i !=3) const Divider(height: 1,),
-                    ],
+                          ),
+                          if(i != knowledgeGained.length-1) const Divider(height: 1,),
+                        ],
+                      );
+                    }
                   ),
+
                 ],
               )
             ],

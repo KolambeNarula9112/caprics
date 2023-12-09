@@ -18,6 +18,7 @@ import '../../utility/constants.dart';
 
 class AssignedCourses extends StatefulWidget {
   final String currentBranchId;
+
   const AssignedCourses(this.currentBranchId, {super.key});
 
   @override
@@ -41,9 +42,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(
-              height: 30,
-            ),
+            const SizedBox(height: 30),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -134,16 +133,12 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                 )
               ],
             ),
-            const SizedBox(
-              height: 20,
-            ),
+            const SizedBox(height: 20),
             Text(
               'Course Category',
               style: setTextStyle(20, FontWeight.w600),
             ),
-            const SizedBox(
-              height: 20,
-            ),
+            const SizedBox(height: 20),
             FutureBuilder(
                 future: getCategoriesApiCall,
                 builder: (context, snapshot) {
@@ -203,8 +198,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                         spreadRadius: 1,
                                         offset: const Offset(0, 2))
                                   ]),
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10),
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
                               child: Row(
                                 children: [
                                   ImageIcon(
@@ -212,9 +206,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                         categories[index].logo),
                                     color: getIconColor(index),
                                   ),
-                                  const SizedBox(
-                                    width: 8,
-                                  ),
+                                  const SizedBox(width: 8),
                                   Flexible(
                                       child: Text(
                                     categories[index].name,
@@ -225,9 +217,11 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                               ),
                             ),
                           );
-                        });
+                        },
+                    );
                   }
-                }),
+                },
+            ),
             const SizedBox(
               height: 20,
             ),
@@ -245,8 +239,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
     );
   }
 
-  List<CourseModel> getCategoryCourses(
-      String categoryId, List<CourseModel> courses) {
+  List<CourseModel> getCategoryCourses(String categoryId, List<CourseModel> courses) {
     List<CourseModel> returnList = [];
     for (int i = 0; i < courses.length; i++) {
       if (courses[i].courseCategoryId == categoryId) {

@@ -106,8 +106,7 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
                       indicatorColor: Colors.transparent,
                       indicatorWeight: 0.1,
                       padding: const EdgeInsets.all(5),
-                      labelPadding: const EdgeInsets.symmetric(
-                          vertical: 0, horizontal: 5),
+                      labelPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 5),
                       labelColor: Colors.black,
                       labelStyle: setTextStyle(12, FontWeight.w600),
                       unselectedLabelStyle: setTextStyle(12, FontWeight.w400),

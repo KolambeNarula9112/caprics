@@ -1,10 +1,11 @@
 import 'package:caprics/models/categoryModels/course_knowledge_gained.dart';
+import 'package:flutter/material.dart';
 
 class CourseModel {
   CourseModel({
     required this.id,
     required this.boardId,
-    required this.classId,
+    required this.gradeId,
     required this.subjectId,
     required this.courseCategoryId,
     required this.versionId,
@@ -27,8 +28,8 @@ class CourseModel {
   });
   late final String id;
   late final String boardId;
-  late final String classId;
-  late final String subjectId;
+  late final GradeId gradeId;
+  late final SubjectId subjectId;
   late final String courseCategoryId;
   late final String versionId;
   late final String name;
@@ -49,36 +50,36 @@ class CourseModel {
   late final int V;
 
   CourseModel.fromJson(Map<String, dynamic> json){
-    id = json['_id'];
-    boardId = json['boardId'];
-    classId = json['classId'];
-    subjectId = json['subjectId'];
-    courseCategoryId = json['courseCategoryId'];
-    versionId = json['versionId'];
-    name = json['name'];
+    id = json['_id'] ?? 'id';
+    boardId = json['boardId']?? 'boardId';
+    gradeId = GradeId.fromJson(json['classId']);
+    subjectId = SubjectId.fromJson(json['subjectId']);
+    courseCategoryId = json['courseCategoryId'] ?? 'courseCategoryId';
+    versionId = json['versionId'] ?? 'versionId';
+    name = json['name'] ?? 'name';
     originalName = json['originalName'] ?? 'Original Name';
     fileName = json['fileName'] ?? 'File Name';
     filePath = json['filePath'] ?? 'File Path';
-    status = json['status'];
-    modeOfDelivery = json['modeOfDelivery'];
-    accessibility = json['accessibility'];
-    language = json['language'];
-    level = json['level'];
-    durationUnit = json['durationUnit'];
-    durationValue = json['durationValue'];
+    status = json['status'] ?? 'status';
+    modeOfDelivery = json['modeOfDelivery'] ?? 'modeOfDelivery';
+    accessibility = json['accessibility'] ?? 'accessibility';
+    language = json['language'] ?? 'language';
+    level = json['level'] ?? 'level';
+    durationUnit = json['durationUnit'] ?? 'durationUnit';
+    durationValue = json['durationValue'] ?? 'durationValue';
     knowledgeGained = List.from(json['knowledgeGained']).map((e)=>CourseKnowledgeGained.fromJson(e)).toList();
-    outcome = json['outcome'];
-    createdAt = json['createdAt'];
-    createdBy = json['createdBy'];
-    V = json['__v'];
+    outcome = json['outcome'] ?? 'outcome';
+    createdAt = json['createdAt'] ?? 'createdAt';
+    createdBy = json['createdBy'] ?? 'createdBy';
+    V = json['__v'] ?? 'V';
   }
 
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
     data['_id'] = id;
     data['boardId'] = boardId;
-    data['classId'] = classId;
-    data['subjectId'] = subjectId;
+    data['classId'] = gradeId.toJson();
+    data['subjectId'] = subjectId.toJson();
     data['courseCategoryId'] = courseCategoryId;
     data['versionId'] = versionId;
     data['name'] = name;
@@ -97,6 +98,50 @@ class CourseModel {
     data['createdAt'] = createdAt;
     data['createdBy'] = createdBy;
     data['__v'] = V;
+    return data;
+  }
+}
+
+class GradeId{
+  late final String id;
+  late final String name;
+  
+  GradeId({
+    required this.id,
+    required this.name
+  });
+
+  GradeId.fromJson(Map<String, dynamic> json){
+    id = json['_id'] ?? 'id';
+    name = json['name'] ?? 'name';
+  }
+
+  Map<String, dynamic> toJson() {
+    final data = <String, dynamic>{};
+    data['_id'] = id;
+    data['name'] = name;
+    return data;
+  }
+}
+
+class SubjectId{
+  late final String id;
+  late final String name;
+
+  SubjectId({
+    required this.id,
+    required this.name
+  });
+
+  SubjectId.fromJson(Map<String, dynamic> json){
+    id = json['_id'] ?? 'id';
+    name = json['name'] ?? 'name';
+  }
+
+  Map<String, dynamic> toJson() {
+    final data = <String, dynamic>{};
+    data['_id'] = id;
+    data['name'] = name;
     return data;
   }
 }

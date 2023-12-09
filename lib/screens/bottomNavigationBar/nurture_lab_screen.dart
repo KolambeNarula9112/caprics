@@ -163,6 +163,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Container(
+                    height: 60,
                     // width: double.maxFinite,
                     decoration: BoxDecoration(
                       color: appColorYellow.withOpacity(0.1),
@@ -177,6 +178,12 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                         indicatorWeight: 0.1,
                         padding: const EdgeInsets.all(5),
                         labelPadding: const EdgeInsets.symmetric(vertical: 0),
+                        labelColor: Colors.black,
+                        labelStyle: setTextStyle(12, FontWeight.w600),
+                        unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
+                        indicator: BoxDecoration(
+                            color: appColorYellow,
+                            borderRadius: BorderRadius.circular(100)),
                         onTap: (index) {
                           setState(() {});
                         },
