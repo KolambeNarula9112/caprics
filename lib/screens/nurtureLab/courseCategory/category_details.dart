@@ -59,7 +59,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
     }
     buffer.write(hexString.replaceFirst("#", ""));
     Color returnColor = Color(int.parse(buffer.toString(), radix: 16));
-    debugPrint("Return Color $returnColor");
+    // debugPrint("Return Color $returnColor");
     return returnColor;
   }
 
@@ -99,7 +99,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
         );
       }
     }
-    return SizedBox.shrink();
+    return const SizedBox.shrink();
   }
 
   // getCategoryWiseCourses() {

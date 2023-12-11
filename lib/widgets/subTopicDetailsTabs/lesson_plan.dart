@@ -27,12 +27,15 @@ class LessonPlan extends StatefulWidget {
 }
 
 class _LessonPlanState extends State<LessonPlan> {
+  final GlobalKey containerKey = GlobalKey();
+  double positionFromRight = 0.0;
   List<DomainModel> allDomains = [];
   List<TaxanomyModel> allTaxanomy = [];
   Map<String, ContentModel> gotContents = {};
   bool domainFetched = false, taxanomyFetched = false;
   @override
   void initState() {
+    super.initState();
     print("SUBTOPIC ID : ${widget.page}");
     getDomains().then((data) {
       allDomains = data;
@@ -45,7 +48,8 @@ class _LessonPlanState extends State<LessonPlan> {
       setState(() {});
     });
     getContents();
-    super.initState();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => getWidth(containerKey));
   }
 
   getContents() async {
@@ -68,8 +72,8 @@ class _LessonPlanState extends State<LessonPlan> {
     return returnColor;
   }
 
-  getWidth(_containerKey) {
-    final textWidth = _containerKey.currentContext?.size?.width;
+  getWidth(containerKey) {
+    final textWidth = containerKey.currentContext?.size?.width;
     setState(() {
       // positionFromRight = textWidth! - 5;
     });
@@ -122,9 +126,7 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       }
     }
-    final GlobalKey _containerKey = GlobalKey();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => getWidth(_containerKey));
+
     Widget contentWidget = Text(page.type);
 
     switch (page.type) {
@@ -424,7 +426,7 @@ class _LessonPlanState extends State<LessonPlan> {
                   clipBehavior: Clip.none,
                   children: [
                     Container(
-                      key: _containerKey,
+                      key: containerKey,
                       decoration: BoxDecoration(
                           color: getColorFromHexString(tax.colorCode),
                           borderRadius: const BorderRadius.only(
@@ -438,7 +440,7 @@ class _LessonPlanState extends State<LessonPlan> {
                       ),
                     ),
                     Positioned(
-                      right: 38,
+                      right: containerKey.currentContext?.size?.width,
                       child: Container(
                         decoration: BoxDecoration(
                             color: getColorFromHexString(tax.colorCode),
@@ -544,6 +546,7 @@ class _LessonPlanState extends State<LessonPlan> {
                 getPageWidget(widget.page[i])
               ],
             ),
+          const SizedBox(height: 10,),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

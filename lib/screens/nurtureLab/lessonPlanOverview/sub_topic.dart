@@ -98,11 +98,10 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin{
                       )
                     ],
                   ),
-                  const SizedBox(
-                    height: 10,
-                  ),
+                  const SizedBox(height: 10),
                   Container(
                     // width: double.maxFinite,
+                    height: 60,
                     decoration: BoxDecoration(
                         color: appColorYellow.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(100)
@@ -116,6 +115,12 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin{
                         indicatorWeight: 0.1,
                         padding: const EdgeInsets.all(5),
                         labelPadding: const EdgeInsets.symmetric(vertical: 0),
+                        labelColor: Colors.black,
+                        labelStyle: setTextStyle(12, FontWeight.w600),
+                        unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
+                        indicator: BoxDecoration(
+                            color: appColorYellow,
+                            borderRadius: BorderRadius.circular(100)),
                         onTap: (index) {
                           setState(() {
                           });

@@ -4,7 +4,6 @@ import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/category_details.dart';
 import 'package:caprics/screens/nurtureLab/updateProgress/update_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
-import 'package:caprics/services/nurtureLab/assignedCourses/get_grades.dart';
 import 'package:caprics/widgets/courses_horizontal_grid.dart';
 import 'package:caprics/screens/nurtureLab/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -12,7 +11,6 @@ import 'package:caprics/widgets/student_grades_card_grid.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
-import '../../models/branchModels/branch.dart';
 import '../../models/categoryModels/course.dart';
 import '../../utility/constants.dart';
 
@@ -62,8 +60,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                             offset: const Offset(0, 2))
                       ],
                     ),
-                    padding:
-                        const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -72,22 +69,20 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                             child: Image.asset(
                               'assets/icons/LPO.png',
                             )),
-                        const Flexible(
-                            child: SizedBox(
+                        const SizedBox(
                           width: 5,
-                        )),
+                        ),
                         Flexible(
                             child: Text(
-                          'Lesson Plan Overview',
-                          style: setTextStyle(13, FontWeight.w600),
-                        ))
+                              'Lesson Plan Overview',
+                              style: setTextStyle(13, FontWeight.w600),
+                            )
+                        )
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(
-                  width: 20,
-                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: GestureDetector(
                     onTap: () {
@@ -117,14 +112,15 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                               child: Image.asset(
                                 'assets/icons/UP.png',
                               )),
-                          const Flexible(
-                              child: SizedBox(
+                          const SizedBox(
                             width: 8,
-                          )),
-                          Text(
-                            'Update Progress',
-                            style: setTextStyle(13, FontWeight.w600),
-                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Flexible(
+                            child: Text(
+                              'Update Progress',
+                              style: setTextStyle(13, FontWeight.w600),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           )
                         ],
                       ),
@@ -169,6 +165,9 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                         itemBuilder: (context, index) {
                           // var code =
                           //     '0xff${categories[index].colorCode.substring(1)}';
+                          if(categories[index].name.toLowerCase() == 'lesson plan'){
+                            Constants.lessonPlanCategoryId = categories[index].id;
+                          }
                           return GestureDetector(
                             onTap: () {
                               List<CourseModel> listCourses =
@@ -264,7 +263,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
     }
     buffer.write(hexString.replaceFirst("#", ""));
     Color returnColor = Color(int.parse(buffer.toString(), radix: 16));
-    debugPrint("Return Color $returnColor");
+    // debugPrint("Return Color $returnColor");
     return returnColor;
   }
 

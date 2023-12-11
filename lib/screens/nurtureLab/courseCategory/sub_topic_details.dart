@@ -133,7 +133,7 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
                   child: widget.subtopic.tabs.isNotEmpty
                       ? LessonPlan(
                           widget.subtopic.tabs[tabController.index].page)
-                      : SizedBox.shrink(),
+                      : const SizedBox.shrink(),
                 )
               ],
             ),

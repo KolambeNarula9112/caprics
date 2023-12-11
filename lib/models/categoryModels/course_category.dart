@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 class CourseCategoryModel {
   CourseCategoryModel(
       {required this.id,
@@ -32,21 +34,23 @@ class CourseCategoryModel {
   late final String logo;
 
   CourseCategoryModel.fromJson(Map<String, dynamic> json) {
-    id = json['_id'];
-    name = json['name'];
-    status = json['status'];
-    topicAliasSingular = json['topicAliasSingular'];
-    topicAliasPlural = json['topicAliasPlural'];
-    subTopicAliasSingular = json['subTopicAliasSingular'];
-    subTopicAliasPlural = json['subTopicAliasPlural'];
-    createdBy = json['createdBy'];
-    createdAt = json['createdAt'];
-    updatedAt = json['updatedAt'];
-    V = json['__v'];
+    // debugPrint('enter 4');
+    id = json['_id'] ?? 'id';
+    name = json['name'] ?? 'name';
+    status = json['status'] ?? 'status';
+    topicAliasSingular = json['topicAliasSingular'] ?? 'topicAliasSingular';
+    topicAliasPlural = json['topicAliasPlural'] ?? 'topicAliasPlural';
+    subTopicAliasSingular = json['subTopicAliasSingular'] ?? 'subTopicAliasSingular';
+    subTopicAliasPlural = json['subTopicAliasPlural'] ?? 'subTopicAliasPlural';
+    createdBy = json['createdBy'] ?? 'createdBy';
+    createdAt = json['createdAt'] ?? 'createdAt';
+    updatedAt = json['updatedAt'] ?? 'updatedAt';
+    V = json['__v'] ?? -1;
     colorCode = json['colorCode'] ?? '#FFFFFF';
     courseAliasPlural = json['courseAliasPlural'] ?? 'Courses';
     courseAliasSingular = json['courseAliasSingular'] ?? 'Course';
-    logo = json['logo'];
+    logo = json['logo'] ?? 'logo';
+    // debugPrint('exit 4');
   }
 
   Map<String, dynamic> toJson() {
