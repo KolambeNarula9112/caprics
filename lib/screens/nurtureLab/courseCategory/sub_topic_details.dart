@@ -12,8 +12,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
 class SubTopicDetails extends StatefulWidget {
-  SubTopicModel subtopic;
-  SubTopicDetails(this.subtopic, {super.key});
+  final String courseName, topicName;
+  final SubTopicModel subtopic;
+  const SubTopicDetails(this.courseName,this.topicName, this.subtopic, {super.key});
 
   @override
   State<SubTopicDetails> createState() => _SubTopicDetailsState();
@@ -75,7 +76,7 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Text(
-                    'Course Name > Topic Name',
+                    '${widget.courseName} > ${widget.topicName}',
                     style: setTextStyle(10, FontWeight.w400),
                   ),
                   Text(
@@ -93,12 +94,13 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: double.maxFinite,
+                  // width: double.maxFinite,
                   height: 60,
                   decoration: BoxDecoration(
                       color: appColorYellow.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(100)),
                   child: TabBar(
+                      tabAlignment: TabAlignment.center,
                       controller: tabController,
                       isScrollable: true,
                       splashFactory: NoSplash.splashFactory,

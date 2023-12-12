@@ -4,6 +4,7 @@ import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/category_details.dart';
 import 'package:caprics/screens/nurtureLab/updateProgress/update_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/get_course_id_list.dart';
 import 'package:caprics/widgets/courses_horizontal_grid.dart';
 import 'package:caprics/screens/nurtureLab/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -25,11 +26,23 @@ class AssignedCourses extends StatefulWidget {
 
 class _AssignedCoursesState extends State<AssignedCourses> {
   late Future getCategoriesApiCall;
-
+  bool categoriesFetched = false;
+  List coursesList = [];
   @override
   void initState() {
     super.initState();
     getCategoriesApiCall = getCategories(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      getCourseIds();
+    });
+  }
+
+  getCourseIds() async{
+    coursesList = await getCourseIdList(context);
+    debugPrint('here courses list $coursesList');
+    setState(() {
+
+    });
   }
 
   @override
@@ -41,100 +54,6 @@ class _AssignedCoursesState extends State<AssignedCourses> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 30),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    nextScreen(context, const LessonPlanOverview());
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      color: appColorCream,
-                      boxShadow: [
-                        BoxShadow(
-                            color: Colors.grey.withOpacity(0.4),
-                            blurRadius: 10,
-                            spreadRadius: 2,
-                            offset: const Offset(0, 2))
-                      ],
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                            width: 24,
-                            child: Image.asset(
-                              'assets/icons/LPO.png',
-                            )),
-                        const SizedBox(
-                          width: 5,
-                        ),
-                        Flexible(
-                            child: Text(
-                              'Lesson Plan Overview',
-                              style: setTextStyle(13, FontWeight.w600),
-                            )
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () {
-                      nextScreen(context, const UpdateProgress());
-                    },
-                    child: Container(
-                      // width: double.maxFinite,
-                      alignment: AlignmentDirectional.center,
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          color: appColorCream,
-                          boxShadow: [
-                            BoxShadow(
-                                color: Colors.grey.withOpacity(0.4),
-                                blurRadius: 10,
-                                spreadRadius: 2,
-                                offset: const Offset(0, 2))
-                          ]),
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 10, horizontal: 8),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(
-                              width: 20,
-                              height: 24,
-                              child: Image.asset(
-                                'assets/icons/UP.png',
-                              )),
-                          const SizedBox(
-                            width: 8,
-                          ),
-                          Flexible(
-                            child: Text(
-                              'Update Progress',
-                              style: setTextStyle(13, FontWeight.w600),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-                )
-              ],
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Course Category',
-              style: setTextStyle(20, FontWeight.w600),
-            ),
-            const SizedBox(height: 20),
             FutureBuilder(
                 future: getCategoriesApiCall,
                 builder: (context, snapshot) {
@@ -152,71 +71,182 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                     List<CourseCategoryModel> categories =
                         assignedCoursesAllCategoriesModel
                             .bundle.courseCategoryIds;
-                    return GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 20,
-                                mainAxisSpacing: 20,
-                                childAspectRatio: 4.0),
-                        itemCount: categories.length,
-                        itemBuilder: (context, index) {
-                          // var code =
-                          //     '0xff${categories[index].colorCode.substring(1)}';
-                          if(categories[index].name.toLowerCase() == 'lesson plan'){
-                            Constants.lessonPlanCategoryId = categories[index].id;
-                          }
-                          return GestureDetector(
-                            onTap: () {
-                              List<CourseModel> listCourses =
-                                  getCategoryCourses(
-                                      categories[index].id,
-                                      assignedCoursesAllCategoriesModel
-                                          .bundle.courses);
-                              nextScreen(
-                                context,
-                                CategoryDetails(
-                                  courses: listCourses,
-                                  categoryId: categories[index].id,
-                                  categoryName: categories[index].name,
-                                  categories: categories,
-                                ),
-                              );
-                            },
-                            child: Container(
-                              decoration: BoxDecoration(
-                                  color: getColorFromHexString(
-                                      categories[index].colorCode),
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            GestureDetector(
+                              onTap: coursesList.isEmpty? null: () {
+                                nextScreen(context, LessonPlanOverview(courseIdList: coursesList,));
+                              },
+                              child: Container(
+                                decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(10),
+                                  color: appColorCream,
                                   boxShadow: [
                                     BoxShadow(
                                         color: Colors.grey.withOpacity(0.4),
                                         blurRadius: 10,
-                                        spreadRadius: 1,
+                                        spreadRadius: 2,
                                         offset: const Offset(0, 2))
-                                  ]),
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              child: Row(
-                                children: [
-                                  ImageIcon(
-                                    NetworkImage(Constants.capricsUploadsAPI +
-                                        categories[index].logo),
-                                    color: getIconColor(index),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Flexible(
-                                      child: Text(
-                                    categories[index].name,
-                                    style: setTextStyle(16, FontWeight.w600),
-                                    overflow: TextOverflow.ellipsis,
-                                  ))
-                                ],
+                                  ],
+                                ),
+                                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(
+                                        width: 24,
+                                        child: Image.asset(
+                                          'assets/icons/LPO.png',
+                                        )),
+                                    const SizedBox(
+                                      width: 5,
+                                    ),
+                                    Flexible(
+                                        child: Text(
+                                          'Lesson Plan Overview',
+                                          style: setTextStyle(13, FontWeight.w600),
+                                        )
+                                    )
+                                  ],
+                                ),
                               ),
                             ),
-                          );
-                        },
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () {
+                                  nextScreen(context, const UpdateProgress());
+                                },
+                                child: Container(
+                                  // width: double.maxFinite,
+                                  alignment: AlignmentDirectional.center,
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      color: appColorCream,
+                                      boxShadow: [
+                                        BoxShadow(
+                                            color: Colors.grey.withOpacity(0.4),
+                                            blurRadius: 10,
+                                            spreadRadius: 2,
+                                            offset: const Offset(0, 2))
+                                      ]),
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 10, horizontal: 8),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                          width: 20,
+                                          height: 24,
+                                          child: Image.asset(
+                                            'assets/icons/UP.png',
+                                          )),
+                                      const SizedBox(
+                                        width: 8,
+                                      ),
+                                      Flexible(
+                                        child: Text(
+                                          'Update Progress',
+                                          style: setTextStyle(13, FontWeight.w600),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            )
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          'Course Category',
+                          style: setTextStyle(20, FontWeight.w600),
+                        ),
+                        const SizedBox(height: 20),
+                        GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 20,
+                                    mainAxisSpacing: 20,
+                                    childAspectRatio: 4.0),
+                            itemCount: categories.length,
+                            itemBuilder: (context, index) {
+                              // var code =
+                              //     '0xff${categories[index].colorCode.substring(1)}';
+                              if(categories[index].name.toLowerCase() == 'lesson plan'){
+                                Constants.lessonPlanCategoryId = categories[index].id;
+                              }
+                              return GestureDetector(
+                                onTap: () {
+                                  List<CourseModel> listCourses =
+                                      getCategoryCourses(
+                                          categories[index].id,
+                                          assignedCoursesAllCategoriesModel
+                                              .bundle.courses);
+                                  nextScreen(
+                                    context,
+                                    CategoryDetails(
+                                      courses: listCourses,
+                                      categoryId: categories[index].id,
+                                      categoryName: categories[index].name,
+                                      categories: categories,
+                                    ),
+                                  );
+                                },
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                      color: getColorFromHexString(
+                                          categories[index].colorCode),
+                                      borderRadius: BorderRadius.circular(10),
+                                      boxShadow: [
+                                        BoxShadow(
+                                            color: Colors.grey.withOpacity(0.4),
+                                            blurRadius: 10,
+                                            spreadRadius: 1,
+                                            offset: const Offset(0, 2))
+                                      ]),
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  child: Row(
+                                    children: [
+                                      if(categories[index].logo.substring(categories[index].logo.length-3).toLowerCase() == 'png')
+                                        Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 8),
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(10),
+                                          child: Image.network(
+                                            Constants.capricsUploadsAPI + categories[index].logo,
+                                          ),
+                                        ),
+                                      ),
+                                      if(categories[index].logo.substring(categories[index].logo.length-3).toLowerCase() == 'svg')
+                                      ImageIcon(
+                                        NetworkImage(Constants.capricsUploadsAPI +
+                                            categories[index].logo),
+                                        color: getIconColor(index),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Flexible(
+                                          child: Text(
+                                        categories[index].name,
+                                        style: setTextStyle(16, FontWeight.w600),
+                                        // overflow: TextOverflow.ellipsis,
+                                      ))
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                        ),
+                      ],
                     );
                   }
                 },

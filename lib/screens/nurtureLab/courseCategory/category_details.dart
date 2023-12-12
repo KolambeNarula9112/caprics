@@ -33,9 +33,9 @@ class _CategoryDetailsState extends State<CategoryDetails> {
   late final List<CourseModel> courses;
   ExpandableController expandableController = ExpandableController();
   // String gradeName = 'GRADE_NAME', subjectName = 'SUBJECT_NAME';
-  String selectedGrade = 'All', selectedSubject = 'All';
-  List<String> gradeList = ['All']; //, 'CBSE - Class 1', 'Class 3'];
-  List<String> subjectList = ['All']; //, 'English', 'Urdu', 'Math', 'Physics', 'Art'];
+  String selectedGrade = 'Class', selectedSubject = 'Subject';
+  List<String> gradeList = ['Class'];
+  List<String> subjectList = ['Subject'];
 
   @override
   void initState() {
@@ -45,9 +45,6 @@ class _CategoryDetailsState extends State<CategoryDetails> {
     for(int i=0; i<courses.length; i++) {
       if(!gradeList.contains(courses[i].gradeId.name)){
         gradeList.add(courses[i].gradeId.name);
-      }
-      if(!subjectList.contains(courses[i].subjectId.name)){
-        subjectList.add(courses[i].subjectId.name);
       }
     }
   }
@@ -69,21 +66,33 @@ class _CategoryDetailsState extends State<CategoryDetails> {
         return Container(
           decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(40),
-              color: getColorFromHexString(widget.categories[i].colorCode)),
+              color: getColorFromHexString(widget.categories[i].colorCode)
+          ),
           child: Row(
             children: [
-              Container(
-                decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color:
-                        getColorFromHexString(widget.categories[i].colorCode)),
-                height: 25,
-                padding: const EdgeInsets.all(5),
-                child: Image.network(
-                  Constants.capricsUploadsAPI + widget.categories[i].logo,
-                  fit: BoxFit.fill,
+              Padding(
+                padding: const EdgeInsets.all(4),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(100),
+                  child: Image.network(
+                    Constants.capricsUploadsAPI + widget.categories[i].logo,
+                    fit: BoxFit.cover,
+                    height: 20,
+                  ),
                 ),
               ),
+              // Container(
+              //   decoration: BoxDecoration(
+              //       shape: BoxShape.circle,
+              //       color:
+              //           getColorFromHexString(widget.categories[i].colorCode)),
+              //   height: 25,
+              //   padding: const EdgeInsets.all(5),
+              //   child: Image.network(
+              //     Constants.capricsUploadsAPI + widget.categories[i].logo,
+              //     fit: BoxFit.cover,
+              //   ),
+              // ),
               const SizedBox(
                 width: 3,
               ),
@@ -119,23 +128,28 @@ class _CategoryDetailsState extends State<CategoryDetails> {
   @override
   Widget build(BuildContext context) {
     final List<CourseModel> filteredCourses = [...courses];
-
-    if(selectedGrade != 'All'){
+    subjectList = ['Subject'];
+    if(selectedGrade != 'Class'){
       filteredCourses.removeWhere((element) {
         return element.gradeId.name != selectedGrade;
       });
+      for(int i=0; i<filteredCourses.length; i++) {
+        if(!subjectList.contains(filteredCourses[i].subjectId.name) && filteredCourses[i].gradeId.name == selectedGrade){
+          subjectList.add(filteredCourses[i].subjectId.name);
+        }
+      }
+    } else {
       for(int i=0; i<filteredCourses.length; i++) {
         if(!subjectList.contains(filteredCourses[i].subjectId.name)){
           subjectList.add(filteredCourses[i].subjectId.name);
         }
       }
     }
-    if(selectedSubject != 'All'){
+    if(selectedSubject != 'Subject'){
       filteredCourses.removeWhere((element) {
         return element.subjectId.name != selectedSubject;
       });
     }
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -175,7 +189,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                           onChanged: (String? grade) {
                             setState(() {
                               selectedGrade = grade!;
-                              
+                              selectedSubject = 'Subject';
                             });
                           },
                           decoration: textInputDecoration.copyWith(),
@@ -246,15 +260,14 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                   child: Stack(
                                     fit: StackFit.expand,
                                     children: [
-                                      ClipRRect(
-                                        borderRadius:
-                                        BorderRadius.circular(10),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(5.0),
+                                      Padding(
+                                        padding: const EdgeInsets.all(5.0),
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(8),
                                           child: Image.network(
                                             Constants.capricsUploadsAPI +
                                                 filteredCourses[index].fileName,
-                                            fit: BoxFit.cover,
+                                            fit: BoxFit.fill,
                                           ),
                                         ),
                                       ),
@@ -389,9 +402,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                           ),
                         );
                       }),
-                  const SizedBox(
-                    height: 10,
-                  )
+                  const SizedBox(height: 10)
                 ],
               ),
             ),

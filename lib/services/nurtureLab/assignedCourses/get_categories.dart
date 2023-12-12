@@ -4,7 +4,7 @@ import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:flutter/material.dart';
 
-getCategories(context) async {
+Future getCategories(context) async {
   APICalls apiCalls =
       APICalls(path: '${APIPath.getCategories}${Constants.userIdValue}');
   dynamic response = await apiCalls.getData(withHeader: true);

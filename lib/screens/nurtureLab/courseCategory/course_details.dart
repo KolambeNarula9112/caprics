@@ -1,8 +1,6 @@
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/helperFunctions/topic_screen_functions.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/sub_topic_details.dart';
-import 'package:caprics/widgets/bottomSheets/assign_to_class.dart';
 import 'package:caprics/widgets/bottomSheets/knowledge.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -18,10 +16,10 @@ import '../../../services/nurtureLab/get_course_details.dart';
 import '../../../utility/constants.dart';
 
 class CourseDetails extends StatefulWidget {
-  Widget categoryWidget;
-  CourseModel course;
-  String gradeName, subjectName;
-  CourseDetails(
+  final Widget categoryWidget;
+  final CourseModel course;
+  final String gradeName, subjectName;
+  const CourseDetails(
       this.course, this.gradeName, this.subjectName, this.categoryWidget,
       {super.key});
 
@@ -40,7 +38,7 @@ class _CourseDetailsState extends State<CourseDetails> {
     getCourseDetails(context, widget.course.id).then((course) {
       courseDets = course;
       for(int i=0; i<course.topics.length; i++){
-        debugPrint('topic length: ${course.topics.length} // current $i');
+        // debugPrint('topic length: ${course.topics.length} // current $i');
         expandableControllerList.add(ExpandableController());
       }
       courseFetched = true;
@@ -277,7 +275,8 @@ class _CourseDetailsState extends State<CourseDetails> {
                                 theme: const ExpandableThemeData(
                                     hasIcon: false,
                                     useInkWell: false,
-                                    animationDuration: Duration(milliseconds: 200)),
+                                    animationDuration: Duration(milliseconds: 200)
+                                ),
                                 header: Container(
                                   decoration: BoxDecoration(
                                     borderRadius: expandableControllerList[i].expanded
@@ -295,50 +294,33 @@ class _CourseDetailsState extends State<CourseDetails> {
                                       mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Row(
-                                          crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                          children: [
-                                            expandableControllerList[i].expanded ?
-                                            const Icon(Icons.keyboard_arrow_up_rounded,) :
-                                            const Icon(Icons.keyboard_arrow_down_rounded,),
-                                            const SizedBox(width: 8),
-                                            Text(
-                                              courseDets.topics[i].topicName,
-                                              style:
-                                              setTextStyle(16, FontWeight.w600),
-                                            ),
-                                          ],
+                                        Flexible(
+                                          child: Row(
+                                            crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                            children: [
+                                              expandableControllerList[i].expanded ?
+                                              const Icon(Icons.keyboard_arrow_up_rounded,) :
+                                              const Icon(Icons.keyboard_arrow_down_rounded,),
+                                              const SizedBox(width: 8),
+                                              Flexible(
+                                                child: Text(
+                                                  courseDets.topics[i].topicName,
+                                                  style:
+                                                  setTextStyle(16, FontWeight.w600),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                         Row(
                                           mainAxisAlignment: MainAxisAlignment.end,
                                           children: [
                                             Text(
-                                              '${courseDets.topics[i].subTopics.length} subtopics',
+                                              '${courseDets.topics[i].subTopics.length} ${courseDets.topics[i].subTopics.length >1 ? 'subtopics': 'subtopic'}',
                                               style:
                                               setTextStyle(14, FontWeight.w400),
                                             ),
-                                            // expandableController.expanded
-                                            //     ? const SizedBox.shrink()
-                                            //     : Row(
-                                            //         children: [
-                                            //           const SizedBox(
-                                            //             width: 5,
-                                            //           ),
-                                            //           const Icon(
-                                            //             Icons.access_time_rounded,
-                                            //             size: 18,
-                                            //           ),
-                                            //           const SizedBox(
-                                            //             width: 5,
-                                            //           ),
-                                            //           Text(
-                                            //             '20 min',
-                                            //             style: setTextStyle(
-                                            //                 14, FontWeight.w400),
-                                            //           ),
-                                            //         ],
-                                            //       )
                                           ],
                                         ),
                                       ],
@@ -351,33 +333,6 @@ class _CourseDetailsState extends State<CourseDetails> {
                                       vertical: 15, horizontal: 12),
                                   child: Column(
                                     children: [
-                                      // Row(
-                                      //   mainAxisAlignment: MainAxisAlignment.end,
-                                      //   children: [
-                                      //     const Icon(
-                                      //       Icons.access_time_rounded,
-                                      //       size: 18,
-                                      //     ),
-                                      //     const SizedBox(
-                                      //       width: 5,
-                                      //     ),
-                                      //     Text(
-                                      //       '20 min',
-                                      //       style:
-                                      //           setTextStyle(14, FontWeight.w400),
-                                      //     ),
-                                      //     const SizedBox(
-                                      //       width: 12,
-                                      //     ),
-                                      //     const ImageIcon(
-                                      //       AssetImage('assets/icons/link.png'),
-                                      //       size: 15,
-                                      //     ),
-                                      //     const SizedBox(
-                                      //       width: 5,
-                                      //     ),
-                                      //   ],
-                                      // ),
                                       if (courseDets
                                           .topics[i].learningObjective.isNotEmpty)
                                         Padding(
@@ -386,6 +341,13 @@ class _CourseDetailsState extends State<CourseDetails> {
                                           child: Html(
                                             data: courseDets
                                                 .topics[i].learningObjective,
+                                            style: {
+                                              "body": Style(
+                                                fontSize: FontSize(12),
+                                                fontWeight: FontWeight.w100,
+                                                fontFamily: 'Poppins'
+                                              ),
+                                            },
                                             // textAlign: TextAlign.justify,
                                             // style: setTextStyle(
                                             //     12,
@@ -416,20 +378,19 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                     final index = courseDets
                                                         .topics[i].skills
                                                         .indexOf(skill);
-                                                    return Container(
-                                                      // decoration: BoxDecoration(
-                                                      //   shape: BoxShape.circle,
-                                                      //   color: getSkillsIconBgColor(
-                                                      //       index),
-                                                      // ),
-                                                      height: 26,
-                                                      padding:
-                                                      const EdgeInsets.all(5),
-                                                      child: Image.network(
-                                                          Constants
-                                                              .capricsUploadsAPI +
-                                                              skill.fileName,
-                                                          fit: BoxFit.fill),
+                                                    return Tooltip(
+                                                      message: skill.name,
+                                                      triggerMode: TooltipTriggerMode.tap,
+                                                      child: Container(
+                                                        height: 30,
+                                                        padding:
+                                                        const EdgeInsets.all(5),
+                                                        child: Image.network(
+                                                            Constants
+                                                                .capricsUploadsAPI +
+                                                                skill.fileName,
+                                                            fit: BoxFit.fill),
+                                                      ),
                                                     );
                                                   }).toList(),
                                                 ),
@@ -437,7 +398,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                             ),
                                           ],
                                         ),
-                                      const SizedBox(height: 20),
+                                      const SizedBox(height: 10),
                                       if (courseDets
                                           .topics[i].methodologies.isNotEmpty)
                                         Row(
@@ -457,20 +418,18 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                     final index = courseDets
                                                         .topics[i].methodologies
                                                         .indexOf(method);
-                                                    return Container(
-                                                      // decoration: BoxDecoration(
-                                                      //   shape: BoxShape.circle,
-                                                      //   color:
-                                                      //       getMethodologyIconBgColor(
-                                                      //           index),
-                                                      // ),
-                                                      height: 30,
-                                                      padding:
-                                                      const EdgeInsets.all(5),
-                                                      child: Image.network(
-                                                        Constants
-                                                            .capricsUploadsAPI +
-                                                            method.fileName,
+                                                    return Tooltip(
+                                                      message: method.name,
+                                                      triggerMode: TooltipTriggerMode.tap,
+                                                      child: Container(
+                                                        height: 30,
+                                                        padding:
+                                                        const EdgeInsets.all(5),
+                                                        child: Image.network(
+                                                          Constants
+                                                              .capricsUploadsAPI +
+                                                              method.fileName,
+                                                        ),
                                                       ),
                                                     );
                                                   }).toList(),
@@ -486,7 +445,10 @@ class _CourseDetailsState extends State<CourseDetails> {
                                             GestureDetector(
                                               onTap: () {
                                                 nextScreen(
-                                                    context, SubTopicDetails(courseDets.topics[i].subTopics[j]));
+                                                    context, SubTopicDetails(
+                                                    widget.course.name,
+                                                    courseDets.topics[i].topicName,
+                                                    courseDets.topics[i].subTopics[j]));
                                               },
                                               child: Container(
                                                 decoration: BoxDecoration(
@@ -539,6 +501,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                         );
                       }
                   ),
+                if(courseFetched && widget.course.knowledgeGained.isNotEmpty)
                 Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 15, vertical: 5),

@@ -10,7 +10,8 @@ import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 
 class LessonPlanOverview extends StatefulWidget {
-  const LessonPlanOverview({super.key});
+  final List courseIdList;
+  const LessonPlanOverview({required this.courseIdList, super.key});
 
   @override
   State<LessonPlanOverview> createState() => _LessonPlanOverviewState();
@@ -34,7 +35,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    post = lessonPlanOverview(context);
+    post = lessonPlanOverview(context, '6572bd174f3d139cd1754169');
     // debugPrint('lesson plan: ${Constants.lessonPlanCategory}');
   }
 
@@ -53,23 +54,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
             return const Center(child: CircularProgressIndicator(),);
           }
           else {
-            List<CourseOverviewModel> courseOverview = snapshot.data;
-            List courseNameList = [];
-            for(int index = 0; index<courseOverview.length; index++){
-              for(int i=0 ;i<courseOverview[index].overview.length;i++){
-                if(courseOverview[index].overview[i].categoryId == Constants.lessonPlanCategoryId){
-                  for(int j=0; j<courseOverview[index].overview[i].courses.length; j++){
-                    debugPrint('course name: ${courseOverview[index].overview[i].courses[j].name}');
-                    courseNameList.add(courseOverview[index].overview[i].courses[j].name);
-                    // if(!courseNameList.contains(courseOverview[index].overview[i].courses[j].name)) {
-                    //
-                    //
-                    // }
-                  }
-                }
-              }
-            }
-
+            debugPrint('course overview response: ${snapshot.data}');
             return SafeArea(
               child: NestedScrollView(
                 floatHeaderSlivers: true,
@@ -160,7 +145,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                         ),
                         ListView.builder(
                             shrinkWrap: true,
-                            itemCount: courseNameList.length,
+                            itemCount: 3,
                             itemBuilder: (context, index){
                               return Padding(
                                 padding: const EdgeInsets.only(top: 20, bottom: 10),
@@ -205,7 +190,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                   Column(
                                                     crossAxisAlignment: CrossAxisAlignment.start,
                                                     children: [
-                                                      Text(courseNameList[index], style: setTextStyle(16, FontWeight.w600),),
+                                                      Text('Course Name', style: setTextStyle(15, FontWeight.w500),),
                                                       Text('2 Topics', style: setTextStyle(14, FontWeight.w400),),
                                                     ],
                                                   ),

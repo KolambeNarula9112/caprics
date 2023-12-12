@@ -146,7 +146,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                               setState(() {
                                 currentBranch = branchList.indexOf(branch);
                               });
-                              debugPrint('current branch: $currentBranch');
+                              // debugPrint('current branch: $currentBranch');
                             },
                           );
                         }).toList();
@@ -156,20 +156,21 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
               ],
             )
           ],
-          body: Column(
+          body: branchesFetched?
+          Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (branchesFetched)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Container(
-                    height: 60,
+                    // height: 60,
                     // width: double.maxFinite,
                     decoration: BoxDecoration(
-                      color: appColorYellow.withOpacity(0.1),
+                      color: /*Colors.cyan, */ appColorYellow.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(100),
                     ),
                     child: TabBar(
+                      tabAlignment: TabAlignment.center,
                         controller: tabController,
                         // isScrollable: true,
                         splashFactory: NoSplash.splashFactory,
@@ -177,7 +178,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                         indicatorColor: Colors.transparent,
                         indicatorWeight: 0.1,
                         padding: const EdgeInsets.all(5),
-                        labelPadding: const EdgeInsets.symmetric(vertical: 0),
+                        labelPadding: const EdgeInsets.symmetric(horizontal: 0),
                         labelColor: Colors.black,
                         labelStyle: setTextStyle(12, FontWeight.w600),
                         unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
@@ -192,11 +193,11 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                               'Assigned Courses', 0, tabController.index),
                           tabBarText('My Courses', 1, tabController.index),
                           tabBarText(
-                              'Purchased Courses', 2, tabController.index),
+                              'Purchased Courses'
+                                  '', 2, tabController.index),
                         ]),
                   ),
                 ),
-              if (branchesFetched)
                 Flexible(
                   child: TabBarView(
                     controller: tabController,
@@ -209,7 +210,8 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                   ),
                 )
             ],
-          ),
+          ):
+          const Center(child: CircularProgressIndicator(),),
         ),
       ),
     );

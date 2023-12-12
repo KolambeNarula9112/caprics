@@ -27,7 +27,7 @@ class LessonPlan extends StatefulWidget {
 }
 
 class _LessonPlanState extends State<LessonPlan> {
-  final GlobalKey containerKey = GlobalKey();
+  // final GlobalKey containerKey = GlobalKey();
   double positionFromRight = 0.0;
   List<DomainModel> allDomains = [];
   List<TaxanomyModel> allTaxanomy = [];
@@ -36,7 +36,7 @@ class _LessonPlanState extends State<LessonPlan> {
   @override
   void initState() {
     super.initState();
-    print("SUBTOPIC ID : ${widget.page}");
+    // print("SUBTOPIC ID : ${widget.page}");
     getDomains().then((data) {
       allDomains = data;
       domainFetched = true;
@@ -48,12 +48,14 @@ class _LessonPlanState extends State<LessonPlan> {
       setState(() {});
     });
     getContents();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => getWidth(containerKey));
+    // WidgetsBinding.instance
+    //     .addPostFrameCallback((_) => getWidth(containerKey));
   }
 
   getContents() async {
+    debugPrint('get contents');
     for (int i = 0; i < widget.page.length; i++) {
+      debugPrint('Content ID: ${widget.page[i].contentId}');
       if (widget.page[i].contentId.isNotEmpty) {
         ContentModel con = await getContent(widget.page[i].contentId);
         gotContents[widget.page[i].contentId] = con;
@@ -104,14 +106,15 @@ class _LessonPlanState extends State<LessonPlan> {
             ),
             const VerticalDivider(),
             Text(
-              dom!.name,
+              dom.name,
               style: setTextStyle(
-                  15, FontWeight.w400, Colors.black.withOpacity(0.38)),
+                  15, FontWeight.w400, Colors.black),
             )
           ],
         ),
       );
     } else {
+      getContents();
       return CircularProgressIndicator();
     }
   }
@@ -173,8 +176,8 @@ class _LessonPlanState extends State<LessonPlan> {
             jsonDecode(page.content)['code'],
             language: 'js',
             theme: githubTheme,
-            padding: EdgeInsets.all(12),
-            textStyle: TextStyle(
+            padding: const EdgeInsets.all(12),
+            textStyle: const TextStyle(
               fontFamily: 'My awesome monospace font',
               fontSize: 16,
             ),
@@ -246,6 +249,7 @@ class _LessonPlanState extends State<LessonPlan> {
             );
             // });
           } else {
+            getContents();
             contentWidget = CircularProgressIndicator();
           }
           break;
@@ -329,7 +333,7 @@ class _LessonPlanState extends State<LessonPlan> {
               gotContents[page.contentId] != null) {
             contentWidget = InkWell(
               onTap: () {
-                print(gotContents[page.contentId]!.contentUrl);
+                // print(gotContents[page.contentId]!.contentUrl);
               },
               child: Align(
                 alignment: Alignment.center,
@@ -422,36 +426,57 @@ class _LessonPlanState extends State<LessonPlan> {
                 top: -15,
                 right: 0,
                 child: Stack(
-                  alignment: Alignment.center,
+                  alignment: Alignment.centerRight,
                   clipBehavior: Clip.none,
                   children: [
+                    Row(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                              color: getColorFromHexString(tax.colorCode),
+                              shape: BoxShape.circle),
+                          padding: const EdgeInsets.all(6),
+                          child:
+                          tax.fileName.substring(tax.fileName.length-3).toLowerCase() == 'svg' ?
+                          ImageIcon(
+                            NetworkImage(
+                                Constants.capricsUploadsAPI + tax.fileName),
+                            size: 22,
+                            // color: Colors.white,
+                          ):
+                          Image.network(
+                              Constants.capricsUploadsAPI + tax.fileName,
+                              height: 22,
+                              width: 22,
+                              // color: Colors.white,
+                          ),
+                        ),
+                        Container(
+                          decoration: BoxDecoration(
+                              color: getColorFromHexString(tax.colorCode),
+                              borderRadius: const BorderRadius.only(
+                                  topRight: Radius.circular(6))),
+                          alignment: AlignmentDirectional.centerEnd,
+                          padding: const EdgeInsets.all(4),
+                          child: Text(
+                            tax.name,
+                            style:
+                            setTextStyle(11.5, FontWeight.w400, Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
                     Container(
-                      key: containerKey,
                       decoration: BoxDecoration(
                           color: getColorFromHexString(tax.colorCode),
                           borderRadius: const BorderRadius.only(
                               topRight: Radius.circular(6))),
                       alignment: AlignmentDirectional.centerEnd,
-                      padding: const EdgeInsets.all(4),
+                      padding: const EdgeInsets.only(top: 4, bottom: 4, right: 4, left: 9),
                       child: Text(
                         tax.name,
                         style:
-                            setTextStyle(11.5, FontWeight.w400, Colors.white),
-                      ),
-                    ),
-                    Positioned(
-                      right: containerKey.currentContext?.size?.width,
-                      child: Container(
-                        decoration: BoxDecoration(
-                            color: getColorFromHexString(tax.colorCode),
-                            shape: BoxShape.circle),
-                        padding: const EdgeInsets.all(8),
-                        child: ImageIcon(
-                          NetworkImage(
-                              Constants.capricsUploadsAPI + tax.fileName),
-                          size: 18,
-                          color: Colors.white,
-                        ),
+                        setTextStyle(11.5, FontWeight.w400, Colors.white),
                       ),
                     ),
                   ],
@@ -556,14 +581,15 @@ class _LessonPlanState extends State<LessonPlan> {
                       backgroundColor: Colors.white,
                       surfaceTintColor: Colors.white,
                       side: BorderSide(color: appColorYellow),
-                      minimumSize: Size(
-                          (MediaQuery.of(context).size.width - 55) / 2, 50)),
+                      // minimumSize: Size(
+                      //     (MediaQuery.of(context).size.width - 55) / 2, 50)
+                  ),
                   onPressed: () {
                     showSkipReasonBottomSheet(context);
                   },
                   child: Text(
                     'Skip',
-                    style: setTextStyle(18, FontWeight.w600, appColorYellow),
+                    style: setTextStyle(15, FontWeight.w600, appColorYellow),
                   ),
                 ),
               ),
@@ -573,12 +599,13 @@ class _LessonPlanState extends State<LessonPlan> {
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                     backgroundColor: appColorYellow,
-                    minimumSize:
-                        Size((MediaQuery.of(context).size.width - 55) / 2, 50)),
+                    // minimumSize:
+                    //     Size((MediaQuery.of(context).size.width - 55) / 2, 50)
+                ),
                 onPressed: () {},
                 child: Text(
                   'Mark as complete ',
-                  style: setTextStyle(18, FontWeight.w600),
+                  style: setTextStyle(15, FontWeight.w600),
                 ),
               ),
             ],
