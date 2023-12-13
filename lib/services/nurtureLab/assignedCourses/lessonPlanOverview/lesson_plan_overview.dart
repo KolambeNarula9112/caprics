@@ -17,15 +17,21 @@ import 'package:flutter/material.dart';
 // }
 
 Future lessonPlanOverview(context, courseId) async{
-  debugPrint('###response');
+  // Future.wait(futures)
+
+
   APICalls apiCalls = APICalls(path: '${APIPath.getCourseOverview}/$courseId');
   dynamic response = await apiCalls.getData(withHeader: true);
-  debugPrint('###response of lesson plan: $response');
-  if(response['success'] == 'true'){
-    debugPrint('###response of lesson plan: $response');
+  // debugPrint('###response of lesson plan: ${response['success']}');
+  if(response['success']) {
+    // debugPrint('###response of lesson plan: $response');
     List<CourseOverviewModel> courseOverview = List.from(response['courseOverview']).map((e) => CourseOverviewModel.fromJson(e)).toList();
+    debugPrint('@@@1length of overview: ${courseOverview.length}');
     // response['courseOverview'].map((overview) => CourseOverviewModel.fromJson(overview)).toList();
-    return courseOverview;
+    if(courseOverview.isNotEmpty) {
+      return courseOverview[0];
+    }
+    return 'empty';
   }
   else{
     return 'error';

@@ -218,10 +218,9 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       case "video":
         {
-          debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
+          // debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
           contentWidget =  VideoPlayerView(
-            url: '${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}',//  Constants.capricsUploadsAPI + jsonDecode(page.content)['file'],
-            // url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+            url: '${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}',
             dataSourceType: DataSourceType.network,
           );
           // if (page.contentId.isNotEmpty &&

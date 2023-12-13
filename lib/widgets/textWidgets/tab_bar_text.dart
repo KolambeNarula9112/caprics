@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 tabBarText(title, tab, currentTab) {
   return
   Container(
-    padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+    padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 5),
     child: Tab(
       text: title,
       // child: Container(

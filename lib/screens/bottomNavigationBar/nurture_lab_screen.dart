@@ -172,7 +172,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                     child: TabBar(
                       tabAlignment: TabAlignment.center,
                         controller: tabController,
-                        // isScrollable: true,
+                        isScrollable: true,
                         splashFactory: NoSplash.splashFactory,
                         dividerColor: Colors.transparent,
                         indicatorColor: Colors.transparent,

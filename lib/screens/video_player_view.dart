@@ -24,7 +24,7 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
       Uri.parse(widget.url),
     );
     chewieController = ChewieController(
-        autoPlay: true,
+        autoPlay: false,
         allowedScreenSleep: false,
         zoomAndPan: true,
         customControls: const CupertinoControls(backgroundColor: Colors.transparent, iconColor: Colors.white,),

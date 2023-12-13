@@ -371,7 +371,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                               child: SingleChildScrollView(
                                                 scrollDirection: Axis.horizontal,
                                                 child: Wrap(
-                                                  spacing: 8,
+                                                  spacing: 0,
                                                   children: courseDets
                                                       .topics[i].skills
                                                       .map((skill) {
@@ -382,7 +382,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                       message: skill.name,
                                                       triggerMode: TooltipTriggerMode.tap,
                                                       child: Container(
-                                                        height: 30,
+                                                        height: 40,
                                                         padding:
                                                         const EdgeInsets.all(5),
                                                         child: Image.network(
@@ -411,7 +411,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                               child: SingleChildScrollView(
                                                 scrollDirection: Axis.horizontal,
                                                 child: Wrap(
-                                                  spacing: 8,
+                                                  spacing: 0,
                                                   children: courseDets
                                                       .topics[i].methodologies
                                                       .map((method) {
@@ -422,7 +422,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                       message: method.name,
                                                       triggerMode: TooltipTriggerMode.tap,
                                                       child: Container(
-                                                        height: 30,
+                                                        height: 40,
                                                         padding:
                                                         const EdgeInsets.all(5),
                                                         child: Image.network(

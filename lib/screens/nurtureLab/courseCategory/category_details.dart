@@ -71,13 +71,13 @@ class _CategoryDetailsState extends State<CategoryDetails> {
           child: Row(
             children: [
               Padding(
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(2),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(100),
                   child: Image.network(
                     Constants.capricsUploadsAPI + widget.categories[i].logo,
                     fit: BoxFit.cover,
-                    height: 20,
+                    height: 15,
                   ),
                 ),
               ),
@@ -316,27 +316,9 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                     overflow: TextOverflow.ellipsis,
                                                     style: setTextStyle(
                                                         14, FontWeight.w600),
-                                                  )),
-                                              const SizedBox(
-                                                width: 10,
+                                                  ),
                                               ),
-                                              Container(
-                                                decoration: BoxDecoration(
-                                                    borderRadius:
-                                                    BorderRadius.circular(
-                                                        26),
-                                                    color: const Color.fromRGBO(
-                                                        141, 205, 251, 1)),
-                                                padding:
-                                                const EdgeInsets.symmetric(
-                                                    horizontal: 8,
-                                                    vertical: 2),
-                                                child: Text(
-                                                  filteredCourses[index].subjectId.name,
-                                                  style: setTextStyle(
-                                                      10, FontWeight.w500),
-                                                ),
-                                              )
+
                                             ],
                                           ),
                                           const SizedBox(
@@ -358,41 +340,56 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                             ],
                                           ),
                                           Row(
-                                            mainAxisAlignment:
-                                            MainAxisAlignment.end,
-                                            crossAxisAlignment:
-                                            CrossAxisAlignment.end,
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
-                                              (index % 2) == 0
-                                                  ? const ImageIcon(
-                                                AssetImage(
-                                                    'assets/icons/loop.png'),
-                                                color: Color.fromRGBO(
-                                                    155, 155, 155, 1),
-                                              )
-                                                  : ImageIcon(
-                                                const AssetImage(
-                                                    'assets/icons/loopDone.png'),
-                                                color: appColorYellow,
-                                              ),
-                                              const SizedBox(
-                                                width: 3,
-                                              ),
-                                              CircularPercentIndicator(
-                                                radius: 14.0,
-                                                lineWidth: 3.0,
-                                                percent: 0.50,
-                                                center: Text(
-                                                  "50%",
+                                              Container(
+                                                decoration: BoxDecoration(
+                                                    borderRadius:
+                                                    BorderRadius.circular(
+                                                        26),
+                                                    color: const Color.fromRGBO(
+                                                        141, 205, 251, 1)),
+                                                padding:
+                                                const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 2),
+                                                child: Text(
+                                                  filteredCourses[index].subjectId.name,
                                                   style: setTextStyle(
-                                                      10,
-                                                      FontWeight.w500,
-                                                      appColorGreen),
+                                                      10, FontWeight.w500),
                                                 ),
-                                                progressColor: appColorGreen,
-                                                backgroundColor:
-                                                const Color.fromRGBO(
-                                                    155, 155, 155, 1),
+                                              ),
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.end,
+                                                crossAxisAlignment: CrossAxisAlignment.end,
+                                                children: [
+                                                  (index % 2) == 0 ?
+                                                  const ImageIcon(
+                                                    AssetImage('assets/icons/loop.png'),
+                                                    color: Color.fromRGBO(155, 155, 155, 1),
+                                                  ):
+                                                  ImageIcon(
+                                                    const AssetImage('assets/icons/loopDone.png'),
+                                                    color: appColorYellow,
+                                                  ),
+                                                  const SizedBox(width: 3),
+                                                  CircularPercentIndicator(
+                                                    radius: 14.0,
+                                                    lineWidth: 3.0,
+                                                    percent: 0.50,
+                                                    center: Text(
+                                                      "50%",
+                                                      style: setTextStyle(
+                                                          10,
+                                                          FontWeight.w500,
+                                                          appColorGreen),
+                                                    ),
+                                                    progressColor: appColorGreen,
+                                                    backgroundColor:
+                                                    const Color.fromRGBO(
+                                                        155, 155, 155, 1),
+                                                  ),
+                                                ],
                                               ),
                                             ],
                                           ),

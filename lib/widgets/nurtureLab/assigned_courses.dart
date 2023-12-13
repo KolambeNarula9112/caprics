@@ -4,7 +4,6 @@ import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/category_details.dart';
 import 'package:caprics/screens/nurtureLab/updateProgress/update_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
-import 'package:caprics/services/nurtureLab/assignedCourses/get_course_id_list.dart';
 import 'package:caprics/widgets/courses_horizontal_grid.dart';
 import 'package:caprics/screens/nurtureLab/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -27,22 +26,11 @@ class AssignedCourses extends StatefulWidget {
 class _AssignedCoursesState extends State<AssignedCourses> {
   late Future getCategoriesApiCall;
   bool categoriesFetched = false;
-  List coursesList = [];
+  List<CourseModel> coursesList = [];
   @override
   void initState() {
     super.initState();
     getCategoriesApiCall = getCategories(context);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      getCourseIds();
-    });
-  }
-
-  getCourseIds() async{
-    coursesList = await getCourseIdList(context);
-    // debugPrint('here courses list $coursesList');
-    setState(() {
-
-    });
   }
 
   @override
@@ -71,6 +59,18 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                     List<CourseCategoryModel> categories =
                         assignedCoursesAllCategoriesModel
                             .bundle.courseCategoryIds;
+                    for(int i=0;i<assignedCoursesAllCategoriesModel.bundle.courseCategoryIds.length; i++){
+                      if(categories[i].name.toLowerCase() == 'lesson plan'){
+                        Constants.lessonPlanCategoryId = categories[i].id;
+                        for(int j=0; j<assignedCoursesAllCategoriesModel.bundle.courses.length; j++){
+                          if(assignedCoursesAllCategoriesModel.bundle.courses[j].courseCategoryId == categories[i].id) {
+                            coursesList.add(assignedCoursesAllCategoriesModel.bundle.courses[j]);
+                          }
+                        }
+                      }
+                    }
+
+                    // coursesList = assignedCoursesAllCategoriesModel.bundle.courses;
 
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,7 +80,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                           children: [
                             GestureDetector(
                               onTap: coursesList.isEmpty? null: () {
-                                nextScreen(context, LessonPlanOverview(courseIdList: coursesList,));
+                                nextScreen(context, LessonPlanOverview(courseList: coursesList,));
                               },
                               child: Container(
                                 decoration: BoxDecoration(
@@ -99,7 +99,8 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     SizedBox(
-                                        width: 24,
+                                        width: 21,
+                                        height: 24,
                                         child: Image.asset(
                                           'assets/icons/LPO.png',
                                         )),
@@ -109,7 +110,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                     Flexible(
                                         child: Text(
                                           'Lesson Plan Overview',
-                                          style: setTextStyle(13, FontWeight.w600),
+                                          style: setTextStyle(12, FontWeight.w600),
                                         )
                                     )
                                   ],
@@ -141,7 +142,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       SizedBox(
-                                          width: 20,
+                                          width: 18,
                                           height: 24,
                                           child: Image.asset(
                                             'assets/icons/UP.png',
@@ -152,7 +153,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                       Flexible(
                                         child: Text(
                                           'Update Progress',
-                                          style: setTextStyle(13, FontWeight.w600),
+                                          style: setTextStyle(12, FontWeight.w600),
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       )
@@ -182,9 +183,9 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                             itemBuilder: (context, index) {
                               // var code =
                               //     '0xff${categories[index].colorCode.substring(1)}';
-                              if(categories[index].name.toLowerCase() == 'lesson plan'){
-                                Constants.lessonPlanCategoryId = categories[index].id;
-                              }
+                              // if(categories[index].name.toLowerCase() == 'lesson plan'){
+                              //   Constants.lessonPlanCategoryId = categories[index].id;
+                              // }
                               return GestureDetector(
                                 onTap: () {
                                   List<CourseModel> listCourses =
@@ -237,7 +238,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                       Flexible(
                                           child: Text(
                                         categories[index].name,
-                                        style: setTextStyle(16, FontWeight.w600),
+                                        style: setTextStyle(15, FontWeight.w500),
                                         // overflow: TextOverflow.ellipsis,
                                       ))
                                     ],
