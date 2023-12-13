@@ -21,7 +21,7 @@ Future lessonPlanOverview(context, courseId) async{
   APICalls apiCalls = APICalls(path: '${APIPath.getCourseOverview}/$courseId');
   dynamic response = await apiCalls.getData(withHeader: true);
   debugPrint('###response of lesson plan: $response');
-  if(response['status'] == 'true'){
+  if(response['success'] == 'true'){
     debugPrint('###response of lesson plan: $response');
     List<CourseOverviewModel> courseOverview = List.from(response['courseOverview']).map((e) => CourseOverviewModel.fromJson(e)).toList();
     // response['courseOverview'].map((overview) => CourseOverviewModel.fromJson(overview)).toList();

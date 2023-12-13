@@ -32,7 +32,10 @@ dependencies:
   html_unescape:
   flutter_highlighter: ^0.1.1
   just_audio: 
-  url_launcher: 
+  url_launcher:
+  chewie:
+  video_player:
+  wakelock_plus:
 
 dev_dependencies:
   flutter_test:

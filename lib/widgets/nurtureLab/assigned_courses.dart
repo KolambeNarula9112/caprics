@@ -39,7 +39,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
 
   getCourseIds() async{
     coursesList = await getCourseIdList(context);
-    debugPrint('here courses list $coursesList');
+    // debugPrint('here courses list $coursesList');
     setState(() {
 
     });
@@ -221,7 +221,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                         Padding(
                                         padding: const EdgeInsets.symmetric(vertical: 8),
                                         child: ClipRRect(
-                                          borderRadius: BorderRadius.circular(10),
+                                          borderRadius: BorderRadius.circular(100),
                                           child: Image.network(
                                             Constants.capricsUploadsAPI + categories[index].logo,
                                           ),

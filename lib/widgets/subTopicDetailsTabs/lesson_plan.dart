@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/video_player_view.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/bottomSheets/skip_reason.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../models/content_model.dart';
 import '../../models/course_details_model.dart';
@@ -27,8 +29,6 @@ class LessonPlan extends StatefulWidget {
 }
 
 class _LessonPlanState extends State<LessonPlan> {
-  // final GlobalKey containerKey = GlobalKey();
-  double positionFromRight = 0.0;
   List<DomainModel> allDomains = [];
   List<TaxanomyModel> allTaxanomy = [];
   Map<String, ContentModel> gotContents = {};
@@ -48,8 +48,6 @@ class _LessonPlanState extends State<LessonPlan> {
       setState(() {});
     });
     getContents();
-    // WidgetsBinding.instance
-    //     .addPostFrameCallback((_) => getWidth(containerKey));
   }
 
   getContents() async {
@@ -74,12 +72,6 @@ class _LessonPlanState extends State<LessonPlan> {
     return returnColor;
   }
 
-  getWidth(containerKey) {
-    final textWidth = containerKey.currentContext?.size?.width;
-    setState(() {
-      // positionFromRight = textWidth! - 5;
-    });
-  }
 
   Widget getDomain(PageModel domain) {
     DomainModel? dom;
@@ -115,14 +107,14 @@ class _LessonPlanState extends State<LessonPlan> {
       );
     } else {
       getContents();
-      return CircularProgressIndicator();
+      return const CircularProgressIndicator();
     }
   }
 
   Widget getParagraph(PageModel page) {
     TaxanomyModel? tax;
-    Map<String, dynamic>? _map = jsonDecode(page.content);
-    if (_map != null && _map.containsKey('taxonomyId')) {
+    Map<String, dynamic>? map = jsonDecode(page.content);
+    if (map != null && map.containsKey('taxonomyId')) {
       for (int i = 0; i < allTaxanomy.length; i++) {
         if (allTaxanomy[i].id == jsonDecode(page.content)['taxonomyId']) {
           tax = allTaxanomy[i];
@@ -186,13 +178,20 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       case "image":
         {
-          contentWidget = Align(
-              alignment: Alignment.center,
-              child: Image.network(
-                Constants.capricsUploadsAPI + jsonDecode(page.content)['image'],
-                fit: BoxFit.fill,
-                height: 150,
-              ));
+          contentWidget = Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Align(
+                  alignment: Alignment.center,
+                  child: Image.network(
+                    Constants.capricsUploadsAPI + jsonDecode(page.content)['image'],
+                    fit: BoxFit.fill,
+                    height: 150,
+                  )),
+              const SizedBox(height: 20,),
+              Text(jsonDecode(page.content)['caption'], style: setTextStyle(15, FontWeight.w500),)
+            ],
+          );
           break;
         }
       case "audio":
@@ -207,10 +206,10 @@ class _LessonPlanState extends State<LessonPlan> {
             child: Align(
                 alignment: Alignment.center,
                 child: Container(
-                    padding: EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                         color: Colors.grey.withOpacity(0.7),
-                        borderRadius: BorderRadius.all(Radius.circular(16))),
+                        borderRadius: const BorderRadius.all(Radius.circular(16))),
                     child: Column(
                       children: [ControlButtons(player)],
                     ))),
@@ -219,39 +218,44 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       case "video":
         {
-          if (page.contentId.isNotEmpty &&
-              gotContents[page.contentId] != null) {
-            // getContentValues(page.contentId).then((data) {
-            contentWidget = Align(
-              alignment: Alignment.center,
-              child: Stack(
-                children: [
-                  Opacity(
-                    opacity: 0.7,
-                    child: Container(
-                      child: Image.network(
-                        Constants.capricsUploadsAPI +
-                            gotContents[page.contentId]!.thumbnail,
-                      ),
-                    ),
-                  ),
-                  Center(
-                    child: IconButton(
-                      icon: Icon(
-                        Icons.play_arrow,
-                        size: 32,
-                      ),
-                      onPressed: () {},
-                    ),
-                  )
-                ],
-              ),
-            );
-            // });
-          } else {
-            getContents();
-            contentWidget = CircularProgressIndicator();
-          }
+          debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
+          contentWidget =  VideoPlayerView(
+            url: '${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}',//  Constants.capricsUploadsAPI + jsonDecode(page.content)['file'],
+            // url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+            dataSourceType: DataSourceType.network,
+          );
+          // if (page.contentId.isNotEmpty &&
+          //     gotContents[page.contentId] != null) {
+          //   // getContentValues(page.contentId).then((data) {
+          //   contentWidget = Align(
+          //     alignment: Alignment.center,
+          //     child: Stack(
+          //       children: [
+          //         Opacity(
+          //           opacity: 0.7,
+          //           child: Image.network(
+          //             Constants.capricsUploadsAPI +
+          //                 gotContents[page.contentId]!.thumbnail,
+          //           ),
+          //         ),
+          //         Center(
+          //           child: IconButton(
+          //             icon: const Icon(
+          //               Icons.play_arrow,
+          //               size: 32,
+          //             ),
+          //             onPressed: () {},
+          //           ),
+          //         )
+          //       ],
+          //     ),
+          //   );
+          //   // });
+          // }
+          // else {
+          //   getContents();
+          //   contentWidget = const CircularProgressIndicator();
+          // }
           break;
         }
       case "orderedlist":
@@ -265,9 +269,9 @@ class _LessonPlanState extends State<LessonPlan> {
                     Text(
                       "${m + 1}. ",
                       style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                          const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     ),
-                    SizedBox(
+                    const SizedBox(
                       width: 5,
                     ),
                     Flexible(child: Text(list[m]))
@@ -285,12 +289,12 @@ class _LessonPlanState extends State<LessonPlan> {
               for (int m = 0; m < list.length; m++)
                 Row(
                   children: [
-                    Text(
+                    const Text(
                       "\u2022 ",
                       style:
                           TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     ),
-                    SizedBox(
+                    const SizedBox(
                       width: 5,
                     ),
                     Flexible(child: Text(list[m]))
@@ -308,7 +312,7 @@ class _LessonPlanState extends State<LessonPlan> {
             },
             child: Text(
               jsonDecode(page.content)['label'],
-              style: TextStyle(decoration: TextDecoration.underline),
+              style: const TextStyle(decoration: TextDecoration.underline),
             ),
           );
           break;
@@ -322,7 +326,7 @@ class _LessonPlanState extends State<LessonPlan> {
             },
             child: Text(
               jsonDecode(page.content)['file'],
-              style: TextStyle(decoration: TextDecoration.underline),
+              style: const TextStyle(decoration: TextDecoration.underline),
             ),
           );
           break;
@@ -343,18 +347,16 @@ class _LessonPlanState extends State<LessonPlan> {
                       children: [
                         Opacity(
                           opacity: 0.7,
-                          child: Container(
-                            child: Image.network(
-                              Constants.capricsUploadsAPI +
-                                  gotContents[page.contentId]!.thumbnail,
-                            ),
+                          child: Image.network(
+                            Constants.capricsUploadsAPI +
+                                gotContents[page.contentId]!.thumbnail,
                           ),
                         ),
                       ],
                     ),
                     Text(
                       gotContents[page.contentId]!.title,
-                      style: TextStyle(decoration: TextDecoration.underline),
+                      style: const TextStyle(decoration: TextDecoration.underline),
                     ),
                     Text(
                       gotContents[page.contentId]!.description,
@@ -373,7 +375,7 @@ class _LessonPlanState extends State<LessonPlan> {
               },
               child: Text(
                 jsonDecode(page.content)['file'],
-                style: TextStyle(decoration: TextDecoration.underline),
+                style: const TextStyle(decoration: TextDecoration.underline),
               ),
             );
           }
@@ -536,22 +538,22 @@ class _LessonPlanState extends State<LessonPlan> {
       case "heading1":
         return Text(
           jsonDecode(page.content)['text'],
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         );
 
       case "heading2":
         return Text(
           jsonDecode(page.content)['text'],
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
         );
 
       case "heading3":
         return Text(
           jsonDecode(page.content)['text'],
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         );
       case "divider":
-        return Divider();
+        return const Divider();
     }
     return Text(page.type);
   }
