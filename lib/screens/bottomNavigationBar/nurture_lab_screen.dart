@@ -20,7 +20,8 @@ class NurtureLabScreen extends StatefulWidget {
   State<NurtureLabScreen> createState() => _NurtureLabScreenState();
 }
 
-class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProviderStateMixin {
+class _NurtureLabScreenState extends State<NurtureLabScreen>
+    with TickerProviderStateMixin {
   late TabController tabController;
   String selectedBranch = '';
   List<Branch> branchList = [];
@@ -146,7 +147,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                               setState(() {
                                 currentBranch = branchList.indexOf(branch);
                               });
-                              debugPrint('current branch: $currentBranch');
+                              // debugPrint('current branch: $currentBranch');
                             },
                           );
                         }).toList();
@@ -156,60 +157,69 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
               ],
             )
           ],
-          body: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (branchesFetched)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Container(
-                    height: 60,
-                    // width: double.maxFinite,
-                    decoration: BoxDecoration(
-                      color: appColorYellow.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(100),
+          body: branchesFetched
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Container(
+                        // height: 60,
+                        // width: double.maxFinite,
+                        decoration: BoxDecoration(
+                          color: /*Colors.cyan, */
+                              appColorYellow.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                        child: TabBar(
+                            // tabAlignment: TabAlignment.center,
+                            controller: tabController,
+                            isScrollable: true,
+                            splashFactory: NoSplash.splashFactory,
+                            dividerColor: Colors.transparent,
+                            indicatorColor: Colors.transparent,
+                            indicatorWeight: 0.1,
+                            padding: const EdgeInsets.all(5),
+                            labelPadding:
+                                const EdgeInsets.symmetric(horizontal: 0),
+                            labelColor: Colors.black,
+                            labelStyle: setTextStyle(12, FontWeight.w600),
+                            unselectedLabelStyle:
+                                setTextStyle(12, FontWeight.w400),
+                            indicator: BoxDecoration(
+                                color: appColorYellow,
+                                borderRadius: BorderRadius.circular(100)),
+                            onTap: (index) {
+                              setState(() {});
+                            },
+                            tabs: [
+                              tabBarText(
+                                  'Assigned Courses', 0, tabController.index),
+                              tabBarText('My Courses', 1, tabController.index),
+                              tabBarText(
+                                  'Purchased Courses'
+                                  '',
+                                  2,
+                                  tabController.index),
+                            ]),
+                      ),
                     ),
-                    child: TabBar(
+                    Flexible(
+                      child: TabBarView(
                         controller: tabController,
-                        // isScrollable: true,
-                        splashFactory: NoSplash.splashFactory,
-                        dividerColor: Colors.transparent,
-                        indicatorColor: Colors.transparent,
-                        indicatorWeight: 0.1,
-                        padding: const EdgeInsets.all(5),
-                        labelPadding: const EdgeInsets.symmetric(vertical: 0),
-                        labelColor: Colors.black,
-                        labelStyle: setTextStyle(12, FontWeight.w600),
-                        unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
-                        indicator: BoxDecoration(
-                            color: appColorYellow,
-                            borderRadius: BorderRadius.circular(100)),
-                        onTap: (index) {
-                          setState(() {});
-                        },
-                        tabs: [
-                          tabBarText(
-                              'Assigned Courses', 0, tabController.index),
-                          tabBarText('My Courses', 1, tabController.index),
-                          tabBarText(
-                              'Purchased Courses', 2, tabController.index),
-                        ]),
-                  ),
-                ),
-              if (branchesFetched)
-                Flexible(
-                  child: TabBarView(
-                    controller: tabController,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: [
-                      AssignedCourses(branchList[currentBranch].id),
-                      MyCourses(),
-                      PurchasedCourses()
-                    ],
-                  ),
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: [
+                          AssignedCourses(branchList[currentBranch].id),
+                          MyCourses(),
+                          PurchasedCourses()
+                        ],
+                      ),
+                    )
+                  ],
                 )
-            ],
-          ),
+              : const Center(
+                  child: CircularProgressIndicator(),
+                ),
         ),
       ),
     );

@@ -209,7 +209,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                   const SizedBox(height: 10,),
                                   GestureDetector(
                                     onTap: () {
-                                      nextScreen(context, const TopicScreen());
+                                      // nextScreen(context, const TopicScreen());
                                     },
                                     child: Container(
                                       decoration: BoxDecoration(
@@ -252,7 +252,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                   const SizedBox(height: 10,),
                                   GestureDetector(
                                     onTap: () {
-                                      nextScreen(context, const TopicScreen());
+                                      // nextScreen(context, const TopicScreen());
                                     },
                                     child: Container(
                                       decoration: BoxDecoration(
@@ -295,7 +295,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                   const SizedBox(height: 10,),
                                   GestureDetector(
                                     onTap: () {
-                                      nextScreen(context, const TopicScreen());
+                                      // nextScreen(context, const TopicScreen());
                                     },
                                     child: Container(
                                       decoration: BoxDecoration(

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/video_player_view.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/bottomSheets/skip_reason.dart';
@@ -8,10 +9,12 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_highlighter/flutter_highlighter.dart';
 import 'package:flutter_highlighter/themes/github.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../models/content_model.dart';
 import '../../models/course_details_model.dart';
@@ -19,8 +22,9 @@ import '../../models/domain_model.dart';
 import '../../models/taxanomy_model.dart';
 
 class LessonPlan extends StatefulWidget {
+  String subjectColor;
   List<PageModel> page;
-  LessonPlan(this.page, {super.key});
+  LessonPlan(this.subjectColor, this.page, {super.key});
 
   @override
   State<LessonPlan> createState() => _LessonPlanState();
@@ -31,9 +35,14 @@ class _LessonPlanState extends State<LessonPlan> {
   List<TaxanomyModel> allTaxanomy = [];
   Map<String, ContentModel> gotContents = {};
   bool domainFetched = false, taxanomyFetched = false;
+  final GlobalKey textKey = GlobalKey();
+  List<GlobalKey> textKeys = [];
+  int length = 0;
+
   @override
   void initState() {
-    print("SUBTOPIC ID : ${widget.page}");
+    super.initState();
+    // print("SUBTOPIC ID : ${widget.page}");
     getDomains().then((data) {
       allDomains = data;
       domainFetched = true;
@@ -45,11 +54,12 @@ class _LessonPlanState extends State<LessonPlan> {
       setState(() {});
     });
     getContents();
-    super.initState();
   }
 
   getContents() async {
+    debugPrint('get contents');
     for (int i = 0; i < widget.page.length; i++) {
+      debugPrint('Content ID: ${widget.page[i].contentId}');
       if (widget.page[i].contentId.isNotEmpty) {
         ContentModel con = await getContent(widget.page[i].contentId);
         gotContents[widget.page[i].contentId] = con;
@@ -68,13 +78,6 @@ class _LessonPlanState extends State<LessonPlan> {
     return returnColor;
   }
 
-  getWidth(_containerKey) {
-    final textWidth = _containerKey.currentContext?.size?.width;
-    setState(() {
-      // positionFromRight = textWidth! - 5;
-    });
-  }
-
   Widget getDomain(PageModel domain) {
     DomainModel? dom;
     for (int i = 0; i < allDomains.length; i++) {
@@ -83,48 +86,79 @@ class _LessonPlanState extends State<LessonPlan> {
       }
     }
     if (dom != null) {
-      return IntrinsicHeight(
-        child: Row(
-          children: [
-            Container(
-              height: 40,
-              width: 40,
-              decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: getColorFromHexString(dom.colorCode),
-                  image: DecorationImage(
-                      image: NetworkImage(
-                          Constants.capricsUploadsAPI + dom.fileName),
-                      fit: BoxFit.fitHeight)),
-              padding: const EdgeInsets.all(5),
+      return Row(
+        children: [
+          Container(
+            height: 40,
+            width: 40,
+            decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: getColorFromHexString(dom.colorCode),
+                image: DecorationImage(
+                    image: NetworkImage(
+                        Constants.capricsUploadsAPI + dom.fileName),
+                    fit: BoxFit.fitHeight)),
+            padding: const EdgeInsets.all(5),
+          ),
+          // const VerticalDivider(),
+          const SizedBox(
+            width: 8,
+          ),
+          Container(
+            // color: Colors.red,
+            child: IntrinsicWidth(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    dom.name,
+                    key: textKeys[length - 1],
+                    // style : const TextStyle(
+                    //     fontSize: 15,
+                    //     fontWeight: FontWeight.w400,
+                    //     color: Colors.black,
+                    //     fontFamily: 'Poppins'
+                    // )),
+                    style: setTextStyle(15, FontWeight.w400, Colors.black),
+                  ),
+                  Image.asset('assets/images/domain_underline_black.png',
+                      color: getColorFromHexString(widget.subjectColor))
+                  // SvgPicture.asset(
+                  //   'assets/images/domain_underline_black.svg',
+                  //   color: Colors.amber,
+                  //   height: 20,
+                  //   // width: getTextWidth(context),
+                  //   // color: getColorFromHexString(widget.subjectColor),
+                  // )
+                ],
+              ),
             ),
-            const VerticalDivider(),
-            Text(
-              dom!.name,
-              style: setTextStyle(
-                  15, FontWeight.w400, Colors.black.withOpacity(0.38)),
-            )
-          ],
-        ),
+          ),
+          const Expanded(child: SizedBox())
+        ],
       );
     } else {
-      return CircularProgressIndicator();
+      getContents();
+      return const CircularProgressIndicator();
     }
+  }
+
+  double getTextWidth(BuildContext context) {
+    // final RenderBox renderBox = textKey.currentContext?.findRenderObject() as RenderBox;
+    return (textKeys[length - 1].currentContext?.size?.width ?? 0.0);
   }
 
   Widget getParagraph(PageModel page) {
     TaxanomyModel? tax;
-    Map<String, dynamic>? _map = jsonDecode(page.content);
-    if (_map != null && _map.containsKey('taxonomyId')) {
+    Map<String, dynamic>? map = jsonDecode(page.content);
+    if (map != null && map.containsKey('taxonomyId')) {
       for (int i = 0; i < allTaxanomy.length; i++) {
         if (allTaxanomy[i].id == jsonDecode(page.content)['taxonomyId']) {
           tax = allTaxanomy[i];
         }
       }
     }
-    final GlobalKey _containerKey = GlobalKey();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => getWidth(_containerKey));
+
     Widget contentWidget = Text(page.type);
 
     switch (page.type) {
@@ -171,8 +205,8 @@ class _LessonPlanState extends State<LessonPlan> {
             jsonDecode(page.content)['code'],
             language: 'js',
             theme: githubTheme,
-            padding: EdgeInsets.all(12),
-            textStyle: TextStyle(
+            padding: const EdgeInsets.all(12),
+            textStyle: const TextStyle(
               fontFamily: 'My awesome monospace font',
               fontSize: 16,
             ),
@@ -181,13 +215,26 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       case "image":
         {
-          contentWidget = Align(
-              alignment: Alignment.center,
-              child: Image.network(
-                Constants.capricsUploadsAPI + jsonDecode(page.content)['image'],
-                fit: BoxFit.fill,
-                height: 150,
-              ));
+          contentWidget = Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Align(
+                  alignment: Alignment.center,
+                  child: Image.network(
+                    Constants.capricsUploadsAPI +
+                        jsonDecode(page.content)['image'],
+                    fit: BoxFit.fill,
+                    height: 150,
+                  )),
+              const SizedBox(
+                height: 20,
+              ),
+              Text(
+                jsonDecode(page.content)['caption'],
+                style: setTextStyle(15, FontWeight.w500),
+              )
+            ],
+          );
           break;
         }
       case "audio":
@@ -202,10 +249,11 @@ class _LessonPlanState extends State<LessonPlan> {
             child: Align(
                 alignment: Alignment.center,
                 child: Container(
-                    padding: EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                         color: Colors.grey.withOpacity(0.7),
-                        borderRadius: BorderRadius.all(Radius.circular(16))),
+                        borderRadius:
+                            const BorderRadius.all(Radius.circular(16))),
                     child: Column(
                       children: [ControlButtons(player)],
                     ))),
@@ -214,38 +262,44 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       case "video":
         {
-          if (page.contentId.isNotEmpty &&
-              gotContents[page.contentId] != null) {
-            // getContentValues(page.contentId).then((data) {
-            contentWidget = Align(
-              alignment: Alignment.center,
-              child: Stack(
-                children: [
-                  Opacity(
-                    opacity: 0.7,
-                    child: Container(
-                      child: Image.network(
-                        Constants.capricsUploadsAPI +
-                            gotContents[page.contentId]!.thumbnail,
-                      ),
-                    ),
-                  ),
-                  Center(
-                    child: IconButton(
-                      icon: Icon(
-                        Icons.play_arrow,
-                        size: 32,
-                      ),
-                      onPressed: () {},
-                    ),
-                  )
-                ],
-              ),
-            );
-            // });
-          } else {
-            contentWidget = CircularProgressIndicator();
-          }
+          // debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
+          contentWidget = VideoPlayerView(
+            url:
+                '${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}',
+            dataSourceType: DataSourceType.network,
+          );
+          // if (page.contentId.isNotEmpty &&
+          //     gotContents[page.contentId] != null) {
+          //   // getContentValues(page.contentId).then((data) {
+          //   contentWidget = Align(
+          //     alignment: Alignment.center,
+          //     child: Stack(
+          //       children: [
+          //         Opacity(
+          //           opacity: 0.7,
+          //           child: Image.network(
+          //             Constants.capricsUploadsAPI +
+          //                 gotContents[page.contentId]!.thumbnail,
+          //           ),
+          //         ),
+          //         Center(
+          //           child: IconButton(
+          //             icon: const Icon(
+          //               Icons.play_arrow,
+          //               size: 32,
+          //             ),
+          //             onPressed: () {},
+          //           ),
+          //         )
+          //       ],
+          //     ),
+          //   );
+          //   // });
+          // }
+          // else {
+          //   getContents();
+          //   contentWidget = const CircularProgressIndicator();
+          // }
           break;
         }
       case "orderedlist":
@@ -258,10 +312,10 @@ class _LessonPlanState extends State<LessonPlan> {
                   children: [
                     Text(
                       "${m + 1}. ",
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w600),
                     ),
-                    SizedBox(
+                    const SizedBox(
                       width: 5,
                     ),
                     Flexible(child: Text(list[m]))
@@ -279,12 +333,12 @@ class _LessonPlanState extends State<LessonPlan> {
               for (int m = 0; m < list.length; m++)
                 Row(
                   children: [
-                    Text(
+                    const Text(
                       "\u2022 ",
                       style:
                           TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     ),
-                    SizedBox(
+                    const SizedBox(
                       width: 5,
                     ),
                     Flexible(child: Text(list[m]))
@@ -302,7 +356,7 @@ class _LessonPlanState extends State<LessonPlan> {
             },
             child: Text(
               jsonDecode(page.content)['label'],
-              style: TextStyle(decoration: TextDecoration.underline),
+              style: const TextStyle(decoration: TextDecoration.underline),
             ),
           );
           break;
@@ -316,7 +370,7 @@ class _LessonPlanState extends State<LessonPlan> {
             },
             child: Text(
               jsonDecode(page.content)['file'],
-              style: TextStyle(decoration: TextDecoration.underline),
+              style: const TextStyle(decoration: TextDecoration.underline),
             ),
           );
           break;
@@ -327,7 +381,7 @@ class _LessonPlanState extends State<LessonPlan> {
               gotContents[page.contentId] != null) {
             contentWidget = InkWell(
               onTap: () {
-                print(gotContents[page.contentId]!.contentUrl);
+                // print(gotContents[page.contentId]!.contentUrl);
               },
               child: Align(
                 alignment: Alignment.center,
@@ -337,18 +391,17 @@ class _LessonPlanState extends State<LessonPlan> {
                       children: [
                         Opacity(
                           opacity: 0.7,
-                          child: Container(
-                            child: Image.network(
-                              Constants.capricsUploadsAPI +
-                                  gotContents[page.contentId]!.thumbnail,
-                            ),
+                          child: Image.network(
+                            Constants.capricsUploadsAPI +
+                                gotContents[page.contentId]!.thumbnail,
                           ),
                         ),
                       ],
                     ),
                     Text(
                       gotContents[page.contentId]!.title,
-                      style: TextStyle(decoration: TextDecoration.underline),
+                      style:
+                          const TextStyle(decoration: TextDecoration.underline),
                     ),
                     Text(
                       gotContents[page.contentId]!.description,
@@ -367,7 +420,7 @@ class _LessonPlanState extends State<LessonPlan> {
               },
               child: Text(
                 jsonDecode(page.content)['file'],
-                style: TextStyle(decoration: TextDecoration.underline),
+                style: const TextStyle(decoration: TextDecoration.underline),
               ),
             );
           }
@@ -420,36 +473,60 @@ class _LessonPlanState extends State<LessonPlan> {
                 top: -15,
                 right: 0,
                 child: Stack(
-                  alignment: Alignment.center,
+                  alignment: Alignment.centerRight,
                   clipBehavior: Clip.none,
                   children: [
+                    Row(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                              color: getColorFromHexString(tax.colorCode),
+                              shape: BoxShape.circle),
+                          padding: const EdgeInsets.all(6),
+                          child: tax.fileName
+                                      .substring(tax.fileName.length - 3)
+                                      .toLowerCase() ==
+                                  'svg'
+                              ? ImageIcon(
+                                  NetworkImage(Constants.capricsUploadsAPI +
+                                      tax.fileName),
+                                  size: 22,
+                                  // color: Colors.white,
+                                )
+                              : Image.network(
+                                  Constants.capricsUploadsAPI + tax.fileName,
+                                  height: 22,
+                                  width: 22,
+                                  // color: Colors.white,
+                                ),
+                        ),
+                        Container(
+                          decoration: BoxDecoration(
+                              color: getColorFromHexString(tax.colorCode),
+                              borderRadius: const BorderRadius.only(
+                                  topRight: Radius.circular(6))),
+                          alignment: AlignmentDirectional.centerEnd,
+                          padding: const EdgeInsets.all(4),
+                          child: Text(
+                            tax.name,
+                            style: setTextStyle(
+                                11.5, FontWeight.w400, Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
                     Container(
-                      key: _containerKey,
                       decoration: BoxDecoration(
                           color: getColorFromHexString(tax.colorCode),
                           borderRadius: const BorderRadius.only(
                               topRight: Radius.circular(6))),
                       alignment: AlignmentDirectional.centerEnd,
-                      padding: const EdgeInsets.all(4),
+                      padding: const EdgeInsets.only(
+                          top: 4, bottom: 4, right: 4, left: 9),
                       child: Text(
                         tax.name,
                         style:
                             setTextStyle(11.5, FontWeight.w400, Colors.white),
-                      ),
-                    ),
-                    Positioned(
-                      right: 38,
-                      child: Container(
-                        decoration: BoxDecoration(
-                            color: getColorFromHexString(tax.colorCode),
-                            shape: BoxShape.circle),
-                        padding: const EdgeInsets.all(8),
-                        child: ImageIcon(
-                          NetworkImage(
-                              Constants.capricsUploadsAPI + tax.fileName),
-                          size: 18,
-                          color: Colors.white,
-                        ),
                       ),
                     ),
                   ],
@@ -491,6 +568,8 @@ class _LessonPlanState extends State<LessonPlan> {
   Widget getPageWidget(PageModel page) {
     switch (page.type) {
       case "domain":
+        textKeys.add(GlobalKey());
+        length++;
         return getDomain(page);
       case "table":
       case "html":
@@ -509,22 +588,22 @@ class _LessonPlanState extends State<LessonPlan> {
       case "heading1":
         return Text(
           jsonDecode(page.content)['text'],
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         );
 
       case "heading2":
         return Text(
           jsonDecode(page.content)['text'],
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
         );
 
       case "heading3":
         return Text(
           jsonDecode(page.content)['text'],
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         );
       case "divider":
-        return Divider();
+        return const Divider();
     }
     return Text(page.type);
   }
@@ -544,23 +623,27 @@ class _LessonPlanState extends State<LessonPlan> {
                 getPageWidget(widget.page[i])
               ],
             ),
+          const SizedBox(
+            height: 10,
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      surfaceTintColor: Colors.white,
-                      side: BorderSide(color: appColorYellow),
-                      minimumSize: Size(
-                          (MediaQuery.of(context).size.width - 55) / 2, 50)),
+                    backgroundColor: Colors.white,
+                    surfaceTintColor: Colors.white,
+                    side: BorderSide(color: appColorYellow),
+                    // minimumSize: Size(
+                    //     (MediaQuery.of(context).size.width - 55) / 2, 50)
+                  ),
                   onPressed: () {
                     showSkipReasonBottomSheet(context);
                   },
                   child: Text(
                     'Skip',
-                    style: setTextStyle(18, FontWeight.w600, appColorYellow),
+                    style: setTextStyle(15, FontWeight.w600, appColorYellow),
                   ),
                 ),
               ),
@@ -569,13 +652,14 @@ class _LessonPlanState extends State<LessonPlan> {
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: appColorYellow,
-                    minimumSize:
-                        Size((MediaQuery.of(context).size.width - 55) / 2, 50)),
+                  backgroundColor: appColorYellow,
+                  // minimumSize:
+                  //     Size((MediaQuery.of(context).size.width - 55) / 2, 50)
+                ),
                 onPressed: () {},
                 child: Text(
                   'Mark as complete ',
-                  style: setTextStyle(18, FontWeight.w600),
+                  style: setTextStyle(15, FontWeight.w600),
                 ),
               ),
             ],

@@ -15,15 +15,13 @@ import '../../../utility/constants.dart';
 
 class CategoryDetails extends StatefulWidget {
   final List<CourseModel> courses;
-  final String categoryId, categoryName;
+  final CourseCategoryModel currentCategory;
   final List<CourseCategoryModel> categories;
-  const CategoryDetails({
-    required this.courses,
-    required this.categoryId,
-    required this.categoryName,
-    required this.categories,
-    super.key
-  });
+  const CategoryDetails(
+      {required this.courses,
+      required this.currentCategory,
+      required this.categories,
+      super.key});
 
   @override
   State<CategoryDetails> createState() => _CategoryDetailsState();
@@ -33,21 +31,18 @@ class _CategoryDetailsState extends State<CategoryDetails> {
   late final List<CourseModel> courses;
   ExpandableController expandableController = ExpandableController();
   // String gradeName = 'GRADE_NAME', subjectName = 'SUBJECT_NAME';
-  String selectedGrade = 'All', selectedSubject = 'All';
-  List<String> gradeList = ['All']; //, 'CBSE - Class 1', 'Class 3'];
-  List<String> subjectList = ['All']; //, 'English', 'Urdu', 'Math', 'Physics', 'Art'];
+  String selectedGrade = 'Class', selectedSubject = 'Subject';
+  List<String> gradeList = ['Class'];
+  List<String> subjectList = ['Subject'];
 
   @override
   void initState() {
     // getCategoryWiseCourses();
     super.initState();
     courses = widget.courses;
-    for(int i=0; i<courses.length; i++) {
-      if(!gradeList.contains(courses[i].gradeId.name)){
+    for (int i = 0; i < courses.length; i++) {
+      if (!gradeList.contains(courses[i].gradeId.name)) {
         gradeList.add(courses[i].gradeId.name);
-      }
-      if(!subjectList.contains(courses[i].subjectId.name)){
-        subjectList.add(courses[i].subjectId.name);
       }
     }
   }
@@ -59,7 +54,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
     }
     buffer.write(hexString.replaceFirst("#", ""));
     Color returnColor = Color(int.parse(buffer.toString(), radix: 16));
-    debugPrint("Return Color $returnColor");
+    // debugPrint("Return Color $returnColor");
     return returnColor;
   }
 
@@ -72,18 +67,29 @@ class _CategoryDetailsState extends State<CategoryDetails> {
               color: getColorFromHexString(widget.categories[i].colorCode)),
           child: Row(
             children: [
-              Container(
-                decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color:
-                        getColorFromHexString(widget.categories[i].colorCode)),
-                height: 25,
-                padding: const EdgeInsets.all(5),
-                child: Image.network(
-                  Constants.capricsUploadsAPI + widget.categories[i].logo,
-                  fit: BoxFit.fill,
+              Padding(
+                padding: const EdgeInsets.all(2),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(100),
+                  child: Image.network(
+                    Constants.capricsUploadsAPI + widget.categories[i].logo,
+                    fit: BoxFit.cover,
+                    height: 15,
+                  ),
                 ),
               ),
+              // Container(
+              //   decoration: BoxDecoration(
+              //       shape: BoxShape.circle,
+              //       color:
+              //           getColorFromHexString(widget.categories[i].colorCode)),
+              //   height: 25,
+              //   padding: const EdgeInsets.all(5),
+              //   child: Image.network(
+              //     Constants.capricsUploadsAPI + widget.categories[i].logo,
+              //     fit: BoxFit.cover,
+              //   ),
+              // ),
               const SizedBox(
                 width: 3,
               ),
@@ -99,7 +105,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
         );
       }
     }
-    return SizedBox.shrink();
+    return const SizedBox.shrink();
   }
 
   // getCategoryWiseCourses() {
@@ -119,30 +125,36 @@ class _CategoryDetailsState extends State<CategoryDetails> {
   @override
   Widget build(BuildContext context) {
     final List<CourseModel> filteredCourses = [...courses];
-
-    if(selectedGrade != 'All'){
+    subjectList = ['Subject'];
+    if (selectedGrade != 'Class') {
       filteredCourses.removeWhere((element) {
         return element.gradeId.name != selectedGrade;
       });
-      for(int i=0; i<filteredCourses.length; i++) {
-        if(!subjectList.contains(filteredCourses[i].subjectId.name)){
+      for (int i = 0; i < filteredCourses.length; i++) {
+        if (!subjectList.contains(filteredCourses[i].subjectId.name) &&
+            filteredCourses[i].gradeId.name == selectedGrade) {
+          subjectList.add(filteredCourses[i].subjectId.name);
+        }
+      }
+    } else {
+      for (int i = 0; i < filteredCourses.length; i++) {
+        if (!subjectList.contains(filteredCourses[i].subjectId.name)) {
           subjectList.add(filteredCourses[i].subjectId.name);
         }
       }
     }
-    if(selectedSubject != 'All'){
+    if (selectedSubject != 'Subject') {
       filteredCourses.removeWhere((element) {
         return element.subjectId.name != selectedSubject;
       });
     }
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
         child: NestedScrollView(
           floatHeaderSlivers: true,
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
-            getBackButtonSliverAppBar(context, widget.categoryName,
+            getBackButtonSliverAppBar(context, widget.currentCategory.name,
                 search: true)
           ],
           body: SingleChildScrollView(
@@ -175,7 +187,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                           onChanged: (String? grade) {
                             setState(() {
                               selectedGrade = grade!;
-                              
+                              selectedSubject = 'Subject';
                             });
                           },
                           decoration: textInputDecoration.copyWith(),
@@ -227,13 +239,12 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                         return GestureDetector(
                           onTap: () {
                             nextScreen(
-                                context,
-                                CourseDetails(
-                                    filteredCourses[index],
-                                    filteredCourses[index].gradeId.name,
-                                    filteredCourses[index].subjectId.name,
-                                    getCategoryWidget(filteredCourses[index].courseCategoryId)
-                                ),
+                              context,
+                              CourseDetails(
+                                  filteredCourses[index],
+                                  getCategoryWidget(
+                                      filteredCourses[index].courseCategoryId),
+                                  widget.currentCategory),
                             );
                           },
                           child: Card(
@@ -246,15 +257,15 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                   child: Stack(
                                     fit: StackFit.expand,
                                     children: [
-                                      ClipRRect(
-                                        borderRadius:
-                                        BorderRadius.circular(10),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(5.0),
+                                      Padding(
+                                        padding: const EdgeInsets.all(5.0),
+                                        child: ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(8),
                                           child: Image.network(
                                             Constants.capricsUploadsAPI +
                                                 filteredCourses[index].fileName,
-                                            fit: BoxFit.cover,
+                                            fit: BoxFit.fill,
                                           ),
                                         ),
                                       ),
@@ -264,13 +275,15 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                         child: Container(
                                           decoration: BoxDecoration(
                                               borderRadius:
-                                              BorderRadius.circular(40),
+                                                  BorderRadius.circular(40),
                                               color: appColorYellow),
                                           child: Padding(
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 5, vertical: 2),
                                             child: Text(
-                                              filteredCourses[index].gradeId.name,
+                                              filteredCourses[index]
+                                                  .gradeId
+                                                  .name,
                                               style: setTextStyle(
                                                   10, FontWeight.w500),
                                             ),
@@ -280,7 +293,9 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                       Positioned(
                                         bottom: 10,
                                         left: 10,
-                                        child: getCategoryWidget(filteredCourses[index].courseCategoryId),
+                                        child: getCategoryWidget(
+                                            filteredCourses[index]
+                                                .courseCategoryId),
                                       ),
                                     ],
                                   ),
@@ -290,40 +305,22 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                         horizontal: 12, vertical: 5),
                                     child: Column(
                                         crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
                                               Flexible(
-                                                  child: Text(
-                                                    filteredCourses[index].name,
-                                                    maxLines: 2,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: setTextStyle(
-                                                        14, FontWeight.w600),
-                                                  )),
-                                              const SizedBox(
-                                                width: 10,
-                                              ),
-                                              Container(
-                                                decoration: BoxDecoration(
-                                                    borderRadius:
-                                                    BorderRadius.circular(
-                                                        26),
-                                                    color: const Color.fromRGBO(
-                                                        141, 205, 251, 1)),
-                                                padding:
-                                                const EdgeInsets.symmetric(
-                                                    horizontal: 8,
-                                                    vertical: 2),
                                                 child: Text(
-                                                  filteredCourses[index].subjectId.name,
+                                                  filteredCourses[index].name,
+                                                  maxLines: 2,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                   style: setTextStyle(
-                                                      10, FontWeight.w500),
+                                                      14, FontWeight.w600),
                                                 ),
-                                              )
+                                              ),
                                             ],
                                           ),
                                           const SizedBox(
@@ -346,40 +343,67 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                           ),
                                           Row(
                                             mainAxisAlignment:
-                                            MainAxisAlignment.end,
-                                            crossAxisAlignment:
-                                            CrossAxisAlignment.end,
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
-                                              (index % 2) == 0
-                                                  ? const ImageIcon(
-                                                AssetImage(
-                                                    'assets/icons/loop.png'),
-                                                color: Color.fromRGBO(
-                                                    155, 155, 155, 1),
-                                              )
-                                                  : ImageIcon(
-                                                const AssetImage(
-                                                    'assets/icons/loopDone.png'),
-                                                color: appColorYellow,
-                                              ),
-                                              const SizedBox(
-                                                width: 3,
-                                              ),
-                                              CircularPercentIndicator(
-                                                radius: 14.0,
-                                                lineWidth: 3.0,
-                                                percent: 0.50,
-                                                center: Text(
-                                                  "50%",
+                                              Container(
+                                                decoration: BoxDecoration(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            26),
+                                                    color: getColorFromHexString(
+                                                        filteredCourses[index]
+                                                            .subjectId
+                                                            .colorCode) //const Color.fromRGBO(141, 205, 251, 1)
+                                                    ),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 8,
+                                                        vertical: 2),
+                                                child: Text(
+                                                  filteredCourses[index]
+                                                      .subjectId
+                                                      .name,
                                                   style: setTextStyle(
-                                                      10,
-                                                      FontWeight.w500,
-                                                      appColorGreen),
+                                                      10, FontWeight.w500),
                                                 ),
-                                                progressColor: appColorGreen,
-                                                backgroundColor:
-                                                const Color.fromRGBO(
-                                                    155, 155, 155, 1),
+                                              ),
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.end,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.end,
+                                                children: [
+                                                  (index % 2) == 0
+                                                      ? const ImageIcon(
+                                                          AssetImage(
+                                                              'assets/icons/loop.png'),
+                                                          color: Color.fromRGBO(
+                                                              155, 155, 155, 1),
+                                                        )
+                                                      : ImageIcon(
+                                                          const AssetImage(
+                                                              'assets/icons/loopDone.png'),
+                                                          color: appColorYellow,
+                                                        ),
+                                                  const SizedBox(width: 3),
+                                                  CircularPercentIndicator(
+                                                    radius: 14.0,
+                                                    lineWidth: 3.0,
+                                                    percent: 0.50,
+                                                    center: Text(
+                                                      "50%",
+                                                      style: setTextStyle(
+                                                          10,
+                                                          FontWeight.w500,
+                                                          appColorGreen),
+                                                    ),
+                                                    progressColor:
+                                                        appColorGreen,
+                                                    backgroundColor:
+                                                        const Color.fromRGBO(
+                                                            155, 155, 155, 1),
+                                                  ),
+                                                ],
                                               ),
                                             ],
                                           ),
@@ -389,9 +413,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                           ),
                         );
                       }),
-                  const SizedBox(
-                    height: 10,
-                  )
+                  const SizedBox(height: 10)
                 ],
               ),
             ),

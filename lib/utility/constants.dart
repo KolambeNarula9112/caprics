@@ -10,7 +10,8 @@ class Constants {
       accessToken = 'ACCESSTOKEN',
       userId = 'USERID',
       accessTokenValue = '',
-      userIdValue = '';
+      userIdValue = '',
+      lessonPlanCategoryId = '';
 
   static singOut(context) async {
     SharedPreferences sharedPreferences = await SharedPreferences.getInstance();

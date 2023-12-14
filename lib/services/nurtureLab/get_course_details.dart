@@ -8,10 +8,10 @@ import '../../utility/constants.dart';
 import '../api/api_calls.dart';
 import '../api/api_path.dart';
 
-getCourseDetails(context, String courseid) async {
-  APICalls apiCalls = APICalls(path: '${APIPath.courseDetails}$courseid');
+Future<CourseDetailsModel> getCourseDetails(context, String courseId) async {
+  APICalls apiCalls = APICalls(path: '${APIPath.courseDetails}$courseId');
   dynamic response = await apiCalls.getData(withHeader: true);
-  debugPrint('categories: ${APIPath.courseDetails}$courseid');
+  // debugPrint('categories: ${APIPath.courseDetails}$courseId');
   CourseDetailsModel courseDetails =
       CourseDetailsModel.fromJson(response['course']);
   return courseDetails;
@@ -40,6 +40,7 @@ getTaxanomies() async {
 getContent(String contentId) async {
   APICalls apiCalls = APICalls(path: '${APIPath.getContent}/$contentId');
   dynamic response = await apiCalls.getData(withHeader: true);
+  debugPrint('content: ${APIPath.getContent}/$contentId');
   ContentModel content = ContentModel.fromJson(response['content']);
   return content;
 }

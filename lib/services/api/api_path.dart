@@ -12,4 +12,5 @@ class APIPath {
   static String fetchTaxanomies = 'taxonomy/read';
   static String fetchCourseContent = 'course-conten/';
   static String getContent = 'content/read/single';
+  static String getCourseOverview = 'course-overview/v2/read';
 }

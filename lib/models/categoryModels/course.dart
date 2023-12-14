@@ -49,7 +49,8 @@ class CourseModel {
   late final String createdBy;
   late final int V;
 
-  CourseModel.fromJson(Map<String, dynamic> json) {
+  CourseModel.fromJson(Map<String, dynamic> json){
+    // debugPrint('enter 3');
     id = json['_id'] ?? 'id';
     boardId = json['boardId'] ?? 'boardId';
     gradeId = GradeId.fromJson(json['classId']);
@@ -74,6 +75,7 @@ class CourseModel {
     createdAt = json['createdAt'] ?? 'createdAt';
     createdBy = json['createdBy'] ?? 'createdBy';
     V = json['__v'] ?? 'V';
+    // debugPrint('exit 3');
   }
 
   Map<String, dynamic> toJson() {
@@ -126,12 +128,21 @@ class GradeId {
 class SubjectId {
   late final String id;
   late final String name;
+  late final String subjectCode;
+  late final String colorCode;
 
-  SubjectId({required this.id, required this.name});
+  SubjectId({
+    required this.id,
+    required this.name,
+    required this.subjectCode,
+    required this.colorCode
+  });
 
   SubjectId.fromJson(Map<String, dynamic> json) {
     id = json['_id'] ?? 'id';
     name = json['name'] ?? 'name';
+    subjectCode = json['subjectCode'] ?? 'subjectCode';
+    colorCode = json['colorCode'] ?? 'colorCode';
   }
 
   Map<String, dynamic> toJson() {

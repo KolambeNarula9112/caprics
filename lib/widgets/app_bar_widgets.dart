@@ -5,6 +5,7 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:marquee/marquee.dart';
 
 AppBar appBar = AppBar(
   automaticallyImplyLeading: false,
@@ -84,12 +85,18 @@ getBackButtonSliverAppBar(context, title, {search = false, more = false}) {
       children: [
         Expanded(
           flex: 3,
-          child: Text(
-            title,
-            style: setTextStyle(19.0, FontWeight.w600),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Text(
+              title,
+              style: setTextStyle(19.0, FontWeight.w600),
+            ),
           ),
+          // child: SizedBox(
+          //     height: 30,
+          //     child: buildMarquee(title)),
         ),
-        const Expanded(child: SizedBox()),
+        const SizedBox(width: 20,),
       ],
     ),
     actions: [
@@ -135,6 +142,14 @@ getBackButtonSliverAppBar(context, title, {search = false, more = false}) {
         ),
       ),
     ],
+  );
+}
+
+Widget buildMarquee(title) {
+  return Marquee(
+    text: title,
+    style: setTextStyle(19.0, FontWeight.w600),
+    blankSpace: 20,
   );
 }
 

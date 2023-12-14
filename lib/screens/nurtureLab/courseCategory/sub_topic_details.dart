@@ -12,8 +12,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
 class SubTopicDetails extends StatefulWidget {
-  SubTopicModel subtopic;
-  SubTopicDetails(this.subtopic, {super.key});
+  final String courseName, topicName, subjectColor;
+  final SubTopicModel subtopic;
+  const SubTopicDetails(
+      this.courseName, this.topicName, this.subjectColor, this.subtopic,
+      {super.key});
 
   @override
   State<SubTopicDetails> createState() => _SubTopicDetailsState();
@@ -75,7 +78,7 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Text(
-                    'Course Name > Topic Name',
+                    '${widget.courseName} > ${widget.topicName}',
                     style: setTextStyle(10, FontWeight.w400),
                   ),
                   Text(
@@ -93,12 +96,13 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: double.maxFinite,
+                  // width: double.maxFinite,
                   height: 60,
                   decoration: BoxDecoration(
                       color: appColorYellow.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(100)),
                   child: TabBar(
+                      // tabAlignment: TabAlignment.center,
                       controller: tabController,
                       isScrollable: true,
                       splashFactory: NoSplash.splashFactory,
@@ -106,7 +110,8 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
                       indicatorColor: Colors.transparent,
                       indicatorWeight: 0.1,
                       padding: const EdgeInsets.all(5),
-                      labelPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 5),
+                      labelPadding: const EdgeInsets.symmetric(
+                          vertical: 0, horizontal: 5),
                       labelColor: Colors.black,
                       labelStyle: setTextStyle(12, FontWeight.w600),
                       unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
@@ -131,9 +136,9 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
                 ),
                 Flexible(
                   child: widget.subtopic.tabs.isNotEmpty
-                      ? LessonPlan(
+                      ? LessonPlan(widget.subjectColor,
                           widget.subtopic.tabs[tabController.index].page)
-                      : SizedBox.shrink(),
+                      : const SizedBox.shrink(),
                 )
               ],
             ),
