@@ -138,7 +138,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
           subjectList.add(filteredCourses[i].subjectId.name);
         }
       }
-    } else {
+    }
+    else {
       for(int i=0; i<filteredCourses.length; i++) {
         if(!subjectList.contains(filteredCourses[i].subjectId.name)){
           subjectList.add(filteredCourses[i].subjectId.name);
@@ -244,8 +245,6 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                 context,
                                 CourseDetails(
                                     filteredCourses[index],
-                                    filteredCourses[index].gradeId.name,
-                                    filteredCourses[index].subjectId.name,
                                     getCategoryWidget(filteredCourses[index].courseCategoryId)
                                 ),
                             );
@@ -314,8 +313,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                     filteredCourses[index].name,
                                                     maxLines: 2,
                                                     overflow: TextOverflow.ellipsis,
-                                                    style: setTextStyle(
-                                                        14, FontWeight.w600),
+                                                    style: setTextStyle(14, FontWeight.w600),
                                                   ),
                                               ),
 
@@ -335,8 +333,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                               ),
                                               Text(
                                                   '${filteredCourses[index].durationValue} ${filteredCourses[index].durationUnit}',
-                                                  style: setTextStyle(
-                                                      11, FontWeight.w400)),
+                                                  style: setTextStyle(11, FontWeight.w400)),
                                             ],
                                           ),
                                           Row(
@@ -344,19 +341,13 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                             children: [
                                               Container(
                                                 decoration: BoxDecoration(
-                                                    borderRadius:
-                                                    BorderRadius.circular(
-                                                        26),
-                                                    color: const Color.fromRGBO(
-                                                        141, 205, 251, 1)),
-                                                padding:
-                                                const EdgeInsets.symmetric(
-                                                    horizontal: 8,
-                                                    vertical: 2),
+                                                    borderRadius: BorderRadius.circular(26),
+                                                    color: getColorFromHexString(filteredCourses[index].subjectId.colorCode) //const Color.fromRGBO(141, 205, 251, 1)
+                                                ),
+                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                                 child: Text(
                                                   filteredCourses[index].subjectId.name,
-                                                  style: setTextStyle(
-                                                      10, FontWeight.w500),
+                                                  style: setTextStyle(10, FontWeight.w500),
                                                 ),
                                               ),
                                               Row(
@@ -379,15 +370,10 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                     percent: 0.50,
                                                     center: Text(
                                                       "50%",
-                                                      style: setTextStyle(
-                                                          10,
-                                                          FontWeight.w500,
-                                                          appColorGreen),
+                                                      style: setTextStyle(10, FontWeight.w500, appColorGreen),
                                                     ),
                                                     progressColor: appColorGreen,
-                                                    backgroundColor:
-                                                    const Color.fromRGBO(
-                                                        155, 155, 155, 1),
+                                                    backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
                                                   ),
                                                 ],
                                               ),

@@ -32,21 +32,21 @@ class SubtopicLevelModel {
 }
 
 class SubTopicId {
-  String? sId;
+  String? id;
   String? topicId;
   String? name;
 
-  SubTopicId({this.sId, this.topicId, this.name});
+  SubTopicId({this.id, this.topicId, this.name});
 
   SubTopicId.fromJson(Map<String, dynamic> json) {
-    sId = json['_id'];
+    id = json['_id'];
     topicId = json['topicId'];
     name = json['name'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
-    data['_id'] = sId;
+    data['_id'] = id;
     data['topicId'] = topicId;
     data['name'] = name;
     return data;

@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/topic_screen_functions.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/sub_topic_details.dart';
 import 'package:caprics/widgets/bottomSheets/knowledge.dart';
@@ -18,9 +19,8 @@ import '../../../utility/constants.dart';
 class CourseDetails extends StatefulWidget {
   final Widget categoryWidget;
   final CourseModel course;
-  final String gradeName, subjectName;
   const CourseDetails(
-      this.course, this.gradeName, this.subjectName, this.categoryWidget,
+      this.course, this.categoryWidget,
       {super.key});
 
   @override
@@ -149,7 +149,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 5, vertical: 2),
                             child: Text(
-                              widget.gradeName,
+                              widget.course.gradeId.name,
                               style: setTextStyle(10, FontWeight.w500),
                             ),
                           ),
@@ -209,12 +209,12 @@ class _CourseDetailsState extends State<CourseDetails> {
                               Container(
                                 decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(26),
-                                    color:
-                                        const Color.fromRGBO(141, 205, 251, 1)),
+                                    color: getColorFromHexString(widget.course.subjectId.colorCode) //const Color.fromRGBO(141, 205, 251, 1)
+                                ),
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 8, vertical: 2),
                                 child: Text(
-                                  widget.subjectName,
+                                  widget.course.subjectId.name,
                                   style: setTextStyle(10, FontWeight.w500),
                                 ),
                               ),
@@ -329,12 +329,10 @@ class _CourseDetailsState extends State<CourseDetails> {
                                 ),
                                 collapsed: Container(),
                                 expanded: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 15, horizontal: 12),
+                                  padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 12),
                                   child: Column(
                                     children: [
-                                      if (courseDets
-                                          .topics[i].learningObjective.isNotEmpty)
+                                      if (courseDets.topics[i].learningObjective.isNotEmpty)
                                         Padding(
                                           padding: const EdgeInsets.symmetric(
                                               vertical: 5),
@@ -399,8 +397,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                           ],
                                         ),
                                       const SizedBox(height: 10),
-                                      if (courseDets
-                                          .topics[i].methodologies.isNotEmpty)
+                                      if (courseDets.topics[i].methodologies.isNotEmpty)
                                         Row(
                                           children: [
                                             Text('Methodology',
@@ -448,6 +445,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                     context, SubTopicDetails(
                                                     widget.course.name,
                                                     courseDets.topics[i].topicName,
+                                                    widget.course.subjectId.colorCode,
                                                     courseDets.topics[i].subTopics[j]));
                                               },
                                               child: Container(

@@ -129,15 +129,21 @@ class GradeId{
 class SubjectId{
   late final String id;
   late final String name;
+  late final String subjectCode;
+  late final String colorCode;
 
   SubjectId({
     required this.id,
-    required this.name
+    required this.name,
+    required this.subjectCode,
+    required this.colorCode
   });
 
   SubjectId.fromJson(Map<String, dynamic> json){
     id = json['_id'] ?? 'id';
     name = json['name'] ?? 'name';
+    subjectCode = json['subjectCode'] ?? 'subjectCode';
+    colorCode = json['colorCode'] ?? 'colorCode';
   }
 
   Map<String, dynamic> toJson() {

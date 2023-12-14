@@ -26,7 +26,7 @@ class AssignedCourses extends StatefulWidget {
 class _AssignedCoursesState extends State<AssignedCourses> {
   late Future getCategoriesApiCall;
   bool categoriesFetched = false;
-  List<CourseModel> coursesList = [];
+  List<CourseModel> lessonPlanCategoryCoursesList = [];
   @override
   void initState() {
     super.initState();
@@ -54,24 +54,51 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                       child: CircularProgressIndicator(),
                     );
                   } else {
-                    AssignedCoursesAllCategoriesModel
-                        assignedCoursesAllCategoriesModel = snapshot.data;
-                    List<CourseCategoryModel> categories =
-                        assignedCoursesAllCategoriesModel
-                            .bundle.courseCategoryIds;
-                    for(int i=0;i<assignedCoursesAllCategoriesModel.bundle.courseCategoryIds.length; i++){
-                      if(categories[i].name.toLowerCase() == 'lesson plan'){
-                        Constants.lessonPlanCategoryId = categories[i].id;
-                        for(int j=0; j<assignedCoursesAllCategoriesModel.bundle.courses.length; j++){
-                          if(assignedCoursesAllCategoriesModel.bundle.courses[j].courseCategoryId == categories[i].id) {
-                            coursesList.add(assignedCoursesAllCategoriesModel.bundle.courses[j]);
+                    List<AssignedCoursesAllCategoriesModel> assignedCoursesAllCategoriesModel = snapshot.data;
+                    List<CourseCategoryModel> categories = [];
+                    List uniqueCategories = [];
+                    // Map<String, String> uniqueCategories = <String, String>{};
+                    List<CourseModel> courses = [];
+                    for(int i=0 ;i<assignedCoursesAllCategoriesModel.length; i++){
+                      for(int j=0; j<assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds.length; j++){
+                        if(!categories.contains(assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j]) &&
+                            !uniqueCategories.contains(assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j].id)){
+                          // if()
+                          categories.add(assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j]);
+                          uniqueCategories.add(assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j].id);
+                        }
+                        if(assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j].name.toLowerCase() == 'lesson plan'){
+                          for(int k=0; k<assignedCoursesAllCategoriesModel[i].bundle.courses.length; k++){
+                            if(assignedCoursesAllCategoriesModel[i].bundle.courses[k].courseCategoryId == assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j].id) {
+                              lessonPlanCategoryCoursesList.add(assignedCoursesAllCategoriesModel[i].bundle.courses[k]);
+                            }
                           }
                         }
                       }
+                      for (int j = 0; j < assignedCoursesAllCategoriesModel[i].bundle.courses.length; j++) {
+                        if(!courses.contains(assignedCoursesAllCategoriesModel[i].bundle.courses[j])){
+                          courses.add(assignedCoursesAllCategoriesModel[i].bundle.courses[j]);
+                        }
+                      }
                     }
+                  // categories =
+                  //       assignedCoursesAllCategoriesModel[0]
+                  //           .bundle.courseCategoryIds;
+                  //   for(int i=0;i<assignedCoursesAllCategoriesModel[0].bundle.courseCategoryIds.length; i++){
+                  //     if(categories[i].name.toLowerCase() == 'lesson plan'){
+                  //       Constants.lessonPlanCategoryId = categories[i].id;
+                  //       for(int j=0; j<assignedCoursesAllCategoriesModel.bundle.courses.length; j++){
+                  //         if(assignedCoursesAllCategoriesModel.bundle.courses[j].courseCategoryId == categories[i].id) {
+                  //           lessonPlanCategoryCoursesList.add(assignedCoursesAllCategoriesModel.bundle.courses[j]);
+                  //         }
+                  //       }
+                  //     }
+                  //   }
 
                     // coursesList = assignedCoursesAllCategoriesModel.bundle.courses;
-
+                    // for(int i=0 ;i<categories.length; i++){
+                    //   if(categories[i].name)
+                    // }
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -79,8 +106,8 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             GestureDetector(
-                              onTap: coursesList.isEmpty? null: () {
-                                nextScreen(context, LessonPlanOverview(courseList: coursesList,));
+                              onTap: lessonPlanCategoryCoursesList.isEmpty? null: () {
+                                nextScreen(context, LessonPlanOverview(courseList: lessonPlanCategoryCoursesList,));
                               },
                               child: Container(
                                 decoration: BoxDecoration(
@@ -173,12 +200,11 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                         GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 2,
-                                    crossAxisSpacing: 20,
-                                    mainAxisSpacing: 20,
-                                    childAspectRatio: 4.0),
+                            gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 20,
+                                mainAxisSpacing: 20,
+                                childAspectRatio: 4.0),
                             itemCount: categories.length,
                             itemBuilder: (context, index) {
                               // var code =
@@ -191,8 +217,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                   List<CourseModel> listCourses =
                                       getCategoryCourses(
                                           categories[index].id,
-                                          assignedCoursesAllCategoriesModel
-                                              .bundle.courses);
+                                          courses);
                                   nextScreen(
                                     context,
                                     CategoryDetails(

@@ -9,6 +9,7 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_highlighter/flutter_highlighter.dart';
 import 'package:flutter_highlighter/themes/github.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:just_audio/just_audio.dart';
@@ -21,8 +22,9 @@ import '../../models/domain_model.dart';
 import '../../models/taxanomy_model.dart';
 
 class LessonPlan extends StatefulWidget {
+  String subjectColor;
   List<PageModel> page;
-  LessonPlan(this.page, {super.key});
+  LessonPlan(this.subjectColor, this.page, {super.key});
 
   @override
   State<LessonPlan> createState() => _LessonPlanState();
@@ -33,6 +35,10 @@ class _LessonPlanState extends State<LessonPlan> {
   List<TaxanomyModel> allTaxanomy = [];
   Map<String, ContentModel> gotContents = {};
   bool domainFetched = false, taxanomyFetched = false;
+  final GlobalKey textKey = GlobalKey();
+  List<GlobalKey> textKeys = [];
+  int length =0;
+
   @override
   void initState() {
     super.initState();
@@ -81,34 +87,63 @@ class _LessonPlanState extends State<LessonPlan> {
       }
     }
     if (dom != null) {
-      return IntrinsicHeight(
-        child: Row(
-          children: [
-            Container(
-              height: 40,
-              width: 40,
-              decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: getColorFromHexString(dom.colorCode),
-                  image: DecorationImage(
-                      image: NetworkImage(
-                          Constants.capricsUploadsAPI + dom.fileName),
-                      fit: BoxFit.fitHeight)),
-              padding: const EdgeInsets.all(5),
+      return Row(
+        children: [
+          Container(
+            height: 40,
+            width: 40,
+            decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: getColorFromHexString(dom.colorCode),
+                image: DecorationImage(
+                    image: NetworkImage(
+                        Constants.capricsUploadsAPI + dom.fileName),
+                    fit: BoxFit.fitHeight)),
+            padding: const EdgeInsets.all(5),
+          ),
+          // const VerticalDivider(),
+          const SizedBox(width: 8,),
+          Container(
+            color: Colors.red,
+            child: IntrinsicWidth(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    dom.name,
+                    key: textKeys[length-1],
+                    // style : const TextStyle(
+                    //     fontSize: 15,
+                    //     fontWeight: FontWeight.w400,
+                    //     color: Colors.black,
+                    //     fontFamily: 'Poppins'
+                    // )),
+                    style: setTextStyle(15, FontWeight.w400, Colors.black),
+                  ),
+                  SvgPicture.asset(
+                    'assets/images/domain_underline_black.svg',
+                    height: 7,
+                    // width: getTextWidth(context),
+                    color: getColorFromHexString(widget.subjectColor),
+                  )
+                ],
+              ),
             ),
-            const VerticalDivider(),
-            Text(
-              dom.name,
-              style: setTextStyle(
-                  15, FontWeight.w400, Colors.black),
-            )
-          ],
-        ),
+          ),
+          const Expanded(
+            child: SizedBox()
+          )
+        ],
       );
     } else {
       getContents();
       return const CircularProgressIndicator();
     }
+  }
+
+  double getTextWidth(BuildContext context) {
+    // final RenderBox renderBox = textKey.currentContext?.findRenderObject() as RenderBox;
+    return (textKeys[length-1].currentContext?.size?.width ?? 0.0);
   }
 
   Widget getParagraph(PageModel page) {
@@ -519,6 +554,8 @@ class _LessonPlanState extends State<LessonPlan> {
   Widget getPageWidget(PageModel page) {
     switch (page.type) {
       case "domain":
+        textKeys.add(GlobalKey());
+        length++;
         return getDomain(page);
       case "table":
       case "html":

@@ -12,9 +12,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
 class SubTopicDetails extends StatefulWidget {
-  final String courseName, topicName;
+  final String courseName, topicName, subjectColor;
   final SubTopicModel subtopic;
-  const SubTopicDetails(this.courseName,this.topicName, this.subtopic, {super.key});
+  const SubTopicDetails(this.courseName,this.topicName, this.subjectColor, this.subtopic, {super.key});
 
   @override
   State<SubTopicDetails> createState() => _SubTopicDetailsState();
@@ -134,6 +134,7 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
                 Flexible(
                   child: widget.subtopic.tabs.isNotEmpty
                       ? LessonPlan(
+                          widget.subjectColor,
                           widget.subtopic.tabs[tabController.index].page)
                       : const SizedBox.shrink(),
                 )

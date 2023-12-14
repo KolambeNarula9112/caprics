@@ -36,6 +36,7 @@ dependencies:
   chewie:
   video_player:
   wakelock_plus:
+  marquee: ^2.2.3
 
 dev_dependencies:
   flutter_test:
@@ -50,7 +51,6 @@ flutter:
     - assets/icons/
     - assets/bottomNavbar/
     - assets/appIntroSlides/
-    - assets/videos/
   fonts:
     - family: Poppins
       fonts:

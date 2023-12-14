@@ -31,7 +31,7 @@ class TopicLevelModel {
 }
 
 class TopicId {
-  String? sId;
+  String? id;
   String? courseId;
   String? topicName;
   String? learningObjective;
@@ -39,7 +39,7 @@ class TopicId {
   List<String>? methodologies;
 
   TopicId(
-      {this.sId,
+      {this.id,
         this.courseId,
         this.topicName,
         this.learningObjective,
@@ -47,7 +47,7 @@ class TopicId {
         this.methodologies});
 
   TopicId.fromJson(Map<String, dynamic> json) {
-    sId = json['_id'];
+    id = json['_id'];
     courseId = json['courseId'];
     topicName = json['topicName'];
     learningObjective = json['learningObjective'];
@@ -57,7 +57,7 @@ class TopicId {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
-    data['_id'] = sId;
+    data['_id'] = id;
     data['courseId'] = courseId;
     data['topicName'] = topicName;
     data['learningObjective'] = learningObjective;
