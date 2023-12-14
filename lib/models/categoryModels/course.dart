@@ -49,9 +49,9 @@ class CourseModel {
   late final String createdBy;
   late final int V;
 
-  CourseModel.fromJson(Map<String, dynamic> json){
+  CourseModel.fromJson(Map<String, dynamic> json) {
     id = json['_id'] ?? 'id';
-    boardId = json['boardId']?? 'boardId';
+    boardId = json['boardId'] ?? 'boardId';
     gradeId = GradeId.fromJson(json['classId']);
     subjectId = SubjectId.fromJson(json['subjectId']);
     courseCategoryId = json['courseCategoryId'] ?? 'courseCategoryId';
@@ -67,7 +67,9 @@ class CourseModel {
     level = json['level'] ?? 'level';
     durationUnit = json['durationUnit'] ?? 'durationUnit';
     durationValue = json['durationValue'] ?? 'durationValue';
-    knowledgeGained = List.from(json['knowledgeGained']).map((e)=>CourseKnowledgeGained.fromJson(e)).toList();
+    knowledgeGained = List.from(json['knowledgeGained'])
+        .map((e) => CourseKnowledgeGained.fromJson(e))
+        .toList();
     outcome = json['outcome'] ?? 'outcome';
     createdAt = json['createdAt'] ?? 'createdAt';
     createdBy = json['createdBy'] ?? 'createdBy';
@@ -93,7 +95,7 @@ class CourseModel {
     data['level'] = level;
     data['durationUnit'] = durationUnit;
     data['durationValue'] = durationValue;
-    data['knowledgeGained'] = knowledgeGained.map((e)=>e.toJson()).toList();
+    data['knowledgeGained'] = knowledgeGained.map((e) => e.toJson()).toList();
     data['outcome'] = outcome;
     data['createdAt'] = createdAt;
     data['createdBy'] = createdBy;
@@ -102,16 +104,13 @@ class CourseModel {
   }
 }
 
-class GradeId{
+class GradeId {
   late final String id;
   late final String name;
-  
-  GradeId({
-    required this.id,
-    required this.name
-  });
 
-  GradeId.fromJson(Map<String, dynamic> json){
+  GradeId({required this.id, required this.name});
+
+  GradeId.fromJson(Map<String, dynamic> json) {
     id = json['_id'] ?? 'id';
     name = json['name'] ?? 'name';
   }
@@ -124,16 +123,13 @@ class GradeId{
   }
 }
 
-class SubjectId{
+class SubjectId {
   late final String id;
   late final String name;
 
-  SubjectId({
-    required this.id,
-    required this.name
-  });
+  SubjectId({required this.id, required this.name});
 
-  SubjectId.fromJson(Map<String, dynamic> json){
+  SubjectId.fromJson(Map<String, dynamic> json) {
     id = json['_id'] ?? 'id';
     name = json['name'] ?? 'name';
   }

@@ -9,10 +9,14 @@ getCategories(context) async {
       APICalls(path: '${APIPath.getCategories}${Constants.userIdValue}');
   dynamic response = await apiCalls.getData(withHeader: true);
   // debugPrint('categories: ${response['assignedCourses'][0]['bundle']['courses'][0]}');
-  AssignedCoursesAllCategoriesModel assignedCoursesAllCategoriesModel =
-      AssignedCoursesAllCategoriesModel.fromJson(
-          response['assignedCourses'][0]);
-  // debugPrint(
-  //     'courseCategories: ${assignedCoursesAllCategoriesModel.bundle.courseCategoryIds[0].name}');
-  return assignedCoursesAllCategoriesModel;
+  try {
+    AssignedCoursesAllCategoriesModel assignedCoursesAllCategoriesModel =
+        AssignedCoursesAllCategoriesModel.fromJson(
+            response['assignedCourses'][0]);
+    // debugPrint(
+    //     'courseCategories: ${assignedCoursesAllCategoriesModel.bundle.courseCategoryIds[0].name}');
+    return assignedCoursesAllCategoriesModel;
+  } catch (e, stacktrace) {
+    print("ERRR $e $stacktrace");
+  }
 }
