@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/topic_screen_functions.dart';
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
@@ -44,10 +45,9 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    Future.wait(widget.courseList
-            .map<Future<CourseDetailsModel>>(
-                (e) => getCourseDetails(context, e.id))
-            .toList())
+    Future.wait(
+        widget.courseList.map<Future<CourseDetailsModel>>
+          ((e) => getCourseDetails(context, e.id)).toList())
         .then((value) {
       courseDetailsList = value;
       filteredCourseDetailsList = value;
@@ -57,7 +57,6 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
     debugPrint('### ${widget.courseList.length}');
     for (int i = 0; i < widget.courseList.length; i++) {
       expandableControllerList.add(ExpandableController());
-      // debugPrint('###$i: ${widget.courseList[i].id}');
     }
 
     for (int i = 0; i < widget.courseList.length; i++) {
@@ -69,7 +68,6 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
       }
     }
     filteredCourses = widget.courseList;
-    // getCourses();
   }
 
   filterCourses() {
@@ -88,30 +86,6 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
     setState(() {});
   }
 
-  // getCourseDetailsList() async{
-  //   for(int i=0 ;i< widget.courseList.length; i++){
-  //     expandableControllerList.add(ExpandableController());
-  //     debugPrint('###$i: ${widget.courseList[i].id}');
-  //     getCourseDetails(context, widget.courseList[i].id).then((course) {
-  //       courseDetailsList.add(course);
-  //     });
-  //     if(i==widget.courseList.length-1){
-  //       coursesFetched = true;
-  //       setState(() {
-  //         debugPrint('here');
-  //       });
-  //     }
-  //   }
-  // }
-  // getCourses() async{
-  //   coursesList = await getCourseIdList(context);
-  //   debugPrint('here courses list ${coursesList.length}');
-  //   setState(() {
-  //     for(int i=0 ;i< coursesList.length; i++){
-  //       expandableControllerList.add(ExpandableController());
-  //     }
-  //   });
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -269,69 +243,36 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                         header: Container(
                                           decoration: BoxDecoration(
                                             borderRadius:
-                                                expandableControllerList[index]
-                                                        .expanded
-                                                    ? const BorderRadius.only(
-                                                        topLeft:
-                                                            Radius.circular(10),
-                                                        topRight:
-                                                            Radius.circular(10))
+                                                expandableControllerList[index].expanded
+                                                    ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
                                                     : BorderRadius.circular(10),
                                             color: appColorCream,
                                           ),
                                           child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 15, vertical: 10),
+                                            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
                                             child: Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
                                                 Flexible(
                                                   child: Row(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
                                                     children: [
-                                                      expandableControllerList[
-                                                                  index]
-                                                              .expanded
-                                                          ? const Icon(
-                                                              Icons
-                                                                  .keyboard_arrow_up_rounded,
-                                                            )
-                                                          : const Icon(
-                                                              Icons
-                                                                  .keyboard_arrow_down_rounded,
-                                                            ),
-                                                      const SizedBox(
-                                                        width: 8,
-                                                      ),
+                                                      expandableControllerList[index].expanded
+                                                          ? const Icon(Icons.keyboard_arrow_up_rounded,)
+                                                          : const Icon(Icons.keyboard_arrow_down_rounded,),
+                                                      const SizedBox(width: 8),
                                                       Flexible(
                                                         child: Column(
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .start,
+                                                          crossAxisAlignment: CrossAxisAlignment.start,
                                                           children: [
                                                             Text(
-                                                              filteredCourses[
-                                                                      index]
-                                                                  .name,
-                                                              style:
-                                                                  setTextStyle(
-                                                                      15,
-                                                                      FontWeight
-                                                                          .w500),
+                                                              filteredCourses[index].name,
+                                                              style: setTextStyle(15, FontWeight.w500),
                                                             ),
                                                             Text(
                                                               '${filteredCourseDetailsList[index].topics.length} ${filteredCourseDetailsList[index].topics.length > 1 ? widget.lessonPlanCategory.topicAliasPlural : widget.lessonPlanCategory.topicAliasSingular}',
-                                                              style:
-                                                                  setTextStyle(
-                                                                      14,
-                                                                      FontWeight
-                                                                          .w400),
+                                                              style: setTextStyle(14, FontWeight.w400),
                                                             ),
                                                           ],
                                                         ),
@@ -345,13 +286,10 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                       Icons.access_time_rounded,
                                                       size: 18,
                                                     ),
-                                                    const SizedBox(
-                                                      width: 5,
-                                                    ),
+                                                    const SizedBox(width: 5),
                                                     Text(
                                                       '${filteredCourseDetailsList[index].durationValue} ${filteredCourseDetailsList[index].durationUnit.toString().toLowerCase()}',
-                                                      style: setTextStyle(
-                                                          14, FontWeight.w400),
+                                                      style: setTextStyle(14, FontWeight.w400),
                                                     ),
                                                   ],
                                                 )
@@ -361,198 +299,29 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                         ),
                                         collapsed: Container(),
                                         expanded:
-                                            // courseDetailsList[index].topics.isEmpty?
-                                            // Container():
-                                            Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 15, horizontal: 12),
-                                          child: Column(
-                                            children: [
-                                              FutureBuilder(
-                                                  future: lessonPlanOverview(
-                                                      context,
-                                                      filteredCourses[index]
-                                                          .id),
-                                                  builder: (context, snapshot) {
-                                                    if (snapshot.hasError ||
-                                                        snapshot.data
-                                                                .toString() ==
-                                                            'error') {
-                                                      return const Text(
-                                                          'Failed to load related tags!');
-                                                    } else if (!snapshot
-                                                        .hasData) {
-                                                      return const Center(
-                                                        child:
-                                                            CircularProgressIndicator(),
-                                                      );
-                                                    }
-                                                    // else if(snapshot.data.toString() == 'empty'){
-                                                    //   return Column(
-                                                    //     children: [
-                                                    //       const SizedBox(height: 10,),
-                                                    //       Column(
-                                                    //           children: courseDetailsList[index].topics.map((TopicModel topic) => Column(
-                                                    //             children: [
-                                                    //               GestureDetector(
-                                                    //                 onTap: () {
-                                                    //                   nextScreen(context, const TopicScreen());
-                                                    //                 },
-                                                    //                 child: Container(
-                                                    //                   decoration: BoxDecoration(
-                                                    //                       borderRadius: BorderRadius.circular(10),
-                                                    //                       border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))
-                                                    //                   ),
-                                                    //                   padding: const EdgeInsets.all(10),
-                                                    //                   child: Row(
-                                                    //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                    //                     children: [
-                                                    //                       Flexible(
-                                                    //                         child: Column(
-                                                    //                           crossAxisAlignment: CrossAxisAlignment.start,
-                                                    //                           children: [
-                                                    //                             Text(topic.topicName, style: setTextStyle(16, FontWeight.w500),),
-                                                    //                             Text('${topic.subTopics.length} ${topic.subTopics.length>1? 'Sub-topics':'Sub-topic'}', style: setTextStyle(13, FontWeight.w400),)
-                                                    //                           ],
-                                                    //                         ),
-                                                    //                       ),
-                                                    //                       const Row(
-                                                    //                         children: [
-                                                    //                           Icon(Icons.remove_red_eye, size: 20,),
-                                                    //                           SizedBox(width: 10,),
-                                                    //                           Icon(Icons.check_circle, color: Colors.green, size: 18,),
-                                                    //                           Icon(Icons.keyboard_arrow_right_rounded, size: 32,),
-                                                    //                         ],
-                                                    //                       )
-                                                    //                     ],
-                                                    //                   ),
-                                                    //                 ),
-                                                    //               ),
-                                                    //               const SizedBox(height: 10,),
-                                                    //             ],
-                                                    //           )).toList()
-                                                    //         // [
-                                                    //         //
-                                                    //         //   const SizedBox(height: 10,),
-                                                    //         //   GestureDetector(
-                                                    //         //     onTap: () {
-                                                    //         //       nextScreen(context, const TopicScreen());
-                                                    //         //     },
-                                                    //         //     child: Container(
-                                                    //         //       decoration: BoxDecoration(
-                                                    //         //           borderRadius: BorderRadius.circular(10),
-                                                    //         //           border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))
-                                                    //         //       ),
-                                                    //         //       padding: const EdgeInsets.all(10),
-                                                    //         //       child: Column(
-                                                    //         //         children: [
-                                                    //         //           Row(
-                                                    //         //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                    //         //             children: [
-                                                    //         //               Column(
-                                                    //         //                 crossAxisAlignment: CrossAxisAlignment.start,
-                                                    //         //                 children: [
-                                                    //         //                   Text('Topic 2', style: setTextStyle(16, FontWeight.w500),),
-                                                    //         //                   Text('3 Sub-topics', style: setTextStyle(13, FontWeight.w400),)
-                                                    //         //                 ],
-                                                    //         //               ),
-                                                    //         //               const Row(
-                                                    //         //                 children: [
-                                                    //         //                   Icon(Icons.remove_red_eye, size: 20,),
-                                                    //         //                   SizedBox(width: 10,),
-                                                    //         //                   Icon(Icons.check_circle, color: Colors.green, size: 18,),
-                                                    //         //                   Icon(Icons.keyboard_arrow_right_rounded, size: 32,),
-                                                    //         //                 ],
-                                                    //         //               )
-                                                    //         //             ],
-                                                    //         //           ),
-                                                    //         //           const SizedBox(height: 15,),
-                                                    //         //           Row(
-                                                    //         //             // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                    //         //             children: [
-                                                    //         //               Flexible(
-                                                    //         //                 child: Container(
-                                                    //         //                   decoration: BoxDecoration(
-                                                    //         //                     borderRadius: BorderRadius.circular(20),
-                                                    //         //                     color: const Color.fromRGBO(211, 237, 255, 1),
-                                                    //         //                   ),
-                                                    //         //                   padding: const EdgeInsets.all(2),
-                                                    //         //                   child: Row(
-                                                    //         //                     mainAxisSize: MainAxisSize.min,
-                                                    //         //                     children: [
-                                                    //         //                       Container(
-                                                    //         //                         decoration: const BoxDecoration(
-                                                    //         //                           shape: BoxShape.circle,
-                                                    //         //                           color: Color.fromRGBO(181, 223, 253, 1),
-                                                    //         //                         ),
-                                                    //         //                         height: 35,
-                                                    //         //                         padding: const EdgeInsets.all(5),
-                                                    //         //                         child: Image.asset('assets/icons/topicCount.png'),
-                                                    //         //                       ),
-                                                    //         //                       const SizedBox(width: 4,),
-                                                    //         //                       Flexible(child: Text('1 Topic', style: setTextStyle(13, FontWeight.w500), overflow: TextOverflow.ellipsis,),),
-                                                    //         //                       const SizedBox(width: 4,),
-                                                    //         //                     ],
-                                                    //         //                   ),
-                                                    //         //                 ),
-                                                    //         //               ),
-                                                    //         //               const SizedBox(width: 5,),
-                                                    //         //               Flexible(
-                                                    //         //                 child: Container(
-                                                    //         //                   decoration: BoxDecoration(
-                                                    //         //                     borderRadius: BorderRadius.circular(20),
-                                                    //         //                     color: const Color.fromRGBO(169, 251, 218, 1),
-                                                    //         //                   ),
-                                                    //         //                   padding: const EdgeInsets.all(2),
-                                                    //         //                   child: Row(
-                                                    //         //                     mainAxisSize: MainAxisSize.min,
-                                                    //         //                     children: [
-                                                    //         //                       Container(
-                                                    //         //                         decoration: const BoxDecoration(
-                                                    //         //                           shape: BoxShape.circle,
-                                                    //         //                           color: Color.fromRGBO(206, 249, 219, 1),
-                                                    //         //                         ),
-                                                    //         //                         height: 35,
-                                                    //         //                         padding: const EdgeInsets.all(5),
-                                                    //         //                         child: Image.asset('assets/icons/courseCount.png'),
-                                                    //         //                       ),
-                                                    //         //                       const SizedBox(width: 4,),
-                                                    //         //                       Flexible(child: Text('2 Course', style: setTextStyle(13, FontWeight.w500), overflow: TextOverflow.ellipsis,)),
-                                                    //         //                       const SizedBox(width: 4,),
-                                                    //         //                     ],
-                                                    //         //                   ),
-                                                    //         //                 ),
-                                                    //         //               ),
-                                                    //         //             ],
-                                                    //         //           )
-                                                    //         //         ],
-                                                    //         //       ),
-                                                    //         //     ),
-                                                    //         //   )
-                                                    //         // ],
-                                                    //       ),
-                                                    //     ],
-                                                    //   );
-                                                    // }
-                                                    else {
-                                                      CourseOverviewModel?
-                                                          courseOverview;
-                                                      if (snapshot.data
-                                                              .toString() !=
-                                                          'empty') {
-                                                        courseOverview =
-                                                            snapshot.data;
-                                                      }
-                                                      return Column(
-                                                        children: [
-                                                          SingleChildScrollView(
-                                                            scrollDirection:
-                                                                Axis.horizontal,
-                                                            child: Wrap(
-                                                                spacing: 8,
-                                                                children: courseOverview
-                                                                        ?.courseLevel
-                                                                        ?.map((e) =>
+                                            Padding(padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 12),
+                                              child: Column(
+                                                children: [
+                                                  FutureBuilder(
+                                                      future: lessonPlanOverview(context, filteredCourses[index].id),
+                                                      builder: (context, snapshot) {
+                                                        if (snapshot.hasError || snapshot.data.toString() == 'error') {
+                                                          return const Text('Failed to load related tags!');
+                                                        } else if (!snapshot.hasData) {
+                                                          return const Center(child: CircularProgressIndicator(),);
+                                                        }
+                                                        else {
+                                                          CourseOverviewModel? courseOverview;
+                                                          if (snapshot.data.toString() != 'empty') {
+                                                            courseOverview = snapshot.data;
+                                                          }
+                                                          return Column(
+                                                            children: [
+                                                              SingleChildScrollView(
+                                                                scrollDirection: Axis.horizontal,
+                                                                child: Wrap(
+                                                                    spacing: 8,
+                                                                    children: courseOverview?.courseLevel?.map((e) =>
                                                                             GestureDetector(
                                                                               onTap: () {
                                                                                 nextScreen(context, SubTopic(courseOverview!.courseLevel!, filteredCourses[index]));
@@ -561,7 +330,6 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                                                 decoration: BoxDecoration(
                                                                                   borderRadius: BorderRadius.circular(20),
                                                                                   color: getColorFromHexString(e.categoryId?.colorCode),
-                                                                                  // backgroundBlendMode: BlendMode.color
                                                                                 ),
                                                                                 // padding: const EdgeInsets.all(2),
                                                                                 child: Row(
@@ -579,7 +347,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                                                     const SizedBox(width: 4),
                                                                                     Flexible(
                                                                                         child: Text(
-                                                                                      '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.courseAliasPlural : e.categoryId!.courseAliasPlural}',
+                                                                                      '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.courseAliasPlural : e.categoryId!.courseAliasSingular}',
                                                                                       style: setTextStyle(13, FontWeight.w500),
                                                                                       overflow: TextOverflow.ellipsis,
                                                                                     )),
@@ -590,21 +358,14 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                                             ))
                                                                         .toList() ??
                                                                     []),
-                                                          ),
-                                                          const SizedBox(
-                                                            height: 10,
-                                                          ),
-                                                          Column(
-                                                              children: filteredCourseDetailsList[
-                                                                      index]
-                                                                  .topics
-                                                                  .map((TopicModel
-                                                                          topic) =>
+                                                              ),
+                                                              const SizedBox(height: 10),
+                                                              Column(
+                                                                  children: filteredCourseDetailsList[index].topics.map((TopicModel topic) =>
                                                                       Column(
                                                                         children: [
                                                                           GestureDetector(
-                                                                            onTap:
-                                                                                () {
+                                                                            onTap: () {
                                                                               nextScreen(
                                                                                   context,
                                                                                   TopicScreen(
@@ -615,224 +376,113 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                                             },
                                                                             child:
                                                                                 Container(
-                                                                              decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))),
-                                                                              padding: const EdgeInsets.all(10),
-                                                                              child: Column(
-                                                                                children: [
-                                                                                  Row(
-                                                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))),
+                                                                                  padding: const EdgeInsets.all(10),
+                                                                                  child: Column(
                                                                                     children: [
-                                                                                      Flexible(
-                                                                                        child: Column(
-                                                                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                                                          children: [
-                                                                                            Text(
-                                                                                              topic.topicName,
-                                                                                              style: setTextStyle(16, FontWeight.w500),
-                                                                                            ),
-                                                                                            Text(
-                                                                                              '${topic.subTopics.length} ${topic.subTopics.length > 1 ? widget.lessonPlanCategory.subTopicAliasPlural : widget.lessonPlanCategory.subTopicAliasSingular}',
-                                                                                              style: setTextStyle(13, FontWeight.w400),
-                                                                                            )
-                                                                                          ],
-                                                                                        ),
-                                                                                      ),
-                                                                                      const Row(
+                                                                                      Row(
+                                                                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                                                         children: [
-                                                                                          Icon(
-                                                                                            Icons.remove_red_eye,
-                                                                                            size: 20,
+                                                                                          Flexible(
+                                                                                            child: Column(
+                                                                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                                                                              children: [
+                                                                                                Text(
+                                                                                                  topic.topicName,
+                                                                                                  style: setTextStyle(16, FontWeight.w500),
+                                                                                                ),
+                                                                                                Text(
+                                                                                                  '${topic.subTopics.length} ${topic.subTopics.length > 1 ? widget.lessonPlanCategory.subTopicAliasPlural : widget.lessonPlanCategory.subTopicAliasSingular}',
+                                                                                                  style: setTextStyle(13, FontWeight.w400),
+                                                                                                )
+                                                                                              ],
+                                                                                            ),
                                                                                           ),
-                                                                                          SizedBox(
-                                                                                            width: 10,
-                                                                                          ),
-                                                                                          Icon(
-                                                                                            Icons.check_circle,
-                                                                                            color: Colors.green,
-                                                                                            size: 18,
-                                                                                          ),
-                                                                                          Icon(
-                                                                                            Icons.keyboard_arrow_right_rounded,
-                                                                                            size: 32,
-                                                                                          ),
+                                                                                          const Row(
+                                                                                            children: [
+                                                                                              Icon(
+                                                                                                Icons.remove_red_eye,
+                                                                                                size: 20,
+                                                                                              ),
+                                                                                              SizedBox(width: 10),
+                                                                                              Icon(
+                                                                                                Icons.check_circle,
+                                                                                                color: Colors.green,
+                                                                                                size: 18,
+                                                                                              ),
+                                                                                              Icon(
+                                                                                                Icons.keyboard_arrow_right_rounded,
+                                                                                                size: 32,
+                                                                                              ),
+                                                                                            ],
+                                                                                          )
                                                                                         ],
-                                                                                      )
+                                                                                      ),
+                                                                                      for (int i = 0; i < ((courseOverview?.topicLevel?.length) ?? 0); i++)
+                                                                                        if (courseOverview?.topicLevel?[i].topicId?.id == topic.id)
+                                                                                          SingleChildScrollView(
+                                                                                            scrollDirection: Axis.horizontal,
+                                                                                            child: Wrap(
+                                                                                            spacing: 8,
+                                                                                            children: courseOverview?.topicLevel?[i].categories?.map((e) => GestureDetector(
+                                                                                              onTap: () {
+                                                                                                nextScreen(context, SubTopic(courseOverview!.topicLevel![i].categories!, filteredCourses[index]));
+                                                                                              },
+                                                                                              child: Container(
+                                                                                                decoration: BoxDecoration(
+                                                                                                  borderRadius: BorderRadius.circular(20),
+                                                                                                  color: getColorFromHexString(e.categoryId?.colorCode),
+                                                                                                ),
+                                                                                                child: Row(
+                                                                                                  mainAxisSize: MainAxisSize.min,
+                                                                                                  children: [
+                                                                                                    Container(
+                                                                                                      decoration: const BoxDecoration(
+                                                                                                        shape: BoxShape.circle,
+                                                                                                      ),
+                                                                                                      height: 35,
+                                                                                                      padding: const EdgeInsets.all(3),
+                                                                                                      child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId!.logo ?? ''))),),
+                                                                                                    const SizedBox(width: 4),
+                                                                                                    Flexible(
+                                                                                                      child: Text(
+                                                                                                        '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.courseAliasPlural : e.categoryId!.courseAliasSingular}',
+                                                                                                        style: setTextStyle(13, FontWeight.w500),
+                                                                                                        overflow: TextOverflow.ellipsis,
+                                                                                                      ),
+                                                                                                    ),
+                                                                                                    const SizedBox(width: 8),
+                                                                                                  ],
+                                                                                                ),
+                                                                                              ),
+                                                                                            ))
+                                                                                                .toList() ?? []),
+                                                                                          ),
                                                                                     ],
                                                                                   ),
-                                                                                  for (int i = 0; i < ((courseOverview?.topicLevel?.length) ?? 0); i++)
-                                                                                    if (courseOverview?.topicLevel?[i].topicId?.id == topic.id)
-                                                                                      SingleChildScrollView(
-                                                                                        scrollDirection: Axis.horizontal,
-                                                                                        child: Wrap(
-                                                                                            spacing: 8,
-                                                                                            children: courseOverview?.topicLevel?[i].categories
-                                                                                                    ?.map((e) => GestureDetector(
-                                                                                                          onTap: () {
-                                                                                                            nextScreen(context, SubTopic(courseOverview!.topicLevel![i].categories!, filteredCourses[index]));
-                                                                                                          },
-                                                                                                          child: Container(
-                                                                                                            decoration: BoxDecoration(
-                                                                                                              borderRadius: BorderRadius.circular(20),
-                                                                                                              color: getColorFromHexString(e.categoryId?.colorCode),
-                                                                                                            ),
-                                                                                                            child: Row(
-                                                                                                              mainAxisSize: MainAxisSize.min,
-                                                                                                              children: [
-                                                                                                                Container(
-                                                                                                                  decoration: const BoxDecoration(
-                                                                                                                    shape: BoxShape.circle,
-                                                                                                                  ),
-                                                                                                                  height: 35,
-                                                                                                                  padding: const EdgeInsets.all(3),
-                                                                                                                  child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId!.logo ?? ''))),
-                                                                                                                ),
-                                                                                                                const SizedBox(width: 4),
-                                                                                                                Flexible(
-                                                                                                                  child: Text(
-                                                                                                                    '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.courseAliasPlural : e.categoryId!.courseAliasPlural}',
-                                                                                                                    style: setTextStyle(13, FontWeight.w500),
-                                                                                                                    overflow: TextOverflow.ellipsis,
-                                                                                                                  ),
-                                                                                                                ),
-                                                                                                                const SizedBox(width: 8),
-                                                                                                              ],
-                                                                                                            ),
-                                                                                                          ),
-                                                                                                        ))
-                                                                                                    .toList() ??
-                                                                                                []),
-                                                                                      ),
-                                                                                ],
-                                                                              ),
-                                                                            ),
+                                                                                ),
                                                                           ),
-                                                                          const SizedBox(
-                                                                            height:
-                                                                                10,
-                                                                          ),
+                                                                          const SizedBox(height: 10),
                                                                         ],
-                                                                      ))
-                                                                  .toList()
-                                                              // [
-                                                              //
-                                                              //   const SizedBox(height: 10,),
-                                                              //   GestureDetector(
-                                                              //     onTap: () {
-                                                              //       nextScreen(context, const TopicScreen());
-                                                              //     },
-                                                              //     child: Container(
-                                                              //       decoration: BoxDecoration(
-                                                              //           borderRadius: BorderRadius.circular(10),
-                                                              //           border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))
-                                                              //       ),
-                                                              //       padding: const EdgeInsets.all(10),
-                                                              //       child: Column(
-                                                              //         children: [
-                                                              //           Row(
-                                                              //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                              //             children: [
-                                                              //               Column(
-                                                              //                 crossAxisAlignment: CrossAxisAlignment.start,
-                                                              //                 children: [
-                                                              //                   Text('Topic 2', style: setTextStyle(16, FontWeight.w500),),
-                                                              //                   Text('3 Sub-topics', style: setTextStyle(13, FontWeight.w400),)
-                                                              //                 ],
-                                                              //               ),
-                                                              //               const Row(
-                                                              //                 children: [
-                                                              //                   Icon(Icons.remove_red_eye, size: 20,),
-                                                              //                   SizedBox(width: 10,),
-                                                              //                   Icon(Icons.check_circle, color: Colors.green, size: 18,),
-                                                              //                   Icon(Icons.keyboard_arrow_right_rounded, size: 32,),
-                                                              //                 ],
-                                                              //               )
-                                                              //             ],
-                                                              //           ),
-                                                              //           const SizedBox(height: 15,),
-                                                              //           Row(
-                                                              //             // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                              //             children: [
-                                                              //               Flexible(
-                                                              //                 child: Container(
-                                                              //                   decoration: BoxDecoration(
-                                                              //                     borderRadius: BorderRadius.circular(20),
-                                                              //                     color: const Color.fromRGBO(211, 237, 255, 1),
-                                                              //                   ),
-                                                              //                   padding: const EdgeInsets.all(2),
-                                                              //                   child: Row(
-                                                              //                     mainAxisSize: MainAxisSize.min,
-                                                              //                     children: [
-                                                              //                       Container(
-                                                              //                         decoration: const BoxDecoration(
-                                                              //                           shape: BoxShape.circle,
-                                                              //                           color: Color.fromRGBO(181, 223, 253, 1),
-                                                              //                         ),
-                                                              //                         height: 35,
-                                                              //                         padding: const EdgeInsets.all(5),
-                                                              //                         child: Image.asset('assets/icons/topicCount.png'),
-                                                              //                       ),
-                                                              //                       const SizedBox(width: 4,),
-                                                              //                       Flexible(child: Text('1 Topic', style: setTextStyle(13, FontWeight.w500), overflow: TextOverflow.ellipsis,),),
-                                                              //                       const SizedBox(width: 4,),
-                                                              //                     ],
-                                                              //                   ),
-                                                              //                 ),
-                                                              //               ),
-                                                              //               const SizedBox(width: 5,),
-                                                              //               Flexible(
-                                                              //                 child: Container(
-                                                              //                   decoration: BoxDecoration(
-                                                              //                     borderRadius: BorderRadius.circular(20),
-                                                              //                     color: const Color.fromRGBO(169, 251, 218, 1),
-                                                              //                   ),
-                                                              //                   padding: const EdgeInsets.all(2),
-                                                              //                   child: Row(
-                                                              //                     mainAxisSize: MainAxisSize.min,
-                                                              //                     children: [
-                                                              //                       Container(
-                                                              //                         decoration: const BoxDecoration(
-                                                              //                           shape: BoxShape.circle,
-                                                              //                           color: Color.fromRGBO(206, 249, 219, 1),
-                                                              //                         ),
-                                                              //                         height: 35,
-                                                              //                         padding: const EdgeInsets.all(5),
-                                                              //                         child: Image.asset('assets/icons/courseCount.png'),
-                                                              //                       ),
-                                                              //                       const SizedBox(width: 4,),
-                                                              //                       Flexible(child: Text('2 Course', style: setTextStyle(13, FontWeight.w500), overflow: TextOverflow.ellipsis,)),
-                                                              //                       const SizedBox(width: 4,),
-                                                              //                     ],
-                                                              //                   ),
-                                                              //                 ),
-                                                              //               ),
-                                                              //             ],
-                                                              //           )
-                                                              //         ],
-                                                              //       ),
-                                                              //     ),
-                                                              //   )
-                                                              // ],
+                                                                      )).toList()
                                                               ),
-                                                        ],
-                                                      );
-                                                    }
+                                                            ],
+                                                          );
+                                                        }
                                                   }),
-                                            ],
-                                          ),
-                                        )),
+                                                ],
+                                              ),
+                                            )
+                                    ),
                                   ),
                                 );
                               }),
-                          // for(int i=0; i<courseIdList.length; i++)
-                          //   Text(courseIdList.length.toString())
                         ],
                       ),
                     ),
                   ),
                 ),
               )
-            : const Center(
-                child: CircularProgressIndicator(),
-              ));
+            : const Center(child: CircularProgressIndicator(),));
   }
 }

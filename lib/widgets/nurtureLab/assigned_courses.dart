@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/category_details.dart';
@@ -27,7 +28,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
   late Future getCategoriesApiCall;
   bool categoriesFetched = false;
   // List<CourseModel> lessonPlanCategoryCoursesList = [];
-  CourseCategoryModel? lesssonPlanCategory;
+  CourseCategoryModel? lessonPlanCategory;
 
   @override
   void initState() {
@@ -60,47 +61,16 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                       assignedCoursesAllCategoriesModel = snapshot.data;
                   List<CourseCategoryModel> categories = [];
                   List uniqueCategories = [];
-                  // Map<String, String> uniqueCategories = <String, String>{};
                   List<CourseModel> courses = [];
-                  for (int i = 0;
-                      i < assignedCoursesAllCategoriesModel.length;
-                      i++) {
-                    for (int j = 0;
-                        j <
-                            assignedCoursesAllCategoriesModel[i]
-                                .bundle
-                                .courseCategoryIds
-                                .length;
-                        j++) {
-                      if (!categories.contains(
-                              assignedCoursesAllCategoriesModel[i]
-                                  .bundle
-                                  .courseCategoryIds[j]) &&
-                          !uniqueCategories.contains(
-                              assignedCoursesAllCategoriesModel[i]
-                                  .bundle
-                                  .courseCategoryIds[j]
-                                  .id)) {
-                        // if()
-                        categories.add(assignedCoursesAllCategoriesModel[i]
-                            .bundle
-                            .courseCategoryIds[j]);
-                        uniqueCategories.add(
-                            assignedCoursesAllCategoriesModel[i]
-                                .bundle
-                                .courseCategoryIds[j]
-                                .id);
+                  for (int i = 0; i<assignedCoursesAllCategoriesModel.length; i++) {
+                    for (int j = 0; j<assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds.length;j++) {
+                      if (!categories.contains(assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j]) &&
+                          !uniqueCategories.contains(assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j].id)) {
+                        categories.add(assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j]);
+                        uniqueCategories.add(assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j].id);
                       }
-                      if (assignedCoursesAllCategoriesModel[i]
-                              .bundle
-                              .courseCategoryIds[j]
-                              .name
-                              .toLowerCase() ==
-                          'lesson plan') {
-                        lesssonPlanCategory =
-                            assignedCoursesAllCategoriesModel[i]
-                                .bundle
-                                .courseCategoryIds[j];
+                      if (assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j].name.toLowerCase() =='lesson plan') {
+                        lessonPlanCategory = assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j];
                         // for (int k = 0;
                         //     k <
                         //         assignedCoursesAllCategoriesModel[i]
@@ -124,40 +94,12 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                         // }
                       }
                     }
-                    for (int j = 0;
-                        j <
-                            assignedCoursesAllCategoriesModel[i]
-                                .bundle
-                                .courses
-                                .length;
-                        j++) {
-                      if (!courses.contains(assignedCoursesAllCategoriesModel[i]
-                          .bundle
-                          .courses[j])) {
-                        courses.add(assignedCoursesAllCategoriesModel[i]
-                            .bundle
-                            .courses[j]);
+                    for (int j = 0; j<assignedCoursesAllCategoriesModel[i].bundle.courses.length; j++) {
+                      if (!courses.contains(assignedCoursesAllCategoriesModel[i].bundle.courses[j])) {
+                        courses.add(assignedCoursesAllCategoriesModel[i].bundle.courses[j]);
                       }
                     }
                   }
-                  // categories =
-                  //       assignedCoursesAllCategoriesModel[0]
-                  //           .bundle.courseCategoryIds;
-                  //   for(int i=0;i<assignedCoursesAllCategoriesModel[0].bundle.courseCategoryIds.length; i++){
-                  //     if(categories[i].name.toLowerCase() == 'lesson plan'){
-                  //       Constants.lessonPlanCategoryId = categories[i].id;
-                  //       for(int j=0; j<assignedCoursesAllCategoriesModel.bundle.courses.length; j++){
-                  //         if(assignedCoursesAllCategoriesModel.bundle.courses[j].courseCategoryId == categories[i].id) {
-                  //           lessonPlanCategoryCoursesList.add(assignedCoursesAllCategoriesModel.bundle.courses[j]);
-                  //         }
-                  //       }
-                  //     }
-                  //   }
-
-                  // coursesList = assignedCoursesAllCategoriesModel.bundle.courses;
-                  // for(int i=0 ;i<categories.length; i++){
-                  //   if(categories[i].name)
-                  // }
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -168,12 +110,12 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                             onTap: () {
                               List<CourseModel> listCourses =
                                   getCategoryCourses(
-                                      lesssonPlanCategory!.id, courses);
+                                      lessonPlanCategory!.id, courses);
                               nextScreen(
                                   context,
                                   LessonPlanOverview(
                                     courseList: listCourses,
-                                    lessonPlanCategory: lesssonPlanCategory!,
+                                    lessonPlanCategory: lessonPlanCategory!,
                                   ));
                             },
                             child: Container(
@@ -276,16 +218,10 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                 childAspectRatio: 4.0),
                         itemCount: categories.length,
                         itemBuilder: (context, index) {
-                          // var code =
-                          //     '0xff${categories[index].colorCode.substring(1)}';
-                          // if(categories[index].name.toLowerCase() == 'lesson plan'){
-                          //   Constants.lessonPlanCategoryId = categories[index].id;
-                          // }
                           return GestureDetector(
                             onTap: () {
                               List<CourseModel> listCourses =
-                                  getCategoryCourses(
-                                      categories[index].id, courses);
+                                  getCategoryCourses(categories[index].id, courses);
                               nextScreen(
                                 context,
                                 CategoryDetails(
@@ -297,8 +233,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                             },
                             child: Container(
                               decoration: BoxDecoration(
-                                  color: getColorFromHexString(
-                                      categories[index].colorCode),
+                                  color: getColorFromHexString(categories[index].colorCode),
                                   borderRadius: BorderRadius.circular(10),
                                   boxShadow: [
                                     BoxShadow(
@@ -307,37 +242,21 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                         spreadRadius: 1,
                                         offset: const Offset(0, 2))
                                   ]),
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10),
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
                               child: Row(
                                 children: [
-                                  if (categories[index]
-                                          .logo
-                                          .substring(
-                                              categories[index].logo.length - 3)
-                                          .toLowerCase() ==
-                                      'png')
+                                  if (categories[index].logo.substring(categories[index].logo.length - 3).toLowerCase() == 'png')
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 8),
+                                      padding: const EdgeInsets.symmetric(vertical: 8),
                                       child: ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(100),
-                                        child: Image.network(
-                                          Constants.capricsUploadsAPI +
-                                              categories[index].logo,
+                                        borderRadius: BorderRadius.circular(100),
+                                        child: Image.network(Constants.capricsUploadsAPI + categories[index].logo,
                                         ),
                                       ),
                                     ),
-                                  if (categories[index]
-                                          .logo
-                                          .substring(
-                                              categories[index].logo.length - 3)
-                                          .toLowerCase() ==
-                                      'svg')
+                                  if (categories[index].logo.substring(categories[index].logo.length - 3).toLowerCase() == 'svg')
                                     ImageIcon(
-                                      NetworkImage(Constants.capricsUploadsAPI +
-                                          categories[index].logo),
+                                      NetworkImage(Constants.capricsUploadsAPI + categories[index].logo),
                                       color: getIconColor(index),
                                     ),
                                   const SizedBox(width: 8),
@@ -358,13 +277,9 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                 }
               },
             ),
-            const SizedBox(
-              height: 20,
-            ),
+            const SizedBox(height: 20),
             CoursesHorizontalGrid(title: 'Recent Courses', onTap: () {}),
-            const SizedBox(
-              height: 20,
-            ),
+            const SizedBox(height: 20),
             StudentGradesCardGrid(
               title: 'Student Progress',
               currentBranchId: widget.currentBranchId,
@@ -375,34 +290,15 @@ class _AssignedCoursesState extends State<AssignedCourses> {
     );
   }
 
-  List<CourseModel> getCategoryCourses(
-      String categoryId, List<CourseModel> courses) {
+  List<CourseModel> getCategoryCourses(String categoryId, List<CourseModel> courses) {
     List<CourseModel> returnList = [];
     for (int i = 0; i < courses.length; i++) {
       if (courses[i].courseCategoryId == categoryId) {
         bool found = false;
-        // for (int j = 0; j < returnList.length; j++) {
-        //   if (returnList[j].id == courses[i].id) {
-        //     found = true;
-        //     break;
-        //   }
-        // }
-
         if (!found) returnList.add(courses[i]);
       }
     }
     return returnList;
-  }
-
-  Color getColorFromHexString(String hexString) {
-    final buffer = StringBuffer();
-    if (hexString.length == 6 || hexString.length == 7) {
-      buffer.write("ff");
-    }
-    buffer.write(hexString.replaceFirst("#", ""));
-    Color returnColor = Color(int.parse(buffer.toString(), radix: 16));
-    // debugPrint("Return Color $returnColor");
-    return returnColor;
   }
 
   getBGColor(index) {

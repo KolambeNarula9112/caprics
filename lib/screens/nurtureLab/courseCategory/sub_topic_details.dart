@@ -96,8 +96,6 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  // width: double.maxFinite,
-                  height: 60,
                   decoration: BoxDecoration(
                       color: appColorYellow.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(100)),
