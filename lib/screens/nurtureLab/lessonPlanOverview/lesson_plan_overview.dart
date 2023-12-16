@@ -19,8 +19,12 @@ import '../../../models/categoryModels/course_category.dart';
 class LessonPlanOverview extends StatefulWidget {
   final List<CourseModel> courseList;
   final CourseCategoryModel lessonPlanCategory;
+  final String currentBranchId;
   const LessonPlanOverview(
-      {required this.courseList, required this.lessonPlanCategory, super.key});
+      {required this.courseList,
+      required this.lessonPlanCategory,
+      required this.currentBranchId,
+      super.key});
 
   @override
   State<LessonPlanOverview> createState() => _LessonPlanOverviewState();
@@ -187,7 +191,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                   validator: (String? loc) {
                                     //debugPrint('location: $loc');
                                     if (loc == null) {
-                                      return 'Please select a gender.';
+                                      return 'Please select a grade.';
                                     }
                                     return null;
                                   },
@@ -225,7 +229,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                   validator: (String? loc) {
                                     //debugPrint('location: $loc');
                                     if (loc == null) {
-                                      return 'Please select a language.';
+                                      return 'Please select a subject.';
                                     }
                                     return null;
                                   },
@@ -605,13 +609,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                                           GestureDetector(
                                                                             onTap:
                                                                                 () {
-                                                                              nextScreen(
-                                                                                  context,
-                                                                                  TopicScreen(
-                                                                                    courseOverview: courseOverview,
-                                                                                    topic: topic,
-                                                                                    course: filteredCourses[index],
-                                                                                  ));
+                                                                              nextScreen(context, TopicScreen(courseOverview: courseOverview, topic: topic, course: filteredCourses[index], currentBranchId: widget.currentBranchId));
                                                                             },
                                                                             child:
                                                                                 Container(

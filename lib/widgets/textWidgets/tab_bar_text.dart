@@ -3,8 +3,7 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
 tabBarText(title, tab, currentTab) {
-  return
-  Container(
+  return Container(
     padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 5),
     child: Tab(
       text: title,

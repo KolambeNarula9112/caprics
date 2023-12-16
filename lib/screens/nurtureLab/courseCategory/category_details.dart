@@ -17,10 +17,12 @@ class CategoryDetails extends StatefulWidget {
   final List<CourseModel> courses;
   final CourseCategoryModel currentCategory;
   final List<CourseCategoryModel> categories;
+  final String currentBranchId;
   const CategoryDetails(
       {required this.courses,
       required this.currentCategory,
       required this.categories,
+      required this.currentBranchId,
       super.key});
 
   @override
@@ -244,7 +246,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                   filteredCourses[index],
                                   getCategoryWidget(
                                       filteredCourses[index].courseCategoryId),
-                                  widget.currentCategory),
+                                  widget.currentCategory,
+                                  widget.currentBranchId),
                             );
                           },
                           child: Card(

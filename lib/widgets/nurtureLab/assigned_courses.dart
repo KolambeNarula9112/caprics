@@ -174,6 +174,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                   LessonPlanOverview(
                                     courseList: listCourses,
                                     lessonPlanCategory: lesssonPlanCategory!,
+                                    currentBranchId: widget.currentBranchId,
                                   ));
                             },
                             child: Container(
@@ -215,7 +216,16 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                           Expanded(
                             child: GestureDetector(
                               onTap: () {
-                                nextScreen(context, const UpdateProgress());
+                                List<CourseModel> listCourses =
+                                    getCategoryCourses(
+                                        lesssonPlanCategory!.id, courses);
+                                nextScreen(
+                                    context,
+                                    UpdateProgress(
+                                      courseList: listCourses,
+                                      lessonPlanCategory: lesssonPlanCategory!,
+                                      currentBranchId: widget.currentBranchId,
+                                    ));
                               },
                               child: Container(
                                 // width: double.maxFinite,
@@ -292,6 +302,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                   courses: listCourses,
                                   currentCategory: categories[index],
                                   categories: categories,
+                                  currentBranchId: widget.currentBranchId,
                                 ),
                               );
                             },

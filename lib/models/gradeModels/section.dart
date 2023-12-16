@@ -10,7 +10,7 @@ class SectionModel {
   late final String id;
   late final String sectionName;
 
-  SectionModel.fromJson(Map<String, dynamic> json){
+  SectionModel.fromJson(Map<String, dynamic> json) {
     subjectId = SubjectId.fromJson(json['subjectId']);
     // teacherId = TeacherId.fromJson(json['teacherId']);
     id = json['id'];
@@ -43,7 +43,7 @@ class SubjectId {
   late final String colorCode;
   late final String status;
 
-  SubjectId.fromJson(Map<String, dynamic> json){
+  SubjectId.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
     gradeId = json['classId'];
     name = json['name'];
@@ -122,7 +122,7 @@ class TeacherId {
   late final String createdBy;
   late final int V;
 
-  TeacherId.fromJson(Map<String, dynamic> json){
+  TeacherId.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
     staffNo = json['staffNo'];
     fName = json['fName'];
@@ -144,7 +144,8 @@ class TeacherId {
     zipCode = json['zipCode'];
     emergencyContactNumber = json['emergencyContactNumber'];
     qualification = List.castFrom<dynamic, dynamic>(json['qualification']);
-    previousExperience = List.castFrom<dynamic, dynamic>(json['previousExperience']);
+    previousExperience =
+        List.castFrom<dynamic, dynamic>(json['previousExperience']);
     payFrequency = json['payFrequency'];
     deductions = json['deductions'];
     createdAt = json['createdAt'];

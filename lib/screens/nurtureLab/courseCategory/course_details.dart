@@ -21,7 +21,9 @@ class CourseDetails extends StatefulWidget {
   final CourseCategoryModel currentcategory;
   final Widget categoryWidget;
   final CourseModel course;
+  final String currentBranchId;
   const CourseDetails(this.course, this.categoryWidget, this.currentcategory,
+      this.currentBranchId,
       {super.key});
 
   @override
@@ -475,13 +477,15 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                 nextScreen(
                                                     context,
                                                     SubTopicDetails(
-                                                        widget.course.name,
+                                                        widget.course,
                                                         courseDets.topics[i]
                                                             .topicName,
                                                         widget.course.subjectId
                                                             .colorCode,
                                                         courseDets.topics[i]
-                                                            .subTopics[j]));
+                                                            .subTopics[j],
+                                                        widget
+                                                            .currentBranchId));
                                               },
                                               child: Container(
                                                 decoration: BoxDecoration(
