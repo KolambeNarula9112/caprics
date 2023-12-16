@@ -1,8 +1,7 @@
-import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/topic_screen_functions.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/course_details_model.dart';
-import 'package:caprics/screens/nurtureLab/lessonPlanOverview/sub_topic.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -10,8 +9,8 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 
-import '../../../models/categoryModels/course.dart';
-import '../courseCategory/sub_topic_details.dart';
+import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/screens/nurtureLab/courseCategory/sub_topic_details.dart';
 
 class TopicScreen extends StatefulWidget {
   final CourseOverviewModel? courseOverview;
@@ -59,8 +58,6 @@ class _TopicScreenState extends State<TopicScreen> {
                 children: [
                   Html(
                     data: topic.learningObjective,
-                    // 'Lorem ipsum dolor sit amet consectetur. Vel et dui id orci vehicula donec vehicula placerat tortor.Lorem ipsum dolor sit amet consectetur.',
-                    // style: setTextStyle(14, FontWeight.w400),
                   ),
                   if (topic.skills.isNotEmpty)
                     Column(
@@ -82,8 +79,7 @@ class _TopicScreenState extends State<TopicScreen> {
                                       final index = topic.skills.indexOf(skill);
                                       return Container(
                                         decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(20),
+                                          borderRadius: BorderRadius.circular(20),
                                           color: getSkillsBgColor(index),
                                         ),
                                         padding: const EdgeInsets.all(2),
@@ -93,23 +89,18 @@ class _TopicScreenState extends State<TopicScreen> {
                                             Container(
                                               decoration: const BoxDecoration(
                                                 shape: BoxShape.circle,
-                                                // color: getSkillsIconBgColor(index),
                                               ),
                                               height: 35,
                                               padding: const EdgeInsets.all(3),
                                               child: ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(100),
-                                                child: Image.network(Constants
-                                                        .capricsUploadsAPI +
-                                                    (skill.fileName)),
+                                                borderRadius: BorderRadius.circular(100),
+                                                child: Image.network(Constants.capricsUploadsAPI + (skill.fileName)),
                                               ),
                                             ),
                                             const SizedBox(width: 4),
                                             Text(
                                               skill.name,
-                                              style: setTextStyle(
-                                                  13, FontWeight.w500),
+                                              style: setTextStyle(13, FontWeight.w500),
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                             const SizedBox(width: 8),
@@ -131,7 +122,8 @@ class _TopicScreenState extends State<TopicScreen> {
                         ),
                         Row(
                           children: [
-                            Text('Methodology',
+                            Text(
+                                'Methodology',
                                 style: setTextStyle(16, FontWeight.w600)),
                             const SizedBox(
                                 width: 8), // Add some spacing if needed
@@ -189,7 +181,6 @@ class _TopicScreenState extends State<TopicScreen> {
                   const SizedBox(
                     height: 12,
                   ),
-
                   for (int ind = 0;
                       ind < ((courseOverview?.topicLevel?.length) ?? 0);
                       ind++)
@@ -198,58 +189,37 @@ class _TopicScreenState extends State<TopicScreen> {
                       Row(
                         // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Related',
-                              style: setTextStyle(16, FontWeight.w600)),
+                          Text('Related', style: setTextStyle(16, FontWeight.w600)),
                           const SizedBox(width: 8),
                           Expanded(
                             child: SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               child: Wrap(
                                   spacing: 8,
-                                  children: courseOverview
-                                          ?.topicLevel?[ind].categories
-                                          ?.map((e) => Container(
+                                  children: courseOverview?.topicLevel?[ind].categories?.map((e) => Container(
                                                 decoration: BoxDecoration(
-                                                  borderRadius:
-                                                      BorderRadius.circular(20),
-                                                  color: getColorFromHexString(
-                                                      /*courseOverview.courseLevel![0]*/ e
-                                                          .categoryId
-                                                          ?.colorCode),
+                                                  borderRadius: BorderRadius.circular(20),
+                                                  color: getColorFromHexString(e.categoryId?.colorCode),
                                                 ),
                                                 child: Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
+                                                  mainAxisSize: MainAxisSize.min,
                                                   children: [
                                                     Container(
-                                                      decoration:
-                                                          const BoxDecoration(
+                                                      decoration: const BoxDecoration(
                                                         shape: BoxShape.circle,
                                                       ),
                                                       height: 35,
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                              3),
+                                                      padding: const EdgeInsets.all(3),
                                                       child: ClipRRect(
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(
-                                                                      100),
-                                                          child: Image.network(
-                                                              Constants
-                                                                      .capricsUploadsAPI +
-                                                                  (e.categoryId!
-                                                                          .logo ??
-                                                                      ''))),
+                                                          borderRadius: BorderRadius.circular(100),
+                                                          child: Image.network(Constants.capricsUploadsAPI + (e.categoryId!.logo ?? ''))),
                                                     ),
                                                     const SizedBox(width: 4),
                                                     Flexible(
                                                       child: Text(
-                                                        '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.courseAliasPlural : e.categoryId!.courseAliasPlural}',
-                                                        style: setTextStyle(13,
-                                                            FontWeight.w500),
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
+                                                        '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.courseAliasPlural : e.categoryId!.courseAliasSingular}',
+                                                        style: setTextStyle(13, FontWeight.w500),
+                                                        overflow: TextOverflow.ellipsis,
                                                       ),
                                                     ),
                                                     const SizedBox(width: 8),
@@ -262,10 +232,8 @@ class _TopicScreenState extends State<TopicScreen> {
                           ),
                         ],
                       ),
-                  // const SizedBox(height: 12,),
                   Column(
-                      children: topic.subTopics
-                          .map((subtopic) => GestureDetector(
+                      children: topic.subTopics.map((subtopic) => GestureDetector(
                                 onTap: () {
                                   nextScreen(
                                       context,
@@ -282,20 +250,16 @@ class _TopicScreenState extends State<TopicScreen> {
                                   child: Container(
                                     decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                            color: const Color.fromRGBO(
-                                                45, 45, 69, 0.1))),
+                                        border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))),
                                     padding: const EdgeInsets.all(10),
                                     child: Column(
                                       children: [
                                         Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text(
                                               subtopic.name,
-                                              style: setTextStyle(
-                                                  16, FontWeight.w600),
+                                              style: setTextStyle(16, FontWeight.w600),
                                             ),
                                             const Row(
                                               children: [
@@ -303,9 +267,7 @@ class _TopicScreenState extends State<TopicScreen> {
                                                   Icons.remove_red_eye,
                                                   size: 20,
                                                 ),
-                                                SizedBox(
-                                                  width: 10,
-                                                ),
+                                                SizedBox(width: 10),
                                                 Icon(
                                                   Icons.check_circle,
                                                   color: Colors.green,

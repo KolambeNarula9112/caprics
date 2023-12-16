@@ -1,5 +1,5 @@
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/helperFunctions/topic_screen_functions.dart';
+import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/sub_topic_details.dart';
 import 'package:caprics/widgets/bottomSheets/knowledge.dart';
@@ -10,19 +10,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
-import '../../../models/categoryModels/course.dart';
-import '../../../models/categoryModels/course_category.dart';
-import '../../../models/course_details_model.dart';
-import '../../../services/nurtureLab/get_course_details.dart';
-import '../../../utility/constants.dart';
+import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/categoryModels/course_category.dart';
+import 'package:caprics/models/course_details_model.dart';
+import 'package:caprics/services/nurtureLab/get_course_details.dart';
+import 'package:caprics/utility/constants.dart';
 
 class CourseDetails extends StatefulWidget {
-  final CourseCategoryModel currentcategory;
+  final CourseCategoryModel currentCategory;
   final Widget categoryWidget;
   final CourseModel course;
   final String currentBranchId;
-  const CourseDetails(this.course, this.categoryWidget, this.currentcategory,
+  const CourseDetails(this.course, this.categoryWidget, this.currentCategory,
       this.currentBranchId,
       {super.key});
 
@@ -210,11 +209,8 @@ class _CourseDetailsState extends State<CourseDetails> {
                               Container(
                                 decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(26),
-                                    color: getColorFromHexString(widget
-                                        .course
-                                        .subjectId
-                                        .colorCode) //const Color.fromRGBO(141, 205, 251, 1)
-                                    ),
+                                    color: getColorFromHexString(
+                                        widget.course.subjectId.colorCode)),
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 8, vertical: 2),
                                 child: Text(
@@ -335,7 +331,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                               MainAxisAlignment.end,
                                           children: [
                                             Text(
-                                              '${courseDets.topics[i].subTopics.length} ${courseDets.topics[i].subTopics.length > 1 ? widget.currentcategory.subTopicAliasPlural : widget.currentcategory.subTopicAliasSingular}',
+                                              '${courseDets.topics[i].subTopics.length} ${courseDets.topics[i].subTopics.length > 1 ? widget.currentCategory.subTopicAliasPlural : widget.currentCategory.subTopicAliasSingular}',
                                               style: setTextStyle(
                                                   14, FontWeight.w400),
                                             ),
@@ -394,9 +390,6 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                   children: courseDets
                                                       .topics[i].skills
                                                       .map((skill) {
-                                                    final index = courseDets
-                                                        .topics[i].skills
-                                                        .indexOf(skill);
                                                     return Tooltip(
                                                       message: skill.name,
                                                       triggerMode:
@@ -438,9 +431,6 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                   children: courseDets
                                                       .topics[i].methodologies
                                                       .map((method) {
-                                                    final index = courseDets
-                                                        .topics[i].methodologies
-                                                        .indexOf(method);
                                                     return Tooltip(
                                                       message: method.name,
                                                       triggerMode:

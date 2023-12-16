@@ -1,27 +1,23 @@
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/helperFunctions/topic_screen_functions.dart';
+import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/filters.dart';
-import 'package:caprics/widgets/nurtureLab/sub_topic_categories/category_1.dart';
-import 'package:caprics/widgets/nurtureLab/sub_topic_categories/category_2.dart';
-import 'package:caprics/widgets/nurtureLab/sub_topic_categories/category_3.dart';
-import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 
-import '../../../models/categoryModels/course.dart';
-import '../../../models/courseOverviewModels/topic_level_model.dart';
-import '../../../utility/constants.dart';
-import '../../../widgets/bottomSheets/assign_to_class.dart';
-import '../courseCategory/course_details.dart';
+import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/courseOverviewModels/topic_level_model.dart';
+import 'package:caprics/utility/constants.dart';
+import 'package:caprics/widgets/bottomSheets/assign_to_class.dart';
+
 
 class SubTopic extends StatefulWidget {
   final List<Categories> categories;
   final CourseModel course;
-  SubTopic(this.categories, this.course, {super.key});
+  const SubTopic(this.categories, this.course, {super.key});
 
   @override
   State<SubTopic> createState() => _SubTopicState();
@@ -35,7 +31,8 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    tabController = TabController(length: 3, vsync: this);
+    debugPrint('### ${widget.categories.length}');
+    tabController = TabController(length: widget.categories.length, vsync: this);
   }
 
   getCategoryWidget() {
@@ -106,7 +103,6 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Text(
                   //   'Sub-Topic name',
@@ -162,13 +158,11 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                   ),
                   const SizedBox(height: 10),
                   Container(
-                    // width: double.maxFinite,
-                    alignment: Alignment.center,
-                    height: 60,
                     decoration: BoxDecoration(
                         color: appColorYellow.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(100)),
                     child: TabBar(
+                        // tabAlignment: TabAlignment.center,
                         controller: tabController,
                         isScrollable: true,
                         splashFactory: NoSplash.splashFactory,
@@ -176,7 +170,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                         indicatorColor: Colors.transparent,
                         indicatorWeight: 0.1,
                         padding: const EdgeInsets.all(5),
-                        labelPadding: const EdgeInsets.symmetric(horizontal: 0),
+                        labelPadding: const EdgeInsets.symmetric(vertical: 0,horizontal: 5),
                         labelColor: Colors.black,
                         labelStyle: setTextStyle(12, FontWeight.w600),
                         unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
@@ -215,32 +209,30 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                 child: Stack(
                                   fit: StackFit.expand,
                                   children: [
-                                    AspectRatio(
-                                      aspectRatio: 1.2,
+                                    Padding(
+                                      padding: const EdgeInsets.all(5.0),
                                       child: ClipRRect(
-                                          borderRadius:
+                                        borderRadius:
                                               BorderRadius.circular(10),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(5.0),
-                                            child: widget
-                                                        .categories[
-                                                            tabController.index]
-                                                        .courses![index]
-                                                        .fileName !=
-                                                    null
-                                                ? Image.network(
-                                                    Constants
-                                                            .capricsUploadsAPI +
-                                                        widget
-                                                            .categories[
-                                                                tabController
-                                                                    .index]
-                                                            .courses![index]
-                                                            .fileName!,
-                                                    fit: BoxFit.fill,
-                                                  )
-                                                : Image.asset('name'),
-                                          )),
+                                        child: widget
+                                                      .categories[
+                                                          tabController.index]
+                                                      .courses![index]
+                                                      .fileName !=
+                                                  null
+                                              ? Image.network(
+                                                  Constants
+                                                          .capricsUploadsAPI +
+                                                      widget
+                                                          .categories[
+                                                              tabController
+                                                                  .index]
+                                                          .courses![index]
+                                                          .fileName!,
+                                                  fit: BoxFit.fill,
+                                                )
+                                              : Image.asset('assets/images/stMarySchool.png', fit: BoxFit.fill,),
+                                      ),
                                     ),
                                     Positioned(
                                       top: 10,
@@ -275,21 +267,21 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                         child: Row(
                                           children: [
                                             getCategoryWidget(),
-                                            const SizedBox(
-                                              width: 3,
-                                            ),
-                                            Text(
-                                              widget
-                                                  .categories[
-                                                      tabController.index]
-                                                  .categoryId!
-                                                  .name!,
-                                              style: setTextStyle(
-                                                  10, FontWeight.w500),
-                                            ),
-                                            const SizedBox(
-                                              width: 5,
-                                            )
+                                            // const SizedBox(
+                                            //   width: 3,
+                                            // ),
+                                            // Text(
+                                            //   widget
+                                            //       .categories[
+                                            //           tabController.index]
+                                            //       .categoryId!
+                                            //       .name!,
+                                            //   style: setTextStyle(
+                                            //       10, FontWeight.w500),
+                                            // ),
+                                            // const SizedBox(
+                                            //   width: 5,
+                                            // )
                                           ],
                                         ),
                                       ),

@@ -32,7 +32,6 @@ class CategoryDetails extends StatefulWidget {
 class _CategoryDetailsState extends State<CategoryDetails> {
   late final List<CourseModel> courses;
   ExpandableController expandableController = ExpandableController();
-  // String gradeName = 'GRADE_NAME', subjectName = 'SUBJECT_NAME';
   String selectedGrade = 'Class', selectedSubject = 'Subject';
   List<String> gradeList = ['Class'];
   List<String> subjectList = ['Subject'];

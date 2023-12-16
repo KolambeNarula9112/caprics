@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/screens/video_player_view.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/utility/constants.dart';
@@ -107,17 +108,6 @@ class _LessonPlanState extends State<LessonPlan> {
     }
   }
 
-  Color getColorFromHexString(String hexString) {
-    final buffer = StringBuffer();
-    if (hexString.length == 6 || hexString.length == 7) {
-      buffer.write("ff");
-    }
-    buffer.write(hexString.replaceFirst("#", ""));
-    Color returnColor = Color(int.parse(buffer.toString(), radix: 16));
-    // debugPrint("Return Color $returnColor");
-    return returnColor;
-  }
-
   Widget getDomain(PageModel domain) {
     DomainModel? dom;
     for (int i = 0; i < allDomains.length; i++) {
@@ -144,35 +134,30 @@ class _LessonPlanState extends State<LessonPlan> {
           const SizedBox(
             width: 8,
           ),
-          Container(
-            // color: Colors.red,
-            child: IntrinsicWidth(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    dom.name,
-                    key: textKeys[length - 1],
-                    // style : const TextStyle(
-                    //     fontSize: 15,
-                    //     fontWeight: FontWeight.w400,
-                    //     color: Colors.black,
-                    //     fontFamily: 'Poppins'
-                    // )),
-                    style: setTextStyle(15, FontWeight.w400, Colors.black),
-                  ),
-                  Image.asset('assets/images/domain_underline_black.png',
-                      color: getColorFromHexString(widget.subjectColor))
-                  // SvgPicture.asset(
-                  //   'assets/images/domain_underline_black.svg',
-                  //   color: Colors.amber,
-                  //   height: 20,
-                  //   // width: getTextWidth(context),
-                  //   // color: getColorFromHexString(widget.subjectColor),
-                  // )
-                ],
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                dom.name,
+                key: textKeys[length - 1],
+                // style : const TextStyle(
+                //     fontSize: 15,
+                //     fontWeight: FontWeight.w400,
+                //     color: Colors.black,
+                //     fontFamily: 'Poppins'
+                // )),
+                style: setTextStyle(15, FontWeight.w400, Colors.black),
               ),
-            ),
+              Image.asset('assets/images/domain_underline_black.png',
+                  color: Colors.amber,)// getColorFromHexString(widget.subjectColor))
+              // SvgPicture.asset(
+              //   'assets/images/domain_underline_black.svg',
+              //   color: getColorFromHexString(widget.subjectColor),
+              //   height: 6,
+              //   // width: getTextWidth(context),
+              //   // color: getColorFromHexString(widget.subjectColor),
+              // )
+            ],
           ),
           const Expanded(child: SizedBox())
         ],
