@@ -11,11 +11,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../../models/categoryModels/course.dart';
+import '../../../models/gradeModels/grade.dart';
+import '../../../services/nurtureLab/assignedCourses/get_grades.dart';
+
 class SubTopicDetails extends StatefulWidget {
-  final String courseName, topicName, subjectColor;
+  final String topicName, subjectColor;
   final SubTopicModel subtopic;
-  const SubTopicDetails(
-      this.courseName, this.topicName, this.subjectColor, this.subtopic,
+  final CourseModel course;
+  final String currentBranchId;
+  const SubTopicDetails(this.course, this.topicName, this.subjectColor,
+      this.subtopic, this.currentBranchId,
       {super.key});
 
   @override
@@ -78,7 +84,7 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Text(
-                    '${widget.courseName} > ${widget.topicName}',
+                    '${widget.course.name} > ${widget.topicName}',
                     style: setTextStyle(10, FontWeight.w400),
                   ),
                   Text(
@@ -96,6 +102,7 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
+                  // alignment: Alignment.center,
                   decoration: BoxDecoration(
                       color: appColorYellow.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(100)),
@@ -121,20 +128,17 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
                       },
                       tabs: [
                         for (int i = 0; i < widget.subtopic.tabs.length; i++)
-                          // SizedBox(
-                          //   width: 120,
-                          //   child: Tab(
-                          //     text: widget.subtopic.tabs[i].name,
-                          //     height: 55,
-                          //   ),
-                          // )
                           tabBarText(widget.subtopic.tabs[i].name, i,
                               tabController.index),
                       ]),
                 ),
                 Flexible(
                   child: widget.subtopic.tabs.isNotEmpty
-                      ? LessonPlan(widget.subjectColor,
+                      ? LessonPlan(
+                          widget.subjectColor,
+                          widget.course,
+                          widget.currentBranchId,
+                          widget.subtopic.id,
                           widget.subtopic.tabs[tabController.index].page)
                       : const SizedBox.shrink(),
                 )

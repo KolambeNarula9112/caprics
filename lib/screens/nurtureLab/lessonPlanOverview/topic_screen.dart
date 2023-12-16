@@ -16,10 +16,12 @@ class TopicScreen extends StatefulWidget {
   final CourseOverviewModel? courseOverview;
   final TopicModel topic;
   final CourseModel course;
+  final String currentBranchId;
   const TopicScreen(
       {required this.courseOverview,
       required this.topic,
       required this.course,
+      required this.currentBranchId,
       super.key});
 
   @override
@@ -229,10 +231,11 @@ class _TopicScreenState extends State<TopicScreen> {
                                   nextScreen(
                                       context,
                                       SubTopicDetails(
-                                          widget.course.name,
+                                          widget.course,
                                           topic.topicName,
                                           widget.course.subjectId.colorCode,
-                                          subtopic));
+                                          subtopic,
+                                          widget.currentBranchId));
                                 },
                                 child: Padding(
                                   padding:

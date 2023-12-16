@@ -9,6 +9,7 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_highlighter/flutter_highlighter.dart';
 import 'package:flutter_highlighter/themes/github.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:flutter_svg_provider/flutter_svg_provider.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html_unescape/html_unescape.dart';
@@ -19,11 +20,23 @@ import 'package:caprics/models/content_model.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/models/domain_model.dart';
 import 'package:caprics/models/taxanomy_model.dart';
+import '../../models/categoryModels/course.dart';
+import '../../models/gradeModels/grade.dart';
+import '../../services/nurtureLab/assignedCourses/get_grades.dart';
+import '../../services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';
+import '../../services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
+import '../../services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
+import '../buttons/bottom_sheets_button.dart';
+
+enum CompleteStatus { None, Skip, Complete }
 
 class LessonPlan extends StatefulWidget {
-  String subjectColor;
+  String subjectColor, currentBranchId, subtopicId;
+  CourseModel course;
   List<PageModel> page;
-  LessonPlan(this.subjectColor, this.page, {super.key});
+  LessonPlan(this.subjectColor, this.course, this.currentBranchId,
+      this.subtopicId, this.page,
+      {super.key});
 
   @override
   State<LessonPlan> createState() => _LessonPlanState();
@@ -34,6 +47,7 @@ class _LessonPlanState extends State<LessonPlan> {
   List<TaxanomyModel> allTaxanomy = [];
   Map<String, ContentModel> gotContents = {};
   bool domainFetched = false, taxanomyFetched = false;
+  List<Map<GradeModel, CompleteStatus>> gradesList = [];
 
   @override
   void initState() {
@@ -50,6 +64,32 @@ class _LessonPlanState extends State<LessonPlan> {
       setState(() {});
     });
     getContents();
+    getGradesAndProgress();
+  }
+
+  getGradesAndProgress() {
+    getGrades(context, widget.currentBranchId).then((value) {
+      // gradesList = value;
+      gradesList = [];
+      getStaffProgress().then((val) {
+        for (int j = 0; j < value.length; j++) {
+          Map<GradeModel, CompleteStatus> _map = {
+            value[j]: CompleteStatus.None
+          };
+          for (int i = 0; i < val.length; i++) {
+            if (val[i]['subtopicId'] == widget.subtopicId &&
+                val[i]['sectionId'] == value[j].id) {
+              _map[value[j]] = val[i]['completeStatus'] == 'skip'
+                  ? CompleteStatus.Skip
+                  : CompleteStatus.Complete;
+              break;
+            }
+          }
+          gradesList.add(_map);
+        }
+        setState(() {});
+      });
+    });
   }
 
   getContents() async {
@@ -631,7 +671,23 @@ class _LessonPlanState extends State<LessonPlan> {
                     //     (MediaQuery.of(context).size.width - 55) / 2, 50)
                   ),
                   onPressed: () {
-                    showSkipReasonBottomSheet(context);
+                    List filteredList = [];
+                    for (int ind = 0; ind < gradesList.length; ind++) {
+                      // print(gradesList[ind].keys.first);
+                      // print(widget.course.gradeId.id);
+                      // for (int i = 0; i < gradesList[ind].sections.length; i++) {
+                      if (gradesList[ind].keys.first.gradeId ==
+                          widget.course.gradeId.id) {
+                        filteredList.add([
+                          gradesList[ind].keys.first.sectionName,
+                          gradesList[ind][gradesList[ind].keys.first] ==
+                              CompleteStatus.Skip,
+                          gradesList[ind].keys.first.id
+                        ]);
+                      }
+                    }
+                    debugPrint('1filteredList $filteredList');
+                    showSkipReasonBottomSheet(context, filteredList);
                   },
                   child: Text(
                     'Skip',
@@ -639,16 +695,28 @@ class _LessonPlanState extends State<LessonPlan> {
                   ),
                 ),
               ),
-              const SizedBox(
-                width: 15,
-              ),
+              const SizedBox(width: 15),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: appColorYellow,
-                  // minimumSize:
-                  //     Size((MediaQuery.of(context).size.width - 55) / 2, 50)
                 ),
-                onPressed: () {},
+                onPressed: () {
+                  List filteredList = [];
+                  for (int ind = 0; ind < gradesList.length; ind++) {
+                    // print(gradesList[ind].keys.first);
+                    // print(widget.course.gradeId.id);
+                    // for (int i = 0; i < gradesList[ind].sections.length; i++) {
+                    if (gradesList[ind].keys.first.gradeId == widget.course.gradeId.id) {
+                      filteredList.add([
+                        gradesList[ind].keys.first.sectionName,
+                        gradesList[ind][gradesList[ind].keys.first] == CompleteStatus.Complete,
+                        gradesList[ind].keys.first.id
+                      ]);
+                    }
+                  }
+                  debugPrint('filteredList $filteredList');
+                  showClassCompletionBottomSheet(context, filteredList);
+                },
                 child: Text(
                   'Mark as complete ',
                   style: setTextStyle(15, FontWeight.w600),
@@ -660,6 +728,228 @@ class _LessonPlanState extends State<LessonPlan> {
             height: 30,
           ),
         ],
+      ),
+    );
+  }
+
+  showSkipReasonBottomSheet(context, List classes) {
+    showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (context) => StatefulBuilder(
+              builder: (context, setState) {
+                return SizedBox(
+                  width: double.maxFinite,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        top: -35,
+                        right: 15,
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.pop(context);
+                          },
+                          child: const Icon(
+                            Icons.close,
+                            size: 35,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(35.0),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Why Do you want to Skip this course ?',
+                              textAlign: TextAlign.center,
+                              style: setTextStyle(18, FontWeight.w600),
+                            ),
+                            const SizedBox(
+                              height: 15,
+                            ),
+                            TextFormField(
+                              decoration: bottomSheetTextInputDecoration.copyWith(
+                                hintText: 'Give reason here.',
+                                hintStyle: setTextStyle(16, FontWeight.w400, const Color.fromRGBO(21, 22, 23, 0.5),
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (int i = 0; i < classes.length; i++)
+                                    Row(
+                                      children: [
+                                        Checkbox(
+                                            value: classes[i][1],
+                                            activeColor: appColorYellow,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(5),
+                                            ),
+                                            materialTapTargetSize:
+                                                MaterialTapTargetSize
+                                                    .shrinkWrap,
+                                            visualDensity: const VisualDensity(
+                                                horizontal: -4.0),
+                                            onChanged: (val) {
+                                              setState(() {
+                                                classes[i][1] = val!;
+                                              });
+                                            }),
+                                        const SizedBox(
+                                          width: 10,
+                                        ),
+                                        Text(
+                                          classes[i][0],
+                                          style:
+                                              setTextStyle(17, FontWeight.w400),
+                                        )
+                                      ],
+                                    )
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 35),
+                            bottomSheetsButton(context, 'Save', () async {
+                              for (int i = 0; i < classes.length; i++) {
+                                if (classes[i][1]) {
+                                  await createStaffProgress(classes[i][2], null,
+                                      null, widget.subtopicId, "skip");
+                                } else {
+                                  await deleteStaffProgress(classes[i][2], null,
+                                      null, widget.subtopicId);
+                                }
+                              }
+                              getGradesAndProgress();
+                              Navigator.of(context).pop();
+                            }),
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
+                );
+              },
+            ));
+  }
+
+  showClassCompletionBottomSheet(context, List classes) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) {
+          return SizedBox(
+            width: double.maxFinite,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  top: -35,
+                  right: 15,
+                  child: InkWell(
+                    onTap: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Icon(
+                      Icons.close,
+                      size: 35,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 15),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 10),
+                              child: IconButton(
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                },
+                                icon: SvgPicture.asset(
+                                  'assets/icons/backArrow.svg',
+                                  height: 18,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'Class Completed',
+                              style: setTextStyle(20, FontWeight.w600),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const Divider(),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (int i = 0; i < classes.length; i++)
+                            Row(
+                              children: [
+                                Checkbox(
+                                    value: classes[i][1],
+                                    activeColor: appColorYellow,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    materialTapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                    visualDensity:
+                                        const VisualDensity(horizontal: -4.0),
+                                    onChanged: (val) {
+                                      setState(() {
+                                        classes[i][1] = val!;
+                                      });
+                                    }),
+                                const SizedBox(width: 10),
+                                Text(
+                                  classes[i][0],
+                                  style: setTextStyle(17, FontWeight.w400),
+                                )
+                              ],
+                            )
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 30),
+                    bottomSheetsButton(context, 'Save', () async {
+                      for (int i = 0; i < classes.length; i++) {
+                        if (classes[i][1]) {
+                          await createStaffProgress(classes[i][2], null, null,
+                              widget.subtopicId, "completed");
+                        } else {
+                          await deleteStaffProgress(
+                              classes[i][2], null, null, widget.subtopicId);
+                        }
+                      }
+                      getGradesAndProgress();
+                      Navigator.pop(context, classes);
+                    }),
+                    const SizedBox(height: 20),
+                  ],
+                )
+              ],
+            ),
+          );
+        },
       ),
     );
   }
