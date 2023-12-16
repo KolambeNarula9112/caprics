@@ -28,11 +28,7 @@ class LessonPlanOverview extends StatefulWidget {
 }
 
 class _LessonPlanOverviewState extends State<LessonPlanOverview> {
-  // late final Future<List<CourseDetailsModel>> post;
-  // late final Future lessonPlan;
-  // List<CourseModel> coursesList = [];
   List<ExpandableController> expandableControllerList = [];
-  // bool coursesFetched = false;
   String selectedGrade = 'Class', selectedSubject = 'Subject';
   List<String> gradeList = ['Class'];
   List<String> subjectList = ['Subject'];
@@ -155,6 +151,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                   onChanged: (String? grade) {
                                     setState(() {
                                       selectedGrade = grade!;
+                                      selectedSubject = 'Subject';
                                     });
                                     filterCourses();
                                   },
@@ -238,8 +235,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                         theme: const ExpandableThemeData(
                                             hasIcon: false,
                                             useInkWell: false,
-                                            animationDuration:
-                                                Duration(milliseconds: 200)),
+                                            animationDuration: Duration(milliseconds: 200)),
                                         header: Container(
                                           decoration: BoxDecoration(
                                             borderRadius:
@@ -298,8 +294,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                           ),
                                         ),
                                         collapsed: Container(),
-                                        expanded:
-                                            Padding(padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 12),
+                                        expanded: Padding(padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 12),
                                               child: Column(
                                                 children: [
                                                   FutureBuilder(
@@ -316,6 +311,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                             courseOverview = snapshot.data;
                                                           }
                                                           return Column(
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
                                                             children: [
                                                               SingleChildScrollView(
                                                                 scrollDirection: Axis.horizontal,
@@ -379,6 +375,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                                                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))),
                                                                                   padding: const EdgeInsets.all(10),
                                                                                   child: Column(
+                                                                                    crossAxisAlignment: CrossAxisAlignment.start,
                                                                                     children: [
                                                                                       Row(
                                                                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,

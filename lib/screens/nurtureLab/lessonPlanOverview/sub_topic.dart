@@ -31,7 +31,6 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    debugPrint('### ${widget.categories.length}');
     tabController = TabController(length: widget.categories.length, vsync: this);
   }
 
@@ -69,22 +68,15 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
           //     fit: BoxFit.cover,
           //   ),
           // ),
-          const SizedBox(
-            width: 3,
-          ),
+          const SizedBox(width: 3),
           Text(
             widget.categories[tabController.index].categoryId!.name!,
             style: setTextStyle(10, FontWeight.w500),
           ),
-          const SizedBox(
-            width: 5,
-          )
+          const SizedBox(width: 5)
         ],
       ),
     );
-    //   }
-    // }
-    // return const SizedBox.shrink();
   }
 
   // List categoryWidgets = const [Category1(), Category2(), Category3()];
@@ -104,13 +96,6 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Text(
-                  //   'Sub-Topic name',
-                  //   style: setTextStyle(14, FontWeight.w500),
-                  // ),
-                  // const SizedBox(
-                  //   height: 10,
-                  // ),
                   Row(
                     children: [
                       Expanded(
@@ -246,7 +231,8 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 5, vertical: 2),
                                           child: Text(
-                                            'Grade 1',
+                                            // 'Grade 1',
+                                            widget.course.gradeId.name,
                                             style: setTextStyle(
                                                 10, FontWeight.w500),
                                           ),
@@ -291,110 +277,81 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                               ),
                               Flexible(
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 5, vertical: 8),
+                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
                                   child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment:CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
+                                            // mainAxisSize: MainAxisSize.min,
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
                                               Flexible(
                                                   child: Text(
-                                                widget
-                                                    .categories[
-                                                        tabController.index]
-                                                    .courses![index]
-                                                    .name!,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: setTextStyle(
-                                                    15, FontWeight.w600),
-                                              )),
-                                              const SizedBox(
-                                                width: 5,
+                                                    widget.categories[tabController.index].courses![index].name!,
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: setTextStyle(15, FontWeight.w600),
+                                                  )
                                               ),
+                                              const SizedBox(width: 5),
                                               CircularPercentIndicator(
                                                 radius: 15.0,
                                                 lineWidth: 3.0,
                                                 percent: 0.50,
                                                 center: Text(
                                                   "50%",
-                                                  style: setTextStyle(
-                                                      11,
-                                                      FontWeight.w500,
-                                                      appColorGreen),
+                                                  style: setTextStyle(11, FontWeight.w500, appColorGreen),
                                                 ),
                                                 progressColor: appColorGreen,
-                                                backgroundColor:
-                                                    const Color.fromRGBO(
-                                                        155, 155, 155, 1),
+                                                backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
                                               ),
                                             ],
                                           ),
+                                          const SizedBox(height: 4),
                                           Container(
                                             decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(26),
-                                                color: const Color.fromRGBO(
-                                                    141, 205, 251, 1)),
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 8, vertical: 2),
+                                                borderRadius: BorderRadius.circular(26),
+                                                color: getColorFromHexString(widget.course.subjectId.colorCode)),// const Color.fromRGBO(141, 205, 251, 1)),
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                             child: Text(
-                                              'Physics 12',
-                                              style: setTextStyle(
-                                                  12, FontWeight.w500),
+                                              widget.course.subjectId.name,
+                                              style: setTextStyle(12, FontWeight.w500),
                                             ),
                                           ),
-                                          const SizedBox(
-                                            height: 5,
-                                          ),
+                                          const SizedBox(height: 4),
                                           Row(
                                             children: [
                                               SvgPicture.asset(
                                                 'assets/icons/duration.svg',
                                                 height: 15,
                                               ),
-                                              const SizedBox(
-                                                width: 6,
-                                              ),
+                                              const SizedBox(width: 6),
                                               Text(
                                                   '${widget.categories[tabController.index].courses![index].durationValue} ${widget.categories[tabController.index].courses![index].durationUnit}',
-                                                  style: setTextStyle(
-                                                      11, FontWeight.w400)),
+                                                  style: setTextStyle(11, FontWeight.w400)
+                                              ),
                                             ],
                                           )
                                         ],
                                       ),
-                                      if (widget.categories[tabController.index]
-                                          .categoryId!.isAssignedToStudents!)
+                                      if (widget.categories[tabController.index].categoryId!.isAssignedToStudents!)
                                         InkWell(
                                           onTap: () {
-                                            showAssignToClassBottomSheet(
-                                                context);
+                                            showAssignToClassBottomSheet(context);
                                           },
                                           child: Container(
                                             decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(20),
-                                                color: Colors.black),
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 8, vertical: 2),
+                                                borderRadius: BorderRadius.circular(20),
+                                                color: Colors.black
+                                            ),
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                             child: Text(
                                               'Assign',
-                                              style: setTextStyle(
-                                                  15,
-                                                  FontWeight.w500,
-                                                  Colors.white),
+                                              style: setTextStyle(15, FontWeight.w500, Colors.white),
                                             ),
                                           ),
                                         ),

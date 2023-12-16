@@ -60,9 +60,7 @@ class _TopicScreenState extends State<TopicScreen> {
                   if (topic.skills.isNotEmpty)
                     Column(
                       children: [
-                        const SizedBox(
-                          height: 20,
-                        ),
+                        const SizedBox(height: 20,),
                         Row(
                           children: [
                             Text('Skills',
@@ -176,14 +174,9 @@ class _TopicScreenState extends State<TopicScreen> {
                         ),
                       ],
                     ),
-                  const SizedBox(
-                    height: 12,
-                  ),
-                  for (int ind = 0;
-                      ind < ((courseOverview?.topicLevel?.length) ?? 0);
-                      ind++)
-                    if (courseOverview?.topicLevel?[ind].topicId?.id ==
-                        topic.id)
+                  const SizedBox(height: 12),
+                  for (int ind = 0; ind < ((courseOverview?.topicLevel?.length) ?? 0); ind++)
+                    if (courseOverview?.topicLevel?[ind].topicId?.id == topic.id)
                       Row(
                         // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -250,6 +243,7 @@ class _TopicScreenState extends State<TopicScreen> {
                                         border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))),
                                     padding: const EdgeInsets.all(10),
                                     child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Row(
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -284,42 +278,21 @@ class _TopicScreenState extends State<TopicScreen> {
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                           ),
-                                        const SizedBox(
-                                          height: 15,
-                                        ),
-                                        for (int i = 0;
-                                            i <
-                                                ((courseOverview?.subtopicLevel
-                                                        ?.length) ??
-                                                    0);
-                                            i++)
-                                          if (courseOverview?.subtopicLevel?[i]
-                                                  .subTopicId?.id ==
-                                              subtopic.id)
+                                        const SizedBox(height: 15),
+                                        for (int i = 0; i < ((courseOverview?.subtopicLevel?.length) ?? 0); i++)
+                                          if (courseOverview?.subtopicLevel?[i].subTopicId?.id == subtopic.id)
                                             SingleChildScrollView(
                                               scrollDirection: Axis.horizontal,
                                               child: Wrap(
                                                   spacing: 8,
-                                                  children:
-                                                      courseOverview
-                                                              ?.subtopicLevel?[
-                                                                  i]
-                                                              .categories
-                                                              ?.map(
-                                                                  (e) =>
+                                                  children: courseOverview?.subtopicLevel?[i].categories?.map((e) =>
                                                                       Container(
-                                                                        decoration:
-                                                                            BoxDecoration(
-                                                                          borderRadius:
-                                                                              BorderRadius.circular(20),
-                                                                          color: getColorFromHexString(/*courseOverview.courseLevel![0]*/ e
-                                                                              .categoryId
-                                                                              ?.colorCode),
+                                                                        decoration: BoxDecoration(
+                                                                          borderRadius: BorderRadius.circular(20),
+                                                                          color: getColorFromHexString(e.categoryId?.colorCode),
                                                                         ),
-                                                                        child:
-                                                                            Row(
-                                                                          mainAxisSize:
-                                                                              MainAxisSize.min,
+                                                                        child: Row(
+                                                                          mainAxisSize: MainAxisSize.min,
                                                                           children: [
                                                                             Container(
                                                                               decoration: const BoxDecoration(
