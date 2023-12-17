@@ -56,7 +56,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
       courseDetailsFetched = true;
       setState(() {});
     });
-    debugPrint('### ${widget.courseList.length}');
+    // debugPrint('### ${widget.courseList.length}');
     for (int i = 0; i < widget.courseList.length; i++) {
       expandableControllerList.add(ExpandableController());
     }
@@ -516,8 +516,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                   ),
                 ),
               )
-            : const Center(
-                child: CircularProgressIndicator(),
-              ));
+            : const Center(child: CircularProgressIndicator(),)
+    );
   }
 }

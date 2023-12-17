@@ -49,6 +49,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
   List<CourseDetailsModel> filteredCourseDetailsList = [];
   List<Map<GradeModel, CompleteStatus>> gradesList = [];
   bool courseDetailsFetched = false;
+  bool checkBoxValue = false;
 
   @override
   void initState() {
@@ -64,7 +65,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
       courseDetailsFetched = true;
       setState(() {});
     });
-    debugPrint('### ${widget.courseList.length}');
+    // debugPrint('### ${widget.courseList.length}');
     for (int i = 0; i < widget.courseList.length; i++) {
       expandableControllerList.add(ExpandableController());
       // debugPrint('###$i: ${widget.courseList[i].id}');
@@ -102,7 +103,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
+      body: courseDetailsFetched?
+      SafeArea(
         child: NestedScrollView(
           floatHeaderSlivers: true,
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
@@ -177,9 +179,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                       )
                     ],
                   ),
-                  if (courseDetailsFetched)
-                    for (int i = 0; i < filteredCourses.length; i++)
-                      Padding(
+                  for (int i = 0; i < filteredCourses.length; i++)
+                    Padding(
                         padding: const EdgeInsets.only(top: 20, bottom: 10),
                         child: Container(
                           decoration: BoxDecoration(
@@ -391,11 +392,11 @@ class _UpdateProgressState extends State<UpdateProgress> {
 
                                                                       ),
                                                                     ),
-                                                                    const SizedBox(width: 8),
-                                                                    const Icon(
-                                                                      Icons.remove_red_eye,
-                                                                      size: 18,
-                                                                    ),
+                                                                    // const SizedBox(width: 8),
+                                                                    // const Icon(
+                                                                    //   Icons.remove_red_eye,
+                                                                    //   size: 18,
+                                                                    // ),
                                                                     IconButton(
                                                                       onPressed: () {
 
@@ -439,14 +440,13 @@ class _UpdateProgressState extends State<UpdateProgress> {
                               )),
                         ),
                       )
-                  else
-                    const Center(child: CircularProgressIndicator())
                 ],
               ),
             ),
           ),
         ),
-      ),
+      ):
+      const Center(child: CircularProgressIndicator()),
     );
   }
 
@@ -504,6 +504,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        const SizedBox(height: 10,),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -532,39 +533,41 @@ class _UpdateProgressState extends State<UpdateProgress> {
                           ],
                         ),
                         const Divider(),
-                        // Padding(
-                        //   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                        //   child: Column(
-                        //     crossAxisAlignment: CrossAxisAlignment.start,
-                        //     children: [
-                        //       for (int i = 0; i < topic.subTopics.length; i++)
-                        //         Row(
-                        //           children: [
-                        //             Checkbox(
-                        //                 value: classes[i][1],
-                        //                 activeColor: appColorYellow,
-                        //                 shape: RoundedRectangleBorder(
-                        //                   borderRadius: BorderRadius.circular(5),
-                        //                 ),
-                        //                 materialTapTargetSize:
-                        //                 MaterialTapTargetSize.shrinkWrap,
-                        //                 visualDensity:
-                        //                 const VisualDensity(horizontal: -4.0),
-                        //                 onChanged: (val) {
-                        //                   setState(() {
-                        //                     classes[i][1] = val!;
-                        //                   });
-                        //                 }),
-                        //             const SizedBox(width: 10),
-                        //             Text(
-                        //               classes[i][0],
-                        //               style: setTextStyle(17, FontWeight.w400),
-                        //             )
-                        //           ],
-                        //         )
-                        //     ],
-                        //   ),
-                        // ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (int i = 0; i < topic.subTopics.length; i++)
+                                Row(
+                                  children: [
+                                    Checkbox(
+                                        value: checkBoxValue,
+                                        activeColor: appColorYellow,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(5),
+                                        ),
+                                        materialTapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                        visualDensity:
+                                        const VisualDensity(horizontal: -4.0),
+                                        onChanged: (val) {
+                                          setState(() {
+                                            checkBoxValue = !checkBoxValue;
+                                          });
+                                        }),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      'Topic $i',
+                                      style: setTextStyle(17, FontWeight.w400),
+                                    )
+                                  ],
+                                ),
+                              bottomSheetsButton(context, 'Next', () {}),
+                              const SizedBox(height: 20,)
+                            ],
+                          ),
+                        ),
                       ],
                     )
                   ],

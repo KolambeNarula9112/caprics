@@ -164,7 +164,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen>
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Container(
-                        alignment: Alignment.center,
+                        // alignment: Alignment.center,
                         // height: 60,
                         // width: double.maxFinite,
                         decoration: BoxDecoration(

@@ -953,6 +953,12 @@ class _LessonPlanState extends State<LessonPlan> {
       ),
     );
   }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+  }
 }
 
 class ControlButtons extends StatelessWidget {
