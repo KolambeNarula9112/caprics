@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/screens/video_player_view.dart';
@@ -10,24 +9,23 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_highlighter/flutter_highlighter.dart';
 import 'package:flutter_highlighter/themes/github.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:flutter_svg_provider/flutter_svg_provider.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
-
+import 'package:caprics/models/content_model.dart';
+import 'package:caprics/models/course_details_model.dart';
+import 'package:caprics/models/domain_model.dart';
+import 'package:caprics/models/taxanomy_model.dart';
 import '../../models/categoryModels/course.dart';
-import '../../models/content_model.dart';
-import '../../models/course_details_model.dart';
-import '../../models/domain_model.dart';
 import '../../models/gradeModels/grade.dart';
-import '../../models/taxanomy_model.dart';
 import '../../services/nurtureLab/assignedCourses/get_grades.dart';
 import '../../services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';
 import '../../services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
 import '../../services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
-import '../bottomSheets/class_completion.dart';
 import '../buttons/bottom_sheets_button.dart';
 
 enum CompleteStatus { None, Skip, Complete }
@@ -49,9 +47,6 @@ class _LessonPlanState extends State<LessonPlan> {
   List<TaxanomyModel> allTaxanomy = [];
   Map<String, ContentModel> gotContents = {};
   bool domainFetched = false, taxanomyFetched = false;
-  final GlobalKey textKey = GlobalKey();
-  List<GlobalKey> textKeys = [];
-  int length = 0;
   List<Map<GradeModel, CompleteStatus>> gradesList = [];
 
   @override
@@ -131,46 +126,60 @@ class _LessonPlanState extends State<LessonPlan> {
             padding: const EdgeInsets.all(5),
           ),
           // const VerticalDivider(),
-          const SizedBox(
-            width: 8,
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                dom.name,
-                key: textKeys[length - 1],
-                // style : const TextStyle(
-                //     fontSize: 15,
-                //     fontWeight: FontWeight.w400,
-                //     color: Colors.black,
-                //     fontFamily: 'Poppins'
-                // )),
-                style: setTextStyle(15, FontWeight.w400, Colors.black),
+          const SizedBox(width: 8),
+          Container(
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                  image: AssetImage('assets/images/domain_underline_black.png'),
+                  // Svg('assets/images/domain_underline_black.svg', color: Colors.red),
+                alignment: AlignmentDirectional.bottomCenter,
+                fit: BoxFit.fitWidth,
+                // colorFilter: ColorFilter.mode(Colors.red, BlendMode.color)
               ),
-              Image.asset('assets/images/domain_underline_black.png',
-                  color: Colors.amber,)// getColorFromHexString(widget.subjectColor))
-              // SvgPicture.asset(
-              //   'assets/images/domain_underline_black.svg',
-              //   color: getColorFromHexString(widget.subjectColor),
-              //   height: 6,
-              //   // width: getTextWidth(context),
-              //   // color: getColorFromHexString(widget.subjectColor),
-              // )
-            ],
+            ),
+            child: Text(
+                  dom.name,
+                  style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.black,
+                      fontFamily: 'Poppins',
+                      height: 2.2
+                  )
+            )
           ),
-          const Expanded(child: SizedBox())
+          // Column(
+          //   crossAxisAlignment: CrossAxisAlignment.start,
+          //   children: [
+          //     Text(
+          //       dom.name,
+          //       key: textKeys[length - 1],
+          //       // style : const TextStyle(
+          //       //     fontSize: 15,
+          //       //     fontWeight: FontWeight.w400,
+          //       //     color: Colors.black,
+          //       //     fontFamily: 'Poppins'
+          //       // )),
+          //       style: setTextStyle(15, FontWeight.w400, Colors.black),
+          //     ),
+          //     Image.asset('assets/images/domain_underline_black.png',
+          //         color: Colors.amber,)// getColorFromHexString(widget.subjectColor))
+          //     // SvgPicture.asset(
+          //     //   'assets/images/domain_underline_black.svg',
+          //     //   color: getColorFromHexString(widget.subjectColor),
+          //     //   height: 6,
+          //     //   // width: getTextWidth(context),
+          //     //   // color: getColorFromHexString(widget.subjectColor),
+          //     // )
+          //   ],
+          // ),
+          // const Expanded(child: SizedBox())
         ],
       );
     } else {
       getContents();
       return const CircularProgressIndicator();
     }
-  }
-
-  double getTextWidth(BuildContext context) {
-    // final RenderBox renderBox = textKey.currentContext?.findRenderObject() as RenderBox;
-    return (textKeys[length - 1].currentContext?.size?.width ?? 0.0);
   }
 
   Widget getParagraph(PageModel page) {
@@ -593,8 +602,6 @@ class _LessonPlanState extends State<LessonPlan> {
   Widget getPageWidget(PageModel page) {
     switch (page.type) {
       case "domain":
-        textKeys.add(GlobalKey());
-        length++;
         return getDomain(page);
       case "table":
       case "html":
@@ -679,6 +686,7 @@ class _LessonPlanState extends State<LessonPlan> {
                         ]);
                       }
                     }
+                    debugPrint('1filteredList $filteredList');
                     showSkipReasonBottomSheet(context, filteredList);
                   },
                   child: Text(
@@ -687,14 +695,10 @@ class _LessonPlanState extends State<LessonPlan> {
                   ),
                 ),
               ),
-              const SizedBox(
-                width: 15,
-              ),
+              const SizedBox(width: 15),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: appColorYellow,
-                  // minimumSize:
-                  //     Size((MediaQuery.of(context).size.width - 55) / 2, 50)
                 ),
                 onPressed: () {
                   List filteredList = [];
@@ -702,17 +706,15 @@ class _LessonPlanState extends State<LessonPlan> {
                     // print(gradesList[ind].keys.first);
                     // print(widget.course.gradeId.id);
                     // for (int i = 0; i < gradesList[ind].sections.length; i++) {
-                    if (gradesList[ind].keys.first.gradeId ==
-                        widget.course.gradeId.id) {
+                    if (gradesList[ind].keys.first.gradeId == widget.course.gradeId.id) {
                       filteredList.add([
                         gradesList[ind].keys.first.sectionName,
-                        gradesList[ind][gradesList[ind].keys.first] ==
-                            CompleteStatus.Complete,
+                        gradesList[ind][gradesList[ind].keys.first] == CompleteStatus.Complete,
                         gradesList[ind].keys.first.id
                       ]);
                     }
                   }
-                  print(filteredList);
+                  debugPrint('filteredList $filteredList');
                   showClassCompletionBottomSheet(context, filteredList);
                 },
                 child: Text(
@@ -730,10 +732,7 @@ class _LessonPlanState extends State<LessonPlan> {
     );
   }
 
-  showSkipReasonBottomSheet(
-    context,
-    List classes,
-  ) {
+  showSkipReasonBottomSheet(context, List classes) {
     showModalBottomSheet(
         context: context,
         isScrollControlled: true,
@@ -764,8 +763,7 @@ class _LessonPlanState extends State<LessonPlan> {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'Why Do you want to Skip this course ?',
+                            Text('Why Do you want to Skip this course ?',
                               textAlign: TextAlign.center,
                               style: setTextStyle(18, FontWeight.w600),
                             ),
@@ -773,19 +771,14 @@ class _LessonPlanState extends State<LessonPlan> {
                               height: 15,
                             ),
                             TextFormField(
-                              decoration:
-                                  bottomSheetTextInputDecoration.copyWith(
-                                hintText: 'Lorem Ipsum',
-                                hintStyle: setTextStyle(
-                                  16,
-                                  FontWeight.w400,
-                                  const Color.fromRGBO(21, 22, 23, 0.5),
+                              decoration: bottomSheetTextInputDecoration.copyWith(
+                                hintText: 'Give reason here.',
+                                hintStyle: setTextStyle(16, FontWeight.w400, const Color.fromRGBO(21, 22, 23, 0.5),
                                 ),
                               ),
                             ),
                             Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 20, vertical: 0),
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -822,9 +815,7 @@ class _LessonPlanState extends State<LessonPlan> {
                                 ],
                               ),
                             ),
-                            const SizedBox(
-                              height: 35,
-                            ),
+                            const SizedBox(height: 35),
                             bottomSheetsButton(context, 'Save', () async {
                               for (int i = 0; i < classes.length; i++) {
                                 if (classes[i][1]) {
@@ -848,13 +839,9 @@ class _LessonPlanState extends State<LessonPlan> {
             ));
   }
 
-  showClassCompletionBottomSheet(
-    context,
-    List classes,
-  ) {
+  showClassCompletionBottomSheet(context, List classes) {
     showModalBottomSheet(
       context: context,
-      // isDismissible: false,
       isScrollControlled: true,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) {
@@ -910,8 +897,7 @@ class _LessonPlanState extends State<LessonPlan> {
                     ),
                     const Divider(),
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 0),
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -933,9 +919,7 @@ class _LessonPlanState extends State<LessonPlan> {
                                         classes[i][1] = val!;
                                       });
                                     }),
-                                const SizedBox(
-                                  width: 10,
-                                ),
+                                const SizedBox(width: 10),
                                 Text(
                                   classes[i][0],
                                   style: setTextStyle(17, FontWeight.w400),
@@ -945,9 +929,7 @@ class _LessonPlanState extends State<LessonPlan> {
                         ],
                       ),
                     ),
-                    const SizedBox(
-                      height: 30,
-                    ),
+                    const SizedBox(height: 30),
                     bottomSheetsButton(context, 'Save', () async {
                       for (int i = 0; i < classes.length; i++) {
                         if (classes[i][1]) {
@@ -961,9 +943,7 @@ class _LessonPlanState extends State<LessonPlan> {
                       getGradesAndProgress();
                       Navigator.pop(context, classes);
                     }),
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
                   ],
                 )
               ],
@@ -972,6 +952,12 @@ class _LessonPlanState extends State<LessonPlan> {
         },
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
   }
 }
 

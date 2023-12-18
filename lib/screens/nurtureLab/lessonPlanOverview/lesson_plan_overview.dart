@@ -21,6 +21,7 @@ class LessonPlanOverview extends StatefulWidget {
   final List<CourseModel> courseList;
   final CourseCategoryModel lessonPlanCategory;
   final String currentBranchId;
+
   const LessonPlanOverview(
       {required this.courseList,
       required this.lessonPlanCategory,
@@ -32,11 +33,7 @@ class LessonPlanOverview extends StatefulWidget {
 }
 
 class _LessonPlanOverviewState extends State<LessonPlanOverview> {
-  // late final Future<List<CourseDetailsModel>> post;
-  // late final Future lessonPlan;
-  // List<CourseModel> coursesList = [];
   List<ExpandableController> expandableControllerList = [];
-  // bool coursesFetched = false;
   String selectedGrade = 'Class', selectedSubject = 'Subject';
   List<String> gradeList = ['Class'];
   List<String> subjectList = ['Subject'];
@@ -59,7 +56,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
       courseDetailsFetched = true;
       setState(() {});
     });
-    debugPrint('### ${widget.courseList.length}');
+    // debugPrint('### ${widget.courseList.length}');
     for (int i = 0; i < widget.courseList.length; i++) {
       expandableControllerList.add(ExpandableController());
     }
@@ -159,6 +156,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                   onChanged: (String? grade) {
                                     setState(() {
                                       selectedGrade = grade!;
+                                      selectedSubject = 'Subject';
                                     });
                                     filterCourses();
                                   },
@@ -340,42 +338,25 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                           child: Column(
                                             children: [
                                               FutureBuilder(
-                                                  future: lessonPlanOverview(
-                                                      context,
-                                                      filteredCourses[index]
-                                                          .id),
+                                                  future: lessonPlanOverview(context, filteredCourses[index].id),
                                                   builder: (context, snapshot) {
-                                                    if (snapshot.hasError ||
-                                                        snapshot.data
-                                                                .toString() ==
-                                                            'error') {
-                                                      return const Text(
-                                                          'Failed to load related tags!');
-                                                    } else if (!snapshot
-                                                        .hasData) {
-                                                      return const Center(
-                                                        child:
-                                                            CircularProgressIndicator(),
-                                                      );
+                                                    if (snapshot.hasError || snapshot.data.toString() == 'error') {
+                                                      return const Text('Failed to load related tags!');
+                                                    } else if (!snapshot.hasData) {
+                                                      return const Center(child: CircularProgressIndicator(),);
                                                     } else {
-                                                      CourseOverviewModel?
-                                                          courseOverview;
-                                                      if (snapshot.data
-                                                              .toString() !=
-                                                          'empty') {
-                                                        courseOverview =
-                                                            snapshot.data;
+                                                      CourseOverviewModel? courseOverview;
+                                                      if (snapshot.data.toString() != 'empty') {
+                                                        courseOverview = snapshot.data;
                                                       }
                                                       return Column(
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
                                                         children: [
                                                           SingleChildScrollView(
-                                                            scrollDirection:
-                                                                Axis.horizontal,
+                                                            scrollDirection: Axis.horizontal,
                                                             child: Wrap(
                                                                 spacing: 8,
-                                                                children: courseOverview
-                                                                        ?.courseLevel
-                                                                        ?.map((e) =>
+                                                                children: courseOverview?.courseLevel?.map((e) =>
                                                                             GestureDetector(
                                                                               onTap: () {
                                                                                 nextScreen(context, SubTopic(courseOverview!.courseLevel!, filteredCourses[index]));
@@ -413,14 +394,9 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                                         .toList() ??
                                                                     []),
                                                           ),
-                                                          const SizedBox(
-                                                              height: 10),
+                                                          const SizedBox(height: 10),
                                                           Column(
-                                                              children: filteredCourseDetailsList[
-                                                                      index]
-                                                                  .topics
-                                                                  .map((TopicModel
-                                                                          topic) =>
+                                                              children: filteredCourseDetailsList[index].topics.map((TopicModel topic) =>
                                                                       Column(
                                                                         children: [
                                                                           GestureDetector(
@@ -433,6 +409,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                                               decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))),
                                                                               padding: const EdgeInsets.all(10),
                                                                               child: Column(
+                                                                                crossAxisAlignment: CrossAxisAlignment.start,
                                                                                 children: [
                                                                                   Row(
                                                                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -519,8 +496,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                                               ),
                                                                             ),
                                                                           ),
-                                                                          const SizedBox(
-                                                                              height: 10),
+                                                                          const SizedBox(height: 10),
                                                                         ],
                                                                       ))
                                                                   .toList()),
@@ -540,8 +516,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                   ),
                 ),
               )
-            : const Center(
-                child: CircularProgressIndicator(),
-              ));
+            : const Center(child: CircularProgressIndicator(),)
+    );
   }
 }

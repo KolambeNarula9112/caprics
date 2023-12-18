@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/course_details.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/courseCategory/get_grade_and_subject_name.dart';
@@ -46,17 +47,6 @@ class _CategoryDetailsState extends State<CategoryDetails> {
         gradeList.add(courses[i].gradeId.name);
       }
     }
-  }
-
-  Color getColorFromHexString(String hexString) {
-    final buffer = StringBuffer();
-    if (hexString.length == 6 || hexString.length == 7) {
-      buffer.write("ff");
-    }
-    buffer.write(hexString.replaceFirst("#", ""));
-    Color returnColor = Color(int.parse(buffer.toString(), radix: 16));
-    // debugPrint("Return Color $returnColor");
-    return returnColor;
   }
 
   getCategoryWidget(String id) {

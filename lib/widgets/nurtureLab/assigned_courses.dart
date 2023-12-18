@@ -125,19 +125,9 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                         // }
                       }
                     }
-                    for (int j = 0;
-                        j <
-                            assignedCoursesAllCategoriesModel[i]
-                                .bundle
-                                .courses
-                                .length;
-                        j++) {
-                      if (!courses.contains(assignedCoursesAllCategoriesModel[i]
-                          .bundle
-                          .courses[j])) {
-                        courses.add(assignedCoursesAllCategoriesModel[i]
-                            .bundle
-                            .courses[j]);
+                    for (int j = 0; j < assignedCoursesAllCategoriesModel[i].bundle.courses.length; j++) {
+                      if (!courses.contains(assignedCoursesAllCategoriesModel[i].bundle.courses[j])) {
+                        courses.add(assignedCoursesAllCategoriesModel[i].bundle.courses[j]);
                       }
                     }
                   }
@@ -149,9 +139,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                         children: [
                           GestureDetector(
                             onTap: () {
-                              List<CourseModel> listCourses =
-                                  getCategoryCourses(
-                                      lessonPlanCategory!.id, courses);
+                              List<CourseModel> listCourses = getCategoryCourses(lessonPlanCategory!.id, courses);
                               nextScreen(
                                   context,
                                   LessonPlanOverview(
