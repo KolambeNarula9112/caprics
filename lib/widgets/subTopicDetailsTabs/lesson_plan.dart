@@ -28,8 +28,6 @@ import '../../services/nurtureLab/assignedCourses/updateProgress/delete_staff_pr
 import '../../services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
 import '../buttons/bottom_sheets_button.dart';
 
-enum CompleteStatus { None, Skip, Complete }
-
 class LessonPlan extends StatefulWidget {
   String subjectColor, currentBranchId, subtopicId;
   CourseModel course;
@@ -87,15 +85,17 @@ class _LessonPlanState extends State<LessonPlan> {
           }
           gradesList.add(_map);
         }
-        setState(() {});
+        setState(() {
+          // debugPrint('!!!!@ $gradesList');
+        });
       });
     });
   }
 
   getContents() async {
-    debugPrint('get contents');
+    // debugPrint('get contents');
     for (int i = 0; i < widget.page.length; i++) {
-      debugPrint('Content ID: ${widget.page[i].contentId}');
+      // debugPrint('Content ID: ${widget.page[i].contentId}');
       if (widget.page[i].contentId.isNotEmpty) {
         ContentModel con = await getContent(widget.page[i].contentId);
         gotContents[widget.page[i].contentId] = con;
@@ -655,9 +655,7 @@ class _LessonPlanState extends State<LessonPlan> {
                 getPageWidget(widget.page[i])
               ],
             ),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -724,9 +722,7 @@ class _LessonPlanState extends State<LessonPlan> {
               ),
             ],
           ),
-          const SizedBox(
-            height: 30,
-          ),
+          const SizedBox(height: 30),
         ],
       ),
     );
@@ -870,28 +866,23 @@ class _LessonPlanState extends State<LessonPlan> {
                   children: [
                     const SizedBox(height: 15),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10),
-                              child: IconButton(
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                },
-                                icon: SvgPicture.asset(
-                                  'assets/icons/backArrow.svg',
-                                  height: 18,
-                                ),
-                              ),
+                        Padding(
+                          padding:
+                              const EdgeInsets.symmetric(horizontal: 10),
+                          child: IconButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            icon: SvgPicture.asset(
+                              'assets/icons/backArrow.svg',
+                              height: 18,
                             ),
-                            Text(
-                              'Class Completed',
-                              style: setTextStyle(20, FontWeight.w600),
-                            ),
-                          ],
+                          ),
+                        ),
+                        Text(
+                          'Classes Completed',
+                          style: setTextStyle(20, FontWeight.w600),
                         ),
                       ],
                     ),

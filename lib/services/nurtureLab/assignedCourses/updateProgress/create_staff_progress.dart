@@ -21,7 +21,7 @@ createStaffProgress(String sectionId, String? courseId, String? topicId,
   APICalls apiCalls = APICalls(
       path: APIPath.createStaffProgress, body: createStaffProgressBody);
   dynamic response = await apiCalls.postData(withHeader: true);
-  debugPrint('response of create staff progress: $response');
+  // debugPrint('response of create staff progress: $response');
   if (response['status'] == 'success') {
     return 'true';
   } else {

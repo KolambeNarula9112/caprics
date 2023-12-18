@@ -21,3 +21,5 @@ class Constants {
     nextScreenPushAndRemoveUntil(context, const LoginScreen());
   }
 }
+
+enum CompleteStatus { None, Skip, Complete }
