@@ -29,6 +29,8 @@ class _AssignedCoursesState extends State<AssignedCourses> {
   bool categoriesFetched = false;
   // List<CourseModel> lessonPlanCategoryCoursesList = [];
   CourseCategoryModel? lessonPlanCategory;
+  List<CourseCategoryModel> categories = [];
+  List<CourseModel> courses = [];
 
   @override
   void initState() {
@@ -59,9 +61,9 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                 } else {
                   List<AssignedCoursesAllCategoriesModel>
                       assignedCoursesAllCategoriesModel = snapshot.data;
-                  List<CourseCategoryModel> categories = [];
+                  categories = [];
                   List uniqueCategories = [];
-                  List<CourseModel> courses = [];
+                  courses = [];
                   for (int i = 0;
                       i < assignedCoursesAllCategoriesModel.length;
                       i++) {
@@ -351,6 +353,8 @@ class _AssignedCoursesState extends State<AssignedCourses> {
             StudentGradesCardGrid(
               title: 'Student Progress',
               currentBranchId: widget.currentBranchId,
+              uniqueCategories: categories,
+              courses: courses,
             ),
           ],
         ),
