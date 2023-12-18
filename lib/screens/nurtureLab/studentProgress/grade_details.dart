@@ -9,29 +9,36 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 
+import '../../../models/categoryModels/course.dart';
+import '../../../models/categoryModels/course_category.dart';
+import '../../../models/gradeModels/grade.dart';
+
 class GradeDetails extends StatefulWidget {
-  const GradeDetails({super.key});
+  GradeModel grade;
+  List<CourseCategoryModel> uniqueCategories = [];
+  List<CourseModel> courses = [];
+  GradeDetails(this.grade, this.uniqueCategories, this.courses, {super.key});
 
   @override
   State<GradeDetails> createState() => _GradeDetailsState();
 }
 
-class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMixin{
+class _GradeDetailsState extends State<GradeDetails>
+    with TickerProviderStateMixin {
   late TabController tabController;
-  TextStyle selectedStyle = setTextStyle(14, FontWeight.w600, appColorYellow), unselectedStyle = setTextStyle(14, FontWeight.w600);
+  TextStyle selectedStyle = setTextStyle(14, FontWeight.w600, appColorYellow),
+      unselectedStyle = setTextStyle(14, FontWeight.w600);
   final List subjects = ['All', 'English', 'Physics', 'Maths'];
   String? selectedSubject; // = 'All';
   @override
   void initState() {
     super.initState();
-    tabController = TabController(length: 3, vsync: this);
+    print(widget.uniqueCategories.length);
+    tabController =
+        TabController(length: widget.uniqueCategories.length, vsync: this);
   }
 
-  List categoryWidgets = const [
-    Category1(),
-    Category2(),
-    Category3()
-  ];
+  List categoryWidgets = const [Category1(), Category2(), Category3()];
 
   @override
   Widget build(BuildContext context) {
@@ -41,8 +48,8 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
         child: NestedScrollView(
           floatHeaderSlivers: true,
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
-            getBackButtonSliverAppBar(
-                context, 'Class 1A', search: true)
+            getBackButtonSliverAppBar(context, widget.grade.sectionName,
+                search: true)
           ],
           body: SingleChildScrollView(
             child: Padding(
@@ -67,8 +74,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                             ),
                           ),
                           iconStyleData: const IconStyleData(
-                            icon: Icon(Icons.keyboard_arrow_down_rounded)
-                          ),
+                              icon: Icon(Icons.keyboard_arrow_down_rounded)),
                           hint: Text(
                             '-- select --',
                             style: setTextStyle(
@@ -101,28 +107,28 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                       const SizedBox(
                         width: 10,
                       ),
-                      GestureDetector(
-                        onTap: () {
-                          showFiltersBottomSheet(context);
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                              border: Border.all(
-                                  color: const Color.fromRGBO(26, 35, 47, 0.1),
-                                  width: 1),
-                              borderRadius: BorderRadius.circular(20)),
-                          height: 50,
-                          width: 35,
-                          // padding: EdgeInsets.all(8),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 5),
-                            child: Image.asset(
-                              'assets/icons/filter.png',
-                              scale: 1.6,
-                            ),
-                          ),
-                        ),
-                      )
+                      // GestureDetector(
+                      //   onTap: () {
+                      //     showFiltersBottomSheet(context);
+                      //   },
+                      //   child: Container(
+                      //     decoration: BoxDecoration(
+                      //         border: Border.all(
+                      //             color: const Color.fromRGBO(26, 35, 47, 0.1),
+                      //             width: 1),
+                      //         borderRadius: BorderRadius.circular(20)),
+                      //     height: 50,
+                      //     width: 35,
+                      //     // padding: EdgeInsets.all(8),
+                      //     child: Padding(
+                      //       padding: const EdgeInsets.symmetric(horizontal: 5),
+                      //       child: Image.asset(
+                      //         'assets/icons/filter.png',
+                      //         scale: 1.6,
+                      //       ),
+                      //     ),
+                      //   ),
+                      // )
                     ],
                   ),
                   const SizedBox(
@@ -133,8 +139,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                     // width: double.maxFinite,
                     decoration: BoxDecoration(
                         color: appColorYellow.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(100)
-                    ),
+                        borderRadius: BorderRadius.circular(100)),
                     child: TabBar(
                         controller: tabController,
                         // isScrollable: true,
@@ -151,15 +156,16 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                             color: appColorYellow,
                             borderRadius: BorderRadius.circular(100)),
                         onTap: (index) {
-                          setState(() {
-                          });
+                          setState(() {});
                         },
                         tabs: [
-                          tabBarText('Category 1', 0, tabController.index),
-                          tabBarText('Category 2', 1, tabController.index),
-                          tabBarText('Category 3', 2, tabController.index),
-                        ]
-                    ),
+                          for (int i = 0;
+                              i < widget.uniqueCategories.length;
+                              i++)
+                            Text(widget.uniqueCategories[i].name)
+                          // tabBarText(widget.uniqueCategories[i].name, i,
+                          //     tabController.index)
+                        ]),
                   ),
                   categoryWidgets.elementAt(tabController.index)
                 ],
@@ -170,5 +176,4 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
       ),
     );
   }
-
 }

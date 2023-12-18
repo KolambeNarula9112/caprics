@@ -7,10 +7,20 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
+import '../models/categoryModels/course.dart';
+import '../models/categoryModels/course_category.dart';
+
 class StudentGradesCardGrid extends StatefulWidget {
   final dynamic title, currentBranchId;
-  const StudentGradesCardGrid(
-      {required this.title, required this.currentBranchId, super.key});
+  List<CourseCategoryModel> uniqueCategories = [];
+  List<CourseModel> courses = [];
+
+  StudentGradesCardGrid(
+      {required this.title,
+      required this.currentBranchId,
+      required this.uniqueCategories,
+      required this.courses,
+      super.key});
 
   @override
   State<StudentGradesCardGrid> createState() => _StudentGradesCardGridState();
@@ -134,7 +144,10 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                       // if(selectedGrade)
                       return GestureDetector(
                         onTap: () {
-                          nextScreen(context, const GradeDetails());
+                          nextScreen(
+                              context,
+                              GradeDetails(grade, widget.uniqueCategories,
+                                  widget.courses));
                         },
                         child: Container(
                           decoration: BoxDecoration(

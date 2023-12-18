@@ -18,4 +18,6 @@ class APIPath {
   static String getStaffProgress = 'school-admin/staff-course-progress/get';
   static String deleteStaffProgress =
       'school-admin/staff-course-progress/delete';
+  static String getStudentByCourse =
+      'school-admin/student-bundle/getStudentByCourse';
 }
