@@ -1,0 +1,107 @@
+class StudentByCourseModel {
+  StudentUserId? studentUserId;
+  Course? course;
+
+  StudentByCourseModel({this.studentUserId, this.course});
+
+  StudentByCourseModel.fromJson(Map<String, dynamic> json) {
+    studentUserId = json['studentUserId'] != null
+        ? StudentUserId.fromJson(json['studentUserId'])
+        : null;
+    course = json['course'] != null ? Course.fromJson(json['course']) : null;
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    if (studentUserId != null) {
+      data['studentUserId'] = studentUserId!.toJson();
+    }
+    if (course != null) {
+      data['course'] = course!.toJson();
+    }
+    return data;
+  }
+}
+
+class StudentUserId {
+  String? sId;
+  String? email;
+  String? hash;
+  String? status;
+  String? fName;
+  String? lName;
+  int? mobileNumber;
+  String? usertype;
+  String? createdAt;
+  String? updatedAt;
+  String? roleId;
+  String? profilePic;
+
+  StudentUserId(
+      {this.sId,
+        this.email,
+        this.hash,
+        this.status,
+        this.fName,
+        this.lName,
+        this.mobileNumber,
+        this.usertype,
+        this.createdAt,
+        this.updatedAt,
+        this.roleId,
+        this.profilePic});
+
+  StudentUserId.fromJson(Map<String, dynamic> json) {
+    sId = json['_id'];
+    email = json['email'];
+    hash = json['hash'];
+    status = json['status'];
+    fName = json['fName'];
+    lName = json['lName'];
+    mobileNumber = json['mobileNumber'];
+    usertype = json['usertype'];
+    createdAt = json['createdAt'];
+    updatedAt = json['updatedAt'];
+    roleId = json['roleid'];
+    profilePic = json['profilePic'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['_id'] = sId;
+    data['email'] = email;
+    data['hash'] = hash;
+    data['status'] = status;
+    data['fName'] = fName;
+    data['lName'] = lName;
+    data['mobileNumber'] = mobileNumber;
+    data['usertype'] = usertype;
+    data['createdAt'] = createdAt;
+    data['updatedAt'] = updatedAt;
+    data['roleid'] = roleId;
+    data['profilePic'] = profilePic;
+    return data;
+  }
+}
+
+class Course {
+  String? courseId;
+  bool? isActive;
+  String? sId;
+
+  Course({this.courseId, this.isActive, this.sId});
+
+  Course.fromJson(Map<String, dynamic> json) {
+    courseId = json['courseId'];
+    isActive = json['isActive'];
+    sId = json['_id'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['courseId'] = courseId;
+    data['isActive'] = isActive;
+    data['_id'] = sId;
+    return data;
+  }
+}

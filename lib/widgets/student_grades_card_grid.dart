@@ -2,7 +2,7 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/dummyData/dummy_data.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/studentProgress/grade_details.dart';
-import 'package:caprics/services/nurtureLab/assignedCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_grades.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -128,15 +128,14 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: filteredList.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 10,
-                            mainAxisSpacing: 10,
-                            childAspectRatio: 2.3),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 10,
+                        mainAxisSpacing: 10,
+                        childAspectRatio: 2.3
+                    ),
                     itemBuilder: (context, index) {
-                      if (!gradeFilterList
-                          .contains(gradesList[index].gradeName)) {
+                      if (!gradeFilterList.contains(gradesList[index].gradeName)) {
                         gradeFilterList.add(gradesList[index].gradeName);
                       }
                       gradeFilterList.sort();
@@ -146,8 +145,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                         onTap: () {
                           nextScreen(
                               context,
-                              GradeDetails(grade, widget.uniqueCategories,
-                                  widget.courses));
+                              GradeDetails(grade, widget.uniqueCategories, widget.courses));
                         },
                         child: Container(
                           decoration: BoxDecoration(
@@ -159,8 +157,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       grade.gradeName,

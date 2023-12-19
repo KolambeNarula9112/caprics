@@ -22,7 +22,7 @@ import 'package:caprics/models/domain_model.dart';
 import 'package:caprics/models/taxanomy_model.dart';
 import '../../models/categoryModels/course.dart';
 import '../../models/gradeModels/grade.dart';
-import '../../services/nurtureLab/assignedCourses/get_grades.dart';
+import '../../services/nurtureLab/assignedCourses/studentProgress/get_grades.dart';
 import '../../services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';
 import '../../services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
 import '../../services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
@@ -668,23 +668,21 @@ class _LessonPlanState extends State<LessonPlan> {
                     // minimumSize: Size(
                     //     (MediaQuery.of(context).size.width - 55) / 2, 50)
                   ),
-                  onPressed: () {
+                  onPressed: () async{
                     List filteredList = [];
                     for (int ind = 0; ind < gradesList.length; ind++) {
-                      // print(gradesList[ind].keys.first);
-                      // print(widget.course.gradeId.id);
-                      // for (int i = 0; i < gradesList[ind].sections.length; i++) {
                       if (gradesList[ind].keys.first.gradeId ==
                           widget.course.gradeId.id) {
                         filteredList.add([
                           gradesList[ind].keys.first.sectionName,
                           gradesList[ind][gradesList[ind].keys.first] ==
                               CompleteStatus.Skip,
-                          gradesList[ind].keys.first.id
+                          gradesList[ind].keys.first.id,
+                          getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
                         ]);
                       }
                     }
-                    debugPrint('1filteredList $filteredList');
+                    debugPrint('1. filteredList $filteredList');
                     showSkipReasonBottomSheet(context, filteredList);
                   },
                   child: Text(
@@ -701,14 +699,14 @@ class _LessonPlanState extends State<LessonPlan> {
                 onPressed: () {
                   List filteredList = [];
                   for (int ind = 0; ind < gradesList.length; ind++) {
-                    // print(gradesList[ind].keys.first);
-                    // print(widget.course.gradeId.id);
-                    // for (int i = 0; i < gradesList[ind].sections.length; i++) {
-                    if (gradesList[ind].keys.first.gradeId == widget.course.gradeId.id) {
+                    if (gradesList[ind].keys.first.gradeId ==
+                        widget.course.gradeId.id) {
                       filteredList.add([
                         gradesList[ind].keys.first.sectionName,
-                        gradesList[ind][gradesList[ind].keys.first] == CompleteStatus.Complete,
-                        gradesList[ind].keys.first.id
+                        gradesList[ind][gradesList[ind].keys.first] ==
+                            CompleteStatus.Complete,
+                        gradesList[ind].keys.first.id,
+                        getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
                       ]);
                     }
                   }
@@ -729,6 +727,7 @@ class _LessonPlanState extends State<LessonPlan> {
   }
 
   showSkipReasonBottomSheet(context, List classes) {
+    bool isSaving =false;
     showModalBottomSheet(
         context: context,
         isScrollControlled: true,
@@ -763,9 +762,7 @@ class _LessonPlanState extends State<LessonPlan> {
                               textAlign: TextAlign.center,
                               style: setTextStyle(18, FontWeight.w600),
                             ),
-                            const SizedBox(
-                              height: 15,
-                            ),
+                            const SizedBox(height: 15),
                             TextFormField(
                               decoration: bottomSheetTextInputDecoration.copyWith(
                                 hintText: 'Give reason here.',
@@ -785,14 +782,10 @@ class _LessonPlanState extends State<LessonPlan> {
                                             value: classes[i][1],
                                             activeColor: appColorYellow,
                                             shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(5),
+                                              borderRadius: BorderRadius.circular(5),
                                             ),
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
-                                            visualDensity: const VisualDensity(
-                                                horizontal: -4.0),
+                                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            visualDensity: const VisualDensity(horizontal: -4.0),
                                             onChanged: (val) {
                                               setState(() {
                                                 classes[i][1] = val!;
@@ -812,17 +805,27 @@ class _LessonPlanState extends State<LessonPlan> {
                               ),
                             ),
                             const SizedBox(height: 35),
-                            bottomSheetsButton(context, 'Save', () async {
+
+                            bottomSheetsButton(context, isSaving? 'Saving...': 'Save', () async {
+                              setState(() {
+                                isSaving = true;
+                              });
                               for (int i = 0; i < classes.length; i++) {
                                 if (classes[i][1]) {
+                                  await deleteStaffProgress(classes[i][2], null,
+                                      null, widget.subtopicId);
                                   await createStaffProgress(classes[i][2], null,
                                       null, widget.subtopicId, "skip");
-                                } else {
+                                }
+                                else if(classes[i][3] != 2) {
                                   await deleteStaffProgress(classes[i][2], null,
                                       null, widget.subtopicId);
                                 }
                               }
                               getGradesAndProgress();
+                              setState(() {
+                                isSaving = false;
+                              });
                               Navigator.of(context).pop();
                             }),
                           ],
@@ -836,6 +839,7 @@ class _LessonPlanState extends State<LessonPlan> {
   }
 
   showClassCompletionBottomSheet(context, List classes) {
+    bool isSaving =false;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -921,17 +925,25 @@ class _LessonPlanState extends State<LessonPlan> {
                       ),
                     ),
                     const SizedBox(height: 30),
-                    bottomSheetsButton(context, 'Save', () async {
+                    bottomSheetsButton(context, isSaving? 'Saving...': 'Save', () async {
                       for (int i = 0; i < classes.length; i++) {
+                        setState(() {
+                          isSaving = true;
+                        });
                         if (classes[i][1]) {
-                          await createStaffProgress(classes[i][2], null, null,
-                              widget.subtopicId, "completed");
-                        } else {
                           await deleteStaffProgress(
                               classes[i][2], null, null, widget.subtopicId);
+                          await createStaffProgress(classes[i][2], null, null,
+                              widget.subtopicId, "completed");
+                        } else if(classes[i][3] != 1){
+                          await deleteStaffProgress(classes[i][2], null,
+                              null, widget.subtopicId);
                         }
                       }
                       getGradesAndProgress();
+                      setState(() {
+                        isSaving = false;
+                      });
                       Navigator.pop(context, classes);
                     }),
                     const SizedBox(height: 20),
@@ -943,6 +955,18 @@ class _LessonPlanState extends State<LessonPlan> {
         },
       ),
     );
+  }
+
+  getCompletionStatus(stat) {
+    int status =0 ;
+    switch(stat) {
+      case CompleteStatus.None: status = 0;
+      break;
+      case CompleteStatus.Skip: status = 1;
+      break;
+      case CompleteStatus.Complete: status = 2;
+    }
+    return status;
   }
 
   @override

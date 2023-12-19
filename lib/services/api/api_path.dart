@@ -10,14 +10,11 @@ class APIPath {
   static String courseDetails = 'course/read/details/';
   static String fetchDomains = 'domain/read';
   static String fetchTaxanomies = 'taxonomy/read';
-  static String fetchCourseContent = 'course-conten/';
   static String getContent = 'content/read/single';
   static String getCourseOverview = 'course-overview/v2/read';
-  static String createStaffProgress =
-      'school-admin/staff-course-progress/create';
+  static String createStaffProgress = 'school-admin/staff-course-progress/create';
   static String getStaffProgress = 'school-admin/staff-course-progress/get';
-  static String deleteStaffProgress =
-      'school-admin/staff-course-progress/delete';
-  static String getStudentByCourse =
-      'school-admin/student-bundle/getStudentByCourse';
+  static String deleteStaffProgress = 'school-admin/staff-course-progress/delete';
+  static String getStudentByCourse = 'school-admin/student-bundle/getStudentByCourse';
+
 }

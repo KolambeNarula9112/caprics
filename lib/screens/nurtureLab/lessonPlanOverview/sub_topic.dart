@@ -56,18 +56,6 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
               ),
             ),
           ),
-          // Container(
-          //   decoration: BoxDecoration(
-          //       shape: BoxShape.circle,
-          //       color:
-          //           getColorFromHexString(widget.categories[i].colorCode)),
-          //   height: 25,
-          //   padding: const EdgeInsets.all(5),
-          //   child: Image.network(
-          //     Constants.capricsUploadsAPI + widget.categories[i].logo,
-          //     fit: BoxFit.cover,
-          //   ),
-          // ),
           const SizedBox(width: 3),
           Text(
             widget.categories[tabController.index].categoryId!.name!,
@@ -155,7 +143,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                         indicatorColor: Colors.transparent,
                         indicatorWeight: 0.1,
                         padding: const EdgeInsets.all(5),
-                        labelPadding: const EdgeInsets.symmetric(vertical: 0,horizontal: 5),
+                        labelPadding: const EdgeInsets.symmetric(vertical: 0,horizontal: 0),
                         labelColor: Colors.black,
                         labelStyle: setTextStyle(12, FontWeight.w600),
                         unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
@@ -174,8 +162,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                   ListView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    itemCount:
-                        widget.categories[tabController.index].courses!.length,
+                    itemCount: widget.categories[tabController.index].courses!.length,
                     itemExtent: 140,
                     itemBuilder: (context, index) {
                       return GestureDetector(
@@ -199,21 +186,10 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                       child: ClipRRect(
                                         borderRadius:
                                               BorderRadius.circular(10),
-                                        child: widget
-                                                      .categories[
-                                                          tabController.index]
-                                                      .courses![index]
-                                                      .fileName !=
-                                                  null
+                                        child: widget.categories[tabController.index]
+                                            .courses![index].fileName != null
                                               ? Image.network(
-                                                  Constants
-                                                          .capricsUploadsAPI +
-                                                      widget
-                                                          .categories[
-                                                              tabController
-                                                                  .index]
-                                                          .courses![index]
-                                                          .fileName!,
+                                                  Constants.capricsUploadsAPI + widget.categories[tabController.index].courses![index].fileName!,
                                                   fit: BoxFit.fill,
                                                 )
                                               : Image.asset('assets/images/stMarySchool.png', fit: BoxFit.fill,),
@@ -224,12 +200,10 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                       left: 10,
                                       child: Container(
                                         decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(40),
+                                            borderRadius: BorderRadius.circular(40),
                                             color: appColorYellow),
                                         child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 5, vertical: 2),
+                                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                           child: Text(
                                             // 'Grade 1',
                                             widget.course.gradeId.name,

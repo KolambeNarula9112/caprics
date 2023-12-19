@@ -13,7 +13,7 @@ import 'package:flutter_svg/svg.dart';
 
 import '../../../models/categoryModels/course.dart';
 import '../../../models/gradeModels/grade.dart';
-import '../../../services/nurtureLab/assignedCourses/get_grades.dart';
+import '../../../services/nurtureLab/assignedCourses/studentProgress/get_grades.dart';
 
 class SubTopicDetails extends StatefulWidget {
   final String topicName, subjectColor;
@@ -102,7 +102,6 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  // alignment: Alignment.center,
                   decoration: BoxDecoration(
                       color: appColorYellow.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(100)),
@@ -115,8 +114,7 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
                       indicatorColor: Colors.transparent,
                       indicatorWeight: 0.1,
                       padding: const EdgeInsets.all(5),
-                      labelPadding: const EdgeInsets.symmetric(
-                          vertical: 0, horizontal: 5),
+                      labelPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 0),
                       labelColor: Colors.black,
                       labelStyle: setTextStyle(12, FontWeight.w600),
                       unselectedLabelStyle: setTextStyle(12, FontWeight.w400),

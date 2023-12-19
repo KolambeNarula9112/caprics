@@ -1,4 +1,6 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/screens/nurtureLab/studentProgress/classwise_assign_course_student_list.dart';
 import 'package:caprics/screens/nurtureLab/studentProgress/student_progress_details.dart';
 import 'package:caprics/widgets/bottomSheets/assign_to_class.dart';
@@ -9,13 +11,25 @@ import 'package:flutter_svg/svg.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 
 class Category1 extends StatefulWidget {
-  const Category1({super.key});
+  final List<CourseModel> courses;
+  final CourseCategoryModel currentCategory;
+  const Category1({required this.courses, required this.currentCategory, super.key});
 
   @override
   State<Category1> createState() => _Category1State();
 }
 
 class _Category1State extends State<Category1> {
+  late final List<CourseModel> courses;
+  late final CourseCategoryModel currentCategory;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    courses = widget.courses;
+    currentCategory =widget.currentCategory;
+  }
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
@@ -77,7 +91,7 @@ class _Category1State extends State<Category1> {
                               child: Image.asset('assets/icons/category1.png', fit: BoxFit.fill,),
                             ),
                             const SizedBox(width: 3,),
-                            Text('Category 1', style: setTextStyle(10, FontWeight.w500),),
+                            Text(currentCategory.name, style: setTextStyle(10, FontWeight.w500),),
                             const SizedBox(width: 5,)
                           ],
                         ),

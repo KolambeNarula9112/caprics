@@ -22,11 +22,12 @@ class LessonPlanOverview extends StatefulWidget {
   final CourseCategoryModel lessonPlanCategory;
   final String currentBranchId;
 
-  const LessonPlanOverview(
-      {required this.courseList,
-      required this.lessonPlanCategory,
-      required this.currentBranchId,
-      super.key});
+  const LessonPlanOverview({
+    required this.courseList,
+    required this.lessonPlanCategory,
+    required this.currentBranchId,
+    super.key
+  });
 
   @override
   State<LessonPlanOverview> createState() => _LessonPlanOverviewState();

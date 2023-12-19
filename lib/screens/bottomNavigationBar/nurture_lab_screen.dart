@@ -164,12 +164,8 @@ class _NurtureLabScreenState extends State<NurtureLabScreen>
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Container(
-                        // alignment: Alignment.center,
-                        // height: 60,
-                        // width: double.maxFinite,
                         decoration: BoxDecoration(
-                          color: /*Colors.cyan, */
-                              appColorYellow.withOpacity(0.1),
+                          color: appColorYellow.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(100),
                         ),
                         child: TabBar(
@@ -181,12 +177,10 @@ class _NurtureLabScreenState extends State<NurtureLabScreen>
                             indicatorColor: Colors.transparent,
                             indicatorWeight: 0.1,
                             padding: const EdgeInsets.all(5),
-                            labelPadding:
-                                const EdgeInsets.symmetric(horizontal: 0),
+                            labelPadding: const EdgeInsets.symmetric(horizontal: 0),
                             labelColor: Colors.black,
                             labelStyle: setTextStyle(12, FontWeight.w600),
-                            unselectedLabelStyle:
-                                setTextStyle(12, FontWeight.w400),
+                            unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
                             indicator: BoxDecoration(
                                 color: appColorYellow,
                                 borderRadius: BorderRadius.circular(100)),
@@ -194,14 +188,9 @@ class _NurtureLabScreenState extends State<NurtureLabScreen>
                               setState(() {});
                             },
                             tabs: [
-                              tabBarText(
-                                  'Assigned Courses', 0, tabController.index),
+                              tabBarText('Assigned Courses', 0, tabController.index),
                               tabBarText('My Courses', 1, tabController.index),
-                              tabBarText(
-                                  'Purchased Courses'
-                                  '',
-                                  2,
-                                  tabController.index),
+                              tabBarText('Purchased Courses', 2, tabController.index),
                             ]),
                       ),
                     ),

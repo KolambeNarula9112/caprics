@@ -3,7 +3,7 @@ import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/lessonPlanOverview/sub_topic.dart';
 import 'package:caprics/screens/nurtureLab/lessonPlanOverview/topic_screen.dart';
-import 'package:caprics/services/nurtureLab/assignedCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_grades.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
@@ -197,23 +197,19 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                     spreadRadius: 0.5)
                               ]),
                           child: ExpandablePanel(
-                              controller: expandableControllerList[i]
-                                ..addListener(() {
+                              controller: expandableControllerList[i]..addListener(() {
                                   setState(() {});
-                                }),
+                              }),
                               theme: const ExpandableThemeData(
                                   hasIcon: false,
                                   useInkWell: false,
-                                  animationDuration:
-                                      Duration(milliseconds: 200)),
+                                  animationDuration: Duration(milliseconds: 200)
+                              ),
                               header: Container(
                                 decoration: BoxDecoration(
-                                  borderRadius:
-                                      expandableControllerList[i].expanded
-                                          ? const BorderRadius.only(
-                                              topLeft: Radius.circular(10),
-                                              topRight: Radius.circular(10))
-                                          : BorderRadius.circular(10),
+                                  borderRadius: expandableControllerList[i].expanded
+                                      ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
+                                      : BorderRadius.circular(10),
                                   color: appColorCream,
                                 ),
                                 child: Padding(
@@ -448,7 +444,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
   }
 
   showMarkCompleteBottomSheet(context, TopicModel topic, gradeId, showGradesForSubtopic, subtopicIndex) {
-    showGrades = showGradesForSubtopic;
+    bool isSaving =false;
+   showGrades = showGradesForSubtopic;
    subtopicSelection = [];
     // List<bool> subtopicSelection = List.filled(topic.subTopics.length, false);
     for(int i=0; i<topic.subTopics.length; i++){
@@ -594,7 +591,10 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                     )
                                   ],
                                 ),
-                              bottomSheetsButton(context, 'Save', () async{
+                              bottomSheetsButton(context,isSaving? 'Saving...': 'Save', () async{
+                                setState(() {
+                                  isSaving = true;
+                                });
                                 for(int ind =0; ind<subtopicSelection.length; ind++){
                                   debugPrint('!@# $ind');
                                   if(subtopicSelection[ind][subtopicSelection[ind].keys.first] ==true){
@@ -611,6 +611,9 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                     }
                                   }
                                 }
+                                setState(() {
+                                  isSaving = false;
+                                });
                                 Navigator.pop(context);
                               }),
                               const SizedBox(height: 20,)
