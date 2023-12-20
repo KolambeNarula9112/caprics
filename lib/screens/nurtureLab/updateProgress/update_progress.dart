@@ -49,7 +49,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
   List<CourseModel> filteredCourses = [];
   List<CourseDetailsModel> courseDetailsList = [];
   List<CourseDetailsModel> filteredCourseDetailsList = [];
-  List<Map<GradeModel, bool>> grades = [];
+  List<Map<GradeModel, CompleteStatus>> grades = [];
   List<Map<SubTopicModel, bool>> subtopicSelection = [];
   bool courseDetailsFetched = false;
   bool showGrades = false;
@@ -126,7 +126,6 @@ class _UpdateProgressState extends State<UpdateProgress> {
                         child: DropdownButtonFormField(
                           isExpanded: true,
                           value: selectedGrade,
-                          menuMaxHeight: 150,
                           hint: Text(
                             'Class',
                             style: setTextStyle(
@@ -156,7 +155,6 @@ class _UpdateProgressState extends State<UpdateProgress> {
                         child: DropdownButtonFormField(
                           isExpanded: true,
                           value: selectedSubject,
-                          menuMaxHeight: 150,
                           hint: Text(
                             'Subject',
                             style: setTextStyle(
@@ -323,7 +321,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                           IconButton(
                                                             onPressed: () {
                                                               // showGrades = false;
-                                                              showMarkCompleteBottomSheet(context, filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, false, -1);
+                                                              // showMarkCompleteBottomSheet(context, filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, false, -1);
                                                             },
                                                             visualDensity:
                                                             const VisualDensity(horizontal: -4.0, vertical: -4.0),
@@ -377,26 +375,24 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                     for (int l = 0; l < ((courseOverview?.subtopicLevel?.length) ?? 0); l++)
                                                                       if (courseOverview?.subtopicLevel?[l].subTopicId?.id == filteredCourseDetailsList[i].topics[j].subTopics[k].id)
                                                                         GestureDetector(
-                                                                      onTap: () {
-                                                                        nextScreen(context, SubTopic(courseOverview!.subtopicLevel![l].categories!, filteredCourses[i]));
-                                                                      },
-                                                                      child: const ImageIcon(
-                                                                        AssetImage('assets/icons/link.png'),
-                                                                        size: 15,
-
-                                                                      ),
-                                                                    ),
+                                                                          onTap: () {
+                                                                            nextScreen(context, SubTopic(courseOverview!.subtopicLevel![l].categories!, filteredCourses[i]));
+                                                                          },
+                                                                          child: const ImageIcon(
+                                                                            AssetImage('assets/icons/link.png'),
+                                                                            size: 15,
+                                                                          ),
+                                                                        ),
                                                                     IconButton(
                                                                       onPressed: () async{
+                                                                        List filteredList = [];
                                                                         grades = [];
-                                                                        await getGrades(context, widget.currentBranchId).then((value) {
-                                                                          for (int z = 0; z < value.length; z++) {
-                                                                            if(value[z].gradeId == filteredCourseDetailsList[i].classId) {
-                                                                              grades.add({value[z]: false});
-                                                                            }
-                                                                          }
+                                                                        filteredList = getFilteredList(filteredCourseDetailsList[i].classId);
+                                                                        setState(() {
+
                                                                         });
-                                                                        showMarkCompleteBottomSheet(context, filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k);
+                                                                        debugPrint('11filteredList $filteredList');
+                                                                        showMarkCompleteBottomSheet(context, filteredList, filteredCourseDetailsList[i].topics[j].subTopics[k].id /*filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k*/);
                                                                       },
                                                                       visualDensity:
                                                                       const VisualDensity(horizontal: -4.0, vertical: -4.0),
@@ -443,19 +439,77 @@ class _UpdateProgressState extends State<UpdateProgress> {
     );
   }
 
-  showMarkCompleteBottomSheet(context, TopicModel topic, gradeId, showGradesForSubtopic, subtopicIndex) {
+  getCompletionStatus(stat) {
+    int status =0 ;
+    switch(stat) {
+      case CompleteStatus.None: status = 0;
+      break;
+      case CompleteStatus.Skip: status = 1;
+      break;
+      case CompleteStatus.Complete: status = 2;
+    }
+    return status;
+  }
+
+  // getGradesAndProgress() {
+  //   getGrades(context, widget.currentBranchId).then((value) {
+  //     getStaffProgress().then((val) {
+  //       for (int gradeInd = 0; gradeInd < value.length; gradeInd++) {
+  //         Map<GradeModel, CompleteStatus> map = {
+  //           value[gradeInd]: CompleteStatus.None
+  //         };
+  //         for (int staffProgressInd = 0; staffProgressInd < val.length; staffProgressInd++) {
+  //           if (val[staffProgressInd]['subtopicId'] == filteredCourseDetailsList[i].topics[j].subTopics[k].id &&
+  //               val[staffProgressInd]['sectionId'] == value[gradeInd].id) {
+  //             map[value[gradeInd]] = val[staffProgressInd]['completeStatus'] == 'skip'
+  //                 ? CompleteStatus.Skip
+  //                 : CompleteStatus.Complete;
+  //             break;
+  //           }
+  //         }
+  //         grades.add(map);
+  //       }
+  //       setState(() {
+  //         // debugPrint('!!!!@ $gradesList');
+  //
+  //       });
+  //     });
+  //     // for (int z = 0; z < value.length; z++) {
+  //     //   if(value[z].gradeId == filteredCourseDetailsList[i].classId) {
+  //     //     grades.add({value[z]: false});
+  //     //   }
+  //     // }
+  //   });
+  // }
+
+  getFilteredList(classId) {
+    List filteredList = [];
+    for (int ind = 0; ind < grades.length; ind++) {
+      if (grades[ind].keys.first.gradeId == classId) {
+        filteredList.add([
+          grades[ind].keys.first.sectionName,
+          grades[ind][grades[ind].keys.first] == CompleteStatus.Complete,
+          grades[ind].keys.first.id,
+          getCompletionStatus(grades[ind][grades[ind].keys.first]),
+        ]);
+      }
+    }
+    return filteredList;
+  }
+
+  showMarkCompleteBottomSheet(context, gradeList, subtopicId /*TopicModel topic, gradeId, showGradesForSubtopic, subtopicIndex*/) {
     bool isSaving =false;
-   showGrades = showGradesForSubtopic;
+   showGrades = true /*showGradesForSubtopic*/;
    subtopicSelection = [];
     // List<bool> subtopicSelection = List.filled(topic.subTopics.length, false);
-    for(int i=0; i<topic.subTopics.length; i++){
-      if(subtopicIndex == i){
-        subtopicSelection.add({topic.subTopics[i]: true});
-      } else{
-        subtopicSelection.add({topic.subTopics[i]: false});
-      }
-
-    }
+    // for(int i=0; i<topic.subTopics.length; i++){
+    //   if(subtopicIndex == i){
+    //     subtopicSelection.add({topic.subTopics[i]: true});
+    //   } else{
+    //     subtopicSelection.add({topic.subTopics[i]: false});
+    //   }
+    //
+    // }
     showModalBottomSheet(
         context: context,
         isScrollControlled: true,
@@ -492,8 +546,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                               const EdgeInsets.symmetric(horizontal: 10),
                               child: IconButton(
                                 onPressed: () {
-                                  showGrades?
-                                  setState(() {showGrades = false;}):
+                                  // showGrades?
+                                  // setState(() {showGrades = false;}):
                                   Navigator.pop(context);
                                 },
                                 icon: SvgPicture.asset(
@@ -510,111 +564,121 @@ class _UpdateProgressState extends State<UpdateProgress> {
                           ],
                         ),
                         const Divider(),
-                        !showGrades?
+                        // !showGrades?
+                        // Padding(
+                        //   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                        //   child: Column(
+                        //     crossAxisAlignment: CrossAxisAlignment.start,
+                        //     children: [
+                        //       for (int i = 0; i < subtopicSelection.length; i++)
+                        //         Row(
+                        //           children: [
+                        //             Checkbox(
+                        //                 value: subtopicSelection[i][subtopicSelection[i].keys.first],
+                        //                 activeColor: appColorYellow,
+                        //                 shape: RoundedRectangleBorder(
+                        //                   borderRadius: BorderRadius.circular(5),
+                        //                 ),
+                        //                 materialTapTargetSize:
+                        //                 MaterialTapTargetSize.shrinkWrap,
+                        //                 visualDensity:
+                        //                 const VisualDensity(horizontal: -4.0),
+                        //                 onChanged: (val) {
+                        //                   setState(() {
+                        //                     subtopicSelection[i][subtopicSelection[i].keys.first] = !subtopicSelection[i][subtopicSelection[i].keys.first]!;
+                        //                     // subtopicSelection[i] = !subtopicSelection[i];
+                        //                   });
+                        //                 }),
+                        //             const SizedBox(width: 10),
+                        //             Text(
+                        //               subtopicSelection[i].keys.first.name,
+                        //               // topic.subTopics[i].name,
+                        //               style: setTextStyle(17, FontWeight.w400),
+                        //             )
+                        //           ],
+                        //         ),
+                        //       bottomSheetsButton(context, 'Next', () async {
+                        //               grades = [];
+                        //               await getGrades(context, widget.currentBranchId).then((value) {
+                        //                 for (int i = 0; i < value.length; i++) {
+                        //                   if(value[i].gradeId == gradeId){
+                        //                     grades.add({value[i]: CompleteStatus.None});
+                        //                   }
+                        //                 }
+                        //               });
+                        //               // debugPrint('@#@#@ Grades ${grades.length} $grades');
+                        //               setState(() {
+                        //                 showGrades = true;
+                        //               });
+                        //             }),
+                        //       const SizedBox(height: 20,)
+                        //     ],
+                        //   ),
+                        // ):
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              for (int i = 0; i < subtopicSelection.length; i++)
+                              for (int i = 0; i < gradeList.length; i++)
                                 Row(
                                   children: [
                                     Checkbox(
-                                        value: subtopicSelection[i][subtopicSelection[i].keys.first],
+                                        value: gradeList[i][1],
                                         activeColor: appColorYellow,
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(5),
                                         ),
-                                        materialTapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                        visualDensity:
-                                        const VisualDensity(horizontal: -4.0),
+                                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        visualDensity: const VisualDensity(horizontal: -4.0),
                                         onChanged: (val) {
                                           setState(() {
-                                            subtopicSelection[i][subtopicSelection[i].keys.first] = !subtopicSelection[i][subtopicSelection[i].keys.first]!;
-                                            // subtopicSelection[i] = !subtopicSelection[i];
+                                            gradeList[i][1] = val!;
                                           });
                                         }),
                                     const SizedBox(width: 10),
                                     Text(
-                                      subtopicSelection[i].keys.first.name,
-                                      // topic.subTopics[i].name,
+                                      gradeList[i][0],
                                       style: setTextStyle(17, FontWeight.w400),
                                     )
                                   ],
                                 ),
-                              bottomSheetsButton(context, 'Next', () async {
-                                      grades = [];
-                                      await getGrades(context, widget.currentBranchId).then((value) {
-                                        for (int i = 0; i < value.length; i++) {
-                                          if(value[i].gradeId == gradeId){
-                                            grades.add({value[i]: false});
-                                          }
-                                        }
-                                      });
-                                      // debugPrint('@#@#@ Grades ${grades.length} $grades');
-                                      setState(() {
-                                        showGrades = true;
-                                      });
-                                    }),
-                              const SizedBox(height: 20,)
-                            ],
-                          ),
-                        ):
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              for (int i = 0; i < grades.length; i++)
-                                Row(
-                                  children: [
-                                    Checkbox(
-                                        value: grades[i][grades[i].keys.first],
-                                        activeColor: appColorYellow,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(5),
-                                        ),
-                                        materialTapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                        visualDensity:
-                                        const VisualDensity(horizontal: -4.0),
-                                        onChanged: (val) {
-                                          setState(() {
-                                            grades[i][grades[i].keys.first] = !grades[i][grades[i].keys.first]!;
-                                          });
-                                        }),
-                                    const SizedBox(width: 10),
-                                    Text(
-                                      grades[i].keys.first.sectionName,
-                                      style: setTextStyle(17, FontWeight.w400),
-                                    )
-                                  ],
-                                ),
-                              bottomSheetsButton(context,isSaving? 'Saving...': 'Save', () async{
+                              bottomSheetsButton(context, isSaving? 'Saving...': 'Save', isSaving? (){}: () async{
                                 setState(() {
                                   isSaving = true;
                                 });
-                                for(int ind =0; ind<subtopicSelection.length; ind++){
-                                  debugPrint('!@# $ind');
-                                  if(subtopicSelection[ind][subtopicSelection[ind].keys.first] ==true){
-                                    debugPrint('!@# h $ind // ${subtopicSelection[ind].keys.first.id}');
-                                    for(int i=0; i<grades.length; i++){
-                                      debugPrint('!@# grade $i');
-                                      if(grades[i][grades[i].keys.first] == true){
-                                        debugPrint('!@# grade h $i // ${grades[i].keys.first.id}');
-                                        await deleteStaffProgress(
-                                            grades[i].keys.first.id, null, null, subtopicSelection[ind].keys.first.id);
-                                        await createStaffProgress(grades[i].keys.first.id, null, null,
-                                            subtopicSelection[ind].keys.first.id, "completed");
-                                      }
-                                    }
+                                // for(int ind =0; ind<subtopicSelection.length; ind++){
+                                //   // debugPrint('!@# $ind');
+                                //   if(subtopicSelection[ind][subtopicSelection[ind].keys.first] ==true){
+                                //     // debugPrint('!@# h $ind // ${subtopicSelection[ind].keys.first.id}');
+                                //     for(int i=0; i<grades.length; i++){
+                                //       // debugPrint('!@# grade $i');
+                                //       if(grades[i][grades[i].keys.first] == true){
+                                //         // debugPrint('!@# grade h $i // ${grades[i].keys.first.id}');
+                                //         await deleteStaffProgress(
+                                //             grades[i].keys.first.id, null, null, subtopicSelection[ind].keys.first.id);
+                                //         await createStaffProgress(grades[i].keys.first.id, null, null,
+                                //             subtopicSelection[ind].keys.first.id, "completed");
+                                //       }
+                                //     }
+                                //   }
+                                // }
+                                for (int i = 0; i < gradeList.length; i++) {
+                                  if (gradeList[i][1]) {
+                                    await deleteStaffProgress(
+                                        gradeList[i][2], null, null, subtopicId);
+                                    await createStaffProgress(gradeList[i][2], null, null,
+                                        subtopicId, "completed");
+                                  } else if(gradeList[i][3] != 1){
+                                    await deleteStaffProgress(gradeList[i][2], null,
+                                        null, subtopicId);
                                   }
                                 }
+                                // getGradesAndProgress();
                                 setState(() {
                                   isSaving = false;
                                 });
-                                Navigator.pop(context);
+                                Navigator.pop(context, gradeList);
                               }),
                               const SizedBox(height: 20,)
                             ],

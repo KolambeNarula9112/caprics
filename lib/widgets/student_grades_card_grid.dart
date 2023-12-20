@@ -52,7 +52,6 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
             PopupMenuButton(
               surfaceTintColor: Colors.white,
               padding: const EdgeInsets.all(0),
-              constraints: const BoxConstraints(maxHeight: 110),
               position: PopupMenuPosition.under,
               splashRadius: 0.1,
               child: DecoratedBox(
@@ -65,8 +64,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                       // shape: BoxShape.circle
                       ),
                   child: Padding(
-                    padding: const EdgeInsets.only(
-                        left: 10, right: 5, top: 10, bottom: 10),
+                    padding: const EdgeInsets.only(left: 10, right: 5, top: 10, bottom: 10),
                     child: Row(
                       children: [
                         Text(
@@ -105,8 +103,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
         ),
         const SizedBox(height: 10),
         FutureBuilder(
-            future:
-                getGradesApiCall, // getGrades(context, widget.currentBranchId),
+            future: getGradesApiCall, // getGrades(context, widget.currentBranchId),
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return const Center(

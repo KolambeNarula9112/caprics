@@ -100,20 +100,18 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                               selectedSubject = changedSubject as String;
                             });
                           },
-                          dropdownStyleData: DropdownStyleData(
-                            maxHeight: 150,
-                            scrollbarTheme: ScrollbarThemeData(
-                              radius: const Radius.circular(40),
-                              thickness: MaterialStateProperty.all<double>(6),
-                              thumbVisibility:
-                              MaterialStateProperty.all<bool>(true),
-                            ),
-                          ),
+                          // dropdownStyleData: DropdownStyleData(
+                          //   maxHeight: 150,
+                          //   scrollbarTheme: ScrollbarThemeData(
+                          //     radius: const Radius.circular(40),
+                          //     thickness: MaterialStateProperty.all<double>(6),
+                          //     thumbVisibility:
+                          //     MaterialStateProperty.all<bool>(true),
+                          //   ),
+                          // ),
                         ),
                       ),
-                      const SizedBox(
-                        width: 10,
-                      ),
+                      const SizedBox(width: 10),
                       // GestureDetector(
                       //   onTap: () {
                       //     showFiltersBottomSheet(context);
@@ -173,7 +171,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: filteredCoursesList.length,
-                    itemExtent: 165,
+                    itemExtent: 180,
                     itemBuilder: (context, index) {
                       return Flexible(
                         child: Card(
@@ -256,7 +254,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Flexible(child: Text(filteredCoursesList[index].name, maxLines: 1, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
+                                          Flexible(child: Text(filteredCoursesList[index].name, maxLines: 2, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
                                           CircularPercentIndicator(
                                             radius: 13.0,
                                             lineWidth: 3.0,
@@ -298,13 +296,6 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                           ],
                                         ),
                                       ),
-                                      // Row(
-                                      //   children: [
-                                      //
-                                      //     const SizedBox(width: 8,),
-                                      //
-                                      //   ],
-                                      // ),
                                       const SizedBox(height: 5,),
                                       Wrap(
                                         spacing: 5,

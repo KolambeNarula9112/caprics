@@ -71,19 +71,19 @@ class _LessonPlanState extends State<LessonPlan> {
       gradesList = [];
       getStaffProgress().then((val) {
         for (int j = 0; j < value.length; j++) {
-          Map<GradeModel, CompleteStatus> _map = {
+          Map<GradeModel, CompleteStatus> map = {
             value[j]: CompleteStatus.None
           };
           for (int i = 0; i < val.length; i++) {
             if (val[i]['subtopicId'] == widget.subtopicId &&
                 val[i]['sectionId'] == value[j].id) {
-              _map[value[j]] = val[i]['completeStatus'] == 'skip'
+              map[value[j]] = val[i]['completeStatus'] == 'skip'
                   ? CompleteStatus.Skip
                   : CompleteStatus.Complete;
               break;
             }
           }
-          gradesList.add(_map);
+          gradesList.add(map);
         }
         setState(() {
           // debugPrint('!!!!@ $gradesList');
@@ -806,7 +806,7 @@ class _LessonPlanState extends State<LessonPlan> {
                             ),
                             const SizedBox(height: 35),
 
-                            bottomSheetsButton(context, isSaving? 'Saving...': 'Save', () async {
+                            bottomSheetsButton(context, isSaving? 'Saving...': 'Save', isSaving? (){}: () async {
                               setState(() {
                                 isSaving = true;
                               });
@@ -905,10 +905,8 @@ class _LessonPlanState extends State<LessonPlan> {
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(5),
                                     ),
-                                    materialTapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                    visualDensity:
-                                        const VisualDensity(horizontal: -4.0),
+                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    visualDensity: const VisualDensity(horizontal: -4.0),
                                     onChanged: (val) {
                                       setState(() {
                                         classes[i][1] = val!;
@@ -925,11 +923,11 @@ class _LessonPlanState extends State<LessonPlan> {
                       ),
                     ),
                     const SizedBox(height: 30),
-                    bottomSheetsButton(context, isSaving? 'Saving...': 'Save', () async {
+                    bottomSheetsButton(context, isSaving? 'Saving...': 'Save', isSaving? (){}: () async {
+                      setState(() {
+                        isSaving = true;
+                      });
                       for (int i = 0; i < classes.length; i++) {
-                        setState(() {
-                          isSaving = true;
-                        });
                         if (classes[i][1]) {
                           await deleteStaffProgress(
                               classes[i][2], null, null, widget.subtopicId);

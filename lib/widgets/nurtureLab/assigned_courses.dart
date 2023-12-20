@@ -49,7 +49,10 @@ class _AssignedCoursesState extends State<AssignedCourses> {
             if (snapshot.hasError) {
               return const Center(child: Text('Failed to load categories!'),);
             } else if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator(),);
+              return const Center(child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 20),
+                child: CircularProgressIndicator(),
+              ),);
             } else {
               List<AssignedCoursesAllCategoriesModel>
               assignedCoursesAllCategoriesModel = snapshot.data;
@@ -131,9 +134,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                       Expanded(
                         child: GestureDetector(
                           onTap: () {
-                            List<CourseModel> listCourses =
-                            getCategoryCourses(
-                                lessonPlanCategory!.id, courses);
+                            List<CourseModel> listCourses = getCategoryCourses(lessonPlanCategory!.id, courses);
                             nextScreen(
                                 context,
                                 UpdateProgress(
@@ -166,9 +167,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                     child: Image.asset(
                                       'assets/icons/UP.png',
                                     )),
-                                const SizedBox(
-                                  width: 8,
-                                ),
+                                const SizedBox(width: 8),
                                 Flexible(
                                   child: Text(
                                     'Update Progress',
@@ -227,16 +226,16 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                     offset: const Offset(0, 2))
                               ]),
                           padding:
-                          const EdgeInsets.symmetric(horizontal: 10),
+                          const EdgeInsets.symmetric(horizontal: 4),
                           child: Row(
                             children: [
                               if (categories[index].logo.substring(categories[index].logo.length - 3)
                                   .toLowerCase() == 'png')
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 8),
+                                  padding: const EdgeInsets.symmetric(vertical: 4),
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(100),
-                                    child: Image.network(Constants.capricsUploadsAPI + categories[index].logo,),
+                                    child: Image.network(Constants.capricsUploadsAPI + categories[index].logo, fit: BoxFit.fill,),
                                   ),
                                 ),
                               if (categories[index].logo.substring(categories[index].logo.length - 3)
@@ -249,7 +248,8 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                   child: Text(
                                     categories[index].name,
                                     style: setTextStyle(15, FontWeight.w500),
-                                    // overflow: TextOverflow.ellipsis,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                   ))
                             ],
                           ),

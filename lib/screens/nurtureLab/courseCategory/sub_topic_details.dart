@@ -85,7 +85,7 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
                 children: [
                   Text(
                     '${widget.course.name} > ${widget.topicName}',
-                    style: setTextStyle(10, FontWeight.w400),
+                    style: setTextStyle(12, FontWeight.w400),
                   ),
                   Text(
                     widget.subtopic.name,

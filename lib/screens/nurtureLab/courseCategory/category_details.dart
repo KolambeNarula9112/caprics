@@ -127,7 +127,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
           subjectList.add(filteredCourses[i].subjectId.name);
         }
       }
-    } else {
+    }
+    else {
       for (int i = 0; i < filteredCourses.length; i++) {
         if (!subjectList.contains(filteredCourses[i].subjectId.name)) {
           subjectList.add(filteredCourses[i].subjectId.name);
@@ -160,7 +161,6 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                         child: DropdownButtonFormField(
                           isExpanded: true,
                           value: selectedGrade,
-                          menuMaxHeight: 150,
                           hint: Text(
                             'Class',
                             style: setTextStyle(
@@ -190,7 +190,6 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                         child: DropdownButtonFormField(
                           isExpanded: true,
                           value: selectedSubject,
-                          menuMaxHeight: 150,
                           hint: Text(
                             'Subject',
                             style: setTextStyle(
@@ -257,7 +256,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                           child: Image.network(
                                             Constants.capricsUploadsAPI +
                                                 filteredCourses[index].fileName,
-                                            fit: BoxFit.fill,
+                                            fit: BoxFit.cover,
                                           ),
                                         ),
                                       ),

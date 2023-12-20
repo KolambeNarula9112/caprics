@@ -178,7 +178,7 @@ class _TopicScreenState extends State<TopicScreen> {
                     ),
                   const SizedBox(height: 12),
                   for (int ind = 0; ind < ((courseOverview?.topicLevel?.length) ?? 0); ind++)
-                    if (courseOverview?.topicLevel?[ind].topicId?.id == topic.id)
+                    if (courseOverview?.topicLevel?[ind].topicId?.id == topic.id && courseOverview!.topicLevel![ind].categories!.isNotEmpty)
                       Row(
                         // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -255,21 +255,21 @@ class _TopicScreenState extends State<TopicScreen> {
                                               subtopic.name,
                                               style: setTextStyle(16, FontWeight.w600),
                                             ),
-                                            const Row(
-                                              children: [
-                                                Icon(
-                                                  Icons.remove_red_eye,
-                                                  size: 20,
-                                                ),
-                                                SizedBox(width: 10),
-                                                Icon(
-                                                  Icons.check_circle,
-                                                  color: Colors.green,
-                                                  size: 18,
-                                                ),
-                                                // Icon(Icons.keyboard_arrow_right_rounded, size: 32,),
-                                              ],
-                                            )
+                                            // const Row(
+                                            //   children: [
+                                            //     Icon(
+                                            //       Icons.remove_red_eye,
+                                            //       size: 20,
+                                            //     ),
+                                            //     SizedBox(width: 10),
+                                            //     Icon(
+                                            //       Icons.check_circle,
+                                            //       color: Colors.green,
+                                            //       size: 18,
+                                            //     ),
+                                            //     // Icon(Icons.keyboard_arrow_right_rounded, size: 32,),
+                                            //   ],
+                                            // )
                                           ],
                                         ),
                                         if (subtopic.description.isNotEmpty)

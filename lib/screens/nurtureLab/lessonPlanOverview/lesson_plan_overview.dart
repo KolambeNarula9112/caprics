@@ -138,7 +138,6 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                 child: DropdownButtonFormField(
                                   isExpanded: true,
                                   value: selectedGrade,
-                                  menuMaxHeight: 150,
                                   hint: Text(
                                     'Class',
                                     style: setTextStyle(
@@ -177,7 +176,6 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                 child: DropdownButtonFormField(
                                   isExpanded: true,
                                   value: selectedSubject,
-                                  menuMaxHeight: 150,
                                   hint: Text(
                                     'Subject',
                                     style: setTextStyle(
@@ -401,8 +399,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                                       Column(
                                                                         children: [
                                                                           GestureDetector(
-                                                                            onTap:
-                                                                                () {
+                                                                            onTap: () {
                                                                               nextScreen(context, TopicScreen(courseOverview: courseOverview, topic: topic, course: filteredCourses[index], currentBranchId: widget.currentBranchId));
                                                                             },
                                                                             child:
@@ -432,16 +429,16 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                                                       ),
                                                                                       const Row(
                                                                                         children: [
-                                                                                          Icon(
-                                                                                            Icons.remove_red_eye,
-                                                                                            size: 20,
-                                                                                          ),
-                                                                                          SizedBox(width: 10),
-                                                                                          Icon(
-                                                                                            Icons.check_circle,
-                                                                                            color: Colors.green,
-                                                                                            size: 18,
-                                                                                          ),
+                                                                                          // Icon(
+                                                                                          //   Icons.remove_red_eye,
+                                                                                          //   size: 20,
+                                                                                          // ),
+                                                                                          // SizedBox(width: 10),
+                                                                                          // Icon(
+                                                                                          //   Icons.check_circle,
+                                                                                          //   color: Colors.green,
+                                                                                          //   size: 18,
+                                                                                          // ),
                                                                                           Icon(
                                                                                             Icons.keyboard_arrow_right_rounded,
                                                                                             size: 32,
