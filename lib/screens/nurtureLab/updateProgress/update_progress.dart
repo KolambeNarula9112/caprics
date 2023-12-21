@@ -42,7 +42,6 @@ class UpdateProgress extends StatefulWidget {
 
 class _UpdateProgressState extends State<UpdateProgress> {
   List<ExpandableController> expandableControllerList = [];
-  // bool coursesFetched = false;
   String selectedGrade = 'Class', selectedSubject = 'Subject';
   List<String> gradeList = ['Class'];
   List<String> subjectList = ['Subject'];
@@ -271,9 +270,11 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                     builder: (context, snapshot) {
                                       if (snapshot.hasError || snapshot.data.toString() == 'error') {
                                         return const Text('Failed to load related tags!');
-                                      } else if (!snapshot.hasData) {
+                                      }
+                                      else if (!snapshot.hasData) {
                                         return const Center(child: CircularProgressIndicator(),);
-                                      } else {
+                                      }
+                                      else {
                                         CourseOverviewModel? courseOverview;
                                         if (snapshot.data.toString() != 'empty') {
                                           courseOverview = snapshot.data;
@@ -319,12 +320,46 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                             ),
                                                           ),
                                                           IconButton(
-                                                            onPressed: () {
-                                                              // showGrades = false;
+                                                            onPressed: () async{
+                                                              showModalBottomSheet(
+                                                                  context: context,
+                                                                  builder: (context) => const SizedBox(
+                                                                    width: double.maxFinite,
+                                                                    child: Column(
+                                                                      mainAxisSize: MainAxisSize.min,
+                                                                      children: [
+                                                                        Padding(
+                                                                          padding: EdgeInsets.symmetric(vertical: 20),
+                                                                          child: CircularProgressIndicator(),
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                  )
+                                                              );
+                                                              List subtopicIdList = [];
+                                                              for(int subtopicIndex =0; subtopicIndex < filteredCourseDetailsList[i].topics[j].subTopics.length; subtopicIndex++) {
+                                                                subtopicIdList.add(filteredCourseDetailsList[i].topics[j].subTopics[subtopicIndex].id);
+                                                              }
+                                                              List filteredList = [];
+                                                              filteredList = await getGradesAndProgress(
+                                                                  subtopicIdList,
+                                                                  filteredCourseDetailsList[i].classId
+                                                              );
+                                                              Navigator.pop(context);
+                                                              debugPrint('###11filteredList $filteredList');
+                                                              showMarkCompleteBottomSheet(context, filteredList, subtopicIdList); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
+
+                                                              // await getGrades(context, widget.currentBranchId).then((value) {
+                                                              //   for (int z = 0; z < value.length; z++) {
+                                                              //     if (value[z].gradeId == filteredCourseDetailsList[i].classId) {
+                                                              //       grades.add({value[z]: CompleteStatus.None});
+                                                              //     }
+                                                              //   }
+                                                              // });
+
                                                               // showMarkCompleteBottomSheet(context, filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, false, -1);
                                                             },
-                                                            visualDensity:
-                                                            const VisualDensity(horizontal: -4.0, vertical: -4.0),
+                                                            visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
                                                             icon: const Icon(
                                                               Icons.check_circle,
                                                               color: Colors.green,
@@ -385,14 +420,29 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         ),
                                                                     IconButton(
                                                                       onPressed: () async{
+                                                                        showModalBottomSheet(
+                                                                            context: context,
+                                                                            builder: (context) => const SizedBox(
+                                                                                  width: double.maxFinite,
+                                                                                  child: Column(
+                                                                                    mainAxisSize: MainAxisSize.min,
+                                                                                    children: [
+                                                                                      Padding(
+                                                                                        padding: EdgeInsets.symmetric(vertical: 20),
+                                                                                        child: CircularProgressIndicator(),
+                                                                                      ),
+                                                                                    ],
+                                                                                  ),
+                                                                                )
+                                                                        );
                                                                         List filteredList = [];
-                                                                        grades = [];
-                                                                        filteredList = getFilteredList(filteredCourseDetailsList[i].classId);
-                                                                        setState(() {
-
-                                                                        });
+                                                                        filteredList = await getGradesAndProgress(
+                                                                            [filteredCourseDetailsList[i].topics[j].subTopics[k].id],
+                                                                            filteredCourseDetailsList[i].classId
+                                                                        );
+                                                                        Navigator.pop(context);
                                                                         debugPrint('11filteredList $filteredList');
-                                                                        showMarkCompleteBottomSheet(context, filteredList, filteredCourseDetailsList[i].topics[j].subTopics[k].id /*filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k*/);
+                                                                        showMarkCompleteBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
                                                                       },
                                                                       visualDensity:
                                                                       const VisualDensity(horizontal: -4.0, vertical: -4.0),
@@ -451,53 +501,69 @@ class _UpdateProgressState extends State<UpdateProgress> {
     return status;
   }
 
-  // getGradesAndProgress() {
-  //   getGrades(context, widget.currentBranchId).then((value) {
-  //     getStaffProgress().then((val) {
-  //       for (int gradeInd = 0; gradeInd < value.length; gradeInd++) {
-  //         Map<GradeModel, CompleteStatus> map = {
-  //           value[gradeInd]: CompleteStatus.None
-  //         };
-  //         for (int staffProgressInd = 0; staffProgressInd < val.length; staffProgressInd++) {
-  //           if (val[staffProgressInd]['subtopicId'] == filteredCourseDetailsList[i].topics[j].subTopics[k].id &&
-  //               val[staffProgressInd]['sectionId'] == value[gradeInd].id) {
-  //             map[value[gradeInd]] = val[staffProgressInd]['completeStatus'] == 'skip'
-  //                 ? CompleteStatus.Skip
-  //                 : CompleteStatus.Complete;
-  //             break;
-  //           }
-  //         }
-  //         grades.add(map);
-  //       }
-  //       setState(() {
-  //         // debugPrint('!!!!@ $gradesList');
-  //
-  //       });
-  //     });
-  //     // for (int z = 0; z < value.length; z++) {
-  //     //   if(value[z].gradeId == filteredCourseDetailsList[i].classId) {
-  //     //     grades.add({value[z]: false});
-  //     //   }
-  //     // }
-  //   });
-  // }
-
-  getFilteredList(classId) {
+  Future<List> getGradesAndProgress(subtopicIdList, classId) async{
+    debugPrint('### $subtopicIdList');
+    // List<Map<GradeModel, CompleteStatus>> grades = [];
     List filteredList = [];
+    grades = [];
+    await getGrades(context, widget.currentBranchId).then((value) async{
+      await getStaffProgress().then((val) {
+        for (int gradeInd = 0; gradeInd < value.length; gradeInd++) {
+          Map<GradeModel, CompleteStatus> map = {
+            value[gradeInd]: CompleteStatus.None
+          };
+          // debugPrint('grade id and name: ${value[gradeInd].id} // ${value[gradeInd].gradeName}');
+          for (int staffProgressInd = 0; staffProgressInd < val.length; staffProgressInd++) {
+            // debugPrint('subtopic id: ${val[staffProgressInd]['subtopicId']}');
+            for(String subtopicId in subtopicIdList) {
+              debugPrint('### subtopic ids ${value.length} // ${val.length} $subtopicId');
+              if (val[staffProgressInd]['subtopicId'] == subtopicId && val[staffProgressInd]['sectionId'] == value[gradeInd].id) {
+                // debugPrint('here');
+                if(val[staffProgressInd]['completeStatus'] == 'completed'){
+                  debugPrint('### in if: $subtopicId');
+                  map[value[gradeInd]] =  CompleteStatus.Complete;
+                }
+                else {
+                  debugPrint('### in else: $subtopicId');
+                  map[value[gradeInd]] =  CompleteStatus.Skip;
+                  break;
+                }
+                debugPrint('### out of if/else: ${map[value[gradeInd]]}');
+              }
+              // else{
+              //   map[value[gradeInd]] =  CompleteStatus.None;
+              //   break;
+              // }
+            }
+
+          }
+          grades.add(map);
+        }
+      });
+    });
+    filteredList = await getFilteredList(classId);
+    // debugPrint('IN 11filteredList $filteredList');
+    return filteredList;
+  }
+
+  getFilteredList(classId) async{
+    List filteredList = [];
+    // debugPrint('func @@ $classId // $grades');
     for (int ind = 0; ind < grades.length; ind++) {
       if (grades[ind].keys.first.gradeId == classId) {
         filteredList.add([
           grades[ind].keys.first.sectionName,
           grades[ind][grades[ind].keys.first] == CompleteStatus.Complete,
-          grades[ind].keys.first.id,
+          grades[ind].keys.first.gradeId,
           getCompletionStatus(grades[ind][grades[ind].keys.first]),
         ]);
       }
     }
+    // debugPrint('func 11filteredList $filteredList');
     return filteredList;
   }
 
-  showMarkCompleteBottomSheet(context, gradeList, subtopicId /*TopicModel topic, gradeId, showGradesForSubtopic, subtopicIndex*/) {
+  showMarkCompleteBottomSheet(context, gradeList, subtopicIdList /*TopicModel topic, gradeId, showGradesForSubtopic, subtopicIndex*/) {
     bool isSaving =false;
    showGrades = true /*showGradesForSubtopic*/;
    subtopicSelection = [];
@@ -546,8 +612,6 @@ class _UpdateProgressState extends State<UpdateProgress> {
                               const EdgeInsets.symmetric(horizontal: 10),
                               child: IconButton(
                                 onPressed: () {
-                                  // showGrades?
-                                  // setState(() {showGrades = false;}):
                                   Navigator.pop(context);
                                 },
                                 icon: SvgPicture.asset(
@@ -557,7 +621,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                               ),
                             ),
                             Text(
-                              ' ${showGrades? 'Classes': 'Subtopics'} Completed',
+                              'Classes Completed',
                               style: setTextStyle(20, FontWeight.w600),
                             ),
 
@@ -664,14 +728,16 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                 //   }
                                 // }
                                 for (int i = 0; i < gradeList.length; i++) {
-                                  if (gradeList[i][1]) {
-                                    await deleteStaffProgress(
-                                        gradeList[i][2], null, null, subtopicId);
-                                    await createStaffProgress(gradeList[i][2], null, null,
-                                        subtopicId, "completed");
-                                  } else if(gradeList[i][3] != 1){
-                                    await deleteStaffProgress(gradeList[i][2], null,
-                                        null, subtopicId);
+                                  for(String subtopicId in subtopicIdList) {
+                                    if (gradeList[i][1]) {
+                                      await deleteStaffProgress(
+                                          gradeList[i][2], null, null, subtopicId);
+                                      await createStaffProgress(gradeList[i][2], null, null,
+                                          subtopicId, "completed");
+                                    } else if(gradeList[i][3] != 1){
+                                      await deleteStaffProgress(gradeList[i][2], null,
+                                          null, subtopicId);
+                                    }
                                   }
                                 }
                                 // getGradesAndProgress();

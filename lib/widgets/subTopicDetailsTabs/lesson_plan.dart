@@ -64,7 +64,6 @@ class _LessonPlanState extends State<LessonPlan> {
     getContents();
     getGradesAndProgress();
   }
-
   getGradesAndProgress() {
     getGrades(context, widget.currentBranchId).then((value) {
       // gradesList = value;
@@ -86,7 +85,7 @@ class _LessonPlanState extends State<LessonPlan> {
           gradesList.add(map);
         }
         setState(() {
-          // debugPrint('!!!!@ $gradesList');
+
         });
       });
     });
@@ -677,7 +676,7 @@ class _LessonPlanState extends State<LessonPlan> {
                           gradesList[ind].keys.first.sectionName,
                           gradesList[ind][gradesList[ind].keys.first] ==
                               CompleteStatus.Skip,
-                          gradesList[ind].keys.first.id,
+                          gradesList[ind].keys.first.gradeId,
                           getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
                         ]);
                       }
@@ -705,12 +704,12 @@ class _LessonPlanState extends State<LessonPlan> {
                         gradesList[ind].keys.first.sectionName,
                         gradesList[ind][gradesList[ind].keys.first] ==
                             CompleteStatus.Complete,
-                        gradesList[ind].keys.first.id,
+                        gradesList[ind].keys.first.gradeId,
                         getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
                       ]);
                     }
                   }
-                  debugPrint('filteredList $filteredList');
+                  debugPrint('ffffilteredList $filteredList');
                   showClassCompletionBottomSheet(context, filteredList);
                 },
                 child: Text(
@@ -924,6 +923,7 @@ class _LessonPlanState extends State<LessonPlan> {
                     ),
                     const SizedBox(height: 30),
                     bottomSheetsButton(context, isSaving? 'Saving...': 'Save', isSaving? (){}: () async {
+                      debugPrint('ffffilteredList $classes');
                       setState(() {
                         isSaving = true;
                       });

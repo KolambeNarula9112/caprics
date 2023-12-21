@@ -21,7 +21,8 @@ deleteStaffProgress(String sectionId, String? courseId, String? topicId,
       APICalls(path: APIPath.deleteStaffProgress, body: deleteStaffProgress);
   dynamic response = await apiCalls.deleteData(withHeader: true);
   // debugPrint('response of delete staff progress: $response');
-  if (response['status'] == 'success') {
+  if (response['success']) {
+    debugPrint('here in');
     return 'true';
   } else {
     // showSnackbar(context, response['message']);

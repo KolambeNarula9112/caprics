@@ -9,7 +9,7 @@ Future<List<GradeModel>> getGrades(context, currentBranchId) async {
       APICalls(path: '${APIPath.getGrades}${Constants.userIdValue}');
   dynamic response = await apiCalls.getData(withHeader: true);
   // debugPrint('get grades path: ${APIPath.getGrades}${Constants.userIdValue}');
-  debugPrint('get grades response: $response');
+  // debugPrint('get grades response: $response');
   List<GradeModel> gradesList =
       List.from(response['grades']).map((e) => GradeModel.fromJson(e)).toList();
   gradesList.removeWhere((element) => element.branchId != currentBranchId);
