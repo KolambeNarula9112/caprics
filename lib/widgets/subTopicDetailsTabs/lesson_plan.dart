@@ -64,11 +64,13 @@ class _LessonPlanState extends State<LessonPlan> {
     getContents();
     getGradesAndProgress();
   }
-  getGradesAndProgress() {
-    getGrades(context, widget.currentBranchId).then((value) {
+  getGradesAndProgress() async {
+    await getGrades(context, widget.currentBranchId).then((value) async {
       // gradesList = value;
       gradesList = [];
-      getStaffProgress().then((val) {
+      await getStaffProgress().then((val) {
+        // print("staff progress $val ");
+        print("subtopic ${widget.subtopicId} ");
         for (int j = 0; j < value.length; j++) {
           Map<GradeModel, CompleteStatus> map = {
             value[j]: CompleteStatus.None
@@ -76,6 +78,7 @@ class _LessonPlanState extends State<LessonPlan> {
           for (int i = 0; i < val.length; i++) {
             if (val[i]['subtopicId'] == widget.subtopicId &&
                 val[i]['sectionId'] == value[j].id) {
+              // print(val[i]);
               map[value[j]] = val[i]['completeStatus'] == 'skip'
                   ? CompleteStatus.Skip
                   : CompleteStatus.Complete;
@@ -84,11 +87,12 @@ class _LessonPlanState extends State<LessonPlan> {
           }
           gradesList.add(map);
         }
-        setState(() {
-
-        });
+        // setState(() {
+        //
+        // });
       });
     });
+    debugPrint('here in get staff: $gradesList');
   }
 
   getContents() async {
@@ -676,7 +680,7 @@ class _LessonPlanState extends State<LessonPlan> {
                           gradesList[ind].keys.first.sectionName,
                           gradesList[ind][gradesList[ind].keys.first] ==
                               CompleteStatus.Skip,
-                          gradesList[ind].keys.first.gradeId,
+                          gradesList[ind].keys.first.id,
                           getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
                         ]);
                       }
@@ -704,7 +708,7 @@ class _LessonPlanState extends State<LessonPlan> {
                         gradesList[ind].keys.first.sectionName,
                         gradesList[ind][gradesList[ind].keys.first] ==
                             CompleteStatus.Complete,
-                        gradesList[ind].keys.first.gradeId,
+                        gradesList[ind].keys.first.id,
                         getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
                       ]);
                     }
@@ -923,7 +927,7 @@ class _LessonPlanState extends State<LessonPlan> {
                     ),
                     const SizedBox(height: 30),
                     bottomSheetsButton(context, isSaving? 'Saving...': 'Save', isSaving? (){}: () async {
-                      debugPrint('ffffilteredList $classes');
+                      debugPrint('ffffilteredList $classes // ${widget.subtopicId}');
                       setState(() {
                         isSaving = true;
                       });

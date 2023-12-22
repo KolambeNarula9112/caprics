@@ -516,7 +516,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
           for (int staffProgressInd = 0; staffProgressInd < val.length; staffProgressInd++) {
             // debugPrint('subtopic id: ${val[staffProgressInd]['subtopicId']}');
             for(String subtopicId in subtopicIdList) {
-              debugPrint('### subtopic ids ${value.length} // ${val.length} $subtopicId');
+              debugPrint('### subtopic ids ${value.length} // ${val.length} $subtopicId // ${value[gradeInd].id}');
+              debugPrint('${val[staffProgressInd]['subtopicId']} // ${val[staffProgressInd]['sectionId']}');
               if (val[staffProgressInd]['subtopicId'] == subtopicId && val[staffProgressInd]['sectionId'] == value[gradeInd].id) {
                 // debugPrint('here');
                 if(val[staffProgressInd]['completeStatus'] == 'completed'){
@@ -525,15 +526,18 @@ class _UpdateProgressState extends State<UpdateProgress> {
                 }
                 else {
                   debugPrint('### in else: $subtopicId');
-                  map[value[gradeInd]] =  CompleteStatus.Skip;
+                  map[value[gradeInd]] = val[staffProgressInd]['completeStatus'] == 'skip'? CompleteStatus.Skip: CompleteStatus.None;
                   break;
                 }
                 debugPrint('### out of if/else: ${map[value[gradeInd]]}');
               }
-              // else{
-              //   map[value[gradeInd]] =  CompleteStatus.None;
-              //   break;
-              // }
+              else{
+                if(subtopicIdList.length > 1){
+                  debugPrint('### in outer else: $subtopicId');
+                  map[value[gradeInd]] =  CompleteStatus.None;
+                  // break;
+                }
+              }
             }
 
           }
@@ -554,7 +558,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
         filteredList.add([
           grades[ind].keys.first.sectionName,
           grades[ind][grades[ind].keys.first] == CompleteStatus.Complete,
-          grades[ind].keys.first.gradeId,
+          grades[ind].keys.first.id,
           getCompletionStatus(grades[ind][grades[ind].keys.first]),
         ]);
       }

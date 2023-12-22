@@ -22,7 +22,7 @@ deleteStaffProgress(String sectionId, String? courseId, String? topicId,
   dynamic response = await apiCalls.deleteData(withHeader: true);
   // debugPrint('response of delete staff progress: $response');
   if (response['success']) {
-    debugPrint('here in');
+    debugPrint('here in d');
     return 'true';
   } else {
     // showSnackbar(context, response['message']);

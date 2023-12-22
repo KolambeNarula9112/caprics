@@ -23,6 +23,7 @@ createStaffProgress(String sectionId, String? courseId, String? topicId,
   dynamic response = await apiCalls.postData(withHeader: true);
   // debugPrint('response of create staff progress: $response');
   if (response['message'] == 'staff Course Progress Created') {
+    debugPrint('here in c');
     return 'true';
   } else {
     // showSnackbar(context, response['message']);
