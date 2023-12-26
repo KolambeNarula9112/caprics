@@ -54,23 +54,28 @@ class _LessonPlanState extends State<LessonPlan> {
     getDomains().then((data) {
       allDomains = data;
       domainFetched = true;
-      setState(() {});
+      if(mounted){
+        setState(() {});
+      }
     });
     getTaxanomies().then((data) {
       allTaxanomy = data;
       taxanomyFetched = true;
-      setState(() {});
+      if(mounted){
+        setState(() {});
+      }
     });
     getContents();
     getGradesAndProgress();
   }
+
   getGradesAndProgress() async {
     await getGrades(context, widget.currentBranchId).then((value) async {
       // gradesList = value;
       gradesList = [];
       await getStaffProgress().then((val) {
         // print("staff progress $val ");
-        print("subtopic ${widget.subtopicId} ");
+        // print("subtopic ${widget.subtopicId} ");
         for (int j = 0; j < value.length; j++) {
           Map<GradeModel, CompleteStatus> map = {
             value[j]: CompleteStatus.None
@@ -87,12 +92,9 @@ class _LessonPlanState extends State<LessonPlan> {
           }
           gradesList.add(map);
         }
-        // setState(() {
-        //
-        // });
       });
     });
-    debugPrint('here in get staff: $gradesList');
+    // debugPrint('here in get staff: $gradesList');
   }
 
   getContents() async {
@@ -475,33 +477,36 @@ class _LessonPlanState extends State<LessonPlan> {
               BoxShadow(
                   color: Colors.grey.withOpacity(0.3),
                   offset: const Offset(1.0, 0),
-                  blurRadius: 1,
-                  spreadRadius: 2)
-            ]),
+                  blurRadius: 10,
+                  spreadRadius: 1)
+            ]
+        ),
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            IntrinsicHeight(
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
               child: Row(
                 children: [
-                  Container(
-                    decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(100),
-                            bottomLeft: Radius.circular(100)),
-                        border: Border.all(
-                            color: tax == null
-                                ? appColorYellow
-                                : getColorFromHexString(tax.colorCode),
-                            width: 2)),
-                  ),
                   Flexible(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 20),
-                      child: contentWidget,
+                    child: Container(
+                      decoration: BoxDecoration(
+                          // borderRadius: const BorderRadius.only(
+                          //     topLeft: Radius.circular(100),
+                          //     bottomLeft: Radius.circular(100)),
+                          border: Border(left: BorderSide(
+                              color: tax == null
+                                  ? appColorYellow
+                                  : getColorFromHexString(tax.colorCode),
+                              width: 4))
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
+                        child: contentWidget,
+                      ),
                     ),
                   ),
+
                 ],
               ),
             ),

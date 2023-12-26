@@ -49,9 +49,10 @@ class _UpdateProgressState extends State<UpdateProgress> {
   List<CourseDetailsModel> courseDetailsList = [];
   List<CourseDetailsModel> filteredCourseDetailsList = [];
   List<Map<GradeModel, CompleteStatus>> grades = [];
-  List<Map<SubTopicModel, bool>> subtopicSelection = [];
+  List<GradeModel> allGrades = [];
+  List staffProgressResponse = [];
   bool courseDetailsFetched = false;
-  bool showGrades = false;
+  List completionStatus = [];
 
   @override
   void initState() {
@@ -65,6 +66,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
       courseDetailsList = value;
       filteredCourseDetailsList = value;
       courseDetailsFetched = true;
+      getCompletionStatusForAllCourses();
       setState(() {});
     });
     // debugPrint('### ${widget.courseList.length}');
@@ -82,7 +84,45 @@ class _UpdateProgressState extends State<UpdateProgress> {
       }
     }
     filteredCourses = widget.courseList;
-    // getCourses();
+    getGradesAndStaffProgressData();
+  }
+
+  getGradesAndStaffProgressData() async {
+    allGrades =  await getGrades(context, widget.currentBranchId);
+    staffProgressResponse = await getStaffProgress();
+  }
+
+  getCompletionStatusForAllCourses() async{
+    completionStatus = [];
+    for(int i=0; i<filteredCourseDetailsList.length; i++) {
+      // debugPrint('HERE in courses');
+      completionStatus.add([]);
+      for(int j=0; j< filteredCourseDetailsList[i].topics.length; j++) {
+        // debugPrint('HERE in topics');
+        completionStatus[i].add([]);
+        for(int k=0; k<filteredCourseDetailsList[i].topics[j].subTopics.length; k++) {
+          // debugPrint('HERE in subtopics');
+          List filteredList = [];
+          int count = 0, stat= -1;
+          filteredList = await getGradesAndProgress([filteredCourseDetailsList[i].topics[j].subTopics[k].id], filteredCourseDetailsList[i].classId);
+          // debugPrint('HERE is filteredList $filteredList');
+          for(var grade in filteredList){
+            if(grade[1]){
+              count++;
+            }
+          }
+          if(count == filteredList.length && filteredList.isNotEmpty) {
+            stat = 2;
+          } else if(count > 0) {
+            stat = 1;
+          } else {
+            stat = 0;
+          }
+          completionStatus[i][j].add(stat);
+        }
+      }
+    }
+    debugPrint('HERE: $completionStatus');
   }
 
   filterCourses() {
@@ -107,81 +147,84 @@ class _UpdateProgressState extends State<UpdateProgress> {
       backgroundColor: Colors.white,
       body: courseDetailsFetched?
       SafeArea(
-        child: NestedScrollView(
-          floatHeaderSlivers: true,
-          headerSliverBuilder: (context, innerBoxIsScrolled) => [
+        child: CustomScrollView(
+          slivers: [
             getBackButtonSliverAppBar(context, 'Update Progress',
-                search: true, more: true)
-          ],
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
+                search: true, more: true),
+            SliverAppBar(
+              pinned: true,
+              surfaceTintColor: Colors.white,
+              backgroundColor: Colors.white,
+              automaticallyImplyLeading: false,
+              title: Row(
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 9,
-                        child: DropdownButtonFormField(
-                          isExpanded: true,
-                          value: selectedGrade,
-                          hint: Text(
-                            'Class',
-                            style: setTextStyle(
-                                12.0, FontWeight.w700, Colors.grey),
-                          ),
-                          icon: const Icon(Icons.keyboard_arrow_down),
-                          items: gradeList.map((String item) {
-                            return DropdownMenuItem(
-                                value: item,
-                                child: Text(
-                                  item,
-                                  style: setTextStyle(14.0, FontWeight.w400),
-                                ));
-                          }).toList(),
-                          onChanged: (String? grade) {
-                            setState(() {
-                              selectedGrade = grade!;
-                            });
-                            filterCourses();
-                          },
-                          decoration: textInputDecoration.copyWith(),
-                        ),
+                  Expanded(
+                    flex: 9,
+                    child: DropdownButtonFormField(
+                      isExpanded: true,
+                      value: selectedGrade,
+                      hint: Text(
+                        'Class',
+                        style: setTextStyle(
+                            12.0, FontWeight.w700, Colors.grey),
                       ),
-                      const Expanded(flex: 1, child: SizedBox()),
-                      Expanded(
-                        flex: 9,
-                        child: DropdownButtonFormField(
-                          isExpanded: true,
-                          value: selectedSubject,
-                          hint: Text(
-                            'Subject',
-                            style: setTextStyle(
-                                12.0, FontWeight.w700, Colors.grey),
-                          ),
-                          icon: const Icon(Icons.keyboard_arrow_down),
-                          items: subjectList.map((String item) {
-                            return DropdownMenuItem(
-                                value: item,
-                                child: Text(
-                                  item,
-                                  style: setTextStyle(14.0, FontWeight.w400),
-                                ));
-                          }).toList(),
-                          onChanged: (String? lang) {
-                            setState(() {
-                              selectedSubject = lang!;
-                            });
-                            filterCourses();
-                          },
-                          decoration: textInputDecoration.copyWith(),
-                        ),
-                      )
-                    ],
+                      icon: const Icon(Icons.keyboard_arrow_down),
+                      items: gradeList.map((String item) {
+                        return DropdownMenuItem(
+                            value: item,
+                            child: Text(
+                              item,
+                              style: setTextStyle(14.0, FontWeight.w400),
+                            ));
+                      }).toList(),
+                      onChanged: (String? grade) async{
+                        setState(() {
+                          selectedGrade = grade!;
+                        });
+                        filterCourses();
+                        await getCompletionStatusForAllCourses();
+                      },
+                      decoration: textInputDecoration.copyWith(),
+                    ),
                   ),
-                  for (int i = 0; i < filteredCourses.length; i++)
-                    Padding(
-                        padding: const EdgeInsets.only(top: 20, bottom: 10),
+                  const Expanded(flex: 1, child: SizedBox()),
+                  Expanded(
+                    flex: 9,
+                    child: DropdownButtonFormField(
+                      isExpanded: true,
+                      value: selectedSubject,
+                      hint: Text(
+                        'Subject',
+                        style: setTextStyle(
+                            12.0, FontWeight.w700, Colors.grey),
+                      ),
+                      icon: const Icon(Icons.keyboard_arrow_down),
+                      items: subjectList.map((String item) {
+                        return DropdownMenuItem(
+                            value: item,
+                            child: Text(
+                              item,
+                              style: setTextStyle(14.0, FontWeight.w400),
+                            ));
+                      }).toList(),
+                      onChanged: (String? lang) async{
+                        setState(() {
+                          selectedSubject = lang!;
+                        });
+                        filterCourses();
+                        await getCompletionStatusForAllCourses();
+                      },
+                      decoration: textInputDecoration.copyWith(),
+                    ),
+                  )
+                ],
+              ),
+            ),
+            SliverList(
+                delegate: SliverChildBuilderDelegate(
+                    (context, i) {
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 20, bottom: 10, left: 20, right: 20),
                         child: Container(
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
@@ -195,7 +238,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                               ]),
                           child: ExpandablePanel(
                               controller: expandableControllerList[i]..addListener(() {
-                                  setState(() {});
+                                setState(() {});
                               }),
                               theme: const ExpandableThemeData(
                                   hasIcon: false,
@@ -214,14 +257,14 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                       horizontal: 15, vertical: 10),
                                   child: Row(
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    CrossAxisAlignment.start,
                                     mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                    MainAxisAlignment.spaceBetween,
                                     children: [
                                       Flexible(
                                         child: Row(
                                           crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                          CrossAxisAlignment.start,
                                           children: [
                                             expandableControllerList[i].expanded
                                                 ? const Icon(Icons.keyboard_arrow_up_rounded,)
@@ -279,7 +322,6 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                         if (snapshot.data.toString() != 'empty') {
                                           courseOverview = snapshot.data;
                                         }
-                                        // debugPrint('@#@#@# ${filteredCourses[i].id} //${snapshot.data} // ${filteredCourseDetailsList[i].name}');
                                         return Column(
                                           children: [
                                             for (int j = 0; j < filteredCourseDetailsList[i].topics.length; j++)
@@ -299,7 +341,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                       Row(
                                                         children: [
                                                           for (int k = 0; k < ((courseOverview?.topicLevel?.length) ?? 0); k++)
-                                                            if (courseOverview?.topicLevel?[k].topicId?.id == filteredCourseDetailsList[i].topics[j].id)
+                                                            if ((courseOverview?.topicLevel?[k].topicId?.id == filteredCourseDetailsList[i].topics[j].id) && courseOverview!.topicLevel![k].categories!.isNotEmpty)
                                                               GestureDetector(
                                                                 onTap: (){
                                                                   nextScreen(context, SubTopic(courseOverview!.topicLevel![k].categories!, filteredCourses[i]));
@@ -346,18 +388,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                   filteredCourseDetailsList[i].classId
                                                               );
                                                               Navigator.pop(context);
-                                                              debugPrint('###11filteredList $filteredList');
-                                                              showMarkCompleteBottomSheet(context, filteredList, subtopicIdList); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
-
-                                                              // await getGrades(context, widget.currentBranchId).then((value) {
-                                                              //   for (int z = 0; z < value.length; z++) {
-                                                              //     if (value[z].gradeId == filteredCourseDetailsList[i].classId) {
-                                                              //       grades.add({value[z]: CompleteStatus.None});
-                                                              //     }
-                                                              //   }
-                                                              // });
-
-                                                              // showMarkCompleteBottomSheet(context, filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, false, -1);
+                                                              showMarkCompleteBottomSheet(context, filteredList, subtopicIdList);
                                                             },
                                                             visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
                                                             icon: const Icon(
@@ -386,11 +417,10 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                         );
                                                       },
                                                       child: Container(
-                                                        margin:
-                                                        const EdgeInsets.only(bottom: 8),
+                                                        margin: const EdgeInsets.only(bottom: 8),
                                                         decoration: BoxDecoration(
-                                                            borderRadius: BorderRadius.circular(10),
-                                                            border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1)),
+                                                          borderRadius: BorderRadius.circular(10),
+                                                          border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1)),
                                                         ),
                                                         padding:
                                                         const EdgeInsets.all(10),
@@ -423,17 +453,17 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         showModalBottomSheet(
                                                                             context: context,
                                                                             builder: (context) => const SizedBox(
-                                                                                  width: double.maxFinite,
-                                                                                  child: Column(
-                                                                                    mainAxisSize: MainAxisSize.min,
-                                                                                    children: [
-                                                                                      Padding(
-                                                                                        padding: EdgeInsets.symmetric(vertical: 20),
-                                                                                        child: CircularProgressIndicator(),
-                                                                                      ),
-                                                                                    ],
+                                                                              width: double.maxFinite,
+                                                                              child: Column(
+                                                                                mainAxisSize: MainAxisSize.min,
+                                                                                children: [
+                                                                                  Padding(
+                                                                                    padding: EdgeInsets.symmetric(vertical: 20),
+                                                                                    child: CircularProgressIndicator(),
                                                                                   ),
-                                                                                )
+                                                                                ],
+                                                                              ),
+                                                                            )
                                                                         );
                                                                         List filteredList = [];
                                                                         filteredList = await getGradesAndProgress(
@@ -444,11 +474,10 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         debugPrint('11filteredList $filteredList');
                                                                         showMarkCompleteBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
                                                                       },
-                                                                      visualDensity:
-                                                                      const VisualDensity(horizontal: -4.0, vertical: -4.0),
-                                                                      icon: const Icon(
+                                                                      visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
+                                                                      icon: Icon(
                                                                         Icons.check_circle,
-                                                                        color: Colors.green,
+                                                                        color: completionStatus[i][j][k] == 2? Colors.green: (completionStatus[i][j][k] == 1 ? Colors.orange: Colors.grey), // Colors.green,
                                                                         size: 18,
                                                                       ),
                                                                     ),
@@ -478,11 +507,12 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                 ),
                               )),
                         ),
-                      )
-                ],
-              ),
-            ),
-          ),
+                      );
+                    },
+                  childCount: filteredCourses.length
+                )
+            )
+          ],
         ),
       ):
       const Center(child: CircularProgressIndicator()),
@@ -502,57 +532,35 @@ class _UpdateProgressState extends State<UpdateProgress> {
   }
 
   Future<List> getGradesAndProgress(subtopicIdList, classId) async{
-    debugPrint('### $subtopicIdList');
-    // List<Map<GradeModel, CompleteStatus>> grades = [];
     List filteredList = [];
     grades = [];
-    await getGrades(context, widget.currentBranchId).then((value) async{
-      await getStaffProgress().then((val) {
-        for (int gradeInd = 0; gradeInd < value.length; gradeInd++) {
-          Map<GradeModel, CompleteStatus> map = {
-            value[gradeInd]: CompleteStatus.None
-          };
-          // debugPrint('grade id and name: ${value[gradeInd].id} // ${value[gradeInd].gradeName}');
-          for (int staffProgressInd = 0; staffProgressInd < val.length; staffProgressInd++) {
-            // debugPrint('subtopic id: ${val[staffProgressInd]['subtopicId']}');
-            for(String subtopicId in subtopicIdList) {
-              debugPrint('### subtopic ids ${value.length} // ${val.length} $subtopicId // ${value[gradeInd].id}');
-              debugPrint('${val[staffProgressInd]['subtopicId']} // ${val[staffProgressInd]['sectionId']}');
-              if (val[staffProgressInd]['subtopicId'] == subtopicId && val[staffProgressInd]['sectionId'] == value[gradeInd].id) {
-                // debugPrint('here');
-                if(val[staffProgressInd]['completeStatus'] == 'completed'){
-                  debugPrint('### in if: $subtopicId');
-                  map[value[gradeInd]] =  CompleteStatus.Complete;
-                }
-                else {
-                  debugPrint('### in else: $subtopicId');
-                  map[value[gradeInd]] = val[staffProgressInd]['completeStatus'] == 'skip'? CompleteStatus.Skip: CompleteStatus.None;
-                  break;
-                }
-                debugPrint('### out of if/else: ${map[value[gradeInd]]}');
-              }
-              else{
-                if(subtopicIdList.length > 1){
-                  debugPrint('### in outer else: $subtopicId');
-                  map[value[gradeInd]] =  CompleteStatus.None;
-                  // break;
-                }
-              }
-            }
-
+    for (int gradeInd = 0; gradeInd < allGrades.length; gradeInd++) {
+      Map<GradeModel, CompleteStatus> map = {
+        allGrades[gradeInd]: CompleteStatus.None
+      };
+      for(String subtopicId in subtopicIdList) {
+        for (int staffProgressInd = 0; staffProgressInd < staffProgressResponse.length; staffProgressInd++) {
+          if (staffProgressResponse[staffProgressInd]['subtopicId'] == subtopicId && staffProgressResponse[staffProgressInd]['sectionId'] == allGrades[gradeInd].id
+              && staffProgressResponse[staffProgressInd]['completeStatus'] == 'completed') {
+            map[allGrades[gradeInd]] =  CompleteStatus.Complete;
+            break;
           }
-          grades.add(map);
+          else {
+            map[allGrades[gradeInd]] =  CompleteStatus.None;
+          }
         }
-      });
-    });
+        if(map[allGrades[gradeInd]] == CompleteStatus.None) {
+          break;
+        }
+      }
+      grades.add(map);
+    }
     filteredList = await getFilteredList(classId);
-    // debugPrint('IN 11filteredList $filteredList');
     return filteredList;
   }
 
   getFilteredList(classId) async{
     List filteredList = [];
-    // debugPrint('func @@ $classId // $grades');
     for (int ind = 0; ind < grades.length; ind++) {
       if (grades[ind].keys.first.gradeId == classId) {
         filteredList.add([
@@ -563,23 +571,11 @@ class _UpdateProgressState extends State<UpdateProgress> {
         ]);
       }
     }
-    // debugPrint('func 11filteredList $filteredList');
     return filteredList;
   }
 
-  showMarkCompleteBottomSheet(context, gradeList, subtopicIdList /*TopicModel topic, gradeId, showGradesForSubtopic, subtopicIndex*/) {
+  showMarkCompleteBottomSheet(context, gradeList, subtopicIdList) {
     bool isSaving =false;
-   showGrades = true /*showGradesForSubtopic*/;
-   subtopicSelection = [];
-    // List<bool> subtopicSelection = List.filled(topic.subTopics.length, false);
-    // for(int i=0; i<topic.subTopics.length; i++){
-    //   if(subtopicIndex == i){
-    //     subtopicSelection.add({topic.subTopics[i]: true});
-    //   } else{
-    //     subtopicSelection.add({topic.subTopics[i]: false});
-    //   }
-    //
-    // }
     showModalBottomSheet(
         context: context,
         isScrollControlled: true,
@@ -632,57 +628,6 @@ class _UpdateProgressState extends State<UpdateProgress> {
                           ],
                         ),
                         const Divider(),
-                        // !showGrades?
-                        // Padding(
-                        //   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                        //   child: Column(
-                        //     crossAxisAlignment: CrossAxisAlignment.start,
-                        //     children: [
-                        //       for (int i = 0; i < subtopicSelection.length; i++)
-                        //         Row(
-                        //           children: [
-                        //             Checkbox(
-                        //                 value: subtopicSelection[i][subtopicSelection[i].keys.first],
-                        //                 activeColor: appColorYellow,
-                        //                 shape: RoundedRectangleBorder(
-                        //                   borderRadius: BorderRadius.circular(5),
-                        //                 ),
-                        //                 materialTapTargetSize:
-                        //                 MaterialTapTargetSize.shrinkWrap,
-                        //                 visualDensity:
-                        //                 const VisualDensity(horizontal: -4.0),
-                        //                 onChanged: (val) {
-                        //                   setState(() {
-                        //                     subtopicSelection[i][subtopicSelection[i].keys.first] = !subtopicSelection[i][subtopicSelection[i].keys.first]!;
-                        //                     // subtopicSelection[i] = !subtopicSelection[i];
-                        //                   });
-                        //                 }),
-                        //             const SizedBox(width: 10),
-                        //             Text(
-                        //               subtopicSelection[i].keys.first.name,
-                        //               // topic.subTopics[i].name,
-                        //               style: setTextStyle(17, FontWeight.w400),
-                        //             )
-                        //           ],
-                        //         ),
-                        //       bottomSheetsButton(context, 'Next', () async {
-                        //               grades = [];
-                        //               await getGrades(context, widget.currentBranchId).then((value) {
-                        //                 for (int i = 0; i < value.length; i++) {
-                        //                   if(value[i].gradeId == gradeId){
-                        //                     grades.add({value[i]: CompleteStatus.None});
-                        //                   }
-                        //                 }
-                        //               });
-                        //               // debugPrint('@#@#@ Grades ${grades.length} $grades');
-                        //               setState(() {
-                        //                 showGrades = true;
-                        //               });
-                        //             }),
-                        //       const SizedBox(height: 20,)
-                        //     ],
-                        //   ),
-                        // ):
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
                           child: Column(
@@ -715,22 +660,6 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                 setState(() {
                                   isSaving = true;
                                 });
-                                // for(int ind =0; ind<subtopicSelection.length; ind++){
-                                //   // debugPrint('!@# $ind');
-                                //   if(subtopicSelection[ind][subtopicSelection[ind].keys.first] ==true){
-                                //     // debugPrint('!@# h $ind // ${subtopicSelection[ind].keys.first.id}');
-                                //     for(int i=0; i<grades.length; i++){
-                                //       // debugPrint('!@# grade $i');
-                                //       if(grades[i][grades[i].keys.first] == true){
-                                //         // debugPrint('!@# grade h $i // ${grades[i].keys.first.id}');
-                                //         await deleteStaffProgress(
-                                //             grades[i].keys.first.id, null, null, subtopicSelection[ind].keys.first.id);
-                                //         await createStaffProgress(grades[i].keys.first.id, null, null,
-                                //             subtopicSelection[ind].keys.first.id, "completed");
-                                //       }
-                                //     }
-                                //   }
-                                // }
                                 for (int i = 0; i < gradeList.length; i++) {
                                   for(String subtopicId in subtopicIdList) {
                                     if (gradeList[i][1]) {
@@ -744,9 +673,11 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                     }
                                   }
                                 }
-                                // getGradesAndProgress();
+                                await getGradesAndStaffProgressData();
+                                await getCompletionStatusForAllCourses();
                                 setState(() {
                                   isSaving = false;
+                                  debugPrint('done marking');
                                 });
                                 Navigator.pop(context, gradeList);
                               }),
