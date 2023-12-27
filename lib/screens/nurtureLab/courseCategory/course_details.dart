@@ -275,8 +275,8 @@ class _CourseDetailsState extends State<CourseDetails> {
                                 theme: const ExpandableThemeData(
                                     hasIcon: false,
                                     useInkWell: false,
-                                    animationDuration:
-                                        Duration(milliseconds: 200)),
+                                    animationDuration: Duration(milliseconds: 200)
+                                ),
                                 header: Container(
                                   decoration: BoxDecoration(
                                     borderRadius:
@@ -288,39 +288,23 @@ class _CourseDetailsState extends State<CourseDetails> {
                                     color: appColorCream,
                                   ),
                                   child: Padding(
-                                    padding: const EdgeInsets.only(
-                                        left: 15,
-                                        right: 15,
-                                        top: 10,
-                                        bottom: 20),
+                                    padding: const EdgeInsets.only(left: 15, right: 15, top: 10, bottom: 20),
                                     child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Flexible(
                                           child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              expandableControllerList[i]
-                                                      .expanded
-                                                  ? const Icon(
-                                                      Icons
-                                                          .keyboard_arrow_up_rounded,
-                                                    )
-                                                  : const Icon(
-                                                      Icons
-                                                          .keyboard_arrow_down_rounded,
-                                                    ),
+                                              expandableControllerList[i].expanded ?
+                                              const Icon(Icons.keyboard_arrow_up_rounded,) :
+                                              const Icon(Icons.keyboard_arrow_down_rounded,),
                                               const SizedBox(width: 8),
                                               Flexible(
                                                 child: Text(
-                                                  courseDets
-                                                      .topics[i].topicName,
-                                                  style: setTextStyle(
-                                                      16, FontWeight.w600),
+                                                  courseDets.topics[i].topicName,
+                                                  style: setTextStyle(16, FontWeight.w600),
                                                 ),
                                               ),
                                             ],
@@ -347,8 +331,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                       vertical: 15, horizontal: 12),
                                   child: Column(
                                     children: [
-                                      if (courseDets.topics[i].learningObjective
-                                          .isNotEmpty)
+                                      if (courseDets.topics[i].learningObjective.isNotEmpty)
                                         Padding(
                                           padding: const EdgeInsets.symmetric(
                                               vertical: 5),
@@ -361,50 +344,33 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                   fontWeight: FontWeight.w100,
                                                   fontFamily: 'Poppins'),
                                             },
-                                            // textAlign: TextAlign.justify,
-                                            // style: setTextStyle(
-                                            //     12,
-                                            //     FontWeight.w500,
-                                            //     const Color.fromRGBO(
-                                            //         21, 22, 23, 0.5)
-                                            // ),
                                           ),
                                         ),
                                       const SizedBox(height: 12),
-                                      if (courseDets
-                                          .topics[i].skills.isNotEmpty)
+                                      if (courseDets.topics[i].skills.isNotEmpty)
                                         Row(
                                           children: [
                                             Text(
                                               'Skills',
-                                              style: setTextStyle(
-                                                  14, FontWeight.w600),
+                                              style: setTextStyle(14, FontWeight.w600),
                                             ),
                                             const SizedBox(width: 8),
                                             Expanded(
                                               child: SingleChildScrollView(
-                                                scrollDirection:
-                                                    Axis.horizontal,
+                                                scrollDirection: Axis.horizontal,
                                                 child: Wrap(
                                                   spacing: 0,
-                                                  children: courseDets
-                                                      .topics[i].skills
-                                                      .map((skill) {
+                                                  children: courseDets.topics[i].skills.map((skill) {
                                                     return Tooltip(
                                                       message: skill.name,
-                                                      triggerMode:
-                                                          TooltipTriggerMode
-                                                              .tap,
+                                                      triggerMode: TooltipTriggerMode.tap,
                                                       child: Container(
                                                         height: 40,
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .all(5),
+                                                        padding: const EdgeInsets.all(5),
                                                         child: Image.network(
-                                                            Constants
-                                                                    .capricsUploadsAPI +
-                                                                skill.fileName,
-                                                            fit: BoxFit.fill),
+                                                            Constants.capricsUploadsAPI + skill.fileName,
+                                                            fit: BoxFit.fill
+                                                        ),
                                                       ),
                                                     );
                                                   }).toList(),
@@ -414,37 +380,28 @@ class _CourseDetailsState extends State<CourseDetails> {
                                           ],
                                         ),
                                       const SizedBox(height: 10),
-                                      if (courseDets
-                                          .topics[i].methodologies.isNotEmpty)
+                                      if (courseDets.topics[i].methodologies.isNotEmpty)
                                         Row(
                                           children: [
-                                            Text('Methodology',
-                                                style: setTextStyle(
-                                                    14, FontWeight.w600)),
+                                            Text(
+                                                'Methodology',
+                                                style: setTextStyle(14, FontWeight.w600)
+                                            ),
                                             const SizedBox(width: 8),
                                             Expanded(
                                               child: SingleChildScrollView(
                                                 scrollDirection:
                                                     Axis.horizontal,
                                                 child: Wrap(
-                                                  spacing: 0,
-                                                  children: courseDets
-                                                      .topics[i].methodologies
-                                                      .map((method) {
+                                                  children: courseDets.topics[i].methodologies.map((method) {
                                                     return Tooltip(
                                                       message: method.name,
-                                                      triggerMode:
-                                                          TooltipTriggerMode
-                                                              .tap,
+                                                      triggerMode: TooltipTriggerMode.tap,
                                                       child: Container(
                                                         height: 40,
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .all(5),
+                                                        padding: const EdgeInsets.all(5),
                                                         child: Image.network(
-                                                          Constants
-                                                                  .capricsUploadsAPI +
-                                                              method.fileName,
+                                                          Constants.capricsUploadsAPI + method.fileName,
                                                         ),
                                                       ),
                                                     );
@@ -455,11 +412,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                           ],
                                         ),
                                       const SizedBox(height: 12),
-                                      for (int j = 0;
-                                          j <
-                                              courseDets
-                                                  .topics[i].subTopics.length;
-                                          j++)
+                                      for (int j = 0; j < courseDets.topics[i].subTopics.length; j++)
                                         Column(
                                           children: [
                                             GestureDetector(
@@ -468,80 +421,60 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                     context,
                                                     SubTopicDetails(
                                                         widget.course,
-                                                        courseDets.topics[i]
-                                                            .topicName,
-                                                        widget.course.subjectId
-                                                            .colorCode,
-                                                        courseDets.topics[i]
-                                                            .subTopics[j],
-                                                        widget
-                                                            .currentBranchId));
+                                                        courseDets.topics[i].topicName,
+                                                        widget.course.subjectId.colorCode,
+                                                        courseDets.topics[i].subTopics[j],
+                                                        widget.currentBranchId,
+                                                        () {}
+                                                    ));
                                               },
                                               child: Container(
                                                 decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                    border: Border.all(
-                                                        color: const Color
-                                                                .fromRGBO(
-                                                            45, 45, 69, 0.1))),
-                                                padding:
-                                                    const EdgeInsets.all(10),
+                                                    borderRadius: BorderRadius.circular(10),
+                                                    border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))),
+                                                padding: const EdgeInsets.all(10),
                                                 child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
                                                     Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .spaceBetween,
+                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                       children: [
                                                         Text(
-                                                          courseDets
-                                                              .topics[i]
-                                                              .subTopics[j]
-                                                              .name,
-                                                          style: setTextStyle(
-                                                              16,
-                                                              FontWeight.w500),
+                                                          courseDets.topics[i].subTopics[j].name,
+                                                          style: setTextStyle(16, FontWeight.w500),
                                                         ),
-                                                        const Row(
+                                                        Row(
                                                           children: [
-                                                            ImageIcon(
-                                                              AssetImage(
-                                                                  'assets/icons/link.png'),
-                                                              size: 15,
+                                                            GestureDetector(
+                                                              onTap: () {
+
+                                                              },
+                                                              child: const ImageIcon(
+                                                                AssetImage('assets/icons/link.png'),
+                                                                size: 15,
+                                                              ),
                                                             ),
-                                                            SizedBox(width: 8),
-                                                            Icon(
-                                                              Icons
-                                                                  .remove_red_eye,
-                                                              size: 18,
-                                                            ),
+                                                            const SizedBox(width: 8),
+                                                            // Icon(
+                                                            //   Icons.remove_red_eye,
+                                                            //   size: 18,
+                                                            // ),
                                                           ],
                                                         )
                                                       ],
                                                     ),
                                                     Text(
-                                                      courseDets
-                                                          .topics[i]
-                                                          .subTopics[j]
-                                                          .description,
-                                                      style: setTextStyle(
-                                                          13, FontWeight.w400),
+                                                      courseDets.topics[i].subTopics[j].description,
+                                                      style: setTextStyle(13, FontWeight.w400),
                                                       softWrap: true,
                                                       maxLines: 4,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
+                                                      overflow: TextOverflow.ellipsis,
                                                     )
                                                   ],
                                                 ),
                                               ),
                                             ),
-                                            const SizedBox(
-                                              height: 10,
-                                            ),
+                                            const SizedBox(height: 10),
                                           ],
                                         ),
                                     ],
@@ -552,17 +485,16 @@ class _CourseDetailsState extends State<CourseDetails> {
                       }),
                 if (courseFetched && widget.course.knowledgeGained.isNotEmpty)
                   Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
                     child: GestureDetector(
                       onTap: () {
-                        showKnowledgeBottomSheet(
-                            context, widget.course.knowledgeGained);
+                        showKnowledgeBottomSheet(context, widget.course.knowledgeGained);
                       },
                       child: Container(
                           decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: appColorYellow.withOpacity(0.2)),
+                              color: appColorYellow.withOpacity(0.2)
+                          ),
                           padding: const EdgeInsets.all(10),
                           child: ImageIcon(
                             const AssetImage('assets/icons/knowledge.png'),
@@ -571,9 +503,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                           )),
                     ),
                   ),
-                const SizedBox(
-                  height: 10,
-                )
+                const SizedBox(height: 10)
               ],
             ),
           ),

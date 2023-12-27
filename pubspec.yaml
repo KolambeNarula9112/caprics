@@ -38,6 +38,7 @@ dependencies:
   wakelock_plus:
   marquee: ^2.2.3
   flutter_svg_provider: ^1.0.6
+  provider:
 
 dev_dependencies:
   flutter_test:

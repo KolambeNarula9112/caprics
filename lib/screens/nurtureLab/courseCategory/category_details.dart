@@ -2,6 +2,7 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/course_details.dart';
+import 'package:caprics/screens/nurtureLab/studentProgress/classwise_assign_course_student_list.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/courseCategory/get_grade_and_subject_name.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -143,87 +144,89 @@ class _CategoryDetailsState extends State<CategoryDetails> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: NestedScrollView(
-          floatHeaderSlivers: true,
-          headerSliverBuilder: (context, innerBoxIsScrolled) => [
+        child: CustomScrollView(
+          slivers: [
             getBackButtonSliverAppBar(context, widget.currentCategory.name,
-                search: true)
-          ],
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+                search: true),
+            SliverAppBar(
+              pinned: true,
+              surfaceTintColor: Colors.white,
+              backgroundColor: Colors.white,
+              automaticallyImplyLeading: false,
+              title: Row(
+                children: [
+                  Expanded(
+                    flex: 9,
+                    child: DropdownButtonFormField(
+                      isExpanded: true,
+                      value: selectedGrade,
+                      hint: Text(
+                        'Class',
+                        style: setTextStyle(
+                            12.0, FontWeight.w700, Colors.grey),
+                      ),
+                      icon: const Icon(Icons.keyboard_arrow_down),
+                      items: gradeList.map((String item) {
+                        return DropdownMenuItem(
+                            value: item,
+                            child: Text(
+                              item,
+                              style: setTextStyle(14.0, FontWeight.w400),
+                            ));
+                      }).toList(),
+                      onChanged: (String? grade) {
+                        setState(() {
+                          selectedGrade = grade!;
+                          selectedSubject = 'Subject';
+                        });
+                      },
+                      decoration: textInputDecoration.copyWith(),
+                    ),
+                  ),
+                  const Expanded(flex: 1, child: SizedBox()),
+                  Expanded(
+                    flex: 9,
+                    child: DropdownButtonFormField(
+                      isExpanded: true,
+                      value: selectedSubject,
+                      hint: Text(
+                        'Subject',
+                        style: setTextStyle(
+                            12.0, FontWeight.w700, Colors.grey),
+                      ),
+                      icon: const Icon(Icons.keyboard_arrow_down),
+                      items: subjectList.map((String item) {
+                        return DropdownMenuItem(
+                            value: item,
+                            child: Text(
+                              item,
+                              style: setTextStyle(14.0, FontWeight.w400),
+                            ));
+                      }).toList(),
+                      onChanged: (String? subject) {
+                        setState(() {
+                          selectedSubject = subject!;
+                        });
+                      },
+                      decoration: textInputDecoration.copyWith(),
+                    ),
+                  )
+                ],
+              ),
+            ),
+            SliverToBoxAdapter(
               child: Column(
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 9,
-                        child: DropdownButtonFormField(
-                          isExpanded: true,
-                          value: selectedGrade,
-                          hint: Text(
-                            'Class',
-                            style: setTextStyle(
-                                12.0, FontWeight.w700, Colors.grey),
-                          ),
-                          icon: const Icon(Icons.keyboard_arrow_down),
-                          items: gradeList.map((String item) {
-                            return DropdownMenuItem(
-                                value: item,
-                                child: Text(
-                                  item,
-                                  style: setTextStyle(14.0, FontWeight.w400),
-                                ));
-                          }).toList(),
-                          onChanged: (String? grade) {
-                            setState(() {
-                              selectedGrade = grade!;
-                              selectedSubject = 'Subject';
-                            });
-                          },
-                          decoration: textInputDecoration.copyWith(),
-                        ),
-                      ),
-                      const Expanded(flex: 1, child: SizedBox()),
-                      Expanded(
-                        flex: 9,
-                        child: DropdownButtonFormField(
-                          isExpanded: true,
-                          value: selectedSubject,
-                          hint: Text(
-                            'Subject',
-                            style: setTextStyle(
-                                12.0, FontWeight.w700, Colors.grey),
-                          ),
-                          icon: const Icon(Icons.keyboard_arrow_down),
-                          items: subjectList.map((String item) {
-                            return DropdownMenuItem(
-                                value: item,
-                                child: Text(
-                                  item,
-                                  style: setTextStyle(14.0, FontWeight.w400),
-                                ));
-                          }).toList(),
-                          onChanged: (String? subject) {
-                            setState(() {
-                              selectedSubject = subject!;
-                            });
-                          },
-                          decoration: textInputDecoration.copyWith(),
-                        ),
-                      )
-                    ],
-                  ),
                   const SizedBox(height: 15),
                   GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 10,
-                              mainAxisSpacing: 5,
-                              childAspectRatio: 0.7),
+                      const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 5,
+                          childAspectRatio: 0.7),
                       itemCount: filteredCourses.length,
                       itemBuilder: (context, index) {
                         return GestureDetector(
@@ -252,7 +255,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                         padding: const EdgeInsets.all(5.0),
                                         child: ClipRRect(
                                           borderRadius:
-                                              BorderRadius.circular(8),
+                                          BorderRadius.circular(8),
                                           child: Image.network(
                                             Constants.capricsUploadsAPI +
                                                 filteredCourses[index].fileName,
@@ -266,7 +269,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                         child: Container(
                                           decoration: BoxDecoration(
                                               borderRadius:
-                                                  BorderRadius.circular(40),
+                                              BorderRadius.circular(40),
                                               color: appColorYellow),
                                           child: Padding(
                                             padding: const EdgeInsets.symmetric(
@@ -292,90 +295,68 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                   ),
                                 ),
                                 Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 12, vertical: 5),
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                                     child: Column(
                                         crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        CrossAxisAlignment.start,
                                         children: [
                                           Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
                                               Flexible(
                                                 child: Text(
                                                   filteredCourses[index].name,
                                                   maxLines: 2,
                                                   overflow:
-                                                      TextOverflow.ellipsis,
+                                                  TextOverflow.ellipsis,
                                                   style: setTextStyle(
                                                       14, FontWeight.w600),
                                                 ),
                                               ),
                                             ],
                                           ),
-                                          const SizedBox(
-                                            height: 10,
-                                          ),
+                                          const SizedBox(height: 10),
                                           Row(
                                             children: [
                                               SvgPicture.asset(
                                                 'assets/icons/duration.svg',
                                                 height: 16,
                                               ),
-                                              const SizedBox(
-                                                width: 5,
-                                              ),
+                                              const SizedBox(width: 5),
                                               Text(
                                                   '${filteredCourses[index].durationValue} ${filteredCourses[index].durationUnit}',
-                                                  style: setTextStyle(
-                                                      11, FontWeight.w400)),
+                                                  style: setTextStyle(11, FontWeight.w400)
+                                              ),
                                             ],
                                           ),
                                           Row(
                                             mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
+                                            MainAxisAlignment.spaceBetween,
                                             children: [
                                               Container(
                                                 decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            26),
-                                                    color: getColorFromHexString(
-                                                        filteredCourses[index]
-                                                            .subjectId
-                                                            .colorCode) //const Color.fromRGBO(141, 205, 251, 1)
-                                                    ),
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 8,
-                                                        vertical: 2),
+                                                    borderRadius: BorderRadius.circular(26),
+                                                    color: getColorFromHexString(filteredCourses[index].subjectId.colorCode)
+                                                ),
+                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                                 child: Text(
-                                                  filteredCourses[index]
-                                                      .subjectId
-                                                      .name,
-                                                  style: setTextStyle(
-                                                      10, FontWeight.w500),
+                                                  filteredCourses[index].subjectId.name,
+                                                  style: setTextStyle(10, FontWeight.w500),
                                                 ),
                                               ),
                                               Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.end,
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.end,
+                                                mainAxisAlignment: MainAxisAlignment.end,
+                                                crossAxisAlignment: CrossAxisAlignment.end,
                                                 children: [
-                                                  (index % 2) == 0
-                                                      ? const ImageIcon(
-                                                          AssetImage(
-                                                              'assets/icons/loop.png'),
-                                                          color: Color.fromRGBO(
-                                                              155, 155, 155, 1),
-                                                        )
-                                                      : ImageIcon(
-                                                          const AssetImage(
-                                                              'assets/icons/loopDone.png'),
-                                                          color: appColorYellow,
-                                                        ),
+                                                  (index % 2) == 0 ?
+                                                  const ImageIcon(
+                                                    AssetImage('assets/icons/loop.png'),
+                                                    color: Color.fromRGBO(155, 155, 155, 1),
+                                                  ):
+                                                  ImageIcon(
+                                                    const AssetImage('assets/icons/loopDone.png'),
+                                                    color: appColorYellow,
+                                                  ),
                                                   const SizedBox(width: 3),
                                                   CircularPercentIndicator(
                                                     radius: 14.0,
@@ -383,22 +364,43 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                     percent: 0.50,
                                                     center: Text(
                                                       "50%",
-                                                      style: setTextStyle(
-                                                          10,
-                                                          FontWeight.w500,
-                                                          appColorGreen),
+                                                      style: setTextStyle(10, FontWeight.w500, appColorGreen),
                                                     ),
-                                                    progressColor:
-                                                        appColorGreen,
-                                                    backgroundColor:
-                                                        const Color.fromRGBO(
-                                                            155, 155, 155, 1),
+                                                    progressColor: appColorGreen,
+                                                    backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
                                                   ),
                                                 ],
                                               ),
                                             ],
                                           ),
-                                        ])),
+                                          if(widget.currentCategory.isAssignedToStudents)
+                                            Padding(
+                                            padding: const EdgeInsets.only(top: 10, bottom: 5),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.end,
+                                              children: [
+                                                InkWell(
+                                                  onTap: () {
+                                                    nextScreen(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690',));
+                                                  },
+                                                  child: Container(
+                                                    decoration: BoxDecoration(
+                                                        borderRadius: BorderRadius.circular(20),
+                                                        color: Colors.black
+                                                    ),
+                                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                    child: Text(
+                                                      'Assign',
+                                                      style: setTextStyle(15, FontWeight.w500, Colors.white),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                    ),
+                                ),
                               ],
                             ),
                           ),
@@ -407,8 +409,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                   const SizedBox(height: 10)
                 ],
               ),
-            ),
-          ),
+            )
+          ],
         ),
       ),
     );

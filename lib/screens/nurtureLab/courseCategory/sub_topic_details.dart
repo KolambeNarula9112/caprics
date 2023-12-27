@@ -20,8 +20,9 @@ class SubTopicDetails extends StatefulWidget {
   final SubTopicModel subtopic;
   final CourseModel course;
   final String currentBranchId;
+  final Function callBackFunction;
   const SubTopicDetails(this.course, this.topicName, this.subjectColor,
-      this.subtopic, this.currentBranchId,
+      this.subtopic, this.currentBranchId, this.callBackFunction ,
       {super.key});
 
   @override
@@ -137,7 +138,9 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
                           widget.course,
                           widget.currentBranchId,
                           widget.subtopic.id,
-                          widget.subtopic.tabs[tabController.index].page)
+                          widget.subtopic.tabs[tabController.index].page,
+                          widget.callBackFunction
+                      )
                       : const SizedBox.shrink(),
                 )
               ],

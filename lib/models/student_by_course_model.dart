@@ -24,7 +24,7 @@ class StudentByCourseModel {
 }
 
 class StudentUserId {
-  String? sId;
+  String? id;
   String? email;
   String? hash;
   String? status;
@@ -37,22 +37,21 @@ class StudentUserId {
   String? roleId;
   String? profilePic;
 
-  StudentUserId(
-      {this.sId,
-        this.email,
-        this.hash,
-        this.status,
-        this.fName,
-        this.lName,
-        this.mobileNumber,
-        this.usertype,
-        this.createdAt,
-        this.updatedAt,
-        this.roleId,
-        this.profilePic});
+  StudentUserId({this.id,
+      this.email,
+      this.hash,
+      this.status,
+      this.fName,
+      this.lName,
+      this.mobileNumber,
+      this.usertype,
+      this.createdAt,
+      this.updatedAt,
+      this.roleId,
+      this.profilePic});
 
   StudentUserId.fromJson(Map<String, dynamic> json) {
-    sId = json['_id'];
+    id = json['_id'];
     email = json['email'];
     hash = json['hash'];
     status = json['status'];
@@ -68,7 +67,7 @@ class StudentUserId {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
-    data['_id'] = sId;
+    data['_id'] = id;
     data['email'] = email;
     data['hash'] = hash;
     data['status'] = status;
@@ -87,21 +86,30 @@ class StudentUserId {
 class Course {
   String? courseId;
   bool? isActive;
-  String? sId;
+  String? id;
+  String? assignedAt;
+  String? assignedBy;
+  String? dueDate;
+  String? teacherInstruction;
 
-  Course({this.courseId, this.isActive, this.sId});
+
+  Course({this.courseId, this.isActive, this.id, this.assignedAt, this.assignedBy, this.dueDate, this.teacherInstruction});
 
   Course.fromJson(Map<String, dynamic> json) {
     courseId = json['courseId'];
     isActive = json['isActive'];
-    sId = json['_id'];
+    id = json['_id'];
+    assignedAt = json['assignedAt'];
+    assignedBy = json['assignedBy'];
+    dueDate = json['dueDate'];
+    teacherInstruction = json['teacherInstruction'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['courseId'] = courseId;
     data['isActive'] = isActive;
-    data['_id'] = sId;
+    data['_id'] = id;
     return data;
   }
 }

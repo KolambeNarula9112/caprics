@@ -1,11 +1,15 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/student_by_course_model.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_students_by_course.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 
 class StudentProgressViewDetails extends StatefulWidget {
-  const StudentProgressViewDetails({super.key});
+  final String courseId;
+  const StudentProgressViewDetails({required this.courseId, super.key});
 
   @override
   State<StudentProgressViewDetails> createState() => _StudentProgressViewDetailsState();
@@ -13,17 +17,36 @@ class StudentProgressViewDetails extends StatefulWidget {
 
 class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails> {
 
-  List studentsList = [
-    ['assets/images/course.png', 'Student 1', 'student1@gmai.com',0],
-    ['assets/images/course.png', 'Student 2', 'student2@gmai.com',1],
-    ['assets/images/course.png', 'Student 3', 'student3@gmai.com',2],
-    ['assets/images/course.png', 'Student 4', 'student4@gmai.com',0],
-    ['assets/images/course.png', 'Student 5', 'student5@gmai.com',2],
-    ['assets/images/course.png', 'Student 6', 'student6@gmai.com',1],
-    ['assets/images/course.png', 'Student 7', 'student7@gmai.com',0],
-    ['assets/images/course.png', 'Student 8', 'student8@gmai.com',1],
-    ['assets/images/course.png', 'Student 9', 'student9@gmai.com',2],
-  ];
+  List<StudentByCourseModel> studentsList = [];
+  bool studentsFetched = false;
+  // [
+  //   ['assets/images/course.png', 'Student 1', 'student1@gmai.com',0],
+  //   ['assets/images/course.png', 'Student 2', 'student2@gmai.com',1],
+  //   ['assets/images/course.png', 'Student 3', 'student3@gmai.com',2],
+  //   ['assets/images/course.png', 'Student 4', 'student4@gmai.com',0],
+  //   ['assets/images/course.png', 'Student 5', 'student5@gmai.com',2],
+  //   ['assets/images/course.png', 'Student 6', 'student6@gmai.com',1],
+  //   ['assets/images/course.png', 'Student 7', 'student7@gmai.com',0],
+  //   ['assets/images/course.png', 'Student 8', 'student8@gmai.com',1],
+  //   ['assets/images/course.png', 'Student 9', 'student9@gmai.com',2],
+  // ];
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    getStudentsByCourse(widget.courseId).then((value) {
+      for (var element in value) {
+        if((element.course?.isActive) ?? false){
+          studentsList.add(element);
+        }
+      }
+      studentsFetched = true;
+      setState(() {
+
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +59,8 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
             getBackButtonSliverAppBar(
                 context, 'Student Progress')
           ],
-          body: SingleChildScrollView(
+          body: studentsFetched?
+          SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
@@ -48,79 +72,79 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                       Text('Class 1A', style: setTextStyle(18, FontWeight.w500, appColorYellow),)
                     ],
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextFormField(
-                            decoration: textInputDecoration.copyWith(
-                              contentPadding:
-                              const EdgeInsets.symmetric(horizontal: 20),
-                              hintText: 'Search...',
-                              hintStyle: setTextStyle(14, FontWeight.w400),
-                              suffixIcon: const Padding(
-                                padding:
-                                EdgeInsets.only(top: 12, bottom: 12, right: 20),
-                                child:
-                                ImageIcon(AssetImage('assets/icons/search.png')),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(
-                          width: 10,
-                        ),
-                        GestureDetector(
-                          onTap: () {
-
-                          },
-                          child: Container(
-                            decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: const Color.fromRGBO(26, 35, 47, 0.05),
-                                    width: 1),
-                                borderRadius: BorderRadius.circular(20)),
-                            height: 50,
-                            width: 35,
-                            // padding: EdgeInsets.all(8),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 5),
-                              child: Image.asset(
-                                'assets/icons/filter.png',
-                                scale: 1.6,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(
-                          width: 10,
-                        ),
-                        GestureDetector(
-                          onTap: () {
-
-                          },
-                          child: Container(
-                            decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: const Color.fromRGBO(26, 35, 47, 0.05),
-                                    width: 1),
-                                borderRadius: BorderRadius.circular(20)),
-                            height: 50,
-                            width: 35,
-                            // padding: EdgeInsets.all(8),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 5),
-                              child: Image.asset(
-                                'assets/icons/sort.png',
-                                scale: 1.6,
-                              ),
-                            ),
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
+                  // Padding(
+                  //   padding: const EdgeInsets.symmetric(vertical: 15),
+                  //   child: Row(
+                  //     children: [
+                  //       Expanded(
+                  //         child: TextFormField(
+                  //           decoration: textInputDecoration.copyWith(
+                  //             contentPadding:
+                  //             const EdgeInsets.symmetric(horizontal: 20),
+                  //             hintText: 'Search...',
+                  //             hintStyle: setTextStyle(14, FontWeight.w400),
+                  //             suffixIcon: const Padding(
+                  //               padding:
+                  //               EdgeInsets.only(top: 12, bottom: 12, right: 20),
+                  //               child:
+                  //               ImageIcon(AssetImage('assets/icons/search.png')),
+                  //             ),
+                  //           ),
+                  //         ),
+                  //       ),
+                  //       const SizedBox(
+                  //         width: 10,
+                  //       ),
+                  //       GestureDetector(
+                  //         onTap: () {
+                  //
+                  //         },
+                  //         child: Container(
+                  //           decoration: BoxDecoration(
+                  //               border: Border.all(
+                  //                   color: const Color.fromRGBO(26, 35, 47, 0.05),
+                  //                   width: 1),
+                  //               borderRadius: BorderRadius.circular(20)),
+                  //           height: 50,
+                  //           width: 35,
+                  //           // padding: EdgeInsets.all(8),
+                  //           child: Padding(
+                  //             padding: const EdgeInsets.symmetric(horizontal: 5),
+                  //             child: Image.asset(
+                  //               'assets/icons/filter.png',
+                  //               scale: 1.6,
+                  //             ),
+                  //           ),
+                  //         ),
+                  //       ),
+                  //       const SizedBox(
+                  //         width: 10,
+                  //       ),
+                  //       GestureDetector(
+                  //         onTap: () {
+                  //
+                  //         },
+                  //         child: Container(
+                  //           decoration: BoxDecoration(
+                  //               border: Border.all(
+                  //                   color: const Color.fromRGBO(26, 35, 47, 0.05),
+                  //                   width: 1),
+                  //               borderRadius: BorderRadius.circular(20)),
+                  //           height: 50,
+                  //           width: 35,
+                  //           // padding: EdgeInsets.all(8),
+                  //           child: Padding(
+                  //             padding: const EdgeInsets.symmetric(horizontal: 5),
+                  //             child: Image.asset(
+                  //               'assets/icons/sort.png',
+                  //               scale: 1.6,
+                  //             ),
+                  //           ),
+                  //         ),
+                  //       )
+                  //     ],
+                  //   ),
+                  // ),
                   Column(
                       children: studentsList.map((student) {
                         return Padding(
@@ -130,7 +154,8 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                               CircleAvatar(
                                 minRadius: 25,
                                 maxRadius: 25,
-                                foregroundImage: AssetImage(student[0]),
+                                foregroundImage: NetworkImage(
+                                    Constants.capricsUploadsAPI + (student.studentUserId?.profilePic ?? 'file')),
                               ),
                               const SizedBox(width: 10,),
                               Expanded(
@@ -138,7 +163,7 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                                   mainAxisSize: MainAxisSize.min,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(student[1], style: setTextStyle(16, FontWeight.w400),),
+                                    Text((student.studentUserId?.fName ?? '') + (student.studentUserId?.lName ?? ''), style: setTextStyle(16, FontWeight.w400),),
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
@@ -147,10 +172,10 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                                             Container(
                                               decoration: BoxDecoration(
                                                 borderRadius: BorderRadius.circular(26),
-                                                color: student[3] == 0? appColorRed: (student[3] ==1? appColorGreen: appColorOrange),
+                                                color: appColorOrange,
                                               ),
                                               padding: const EdgeInsets.symmetric(horizontal: 8),
-                                              child: Text(fetchStatusText(student[3]), style: setTextStyle(12, FontWeight.w500, Colors.white),),
+                                              child: Text(fetchStatusText(studentsList.indexOf(student)%3), style: setTextStyle(12, FontWeight.w500, Colors.white),),
                                             ),
                                             const SizedBox(width: 10,),
                                             Text('Monday - ', style: setTextStyle(12, FontWeight.w500),),
@@ -159,7 +184,7 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                                         ),
 
                                         // Flexible(child: SizedBox()),
-                                        if(student[3]==2)
+                                        if((studentsList.indexOf(student)%3)==2)
                                         CircularPercentIndicator(
                                           radius: 13.0,
                                           lineWidth: 3.0,
@@ -182,7 +207,8 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                 ],
               ),
             )
-          ),
+          ):
+          const Center(child: CircularProgressIndicator(),),
 
         ),
       ),

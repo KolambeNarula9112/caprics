@@ -32,8 +32,9 @@ class LessonPlan extends StatefulWidget {
   String subjectColor, currentBranchId, subtopicId;
   CourseModel course;
   List<PageModel> page;
+  Function callbackFunction;
   LessonPlan(this.subjectColor, this.course, this.currentBranchId,
-      this.subtopicId, this.page,
+      this.subtopicId, this.page, this.callbackFunction,
       {super.key});
 
   @override
@@ -690,7 +691,7 @@ class _LessonPlanState extends State<LessonPlan> {
                         ]);
                       }
                     }
-                    debugPrint('1. filteredList $filteredList');
+                    // debugPrint('1. filteredList $filteredList');
                     showSkipReasonBottomSheet(context, filteredList);
                   },
                   child: Text(
@@ -831,6 +832,7 @@ class _LessonPlanState extends State<LessonPlan> {
                                 }
                               }
                               getGradesAndProgress();
+                              widget.callbackFunction();
                               setState(() {
                                 isSaving = false;
                               });
@@ -932,7 +934,7 @@ class _LessonPlanState extends State<LessonPlan> {
                     ),
                     const SizedBox(height: 30),
                     bottomSheetsButton(context, isSaving? 'Saving...': 'Save', isSaving? (){}: () async {
-                      debugPrint('ffffilteredList $classes // ${widget.subtopicId}');
+                      // debugPrint('ffffilteredList $classes // ${widget.subtopicId}');
                       setState(() {
                         isSaving = true;
                       });
@@ -948,6 +950,7 @@ class _LessonPlanState extends State<LessonPlan> {
                         }
                       }
                       getGradesAndProgress();
+                      widget.callbackFunction();
                       setState(() {
                         isSaving = false;
                       });

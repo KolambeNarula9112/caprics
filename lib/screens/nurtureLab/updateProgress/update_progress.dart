@@ -10,21 +10,17 @@ import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/delet
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
-import 'package:caprics/widgets/bottomSheets/class_completion.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-
-import '../../../models/categoryModels/course.dart';
-import '../../../models/categoryModels/course_category.dart';
-import '../../../models/course_details_model.dart';
-import '../../../services/nurtureLab/get_course_details.dart';
-import '../../../widgets/subTopicDetailsTabs/lesson_plan.dart';
-import '../courseCategory/sub_topic_details.dart';
+import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/categoryModels/course_category.dart';
+import 'package:caprics/models/course_details_model.dart';
+import 'package:caprics/services/nurtureLab/get_course_details.dart';
+import 'package:caprics/screens/nurtureLab/courseCategory/sub_topic_details.dart';
 
 class UpdateProgress extends StatefulWidget {
   final List<CourseModel> courseList;
@@ -53,6 +49,14 @@ class _UpdateProgressState extends State<UpdateProgress> {
   List staffProgressResponse = [];
   bool courseDetailsFetched = false;
   List completionStatus = [];
+
+  getGradesAndProgressCallback() async{
+    await getGradesAndStaffProgressData();
+    await getCompletionStatusForAllCourses();
+    setState(() {
+
+    });
+  }
 
   @override
   void initState() {
@@ -122,7 +126,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
         }
       }
     }
-    debugPrint('HERE: $completionStatus');
+    setState(() {});
+    // debugPrint('HERE: $completionStatus');
   }
 
   filterCourses() {
@@ -383,17 +388,20 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                 subtopicIdList.add(filteredCourseDetailsList[i].topics[j].subTopics[subtopicIndex].id);
                                                               }
                                                               List filteredList = [];
+                                                              await getGradesAndStaffProgressData();
                                                               filteredList = await getGradesAndProgress(
                                                                   subtopicIdList,
                                                                   filteredCourseDetailsList[i].classId
                                                               );
+                                                              debugPrint('getting topic list ${completionStatus[i][j]}');
+                                                              debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
                                                               Navigator.pop(context);
                                                               showMarkCompleteBottomSheet(context, filteredList, subtopicIdList);
                                                             },
                                                             visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
-                                                            icon: const Icon(
+                                                            icon: Icon(
                                                               Icons.check_circle,
-                                                              color: Colors.green,
+                                                              color: ((completionStatus[i][j].reduce((sum, e) => sum+e)) == (completionStatus[i][j].length)*2)? Colors.green: ((completionStatus[i][j].reduce((sum, e) => sum+e))==0? Colors.grey: Colors.orange),
                                                               size: 18,
                                                             ),
                                                           ),
@@ -412,7 +420,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                 filteredCourseDetailsList[i].topics[j].topicName,
                                                                 filteredCourses[i].subjectId.colorCode,
                                                                 filteredCourseDetailsList[i].topics[j].subTopics[k],
-                                                                widget.currentBranchId
+                                                                widget.currentBranchId,
+                                                                getGradesAndProgressCallback
                                                             )
                                                         );
                                                       },
@@ -466,12 +475,13 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                             )
                                                                         );
                                                                         List filteredList = [];
+                                                                        await getGradesAndStaffProgressData();
                                                                         filteredList = await getGradesAndProgress(
                                                                             [filteredCourseDetailsList[i].topics[j].subTopics[k].id],
                                                                             filteredCourseDetailsList[i].classId
                                                                         );
                                                                         Navigator.pop(context);
-                                                                        debugPrint('11filteredList $filteredList');
+                                                                        // debugPrint('11filteredList $filteredList');
                                                                         showMarkCompleteBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
                                                                       },
                                                                       visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
@@ -677,7 +687,6 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                 await getCompletionStatusForAllCourses();
                                 setState(() {
                                   isSaving = false;
-                                  debugPrint('done marking');
                                 });
                                 Navigator.pop(context, gradeList);
                               }),

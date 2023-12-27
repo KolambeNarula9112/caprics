@@ -1,22 +1,24 @@
 import 'package:flutter/material.dart';
 
 class CourseCategoryModel {
-  CourseCategoryModel(
-      {required this.id,
-      required this.name,
-      required this.status,
-      required this.topicAliasSingular,
-      required this.topicAliasPlural,
-      required this.subTopicAliasSingular,
-      required this.subTopicAliasPlural,
-      required this.createdBy,
-      required this.createdAt,
-      required this.updatedAt,
-      required this.V,
-      required this.colorCode,
-      required this.courseAliasPlural,
-      required this.courseAliasSingular,
-      required this.logo});
+  CourseCategoryModel({
+    required this.id,
+    required this.name,
+    required this.status,
+    required this.topicAliasSingular,
+    required this.topicAliasPlural,
+    required this.subTopicAliasSingular,
+    required this.subTopicAliasPlural,
+    required this.createdBy,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.V,
+    required this.colorCode,
+    required this.courseAliasPlural,
+    required this.courseAliasSingular,
+    required this.logo,
+    required this.isAssignedToStudents,
+  });
   late final String id;
   late final String name;
   late final String status;
@@ -32,6 +34,7 @@ class CourseCategoryModel {
   late final String courseAliasPlural;
   late final String courseAliasSingular;
   late final String logo;
+  late final bool isAssignedToStudents;
 
   CourseCategoryModel.fromJson(Map<String, dynamic> json) {
     // debugPrint('enter 4');
@@ -50,6 +53,7 @@ class CourseCategoryModel {
     courseAliasPlural = json['courseAliasPlural'] ?? 'Courses';
     courseAliasSingular = json['courseAliasSingular'] ?? 'Course';
     logo = json['logo'] ?? 'logo';
+    isAssignedToStudents = json['isAssignedToStudents'] ?? false;
     // debugPrint('exit 4');
   }
 
