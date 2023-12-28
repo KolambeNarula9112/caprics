@@ -32,7 +32,7 @@ class _LandingScreenState extends State<LandingScreen> {
     const SchoolScreen(),
     const ProfileScreen()
   ];
-  TextStyle selectedStyle = setTextStyle(16, FontWeight.w800), unselectedStyle = setTextStyle(14, FontWeight.w400);
+  TextStyle selectedStyle = setTextStyle(13, FontWeight.w800), unselectedStyle = setTextStyle(13, FontWeight.w400);
   @override
   Widget build(BuildContext context) {
     return Scaffold(

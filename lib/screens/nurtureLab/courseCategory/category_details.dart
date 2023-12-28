@@ -4,6 +4,7 @@ import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/screens/nurtureLab/courseCategory/course_details.dart';
 import 'package:caprics/screens/nurtureLab/studentProgress/classwise_assign_course_student_list.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/courseCategory/get_grade_and_subject_name.dart';
+import 'package:caprics/stateManagementModel/student_progress_details_model.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -11,6 +12,7 @@ import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
+import 'package:provider/provider.dart';
 
 import '../../../models/categoryModels/course_category.dart';
 import '../../../utility/constants.dart';
@@ -235,8 +237,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                               context,
                               CourseDetails(
                                   filteredCourses[index],
-                                  getCategoryWidget(
-                                      filteredCourses[index].courseCategoryId),
+                                  getCategoryWidget(filteredCourses[index].courseCategoryId),
                                   widget.currentCategory,
                                   widget.currentBranchId),
                             );
@@ -254,11 +255,9 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                       Padding(
                                         padding: const EdgeInsets.all(5.0),
                                         child: ClipRRect(
-                                          borderRadius:
-                                          BorderRadius.circular(8),
+                                          borderRadius: BorderRadius.circular(8),
                                           child: Image.network(
-                                            Constants.capricsUploadsAPI +
-                                                filteredCourses[index].fileName,
+                                            Constants.capricsUploadsAPI + filteredCourses[index].fileName,
                                             fit: BoxFit.cover,
                                           ),
                                         ),
@@ -275,11 +274,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 5, vertical: 2),
                                             child: Text(
-                                              filteredCourses[index]
-                                                  .gradeId
-                                                  .name,
-                                              style: setTextStyle(
-                                                  10, FontWeight.w500),
+                                              filteredCourses[index].gradeId.name,
+                                              style: setTextStyle(10, FontWeight.w500),
                                             ),
                                           ),
                                         ),
@@ -287,9 +283,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                       Positioned(
                                         bottom: 10,
                                         left: 10,
-                                        child: getCategoryWidget(
-                                            filteredCourses[index]
-                                                .courseCategoryId),
+                                        child: getCategoryWidget(filteredCourses[index].courseCategoryId),
                                       ),
                                     ],
                                   ),
@@ -309,8 +303,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                   maxLines: 2,
                                                   overflow:
                                                   TextOverflow.ellipsis,
-                                                  style: setTextStyle(
-                                                      14, FontWeight.w600),
+                                                  style: setTextStyle(14, FontWeight.w600),
                                                 ),
                                               ),
                                             ],
@@ -381,7 +374,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                               children: [
                                                 InkWell(
                                                   onTap: () {
-                                                    nextScreen(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690',));
+                                                    nextScreen(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690', course: filteredCourses[index],));
                                                   },
                                                   child: Container(
                                                     decoration: BoxDecoration(

@@ -171,7 +171,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen>
                         child: TabBar(
                             // tabAlignment: TabAlignment.center,
                             controller: tabController,
-                            isScrollable: true,
+                            // isScrollable: true,
                             splashFactory: NoSplash.splashFactory,
                             dividerColor: Colors.transparent,
                             indicatorColor: Colors.transparent,
@@ -181,16 +181,35 @@ class _NurtureLabScreenState extends State<NurtureLabScreen>
                             labelColor: Colors.black,
                             labelStyle: setTextStyle(12, FontWeight.w600),
                             unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
+                            indicatorSize: TabBarIndicatorSize.label,
                             indicator: BoxDecoration(
                                 color: appColorYellow,
                                 borderRadius: BorderRadius.circular(100)),
                             onTap: (index) {
                               setState(() {});
                             },
-                            tabs: [
-                              tabBarText('Assigned Courses', 0, tabController.index),
-                              tabBarText('My Courses', 1, tabController.index),
-                              tabBarText('Purchased Courses', 2, tabController.index),
+                            tabs: const [
+                              Tab(
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  child: Text('Assigned Courses', textAlign: TextAlign.center,),
+                                ),
+                              ),
+                              Tab(
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  child: Text('My Courses', textAlign: TextAlign.center,),
+                                ),
+                              ),
+                              Tab(
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  child: Text('Purchased Courses', textAlign: TextAlign.center,),
+                                ),
+                              ),
+                              // tabBarText('Assigned Courses', 0, tabController.index),
+                              // tabBarText('My Courses', 1, tabController.index),
+                              // tabBarText('Purchased Courses', 2, tabController.index),
                             ]),
                       ),
                     ),

@@ -19,11 +19,11 @@ updateStudentsWithAssignedCourse(courseId, dueDate, teachersInstructions, studen
     "dueDate": dueDate,
     "teacherInstruction": teachersInstructions,
     "studentUserId": studentUserId,
-    "isActive": true
+    "isActive": isActive
   };
-  // debugPrint('body### $requestBody');
+  debugPrint('body### $requestBody');
   APICalls apiCalls = APICalls(path: APIPath.updateStudentByCourseAssigned, body: requestBody);
   dynamic response = await apiCalls.putData(withHeader: true);
-  // debugPrint('response of update $response');
+  debugPrint('response of update $response');
   return response['status'];
 }

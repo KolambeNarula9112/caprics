@@ -1,4 +1,6 @@
+import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/student_by_course_model.dart';
+import 'package:caprics/screens/nurtureLab/studentProgress/classwise_assign_course_student_list.dart';
 import 'package:caprics/screens/nurtureLab/studentProgress/student_progress_details.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_students_by_course.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -11,14 +13,17 @@ import 'package:flutter/material.dart';
 
 class ClassAssignCourseInstructions extends StatefulWidget {
   final String courseId;
-  final List<Map<StudentByCourseModel, bool>> studentsList;
+  final CourseModel course;
+  final List<Map<StudentByCourseModel, bool>> studentList;
   final bool selectAll;
 
-  const ClassAssignCourseInstructions(
-      {required this.studentsList,
-      required this.courseId,
-      required this.selectAll,
-      super.key});
+  const ClassAssignCourseInstructions({
+    required this.studentList,
+    required this.courseId,
+    required this.selectAll,
+    required this.course,
+    super.key
+  });
 
   @override
   State<ClassAssignCourseInstructions> createState() =>
@@ -115,14 +120,14 @@ class _ClassAssignCourseInstructionsState
                         (dueDateController.text.isNotEmpty && teachersInstructionsController.text.isNotEmpty)
                             ? () {
                                 bool failFlag = false;
-                                for (var student in widget.studentsList) {
+                                for (var student in widget.studentList) {
                                   if ((student[student.keys.first] ?? false) || widget.selectAll) {
                                     updateStudentsWithAssignedCourse(
                                         widget.courseId,
                                         dueDateController.text,
                                         teachersInstructionsController.text,
                                         student.keys.first.studentUserId!.id,
-                                        student.keys.first.course!.isActive).then((val){
+                                        true).then((val){
                                           if(val.toString().toLowerCase() == 'failed') {
                                             failFlag = true;
                                           }
@@ -134,15 +139,18 @@ class _ClassAssignCourseInstructionsState
                                 if(failFlag){
                                   showSnackbar(context, 'Could not assign courses to students right now.\nPlease try again!');
                                 } else{
-                                  Navigator.pop(context);
-                                  nextScreenReplacement(context, StudentProgressViewDetails(courseId: widget.courseId,));
+                                  // Navigator.pop(context);
+                                  // Navigator.pop(context);
+                                  nextScreenReplacement(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690', course: widget.course,));
+
+                                  // nextScreenReplacement(context, StudentProgressViewDetails(courseId: widget.courseId, course: widget.course,));
                                 }
                               }
                             : () {
                                 showSnackbar(
                                     context, 'Provide due date and teacher\'s instructions!');
                               },
-                        'Save'))
+                        'Assign'))
               ],
             ),
           ),

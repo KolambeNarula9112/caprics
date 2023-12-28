@@ -129,7 +129,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                         crossAxisCount: 2,
                         crossAxisSpacing: 10,
                         mainAxisSpacing: 10,
-                        childAspectRatio: 2.3
+                        childAspectRatio: 2.0
                     ),
                     itemBuilder: (context, index) {
                       if (!gradeFilterList.contains(gradesList[index].gradeName)) {

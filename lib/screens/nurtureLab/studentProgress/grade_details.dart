@@ -28,9 +28,7 @@ class GradeDetails extends StatefulWidget {
 
 class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMixin {
   late TabController tabController;
-  TextStyle selectedStyle = setTextStyle(14, FontWeight.w600, appColorYellow),
-      unselectedStyle = setTextStyle(14, FontWeight.w600);
-  final List subjects = ['Subject', 'English', 'Physics', 'Maths'];
+  final List subjectList = ['Subject']; //, 'English', 'Physics', 'Maths'];
   String selectedSubject = 'Subject';
   late CourseCategoryModel currentCategory;
   @override
@@ -39,14 +37,20 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
     // debugPrint('${widget.uniqueCategories.length}');
     currentCategory = widget.uniqueCategories[0];
     tabController = TabController(length: widget.uniqueCategories.length, vsync: this);
+    for(int i=0; i< widget.courses.length; i++){
+      if (!subjectList.contains(widget.courses[i].subjectId.name)) {
+        subjectList.add(widget.courses[i].subjectId.name);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    List<CourseModel> filteredCoursesList = [...widget.courses];
+    List<CourseModel> filteredCourseList = []; //[...widget.courses];
     for(CourseModel course in widget.courses) {
-      if(course.courseCategoryId!=currentCategory.id){
-        filteredCoursesList.remove(course);
+      if(course.courseCategoryId == currentCategory.id &&
+          (selectedSubject == 'Subject' || course.subjectId.name == selectedSubject) ){
+        filteredCourseList.add(course);
       }
     }
     return Scaffold(
@@ -87,7 +91,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                             style: setTextStyle(
                                 12.0, FontWeight.w700, Colors.grey),
                           ),
-                          items: subjects.map((subject) {
+                          items: subjectList.map((subject) {
                             return DropdownMenuItem(
                                 value: subject,
                                 child: Text(
@@ -170,223 +174,221 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                   ListView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    itemCount: filteredCoursesList.length,
-                    itemExtent: 180,
+                    itemCount: filteredCourseList.length,
+                    itemExtent: 200,
                     itemBuilder: (context, index) {
-                      return Flexible(
-                        child: Card(
-                          surfaceTintColor: Colors.white,
-                          color: Colors.white,
-                          elevation: 10,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Flexible(
-                                flex: 5,
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.all(5.0),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(10),
-                                        child:
-                                        Image.network(
-                                            Constants.capricsUploadsAPI + filteredCoursesList[index].fileName,
-                                            fit: BoxFit.fill,
-                                        )
+                      return Card(
+                        surfaceTintColor: Colors.white,
+                        color: Colors.white,
+                        elevation: 10,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Flexible(
+                              flex: 5,
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(5.0),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child:
+                                      Image.network(
+                                          Constants.capricsUploadsAPI + filteredCourseList[index].fileName,
+                                          fit: BoxFit.fill,
+                                      )
+                                    ),
+                                  ),
+                                  Positioned(
+                                    top: 10,
+                                    left: 10,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(40),
+                                          color: appColorYellow
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                        child: Text(filteredCourseList[index].gradeId.name, style: setTextStyle(10, FontWeight.w500),),
                                       ),
                                     ),
-                                    Positioned(
-                                      top: 10,
-                                      left: 10,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(40),
-                                            color: appColorYellow
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                          child: Text(filteredCoursesList[index].gradeId.name, style: setTextStyle(10, FontWeight.w500),),
-                                        ),
+                                  ),
+                                  Positioned(
+                                    bottom: 10,
+                                    left: 10,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(40),
+                                          color: getColorFromHexString(currentCategory.colorCode)
                                       ),
-                                    ),
-                                    Positioned(
-                                      bottom: 10,
-                                      left: 10,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(40),
-                                            color: getColorFromHexString(currentCategory.colorCode)
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Padding(
-                                              padding: const EdgeInsets.all(2),
-                                              child: ClipRRect(
-                                                borderRadius: BorderRadius.circular(100),
-                                                child: Image.network(
-                                                  Constants.capricsUploadsAPI + currentCategory.logo,
-                                                  fit: BoxFit.cover,
-                                                  height: 15,
-                                                ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.all(2),
+                                            child: ClipRRect(
+                                              borderRadius: BorderRadius.circular(100),
+                                              child: Image.network(
+                                                Constants.capricsUploadsAPI + currentCategory.logo,
+                                                fit: BoxFit.cover,
+                                                height: 15,
                                               ),
                                             ),
-                                            Flexible(child: Text(currentCategory.name, style: setTextStyle(10, FontWeight.w500))),
-                                            const SizedBox(width: 5,)
+                                          ),
+                                          Text(currentCategory.name, style: setTextStyle(10, FontWeight.w500)),
+                                          const SizedBox(width: 5,)
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Flexible(
+                              flex: 6,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      // mainAxisSize: MainAxisSize.min,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Flexible(child: Text(filteredCourseList[index].name, maxLines: 2, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
+                                        CircularPercentIndicator(
+                                          radius: 13.0,
+                                          lineWidth: 3.0,
+                                          percent: 0.50,
+                                          center: Text("50%", style: setTextStyle(9, FontWeight.w500, appColorGreen),),
+                                          progressColor: appColorGreen,
+                                          backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
+                                        ),
+                                      ],
+                                    ),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(26),
+                                          color: getColorFromHexString(filteredCourseList[index].subjectId.colorCode), //const Color.fromRGBO(141, 205, 251, 1)
+                                      ),
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      child: Text(filteredCourseList[index].subjectId.name, style: setTextStyle(12, FontWeight.w500),),
+                                    ),
+                                    const SizedBox(height: 5,),
+                                    SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: Wrap(
+                                        spacing: 8,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              SvgPicture.asset('assets/icons/duration.svg', height: 13, color: Colors.black,),
+                                              const SizedBox(width: 4,),
+                                              Text('${filteredCourseList[index].durationValue} ${filteredCourseList[index].durationUnit}' , style: setTextStyle(10, FontWeight.w400)),
+                                            ],
+                                          ),
+                                          Row(
+                                            children: [
+                                              ImageIcon(const AssetImage('assets/icons/calendarClock.png'), size: 12, color: Colors.black.withOpacity(0.8), ),
+                                              Text(' Monday - ', style: setTextStyle(10, FontWeight.w400)),
+                                              Text(' 2 days ago', style: setTextStyle(10, FontWeight.w400, appColorRed)),
+                                            ],
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 5,),
+                                    Wrap(
+                                      spacing: 5,
+                                      runSpacing: 5,
+                                      children: [
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(26),
+                                                color: appColorRed, // const Color.fromRGBO(141, 205, 251, 1)
+                                              ),
+                                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                                              child: Text('18', style: setTextStyle(12, FontWeight.w500, Colors.white),),
+                                            ),
+                                            const SizedBox(width: 3,),
+                                            Text('Not Started', style: setTextStyle(10, FontWeight.w600),)
                                           ],
                                         ),
-                                      ),
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(26),
+                                                color: appColorOrange, // const Color.fromRGBO(141, 205, 251, 1)
+                                              ),
+                                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                                              child: Text('18', style: setTextStyle(12, FontWeight.w500, Colors.white),),
+                                            ),
+                                            const SizedBox(width: 3,),
+                                            Text('Started', style: setTextStyle(10, FontWeight.w600),)
+                                          ],
+                                        ),
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(26),
+                                                color: appColorGreen, // const Color.fromRGBO(141, 205, 251, 1)
+                                              ),
+                                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                                              child: Text('18', style: setTextStyle(12, FontWeight.w500, Colors.white),),
+                                            ),
+                                            const SizedBox(width: 3,),
+                                            Text('Completed', style: setTextStyle(10, FontWeight.w600),)
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 5,),
+                                    Row(
+                                      // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        InkWell(
+                                          onTap: () {
+                                            nextScreen(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690', course: filteredCourseList[index],));
+                                          },
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(20),
+                                                color: Colors.black
+                                            ),
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                            child: Text('Assign', style: setTextStyle(13, FontWeight.w500, Colors.white),),
+                                          ),
+                                        ),
+                                        Flexible(child: const SizedBox(width: 10,)),
+                                        InkWell(
+                                          onTap: () {
+                                            nextScreen(context, StudentProgressViewDetails(courseId: '656ec8e1a6112bf4b2217690', course: filteredCourseList[index],));
+                                          },
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(20),
+                                                color: appColorYellow
+                                            ),
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                            child: Text('View Details', style: setTextStyle(13, FontWeight.w500),),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
                               ),
-                              Flexible(
-                                flex: 6,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        // mainAxisSize: MainAxisSize.min,
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Flexible(child: Text(filteredCoursesList[index].name, maxLines: 2, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
-                                          CircularPercentIndicator(
-                                            radius: 13.0,
-                                            lineWidth: 3.0,
-                                            percent: 0.50,
-                                            center: Text("50%", style: setTextStyle(9, FontWeight.w500, appColorGreen),),
-                                            progressColor: appColorGreen,
-                                            backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
-                                          ),
-                                        ],
-                                      ),
-                                      Container(
-                                        decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(26),
-                                            color: getColorFromHexString(filteredCoursesList[index].subjectId.colorCode), //const Color.fromRGBO(141, 205, 251, 1)
-                                        ),
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                        child: Text(filteredCoursesList[index].subjectId.name, style: setTextStyle(12, FontWeight.w500),),
-                                      ),
-                                      const SizedBox(height: 5,),
-                                      SingleChildScrollView(
-                                        scrollDirection: Axis.horizontal,
-                                        child: Wrap(
-                                          spacing: 8,
-                                          children: [
-                                            Row(
-                                              children: [
-                                                SvgPicture.asset('assets/icons/duration.svg', height: 13, color: Colors.black,),
-                                                const SizedBox(width: 4,),
-                                                Text('${filteredCoursesList[index].durationValue} ${filteredCoursesList[index].durationUnit}' , style: setTextStyle(10, FontWeight.w400)),
-                                              ],
-                                            ),
-                                            Row(
-                                              children: [
-                                                ImageIcon(const AssetImage('assets/icons/calendarClock.png'), size: 12, color: Colors.black.withOpacity(0.8), ),
-                                                Text(' Monday - ', style: setTextStyle(10, FontWeight.w400)),
-                                                Text(' 2 days ago', style: setTextStyle(10, FontWeight.w400, appColorRed)),
-                                              ],
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(height: 5,),
-                                      Wrap(
-                                        spacing: 5,
-                                        runSpacing: 5,
-                                        children: [
-                                          Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Container(
-                                                decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(26),
-                                                  color: appColorRed, // const Color.fromRGBO(141, 205, 251, 1)
-                                                ),
-                                                padding: const EdgeInsets.symmetric(horizontal: 8),
-                                                child: Text('18', style: setTextStyle(12, FontWeight.w500, Colors.white),),
-                                              ),
-                                              const SizedBox(width: 3,),
-                                              Text('Not Started', style: setTextStyle(10, FontWeight.w600),)
-                                            ],
-                                          ),
-                                          Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Container(
-                                                decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(26),
-                                                  color: appColorOrange, // const Color.fromRGBO(141, 205, 251, 1)
-                                                ),
-                                                padding: const EdgeInsets.symmetric(horizontal: 8),
-                                                child: Text('18', style: setTextStyle(12, FontWeight.w500, Colors.white),),
-                                              ),
-                                              const SizedBox(width: 3,),
-                                              Text('Started', style: setTextStyle(10, FontWeight.w600),)
-                                            ],
-                                          ),
-                                          Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Container(
-                                                decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(26),
-                                                  color: appColorGreen, // const Color.fromRGBO(141, 205, 251, 1)
-                                                ),
-                                                padding: const EdgeInsets.symmetric(horizontal: 8),
-                                                child: Text('18', style: setTextStyle(12, FontWeight.w500, Colors.white),),
-                                              ),
-                                              const SizedBox(width: 3,),
-                                              Text('Completed', style: setTextStyle(10, FontWeight.w600),)
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 5,),
-                                      Row(
-                                        // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          InkWell(
-                                            onTap: () {
-                                              nextScreen(context, ClassAssignCourseStudentList(courseId: filteredCoursesList[index].id,));
-                                            },
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(20),
-                                                  color: Colors.black
-                                              ),
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                              child: Text('Assign', style: setTextStyle(13, FontWeight.w500, Colors.white),),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 10,),
-                                          InkWell(
-                                            onTap: () {
-                                              // nextScreen(context, const StudentProgressViewDetails());
-                                            },
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(20),
-                                                  color: appColorYellow
-                                              ),
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                              child: Text('View Details', style: setTextStyle(13, FontWeight.w500),),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              )
-                            ],
-                          ),
+                            )
+                          ],
                         ),
                       );
                     },

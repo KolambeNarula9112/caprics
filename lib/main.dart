@@ -1,16 +1,23 @@
 import 'package:caprics/screens/auth/login_screen.dart';
 import 'package:caprics/screens/intro_slides.dart';
 import 'package:caprics/screens/landing_screen.dart';
+import 'package:caprics/stateManagementModel/student_progress_details_model.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => StudentProgressDetailsModel(),
+      child: const MyApp(),
+    )
+  );
 }
 
 class MyApp extends StatefulWidget {

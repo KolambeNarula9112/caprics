@@ -44,7 +44,9 @@ class _CourseDetailsState extends State<CourseDetails> {
         expandableControllerList.add(ExpandableController());
       }
       courseFetched = true;
-      setState(() {});
+      if(mounted){
+        setState(() {});
+      }
     });
   }
 

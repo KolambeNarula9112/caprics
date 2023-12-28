@@ -1,198 +1,338 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/student_by_course_model.dart';
 import 'package:caprics/screens/nurtureLab/studentProgress/classwise_assign_course_instructions.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_students_by_course.dart';
+import 'package:caprics/stateManagementModel/student_progress_details_model.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
+import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class ClassAssignCourseStudentList extends StatefulWidget {
   final String courseId;
-  const ClassAssignCourseStudentList({required this.courseId, super.key});
+  final CourseModel course;
+
+  const ClassAssignCourseStudentList(
+      {required this.courseId, required this.course, super.key});
 
   @override
-  State<ClassAssignCourseStudentList> createState() => _ClassAssignCourseStudentListState();
+  State<ClassAssignCourseStudentList> createState() =>
+      _ClassAssignCourseStudentListState();
 }
 
-class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentList> {
-  bool selectAll = false;
-  List<Map<StudentByCourseModel, bool>> studentsList = [];
-  // [
-  //   [false, 'assets/images/course.png', 'Student 1', 'student1@gmai.com'],
-  //   [false, 'assets/images/course.png', 'Student 2', 'student2@gmai.com'],
-  //   [false, 'assets/images/course.png', 'Student 3', 'student3@gmai.com'],
-  //   [false, 'assets/images/course.png', 'Student 4', 'student4@gmai.com'],
-  //   [false, 'assets/images/course.png', 'Student 5', 'student5@gmai.com'],
-  //   [false, 'assets/images/course.png', 'Student 6', 'student6@gmai.com'],
-  //   [false, 'assets/images/course.png', 'Student 7', 'student7@gmai.com'],
-  //   [false, 'assets/images/course.png', 'Student 8', 'student8@gmai.com'],
-  //   [false, 'assets/images/course.png', 'Student 9', 'student9@gmai.com'],
-  // ];
-  bool studentsFetched = false;
+class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentList> with TickerProviderStateMixin {
+  late TabController tabController;
+  bool unassignedSelectAll = false;
+  bool assignedSelectAll = false;
+  List<Map<StudentByCourseModel, bool>> studentList = [];
+  bool studentsFetched = true;
+  int currentTab = 0;
+  late StudentProgressDetailsModel studentProgressProvider;
+
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    getStudentsByCourse(widget.courseId).then((value) {
-      for (var element in value) {
-        if((element.course?.isActive) ?? false){
-          studentsList.add({element: true});
-        } else {
-          studentsList.add({element: false});
-        }
-      }
-      studentsFetched = true;
-      setState(() {
-
-      });
-    });
+    tabController = TabController(length: 2, vsync: this);
+    studentProgressProvider =  Provider.of<StudentProgressDetailsModel>(context, listen: false);
+    // StudentProgressDetailsModel(widget.courseId);
+    studentProgressProvider.getStudents(widget.courseId);
+    studentList = studentProgressProvider.studentListGetter;
+    // getStudentsByCourse(widget.courseId).then((value) {
+    //   for (var element in value) {
+    //     studentList.add({element: false});
+    //     // if((element.course?.isActive) ?? false) {
+    //     //   studentsList.add({element: true});
+    //     // } else {
+    //     //   studentsList.add({element: false});
+    //     // }
+    //   }
+    //   studentsFetched = true;
+    //   setState(() {});
+    //   // debugPrint('inside init $studentList');
+    // });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: NestedScrollView(
-          floatHeaderSlivers: true,
-          headerSliverBuilder: (context, innerBoxIsScrolled) => [
-            getBackButtonSliverAppBar(
-                context, 'Assign Course')
-          ],
-          body: studentsFetched ?
-          SingleChildScrollView(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: TextFormField(
-                    decoration: textInputDecoration.copyWith(
-                      contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 20),
-                      hintText: 'Search...',
-                      hintStyle: setTextStyle(14, FontWeight.w400),
-                      suffixIcon: const Padding(
-                        padding:
-                        EdgeInsets.only(top: 12, bottom: 12, right: 20),
-                        child:
-                        ImageIcon(AssetImage('assets/icons/search.png')),
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 25),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Select All', style: setTextStyle(20, FontWeight.w500),),
-                      Checkbox(
-                        value: selectAll,
-                        activeColor: appColorYellow,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                        materialTapTargetSize: MaterialTapTargetSize.padded,
-                        onChanged: (val) {
-                          setState(() {
-                            selectAll = val!;
-                          });
-                        },
-                      )
-                    ],
-                  ),
-                ),
-                Column(
-                    children: studentsList.map((student) {
-                      return InkWell(
-                        onTap: () {
-                          setState(() {
-                            student[student.keys.first] = !student[student.keys.first]!;
-                            // student[0] = !student[0];
-                          });
-                        },
-                        child: Container(
-                          color: (student[student.keys.first]! || selectAll)? const Color.fromRGBO(248, 248, 248, 1): Colors.transparent,
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          child: Row(
-                            children: [
-                              Checkbox(
-                                  value: selectAll? true: student[student.keys.first],
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(5),
-                                  ),
-                                  activeColor: appColorYellow,
-                                  onChanged: (val) {
-                                    setState(() {
-                                      student[student.keys.first] = val!;
-                                    });
-                                  }
-                              ),
-                              CircleAvatar(
-                                minRadius: 25,
-                                maxRadius: 25,
-                                foregroundImage: NetworkImage(
-                                    Constants.capricsUploadsAPI + (student.keys.first.studentUserId?.profilePic ?? 'file')),
-                              ),
-                              const SizedBox(width: 10,),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(((student.keys.first.studentUserId!.fName) ?? '') + ((student.keys.first.studentUserId!.lName) ?? '') , style: setTextStyle(16, FontWeight.w400),),
-                                  Text(student.keys.first.studentUserId!.email ?? '', style: setTextStyle(12, FontWeight.w300),),
-                                ],
-                              )
-                            ],
+    final counter = context.read<StudentProgressDetailsModel>();
+    // studentList = counter.studentListGetter;
+
+    return Consumer<StudentProgressDetailsModel>(
+        builder: (context, value, child) {
+          List<Map<StudentByCourseModel, bool>> filteredStudentList = [];
+          for (Map<StudentByCourseModel, bool> student in value.studentListGetter) {
+            if (((student.keys.first.course?.isActive) ?? false) && currentTab == 0) {
+              filteredStudentList.add(student);
+            } else if (!((student.keys.first.course?.isActive) ?? false) &&
+                currentTab == 1) {
+              filteredStudentList.add(student);
+            }
+          }
+          return Scaffold(
+            backgroundColor: Colors.white,
+            body: SafeArea(
+              child: NestedScrollView(
+                floatHeaderSlivers: true,
+                headerSliverBuilder: (context, innerBoxIsScrolled) =>
+                [
+                  getBackButtonSliverAppBar(context, 'Assign Course')
+                ],
+                body: studentsFetched ?
+                SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(
+                              left: 20, right: 20, bottom: 10),
+                          child: Container(
+                            decoration: BoxDecoration(
+                                color: appColorYellow.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(100)),
+                            child: TabBar(
+                                controller: tabController,
+                                splashFactory: NoSplash.splashFactory,
+                                dividerColor: Colors.transparent,
+                                indicatorColor: Colors.transparent,
+                                indicatorWeight: 0.1,
+                                padding: const EdgeInsets.all(5),
+                                labelPadding: const EdgeInsets.symmetric(vertical: 0),
+                                labelColor: Colors.black,
+                                labelStyle: setTextStyle(14, FontWeight.w600),
+                                unselectedLabelStyle: setTextStyle(
+                                    12, FontWeight.w400),
+                                indicatorSize: TabBarIndicatorSize.tab,
+                                indicator: BoxDecoration(
+                                    color: appColorYellow,
+                                    borderRadius: BorderRadius.circular(100)),
+                                onTap: (index) {
+                                  currentTab = index;
+                                  setState(() {
+                                  });
+                                },
+                                tabs: [
+                                  tabBarText('Assigned', 0, tabController.index),
+                                  tabBarText('Unassigned', 1, tabController.index)
+                                ]),
                           ),
                         ),
-                      );
-                    }).toList()
-                ),
-                Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 30),
-                    child:  yellowRoundedButton((){
-                      bool selectedAtLeastOne = false;
-                      for(var student in studentsList){
-                        if(student[student.keys.first] ?? false){
-                          selectedAtLeastOne = true; break;
-                        }
-                      }
-                      (selectedAtLeastOne || selectAll)?
-                      nextScreen(
-                          context,
-                          ClassAssignCourseInstructions(studentsList: studentsList, courseId: widget.courseId, selectAll: selectAll,)
-                      ):
-                      showSnackbar(context, 'Please select at least one student!');
-                      }, 'Next')
-                )
-              ],
-            )
-            // FutureBuilder(
-            //     future: studentByCoursePost,
-            //     builder: (context, snapshot) {
-            //       if(snapshot.hasError) {
-            //         return const Center(child: Text('Failed to load students!'));
-            //       }
-            //       else if(!snapshot.hasData){
-            //         return const Center(child: CircularProgressIndicator());
-            //       }
-            //       else{
-            //         // List<StudentByCourseModel> students = snapshot.data;
-            //         // studentsList = [];
-            //
-            //
-            //       }
-            //     }
-            // )
-          ):
-          const Center(child: CircularProgressIndicator(),),
+                        filteredStudentList.isEmpty ?
+                        const Center(child: Text('No students available!'),) :
+                        Column(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              child: TextFormField(
+                                decoration: textInputDecoration.copyWith(
+                                  contentPadding:
+                                  const EdgeInsets.symmetric(horizontal: 20),
+                                  hintText: 'Search...',
+                                  hintStyle: setTextStyle(14, FontWeight.w400),
+                                  suffixIcon: const Padding(
+                                    padding:
+                                    EdgeInsets.only(top: 12, bottom: 12, right: 20),
+                                    child:
+                                    ImageIcon(AssetImage('assets/icons/search.png')),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 25),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text('Select All',
+                                    style: setTextStyle(20, FontWeight.w500),),
+                                  Checkbox(
+                                    value: currentTab == 0? assignedSelectAll: unassignedSelectAll,
+                                    activeColor: appColorYellow,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                                    onChanged: (val) {
+                                      setState(() {
+                                        currentTab == 0? (assignedSelectAll = val!): (unassignedSelectAll = val!);
+                                      });
+                                    },
+                                  )
+                                ],
+                              ),
+                            ),
+                            Column(
+                                children: filteredStudentList.map((student) {
+                                  return InkWell(
+                                    onTap: () {
+                                      setState(() {
+                                        student[student.keys.first] =
+                                        !student[student.keys.first]!;
+                                        // student[0] = !student[0];
+                                      });
+                                    },
+                                    child: Container(
+                                      color: (student[student.keys.first]! || unassignedSelectAll)? const Color.fromRGBO(248, 248, 248, 1) : Colors.transparent,
+                                      padding: const EdgeInsets.symmetric(vertical: 10),
+                                      child: Row(
+                                        children: [
+                                          Checkbox(
+                                              value: (currentTab == 0? assignedSelectAll:unassignedSelectAll)
+                                                  ? true
+                                                  : student[student.keys.first],
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(5),
+                                              ),
+                                              activeColor: appColorYellow,
+                                              onChanged: (val) {
+                                                setState(() {
+                                                  student[student.keys.first] = val!;
+                                                });
+                                              }
+                                          ),
+                                          (student.keys.first.studentUserId?.profilePic !=
+                                              null) ?
+                                          CircleAvatar(
+                                            minRadius: 25,
+                                            maxRadius: 25,
+                                            foregroundImage: NetworkImage(
+                                                Constants.capricsUploadsAPI +
+                                                    (student.keys.first.studentUserId
+                                                        ?.profilePic ?? 'file')),
+                                          ) :
+                                          const CircleAvatar(
+                                            minRadius: 25,
+                                            maxRadius: 25,
+                                            foregroundImage: AssetImage(
+                                                'assets/images/course.png'),
+                                          ),
+                                          const SizedBox(width: 10,),
+                                          Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(((student.keys.first.studentUserId!
+                                                  .fName) ?? '') +
+                                                  ((student.keys.first.studentUserId!
+                                                      .lName) ?? ''), style: setTextStyle(
+                                                  16, FontWeight.w400),),
+                                              Text(
+                                                student.keys.first.studentUserId!.email ??
+                                                    '', style: setTextStyle(
+                                                  12, FontWeight.w300),),
+                                            ],
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }).toList()
+                            ),
+                            Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 50, vertical: 30),
+                                child: currentTab == 0?
+                                yellowRoundedButton(() {
+                                  bool selectedAtLeastOne = false;
+                                  for (var student in filteredStudentList) {
+                                    if (student[student.keys.first] ?? false) {
+                                      selectedAtLeastOne = true;
+                                      break;
+                                    }
+                                  }
+                                  if(selectedAtLeastOne || assignedSelectAll){
+                                    debugPrint('###########');
+                                    bool failFlag = false;
+                                    for (var student in filteredStudentList) {
+                                      if ((student[student.keys.first] ?? false) || assignedSelectAll) {
+                                        updateStudentsWithAssignedCourse(
+                                            widget.courseId,
+                                            (student.keys.first.course?.dueDate ?? ''),
+                                            (student.keys.first.course?.teacherInstruction ?? ''),
+                                            student.keys.first.studentUserId!.id,
+                                            false
+                                        ).then((val){
+                                          if(val.toString().toLowerCase() == 'failed') {
+                                            failFlag = true;
+                                          }
+                                          debugPrint('########### $val');
+                                        });
+                                        if(failFlag) break;
+                                      }
+                                    }
+                                    if(failFlag){
+                                      showSnackbar(context, 'Could not assign courses to students right now.\nPlease try again!');
+                                    } else{
+                                      counter.getStudents(widget.courseId);
+                                      setState(() {});
+                                      // nextScreenReplacement(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690', course: widget.course,));
+                                      // nextScreenReplacement(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690', course: widget.course,));
 
-        ),
-      ),
+                                      // nextScreenReplacement(context, StudentProgressViewDetails(courseId: widget.courseId, course: widget.course,));
+                                    }
+                                  }
+                                  else{
+                                    showSnackbar(context, 'Please select at least one student!');
+                                  }
+                                  // unassignCourse(filteredStudentList):
+                                }, 'Unassign'):
+                                yellowRoundedButton(() {
+                                  bool selectedAtLeastOne = false;
+                                  for (var student in filteredStudentList) {
+                                    if (student[student.keys.first] ?? false) {
+                                      selectedAtLeastOne = true;
+                                      break;
+                                    }
+                                  }
+                                  (selectedAtLeastOne || unassignedSelectAll) ?
+                                  nextScreen(
+                                      context,
+                                      ClassAssignCourseInstructions(
+                                        studentList: studentList,
+                                        courseId: widget.courseId,
+                                        course: widget.course,
+                                        selectAll: unassignedSelectAll,
+                                      )
+                                  ) :
+                                  showSnackbar(context, 'Please select at least one student!');
+                                }, 'Next')
+                            )
+                          ],
+                        )
+                      ],
+                    )
+                  // FutureBuilder(
+                  //     future: studentByCoursePost,
+                  //     builder: (context, snapshot) {
+                  //       if(snapshot.hasError) {
+                  //         return const Center(child: Text('Failed to load students!'));
+                  //       }
+                  //       else if(!snapshot.hasData){
+                  //         return const Center(child: CircularProgressIndicator());
+                  //       }
+                  //       else{
+                  //         // List<StudentByCourseModel> students = snapshot.data;
+                  //         // studentsList = [];
+                  //
+                  //
+                  //       }
+                  //     }
+                  // )
+                ) :
+                const Center(child: CircularProgressIndicator(),),
+
+              ),
+            ),
+          );
+        }
+
     );
+  }
+
+  unassignCourse(List<Map<StudentByCourseModel, bool>> filteredStudentList) {
+
   }
 }

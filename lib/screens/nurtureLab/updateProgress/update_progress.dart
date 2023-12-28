@@ -393,8 +393,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                   subtopicIdList,
                                                                   filteredCourseDetailsList[i].classId
                                                               );
-                                                              debugPrint('getting topic list ${completionStatus[i][j]}');
-                                                              debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
+                                                              // debugPrint('getting topic list ${completionStatus[i][j]}');
+                                                              // debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
                                                               Navigator.pop(context);
                                                               showMarkCompleteBottomSheet(context, filteredList, subtopicIdList);
                                                             },
@@ -431,8 +431,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                           borderRadius: BorderRadius.circular(10),
                                                           border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1)),
                                                         ),
-                                                        padding:
-                                                        const EdgeInsets.all(10),
+                                                        padding: const EdgeInsets.only(left: 10, top: 10,),
                                                         child: Column(
                                                           crossAxisAlignment:
                                                           CrossAxisAlignment.start,

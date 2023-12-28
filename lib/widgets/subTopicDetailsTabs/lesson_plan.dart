@@ -4,13 +4,11 @@ import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/screens/video_player_view.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/utility/constants.dart';
-import 'package:caprics/widgets/bottomSheets/skip_reason.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_highlighter/flutter_highlighter.dart';
 import 'package:flutter_highlighter/themes/github.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:flutter_svg_provider/flutter_svg_provider.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:just_audio/just_audio.dart';
@@ -20,13 +18,13 @@ import 'package:caprics/models/content_model.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/models/domain_model.dart';
 import 'package:caprics/models/taxanomy_model.dart';
-import '../../models/categoryModels/course.dart';
-import '../../models/gradeModels/grade.dart';
-import '../../services/nurtureLab/assignedCourses/studentProgress/get_grades.dart';
-import '../../services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';
-import '../../services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
-import '../../services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
-import '../buttons/bottom_sheets_button.dart';
+import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/gradeModels/grade.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_grades.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
+import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 
 class LessonPlan extends StatefulWidget {
   String subjectColor, currentBranchId, subtopicId;
@@ -107,6 +105,33 @@ class _LessonPlanState extends State<LessonPlan> {
         gotContents[widget.page[i].contentId] = con;
       }
     }
+  }
+
+  Widget getTable(PageModel page) {
+    List table = jsonDecode(page.content)['table'];
+    return Table(
+      border: TableBorder.all(),
+      children: [
+        for (int i = 0; i < table.length; i++)
+          TableRow(
+              decoration: BoxDecoration(
+                color: i == 0 ? appColorYellow : Colors.transparent,
+              ),
+              children: [
+                for (int j = 0; j < table[i].length; j++)
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Text(
+                      table[i][j],
+                      style: TextStyle(
+                          fontSize: i == 0 ? 14 : 12,
+                          fontWeight:
+                          i == 0 ? FontWeight.bold : FontWeight.normal),
+                    ),
+                  )
+              ])
+      ],
+    );
   }
 
   Widget getDomain(PageModel domain) {
@@ -581,33 +606,6 @@ class _LessonPlanState extends State<LessonPlan> {
     );
   }
 
-  Widget getTable(PageModel page) {
-    List table = jsonDecode(page.content)['table'];
-    return Table(
-      border: TableBorder.all(),
-      children: [
-        for (int i = 0; i < table.length; i++)
-          TableRow(
-              decoration: BoxDecoration(
-                color: i == 0 ? appColorYellow : Colors.transparent,
-              ),
-              children: [
-                for (int j = 0; j < table[i].length; j++)
-                  Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Text(
-                      table[i][j],
-                      style: TextStyle(
-                          fontSize: i == 0 ? 14 : 12,
-                          fontWeight:
-                              i == 0 ? FontWeight.bold : FontWeight.normal),
-                    ),
-                  )
-              ])
-      ],
-    );
-  }
-
   Widget getPageWidget(PageModel page) {
     switch (page.type) {
       case "domain":
@@ -981,7 +979,6 @@ class _LessonPlanState extends State<LessonPlan> {
 
   @override
   void dispose() {
-    // TODO: implement dispose
     super.dispose();
   }
 }

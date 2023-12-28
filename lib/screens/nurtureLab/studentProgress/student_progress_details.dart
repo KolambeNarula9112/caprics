@@ -1,15 +1,18 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/student_by_course_model.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_students_by_course.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 
 class StudentProgressViewDetails extends StatefulWidget {
   final String courseId;
-  const StudentProgressViewDetails({required this.courseId, super.key});
+  final CourseModel course;
+  const StudentProgressViewDetails({required this.courseId, required this.course, super.key});
 
   @override
   State<StudentProgressViewDetails> createState() => _StudentProgressViewDetailsState();
@@ -66,10 +69,11 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
               child: Column(
                 children: [
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Flexible(child: Text('HTML and CSS for amateur and advance level', style: setTextStyle(18, FontWeight.w500), overflow: TextOverflow.ellipsis,)),
+                      Flexible(child: Text(widget.course.name  , style: setTextStyle(18, FontWeight.w500), maxLines: 2, overflow: TextOverflow.ellipsis,)),
                       const SizedBox(width: 30,),
-                      Text('Class 1A', style: setTextStyle(18, FontWeight.w500, appColorYellow),)
+                      Text(widget.course.gradeId.name, style: setTextStyle(18, FontWeight.w500, appColorYellow),)
                     ],
                   ),
                   // Padding(
@@ -147,15 +151,23 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                   // ),
                   Column(
                       children: studentsList.map((student) {
+                        final dayOfTheWeek = DateFormat('EEEE').format(DateTime.parse((student.course?.assignedAt) ?? (DateFormat('yyyy-MM-dd').format(DateTime.now()))));
+                        final assignedDays = (DateTime.now()).difference(DateTime.parse((student.course?.assignedAt) ?? (DateFormat('yyyy-MM-dd').format(DateTime.now())))).inDays;
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           child: Row(
                             children: [
+                              (student.studentUserId?.profilePic != null)?
                               CircleAvatar(
                                 minRadius: 25,
                                 maxRadius: 25,
                                 foregroundImage: NetworkImage(
                                     Constants.capricsUploadsAPI + (student.studentUserId?.profilePic ?? 'file')),
+                              ):
+                              const CircleAvatar(
+                                minRadius: 25,
+                                maxRadius: 25,
+                                foregroundImage: AssetImage('assets/images/course.png'),
                               ),
                               const SizedBox(width: 10,),
                               Expanded(
@@ -178,8 +190,8 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                                               child: Text(fetchStatusText(studentsList.indexOf(student)%3), style: setTextStyle(12, FontWeight.w500, Colors.white),),
                                             ),
                                             const SizedBox(width: 10,),
-                                            Text('Monday - ', style: setTextStyle(12, FontWeight.w500),),
-                                            Text('2 days ago', style: setTextStyle(12, FontWeight.w500, appColorRed),),
+                                            Text('$dayOfTheWeek - ', style: setTextStyle(12, FontWeight.w500),),
+                                            Text(assignedDays==0? 'Today': '${assignedDays>1? '$assignedDays days': '$assignedDays day'} ago', style: setTextStyle(12, FontWeight.w500, appColorRed),),
                                           ],
                                         ),
 

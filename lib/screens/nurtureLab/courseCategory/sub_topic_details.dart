@@ -2,18 +2,13 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:caprics/widgets/subTopicDetailsTabs/classroom_activity.dart';
 import 'package:caprics/widgets/subTopicDetailsTabs/lesson_plan.dart';
-import 'package:caprics/widgets/subTopicDetailsTabs/material_required.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
-
-import '../../../models/categoryModels/course.dart';
-import '../../../models/gradeModels/grade.dart';
-import '../../../services/nurtureLab/assignedCourses/studentProgress/get_grades.dart';
+import 'package:caprics/models/categoryModels/course.dart';
 
 class SubTopicDetails extends StatefulWidget {
   final String topicName, subjectColor;

@@ -84,49 +84,53 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      GestureDetector(
-                        onTap: () {
-                          List<CourseModel> listCourses = getCategoryCourses(lessonPlanCategory!.id, courses);
-                          nextScreen(
-                              context,
-                              LessonPlanOverview(
-                                courseList: listCourses,
-                                lessonPlanCategory: lessonPlanCategory!,
-                                currentBranchId: widget.currentBranchId,
-                              ));
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
-                            color: appColorCream,
-                            boxShadow: [
-                              BoxShadow(
-                                  color: Colors.grey.withOpacity(0.4),
-                                  blurRadius: 10,
-                                  spreadRadius: 2,
-                                  offset: const Offset(0, 2))
-                            ],
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 10, horizontal: 8),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(
-                                  width: 21,
-                                  height: 24,
-                                  child: Image.asset(
-                                    'assets/icons/LPO.png',
-                                  )),
-                              const SizedBox(
-                                width: 5,
-                              ),
-                              Flexible(
-                                  child: Text(
-                                    'Lesson Plan Overview',
-                                    style: setTextStyle(12, FontWeight.w600),
-                                  ))
-                            ],
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            List<CourseModel> listCourses = getCategoryCourses(lessonPlanCategory!.id, courses);
+                            nextScreen(
+                                context,
+                                LessonPlanOverview(
+                                  courseList: listCourses,
+                                  lessonPlanCategory: lessonPlanCategory!,
+                                  currentBranchId: widget.currentBranchId,
+                                ));
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              color: appColorCream,
+                              boxShadow: [
+                                BoxShadow(
+                                    color: Colors.grey.withOpacity(0.4),
+                                    blurRadius: 10,
+                                    spreadRadius: 2,
+                                    offset: const Offset(0, 2))
+                              ],
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 8),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SizedBox(
+                                    width: 21,
+                                    height: 35,
+                                    child: Image.asset(
+                                      'assets/icons/LPO.png',
+                                    )),
+                                const SizedBox(
+                                  width: 5,
+                                ),
+                                Flexible(
+                                    child: Text(
+                                      'Lesson Plan Overview',
+                                      maxLines: 2,
+                                      style: setTextStyle(12, FontWeight.w600),
+                                      overflow: TextOverflow.ellipsis,
+                                    ))
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -156,14 +160,13 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                       spreadRadius: 2,
                                       offset: const Offset(0, 2))
                                 ]),
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 10, horizontal: 8),
+                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 SizedBox(
                                     width: 18,
-                                    height: 24,
+                                    height: 35,
                                     child: Image.asset(
                                       'assets/icons/UP.png',
                                     )),
@@ -171,8 +174,8 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                 Flexible(
                                   child: Text(
                                     'Update Progress',
-                                    style:
-                                    setTextStyle(12, FontWeight.w600),
+                                    maxLines: 2,
+                                    style: setTextStyle(12, FontWeight.w600),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 )
@@ -195,9 +198,10 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                     gridDelegate:
                     const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,
-                        crossAxisSpacing: 20,
+                        crossAxisSpacing: 13,
                         mainAxisSpacing: 20,
-                        childAspectRatio: 4.0),
+                        childAspectRatio: 3.8
+                    ),
                     itemCount: categories.length,
                     itemBuilder: (context, index) {
                       return GestureDetector(
@@ -247,7 +251,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                               Flexible(
                                   child: Text(
                                     categories[index].name,
-                                    style: setTextStyle(15, FontWeight.w500),
+                                    style: setTextStyle(13, FontWeight.w400),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                   ))

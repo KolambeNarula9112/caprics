@@ -72,7 +72,7 @@ class _IntroSlidesState extends State<IntroSlides> {
               },
               options: CarouselOptions(
                 viewportFraction: 1.0,
-                aspectRatio: 0.8,
+                aspectRatio: 0.75,
                 // autoPlay: true,
                 autoPlay: currentIndex !=2? true: false,
                 reverse: false,
@@ -103,7 +103,7 @@ class _IntroSlidesState extends State<IntroSlides> {
               dotsCount: introSlides.length,
               position: currentIndex,
             ),
-            const SizedBox(height: 80,),
+            const SizedBox(height: 50,),
             currentIndex==introSlides.length-1?
             yellowRoundedButton(goToLogin, 'Get Started',  90):
             Flexible(
