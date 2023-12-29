@@ -111,7 +111,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
           filteredList = await getGradesAndProgress([filteredCourseDetailsList[i].topics[j].subTopics[k].id], filteredCourseDetailsList[i].classId);
           // debugPrint('HERE is filteredList $filteredList');
           for(var grade in filteredList){
-            if(grade[1]){
+            if(grade[1]) {
               count++;
             }
           }

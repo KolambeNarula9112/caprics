@@ -6,22 +6,20 @@ class StudentProgressDetailsModel extends ChangeNotifier {
   List<Map<StudentByCourseModel, bool>> studentList = [];
   List<Map<StudentByCourseModel, bool>> get studentListGetter => studentList;
 
-  // StudentProgressDetailsModel([courseId]) {
-  //   if(courseId != null){
-  //     getStudents(courseId);
-  //   }
-  // }
 
-  getStudents(courseId) async {
+  getStudents(courseId, gradeId) async {
     studentList = [];
     await getStudentsByCourse(courseId).then((value) {
+      // print("VALUE : $value");
       for (var element in value) {
-        studentList.add({element: false});
+        if(element.studentSectionId == gradeId) {
+          studentList.add({element: false});
+        }
+        // debugPrint(
+        //     'get stud: ${element.course?.isActive}'
+        // );
       }
     });
-    debugPrint(
-      'get stud: $studentList'
-    );
     notifyListeners();
   }
 

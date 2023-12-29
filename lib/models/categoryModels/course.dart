@@ -54,7 +54,7 @@ class CourseModel {
     id = json['_id'] ?? 'id';
     boardId = json['boardId'] ?? 'boardId';
     gradeId = GradeId.fromJson(json['classId']);
-    subjectId = SubjectId.fromJson(json['subjectId']);
+    subjectId = SubjectId.fromJson(json['subjectId'] ?? {});
     courseCategoryId = json['courseCategoryId'] ?? 'courseCategoryId';
     versionId = json['versionId'] ?? 'versionId';
     name = json['name'] ?? 'name';
@@ -113,8 +113,10 @@ class GradeId {
   GradeId({required this.id, required this.name});
 
   GradeId.fromJson(Map<String, dynamic> json) {
+    // debugPrint('enter 3.1');
     id = json['_id'] ?? 'id';
     name = json['name'] ?? 'name';
+    // debugPrint('exit 3.1');
   }
 
   Map<String, dynamic> toJson() {
@@ -139,10 +141,12 @@ class SubjectId {
   });
 
   SubjectId.fromJson(Map<String, dynamic> json) {
+    // debugPrint('enter 3.2');
     id = json['_id'] ?? 'id';
     name = json['name'] ?? 'name';
     subjectCode = json['subjectCode'] ?? 'subjectCode';
     colorCode = json['colorCode'] ?? 'colorCode';
+    // debugPrint('exit 3.2');
   }
 
   Map<String, dynamic> toJson() {

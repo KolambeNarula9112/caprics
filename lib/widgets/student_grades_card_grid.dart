@@ -15,22 +15,22 @@ class StudentGradesCardGrid extends StatefulWidget {
   List<CourseCategoryModel> uniqueCategories = [];
   List<CourseModel> courses = [];
 
-  StudentGradesCardGrid(
-      {required this.title,
-      required this.currentBranchId,
-      required this.uniqueCategories,
-      required this.courses,
-      super.key});
+  StudentGradesCardGrid({
+    required this.title,
+    required this.currentBranchId,
+    required this.uniqueCategories,
+    required this.courses,
+    super.key
+  });
 
   @override
   State<StudentGradesCardGrid> createState() => _StudentGradesCardGridState();
 }
 
 class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
-  // final myClasses = DummyData.dummyClasses;
   late Future getGradesApiCall;
   String selectedGrade = 'All';
-  List<String> gradeFilterList = ['All']; //['Class 1', 'Class 2', 'Class 3'];
+  List<String> gradeFilterList = ['All'];
 
   @override
   void initState() {

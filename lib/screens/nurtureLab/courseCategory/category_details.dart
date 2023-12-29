@@ -374,7 +374,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                               children: [
                                                 InkWell(
                                                   onTap: () {
-                                                    nextScreen(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690', course: filteredCourses[index],));
+                                                    // nextScreen(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690', course: filteredCourses[index],));
                                                   },
                                                   child: Container(
                                                     decoration: BoxDecoration(

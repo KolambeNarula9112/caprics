@@ -13,5 +13,6 @@ Future<List<GradeModel>> getGrades(context, currentBranchId) async {
   List<GradeModel> gradesList =
       List.from(response['grades']).map((e) => GradeModel.fromJson(e)).toList();
   gradesList.removeWhere((element) => element.branchId != currentBranchId);
+  // debugPrint('get grades: $gradesList');
   return gradesList;
 }

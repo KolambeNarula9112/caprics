@@ -1,18 +1,17 @@
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/student_by_course_model.dart';
-import 'package:caprics/screens/nurtureLab/studentProgress/classwise_assign_course_student_list.dart';
-import 'package:caprics/screens/nurtureLab/studentProgress/student_progress_details.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_students_by_course.dart';
+import 'package:caprics/stateManagementModel/student_progress_details_model.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
-import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:intl/intl.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class ClassAssignCourseInstructions extends StatefulWidget {
-  final String courseId;
+  final String courseId, gradeId;
   final CourseModel course;
   final List<Map<StudentByCourseModel, bool>> studentList;
   final bool selectAll;
@@ -20,6 +19,7 @@ class ClassAssignCourseInstructions extends StatefulWidget {
   const ClassAssignCourseInstructions({
     required this.studentList,
     required this.courseId,
+    required this.gradeId,
     required this.selectAll,
     required this.course,
     super.key
@@ -51,111 +51,110 @@ class _ClassAssignCourseInstructionsState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: NestedScrollView(
-          // floatHeaderSlivers: true,
-          headerSliverBuilder: (context, innerBoxIsScrolled) =>
-              [getBackButtonSliverAppBar(context, 'Assign Course')],
-          body: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              children: [
-                const SizedBox(
-                  height: 15,
-                ),
-                TextFormField(
-                  controller: dueDateController,
-                  readOnly: true,
-                  decoration: bottomSheetTextInputDecoration.copyWith(
-                      suffixIcon: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 15),
-                        child: ImageIcon(
-                          AssetImage('assets/icons/calendar.png'),
-                          color: Color.fromRGBO(21, 22, 23, 0.5),
+    return Consumer<StudentProgressDetailsModel>(
+        builder: (context, value, child) =>
+            Scaffold(
+              backgroundColor: Colors.white,
+              body: SafeArea(
+                child: NestedScrollView(
+                  headerSliverBuilder: (context, innerBoxIsScrolled) =>
+                  [getBackButtonSliverAppBar(context, 'Assign Course')],
+                  body: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      children: [
+                        const SizedBox(
+                          height: 15,
                         ),
-                      ),
-                      suffixIconConstraints: const BoxConstraints(maxWidth: 60),
-                      hintText: 'Due Date',
-                      hintStyle: setTextStyle(16, FontWeight.w400,
-                          const Color.fromRGBO(21, 22, 23, 0.5))),
-                  onTap: () async {
-                    await _selectDate(context).then((date) {
-                      if (date != null) {
-                        dueDateController.text =
-                            DateFormat('yyyy-MM-dd').format(date);
-                        selectedCheckInDate = date;
-                      }
-                      setState(() {});
-                    });
-                  },
-                ),
-                const SizedBox(
-                  height: 15,
-                ),
-                TextFormField(
-                  controller: teachersInstructionsController,
-                  decoration: bottomSheetTextInputDecoration.copyWith(
-                    hintText: 'Teacher\'s instructions',
-                    hintStyle: setTextStyle(
-                      16,
-                      FontWeight.w400,
-                      const Color.fromRGBO(21, 22, 23, 0.5),
-                    ),
-                  ),
-                  maxLines: 8,
-                  onChanged: (val) {
-                    setState(() {
+                        TextFormField(
+                          controller: dueDateController,
+                          readOnly: true,
+                          decoration: bottomSheetTextInputDecoration.copyWith(
+                              suffixIcon: const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 15),
+                                child: ImageIcon(
+                                  AssetImage('assets/icons/calendar.png'),
+                                  color: Color.fromRGBO(21, 22, 23, 0.5),
+                                ),
+                              ),
+                              suffixIconConstraints: const BoxConstraints(maxWidth: 60),
+                              hintText: 'Due Date',
+                              hintStyle: setTextStyle(16, FontWeight.w400,
+                                  const Color.fromRGBO(21, 22, 23, 0.5))),
+                          onTap: () async {
+                            await _selectDate(context).then((date) {
+                              if (date != null) {
+                                dueDateController.text = DateFormat('yyyy-MM-dd').format(date);
+                                selectedCheckInDate = date;
+                              }
+                              setState(() {});
+                            });
+                          },
+                        ),
+                        const SizedBox(
+                          height: 15,
+                        ),
+                        TextFormField(
+                          controller: teachersInstructionsController,
+                          decoration: bottomSheetTextInputDecoration.copyWith(
+                            hintText: 'Teacher\'s instructions',
+                            hintStyle: setTextStyle(
+                              16,
+                              FontWeight.w400,
+                              const Color.fromRGBO(21, 22, 23, 0.5),
+                            ),
+                          ),
+                          maxLines: 8,
+                          onChanged: (val) {
+                            setState(() {
 
-                    });
-                    debugPrint('here ${teachersInstructionsController.text}');
-                  },
-                ),
-                const Expanded(child: SizedBox()),
-                Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 30, vertical: 30),
-                    child: yellowRoundedButton(
-                        (dueDateController.text.isNotEmpty && teachersInstructionsController.text.isNotEmpty)
-                            ? () {
-                                bool failFlag = false;
-                                for (var student in widget.studentList) {
-                                  if ((student[student.keys.first] ?? false) || widget.selectAll) {
-                                    updateStudentsWithAssignedCourse(
-                                        widget.courseId,
-                                        dueDateController.text,
-                                        teachersInstructionsController.text,
-                                        student.keys.first.studentUserId!.id,
-                                        true).then((val){
-                                          if(val.toString().toLowerCase() == 'failed') {
-                                            failFlag = true;
-                                          }
-                                          // debugPrint('########### $val');
-                                    });
-                                    if(failFlag) break;
+                            });
+                            // debugPrint('here ${teachersInstructionsController.text}');
+                          },
+                        ),
+                        const Expanded(child: SizedBox()),
+                        Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 30, vertical: 30),
+                            child: yellowRoundedButton(
+                                (dueDateController.text.isNotEmpty && teachersInstructionsController.text.isNotEmpty)
+                                    ? () async{
+                                  bool failFlag = false;
+                                  for (var student in widget.studentList) {
+                                    if ((student[student.keys.first] ?? false) || widget.selectAll) {
+                                      updateStudentsWithAssignedCourse(
+                                          widget.courseId,
+                                          dueDateController.text,
+                                          teachersInstructionsController.text,
+                                          student.keys.first.studentUserId!.id,
+                                          true).then((val){
+                                        if(val.toString().toLowerCase() == 'failed') {
+                                          failFlag = true;
+                                        }
+                                        // debugPrint('########### $val');
+                                      });
+                                      if(failFlag) break;
+                                    }
+                                  }
+                                  if(failFlag){
+                                    showSnackbar(context, 'Could not assign courses to students right now.\nPlease try again!');
+                                  } else{
+                                    await Future.delayed(const Duration(seconds: 1));
+                                    await context.read<StudentProgressDetailsModel>().getStudents(widget.courseId, widget.gradeId);
+                                    Navigator.pop(context);
                                   }
                                 }
-                                if(failFlag){
-                                  showSnackbar(context, 'Could not assign courses to students right now.\nPlease try again!');
-                                } else{
-                                  // Navigator.pop(context);
-                                  // Navigator.pop(context);
-                                  nextScreenReplacement(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690', course: widget.course,));
-
-                                  // nextScreenReplacement(context, StudentProgressViewDetails(courseId: widget.courseId, course: widget.course,));
-                                }
-                              }
-                            : () {
-                                showSnackbar(
-                                    context, 'Provide due date and teacher\'s instructions!');
-                              },
-                        'Assign'))
-              ],
-            ),
-          ),
-        ),
-      ),
+                                    : () {
+                                  showSnackbar(
+                                      context, 'Provide due date and teacher\'s instructions!');
+                                },
+                                'Assign'))
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            )
     );
   }
 }

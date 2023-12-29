@@ -253,7 +253,6 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
-                                      // mainAxisSize: MainAxisSize.min,
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
@@ -357,7 +356,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                       children: [
                                         InkWell(
                                           onTap: () {
-                                            nextScreen(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690', course: filteredCourseList[index],));
+                                            nextScreen(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690', course: filteredCourseList[index], gradeId: widget.grade.id,));
                                           },
                                           child: Container(
                                             decoration: BoxDecoration(
@@ -368,7 +367,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                             child: Text('Assign', style: setTextStyle(13, FontWeight.w500, Colors.white),),
                                           ),
                                         ),
-                                        Flexible(child: const SizedBox(width: 10,)),
+                                        const Flexible(child: SizedBox(width: 10,)),
                                         InkWell(
                                           onTap: () {
                                             nextScreen(context, StudentProgressViewDetails(courseId: '656ec8e1a6112bf4b2217690', course: filteredCourseList[index],));

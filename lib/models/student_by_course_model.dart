@@ -1,14 +1,18 @@
 class StudentByCourseModel {
   StudentUserId? studentUserId;
   Course? course;
+  String? studentBranch;
+  String? studentSectionId;
 
-  StudentByCourseModel({this.studentUserId, this.course});
+  StudentByCourseModel({this.studentUserId, this.course, this.studentBranch, this.studentSectionId});
 
   StudentByCourseModel.fromJson(Map<String, dynamic> json) {
     studentUserId = json['studentUserId'] != null
         ? StudentUserId.fromJson(json['studentUserId'])
         : null;
     course = json['course'] != null ? Course.fromJson(json['course']) : null;
+    studentBranch = json['studentBranch'] != null? json['studentBranch'][0]: '';
+    studentSectionId = json['studentSection'];
   }
 
   Map<String, dynamic> toJson() {

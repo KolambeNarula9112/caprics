@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/student_by_course_model.dart';
 import 'package:caprics/screens/nurtureLab/studentProgress/classwise_assign_course_instructions.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_students_by_course.dart';
@@ -12,14 +13,16 @@ import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 class ClassAssignCourseStudentList extends StatefulWidget {
   final String courseId;
   final CourseModel course;
+  final String gradeId;
 
   const ClassAssignCourseStudentList(
-      {required this.courseId, required this.course, super.key});
+      {required this.courseId, required this.course, required this.gradeId, super.key});
 
   @override
   State<ClassAssignCourseStudentList> createState() =>
@@ -40,40 +43,25 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
     super.initState();
     tabController = TabController(length: 2, vsync: this);
     studentProgressProvider =  Provider.of<StudentProgressDetailsModel>(context, listen: false);
-    // StudentProgressDetailsModel(widget.courseId);
-    studentProgressProvider.getStudents(widget.courseId);
-    studentList = studentProgressProvider.studentListGetter;
-    // getStudentsByCourse(widget.courseId).then((value) {
-    //   for (var element in value) {
-    //     studentList.add({element: false});
-    //     // if((element.course?.isActive) ?? false) {
-    //     //   studentsList.add({element: true});
-    //     // } else {
-    //     //   studentsList.add({element: false});
-    //     // }
-    //   }
-    //   studentsFetched = true;
-    //   setState(() {});
-    //   // debugPrint('inside init $studentList');
-    // });
+    studentProgressProvider.getStudents(widget.courseId, widget.gradeId);
   }
 
   @override
   Widget build(BuildContext context) {
-    final counter = context.read<StudentProgressDetailsModel>();
-    // studentList = counter.studentListGetter;
+    studentList = context.watch<StudentProgressDetailsModel>().studentListGetter;
+    List<Map<StudentByCourseModel, bool>> filteredStudentList = [];
+    for (Map<StudentByCourseModel, bool> student in studentList) {
+      if (((student.keys.first.course?.isActive) ?? false) && currentTab == 0) {
+        filteredStudentList.add(student);
+      } else if (!((student.keys.first.course?.isActive) ?? false) &&
+          currentTab == 1) {
+        filteredStudentList.add(student);
+      }
+    }
+    // debugPrint('filtered stud: $filteredStudentList');
 
     return Consumer<StudentProgressDetailsModel>(
         builder: (context, value, child) {
-          List<Map<StudentByCourseModel, bool>> filteredStudentList = [];
-          for (Map<StudentByCourseModel, bool> student in value.studentListGetter) {
-            if (((student.keys.first.course?.isActive) ?? false) && currentTab == 0) {
-              filteredStudentList.add(student);
-            } else if (!((student.keys.first.course?.isActive) ?? false) &&
-                currentTab == 1) {
-              filteredStudentList.add(student);
-            }
-          }
           return Scaffold(
             backgroundColor: Colors.white,
             body: SafeArea(
@@ -112,6 +100,9 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                     borderRadius: BorderRadius.circular(100)),
                                 onTap: (index) {
                                   currentTab = index;
+                                  currentTab == 0? unassignedSelectAll = false : assignedSelectAll = false;
+                                  // assignedSelectAll = false;
+                                  // unassignedSelectAll = false;
                                   setState(() {
                                   });
                                 },
@@ -179,52 +170,83 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                       color: (student[student.keys.first]! || unassignedSelectAll)? const Color.fromRGBO(248, 248, 248, 1) : Colors.transparent,
                                       padding: const EdgeInsets.symmetric(vertical: 10),
                                       child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Checkbox(
-                                              value: (currentTab == 0? assignedSelectAll:unassignedSelectAll)
-                                                  ? true
-                                                  : student[student.keys.first],
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(5),
-                                              ),
-                                              activeColor: appColorYellow,
-                                              onChanged: (val) {
-                                                setState(() {
-                                                  student[student.keys.first] = val!;
-                                                });
-                                              }
-                                          ),
-                                          (student.keys.first.studentUserId?.profilePic !=
-                                              null) ?
-                                          CircleAvatar(
-                                            minRadius: 25,
-                                            maxRadius: 25,
-                                            foregroundImage: NetworkImage(
-                                                Constants.capricsUploadsAPI +
-                                                    (student.keys.first.studentUserId
-                                                        ?.profilePic ?? 'file')),
-                                          ) :
-                                          const CircleAvatar(
-                                            minRadius: 25,
-                                            maxRadius: 25,
-                                            foregroundImage: AssetImage(
-                                                'assets/images/course.png'),
-                                          ),
-                                          const SizedBox(width: 10,),
-                                          Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                          Row(
                                             children: [
-                                              Text(((student.keys.first.studentUserId!
-                                                  .fName) ?? '') +
-                                                  ((student.keys.first.studentUserId!
-                                                      .lName) ?? ''), style: setTextStyle(
-                                                  16, FontWeight.w400),),
-                                              Text(
-                                                student.keys.first.studentUserId!.email ??
-                                                    '', style: setTextStyle(
-                                                  12, FontWeight.w300),),
+                                              Checkbox(
+                                                  value: (currentTab == 0? assignedSelectAll:unassignedSelectAll)
+                                                      ? true
+                                                      : student[student.keys.first],
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(5),
+                                                  ),
+                                                  activeColor: appColorYellow,
+                                                  onChanged: (val) {
+                                                    setState(() {
+                                                      student[student.keys.first] = val!;
+                                                    });
+                                                  }
+                                              ),
+                                              (student.keys.first.studentUserId?.profilePic !=
+                                                  null) ?
+                                              CircleAvatar(
+                                                minRadius: 25,
+                                                maxRadius: 25,
+                                                foregroundImage: NetworkImage(
+                                                    Constants.capricsUploadsAPI +
+                                                        (student.keys.first.studentUserId
+                                                            ?.profilePic ?? 'file')),
+                                              ) :
+                                              const CircleAvatar(
+                                                minRadius: 25,
+                                                maxRadius: 25,
+                                                foregroundImage: AssetImage(
+                                                    'assets/images/course.png'),
+                                              ),
+                                              const SizedBox(width: 10,),
+                                              Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    ((student.keys.first.studentUserId!.fName) ?? '') +
+                                                      ((student.keys.first.studentUserId!.lName) ?? ''),
+                                                    style: setTextStyle(16, FontWeight.w400),
+                                                  ),
+                                                  Text(
+                                                    student.keys.first.studentUserId!.email ?? '',
+                                                    style: setTextStyle(12, FontWeight.w300),
+                                                  ),
+                                                  if(currentTab == 0)
+                                                  Row(
+                                                    children: [
+                                                      Text('Due date: ', style: setTextStyle(12, FontWeight.w600),),
+                                                      Text(
+                                                        DateFormat('yyyy-MM-dd').format(DateTime.parse(student.keys.first.course?.dueDate ?? '')),
+                                                        style: setTextStyle(12, FontWeight.w300),
+                                                          // student.keys.first.course?.dueDate ?? ''
+                                                      )
+                                                    ],
+                                                  )
+                                                ],
+                                              ),
                                             ],
-                                          )
+                                          ),
+                                          if(currentTab == 0)
+                                            IconButton(
+                                                onPressed: () {
+                                                  showDialog(
+                                                      context: context,
+                                                      builder: (context) {
+                                                        return AlertDialog(
+                                                          title: Text('Teacher\'s Instructions', style: setTextStyle(16, FontWeight.w600),),
+                                                          content: Text(student.keys.first.course?.teacherInstruction ?? '', style: setTextStyle(13, FontWeight.w400),),
+                                                        );
+                                                      }
+                                                  );
+                                                },
+                                                icon: const Icon(Icons.info_outline_rounded)
+                                            ),
                                         ],
                                       ),
                                     ),
@@ -232,10 +254,9 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                 }).toList()
                             ),
                             Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 50, vertical: 30),
+                                padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 30),
                                 child: currentTab == 0?
-                                yellowRoundedButton(() {
+                                yellowRoundedButton(() async{
                                   bool selectedAtLeastOne = false;
                                   for (var student in filteredStudentList) {
                                     if (student[student.keys.first] ?? false) {
@@ -266,9 +287,9 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                     if(failFlag){
                                       showSnackbar(context, 'Could not assign courses to students right now.\nPlease try again!');
                                     } else{
-                                      counter.getStudents(widget.courseId);
-                                      setState(() {});
-                                      // nextScreenReplacement(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690', course: widget.course,));
+                                      await Future.delayed(const Duration(seconds: 1));
+                                      await context.read<StudentProgressDetailsModel>().getStudents(widget.courseId, widget.gradeId);
+                                      // setState(() {});
                                       // nextScreenReplacement(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690', course: widget.course,));
 
                                       // nextScreenReplacement(context, StudentProgressViewDetails(courseId: widget.courseId, course: widget.course,));
@@ -293,6 +314,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                       ClassAssignCourseInstructions(
                                         studentList: studentList,
                                         courseId: widget.courseId,
+                                        gradeId: widget.gradeId,
                                         course: widget.course,
                                         selectAll: unassignedSelectAll,
                                       )
