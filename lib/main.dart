@@ -1,3 +1,4 @@
+import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/auth/login_screen.dart';
 import 'package:caprics/screens/intro_slides.dart';
 import 'package:caprics/screens/landing_screen.dart';
@@ -82,10 +83,10 @@ class _CapricsState extends State<Caprics> {
             showSnackbar(context, snapshot.error.toString());
           }
           else if(!snapshot.hasData) {
-            return const Scaffold(
+            return Scaffold(
               backgroundColor: Colors.white,
               body: Center(
-                child: CircularProgressIndicator(),
+                child: CircularProgressIndicator(color: appColorYellow,),
               ),
             );
           }

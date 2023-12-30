@@ -6,6 +6,7 @@ import 'package:caprics/screens/nurtureLab/studentProgress/classwise_assign_cour
 import 'package:caprics/services/nurtureLab/assignedCourses/courseCategory/get_grade_and_subject_name.dart';
 import 'package:caprics/stateManagementModel/student_progress_details_model.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/bottomSheets/assign_to_class.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';
@@ -368,29 +369,29 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                           ),
                                           if(widget.currentCategory.isAssignedToStudents)
                                             Padding(
-                                            padding: const EdgeInsets.only(top: 10, bottom: 5),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.end,
-                                              children: [
-                                                InkWell(
-                                                  onTap: () {
-                                                    // nextScreen(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690', course: filteredCourses[index],));
-                                                  },
-                                                  child: Container(
-                                                    decoration: BoxDecoration(
-                                                        borderRadius: BorderRadius.circular(20),
-                                                        color: Colors.black
-                                                    ),
-                                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                                    child: Text(
-                                                      'Assign',
-                                                      style: setTextStyle(15, FontWeight.w500, Colors.white),
+                                              padding: const EdgeInsets.only(top: 10, bottom: 5),
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.end,
+                                                children: [
+                                                  InkWell(
+                                                    onTap: () {
+                                                      showAssignToClassBottomSheet(context, '656ec8e1a6112bf4b2217690', widget.currentBranchId, filteredCourses[index].name);
+                                                      },
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
+                                                          borderRadius: BorderRadius.circular(20),
+                                                          color: Colors.black
+                                                      ),
+                                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                      child: Text(
+                                                        'Assign',
+                                                        style: setTextStyle(15, FontWeight.w500, Colors.white),
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
-                                          ),
                                         ],
                                     ),
                                 ),

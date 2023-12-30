@@ -170,8 +170,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                       value: selectedGrade,
                       hint: Text(
                         'Class',
-                        style: setTextStyle(
-                            12.0, FontWeight.w700, Colors.grey),
+                        style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
                       ),
                       icon: const Icon(Icons.keyboard_arrow_down),
                       items: gradeList.map((String item) {
@@ -320,7 +319,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                         return const Text('Failed to load related tags!');
                                       }
                                       else if (!snapshot.hasData) {
-                                        return const Center(child: CircularProgressIndicator(),);
+                                        return Center(child: CircularProgressIndicator(color: appColorYellow,),);
                                       }
                                       else {
                                         CourseOverviewModel? courseOverview;
@@ -370,14 +369,14 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                             onPressed: () async{
                                                               showModalBottomSheet(
                                                                   context: context,
-                                                                  builder: (context) => const SizedBox(
+                                                                  builder: (context) => SizedBox(
                                                                     width: double.maxFinite,
                                                                     child: Column(
                                                                       mainAxisSize: MainAxisSize.min,
                                                                       children: [
                                                                         Padding(
-                                                                          padding: EdgeInsets.symmetric(vertical: 20),
-                                                                          child: CircularProgressIndicator(),
+                                                                          padding: const EdgeInsets.symmetric(vertical: 20),
+                                                                          child: CircularProgressIndicator(color: appColorYellow,),
                                                                         ),
                                                                       ],
                                                                     ),
@@ -460,14 +459,14 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                       onPressed: () async{
                                                                         showModalBottomSheet(
                                                                             context: context,
-                                                                            builder: (context) => const SizedBox(
+                                                                            builder: (context) => SizedBox(
                                                                               width: double.maxFinite,
                                                                               child: Column(
                                                                                 mainAxisSize: MainAxisSize.min,
                                                                                 children: [
                                                                                   Padding(
-                                                                                    padding: EdgeInsets.symmetric(vertical: 20),
-                                                                                    child: CircularProgressIndicator(),
+                                                                                    padding: const EdgeInsets.symmetric(vertical: 20),
+                                                                                    child: CircularProgressIndicator(color: appColorYellow,),
                                                                                   ),
                                                                                 ],
                                                                               ),
@@ -524,7 +523,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
           ],
         ),
       ):
-      const Center(child: CircularProgressIndicator()),
+      Center(child: CircularProgressIndicator(color: appColorYellow,)),
     );
   }
 

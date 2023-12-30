@@ -1,5 +1,11 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/gradeModels/grade.dart';
+import 'package:caprics/models/student_by_course_model.dart';
+import 'package:caprics/screens/nurtureLab/studentProgress/classwise_assign_course_student_list.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_grades.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_students_by_course.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -27,7 +33,72 @@ Future<DateTime?> _selectDate(BuildContext context) async {
   return picked;
 }
 
-showAssignToClassBottomSheet(context) {
+showAssignToClassBottomSheet(context, courseId, currentBranchId, courseName) async{
+  List<GradeModel> grades = [];
+  List uniqueSectionIds = [];
+  List sectionCards = [];
+  List<StudentByCourseModel> students = [];
+  showModalBottomSheet(
+      context: context,
+      builder: (context) => SizedBox(
+        width: double.maxFinite,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              child: CircularProgressIndicator(color: appColorYellow,),
+            ),
+          ],
+        ),
+      )
+  );
+  grades = await getGrades(context, currentBranchId);
+  students = await getStudentsByCourse(courseId);
+  await getStudentsByCourse(courseId).then((value) {
+    for(var student in value){
+      if(!uniqueSectionIds.contains(student.studentSectionId)) {
+        uniqueSectionIds.add(student.studentSectionId);
+      }
+    }
+
+    for(var grade in grades) {
+      List<StudentByCourseModel> studentList = [];
+      for(var student in value) {
+        if(grade.id == student.studentSectionId) {
+          studentList.add(student);
+        }
+      }
+      if(uniqueSectionIds.contains(grade.id)){
+        sectionCards.add([false, grade.id, grade.sectionName, studentList]);
+      }
+    }
+  });
+  // for (var student in students) {
+  //   if (!uniqueSectionIds.contains(student.studentSectionId)) {
+  //     uniqueSectionIds.add(student.studentSectionId);
+  //     // for(var grade in grades) {
+  //     //   if(grade.id == student.studentSectionId) {
+  //     //     // sectionCards.add([false, student.studentSectionId, grade.sectionName]);
+  //     //
+  //     //   }
+  //     // }
+  //   }
+  // }
+  // for (var uniqueSectionId in uniqueSectionIds) {
+  //   List<StudentByCourseModel> studentList = [];
+  //   for (var student in students) {
+  //     if (uniqueSectionId == student.studentSectionId) {
+  //       studentList.add(student);
+  //     }
+  //     sectionCards
+  //         .add([false, student.studentSectionId, grade.sectionName, student]);
+  //     uniqueSectionIds.add(student.studentSectionId);
+  //   }
+  // }
+  debugPrint('sectionCards  // $sectionCards');
+  debugPrint('grades $grades // $uniqueSectionIds');
+  Navigator.pop(context);
   showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -93,11 +164,11 @@ showAssignToClassBottomSheet(context) {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Course Name', style: setTextStyle(16, FontWeight.w600),),
+                                Text(courseName, style: setTextStyle(16, FontWeight.w600),),
                                 const SizedBox(height: 10,),
                                 GridView.builder(
                                     shrinkWrap: true,
-                                    itemCount: courses.length,
+                                    itemCount: sectionCards.length,
                                     physics: const NeverScrollableScrollPhysics(),
                                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                                       crossAxisCount: 2,
@@ -106,74 +177,79 @@ showAssignToClassBottomSheet(context) {
                                       childAspectRatio: 1.2
                                     ),
                                     itemBuilder: (context, index) {
-                                      return Container(
-                                        decoration: BoxDecoration(
-                                          color: index%2==0? const Color.fromRGBO(230, 255, 233, 1) : const Color.fromRGBO(217, 249, 255, 1),
-                                          borderRadius: BorderRadius.circular(16)
+                                      return GestureDetector(
+                                        onTap: () {
 
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.only(left: 8, right: 8, top: 8, bottom: 4),
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                children: [
-                                                  Checkbox(
-                                                      value: courses[index][1],
-                                                      activeColor: appColorYellow,
-                                                      side: BorderSide(color: appColorYellow),
-                                                      shape: RoundedRectangleBorder(
-                                                        borderRadius: BorderRadius.circular(5),
+                                        },
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: index%2==0? const Color.fromRGBO(230, 255, 233, 1) : const Color.fromRGBO(217, 249, 255, 1),
+                                            borderRadius: BorderRadius.circular(16)
+
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(left: 8, right: 8, top: 8, bottom: 4),
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    Checkbox(
+                                                        value: sectionCards[index][0],
+                                                        activeColor: appColorYellow,
+                                                        side: BorderSide(color: appColorYellow),
+                                                        shape: RoundedRectangleBorder(
+                                                          borderRadius: BorderRadius.circular(5),
+                                                        ),
+                                                        materialTapTargetSize:
+                                                        MaterialTapTargetSize.shrinkWrap,
+                                                        visualDensity:
+                                                        const VisualDensity(horizontal: -4.0),
+                                                        onChanged: (val) {
+                                                          setState(() {
+                                                            sectionCards[index][0] = val!;
+                                                          });
+                                                        }),
+                                                    const SizedBox(
+                                                      width: 10,
+                                                    ),
+                                                    Container(
+                                                      decoration: BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: index%2==0? const Color.fromRGBO(169, 249, 192, 1): const Color.fromRGBO(157, 214, 255, 1)
                                                       ),
-                                                      materialTapTargetSize:
-                                                      MaterialTapTargetSize.shrinkWrap,
-                                                      visualDensity:
-                                                      const VisualDensity(horizontal: -4.0),
-                                                      onChanged: (val) {
-                                                        setState(() {
-                                                          courses[index][1] = val!;
-                                                        });
-                                                      }),
-                                                  const SizedBox(
-                                                    width: 10,
-                                                  ),
-                                                  Container(
-                                                    decoration: BoxDecoration(
-                                                      shape: BoxShape.circle,
-                                                      color: index%2==0? const Color.fromRGBO(169, 249, 192, 1): const Color.fromRGBO(157, 214, 255, 1)
-                                                    ),
-                                                    child: Padding(
-                                                      padding: const EdgeInsets.all(8.0),
-                                                      child: Text(courses[index][2], style: setTextStyle(13, FontWeight.w600),),
-                                                    ),
-                                                  )
-                                                ],
-                                              ),
-                                              Text(courses[index][0], style: setTextStyle(17, FontWeight.w400),),
-                                              const SizedBox(height: 10,),
-                                              Container(
-                                                width: double.maxFinite,
-                                                decoration: BoxDecoration(
-                                                  color: courses[index][3]==0? const Color.fromRGBO(243, 93, 111, 1): courses[index][3]==1? const Color.fromRGBO(46, 198, 91, 1): appColorYellow,
-                                                  borderRadius: BorderRadius.circular(30)
+                                                      child: Padding(
+                                                        padding: const EdgeInsets.all(8.0),
+                                                        child: Text(sectionCards[index][2], style: setTextStyle(13, FontWeight.w600),),
+                                                      ),
+                                                    )
+                                                  ],
                                                 ),
-                                                child: Padding(
-                                                  padding: const EdgeInsets.symmetric(vertical: 8),
-                                                  child: Text(
-                                                    courses[index][3]==0? 'Yet to assign': courses[index][3]==1? 'Assigned' : 'Partially Assigned',
-                                                    style: setTextStyle(12, FontWeight.w600, Colors.white),
-                                                    textAlign: TextAlign.center,
+                                                Text('${sectionCards[index][3].length} ${sectionCards[index][3].length>1? 'Students': 'Student'}', style: setTextStyle(17, FontWeight.w400),),
+                                                const SizedBox(height: 10,),
+                                                Container(
+                                                  width: double.maxFinite,
+                                                  decoration: BoxDecoration(
+                                                    color: courses[index][3]==0? const Color.fromRGBO(243, 93, 111, 1): courses[index][3]==1? const Color.fromRGBO(46, 198, 91, 1): appColorYellow,
+                                                    borderRadius: BorderRadius.circular(30)
+                                                  ),
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                                    child: Text(
+                                                      courses[index][3]==0? 'Yet to assign': courses[index][3]==1? 'Assigned' : 'Partially Assigned',
+                                                      style: setTextStyle(12, FontWeight.w600, Colors.white),
+                                                      textAlign: TextAlign.center,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
-                                              const SizedBox(height: 5,),
-                                              Align(
-                                                alignment: AlignmentDirectional.centerEnd,
-                                                child: Text(courses[index][4], style: setTextStyle(8, FontWeight.w400),),
-                                              ),
-                                            ],
+                                                const SizedBox(height: 5,),
+                                                Align(
+                                                  alignment: AlignmentDirectional.centerEnd,
+                                                  child: Text(courses[index][4], style: setTextStyle(8, FontWeight.w400),),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       );

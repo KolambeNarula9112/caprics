@@ -1,6 +1,5 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
-import 'package:caprics/helperFunctions/topic_screen_functions.dart';
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/course_details_model.dart';
@@ -337,7 +336,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                       if (snapshot.hasError || snapshot.data.toString() == 'error') {
                                                         return const Text('Failed to load related tags!');
                                                       } else if (!snapshot.hasData) {
-                                                        return const Center(child: CircularProgressIndicator(),);
+                                                        return Center(child: CircularProgressIndicator(color: appColorYellow,),);
                                                       } else {
                                                         CourseOverviewModel? courseOverview;
                                                         if (snapshot.data.toString() != 'empty') {
@@ -509,7 +508,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                   ],
                 )
               )
-            : const Center(child: CircularProgressIndicator(),)
+            : Center(child: CircularProgressIndicator(color: appColorYellow,),)
     );
   }
 }

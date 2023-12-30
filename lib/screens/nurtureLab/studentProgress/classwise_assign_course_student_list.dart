@@ -1,6 +1,5 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/categoryModels/course.dart';
-import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/student_by_course_model.dart';
 import 'package:caprics/screens/nurtureLab/studentProgress/classwise_assign_course_instructions.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_students_by_course.dart';
@@ -289,10 +288,6 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                     } else{
                                       await Future.delayed(const Duration(seconds: 1));
                                       await context.read<StudentProgressDetailsModel>().getStudents(widget.courseId, widget.gradeId);
-                                      // setState(() {});
-                                      // nextScreenReplacement(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690', course: widget.course,));
-
-                                      // nextScreenReplacement(context, StudentProgressViewDetails(courseId: widget.courseId, course: widget.course,));
                                     }
                                   }
                                   else{
@@ -344,7 +339,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                   //     }
                   // )
                 ) :
-                const Center(child: CircularProgressIndicator(),),
+                Center(child: CircularProgressIndicator(color: appColorYellow,),),
 
               ),
             ),

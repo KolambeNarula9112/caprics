@@ -220,7 +220,7 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
               ),
             )
           ):
-          const Center(child: CircularProgressIndicator(),),
+          Center(child: CircularProgressIndicator(color: appColorYellow,),),
 
         ),
       ),

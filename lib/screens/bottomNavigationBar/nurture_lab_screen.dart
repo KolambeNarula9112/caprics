@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/landing_screen.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';
 import 'package:caprics/widgets/nurtureLab/my_courses.dart';
 import 'package:caprics/widgets/nurtureLab/purchased_courses.dart';
@@ -132,6 +133,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen>
                       onSelected: (val) {
                         setState(() {
                           selectedBranch = val;
+                          Constants.currentBranchId = branchList[currentBranch].id;
                         });
                       },
                       itemBuilder: (context) {
@@ -226,9 +228,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen>
                     )
                   ],
                 )
-              : const Center(
-                  child: CircularProgressIndicator(),
-                ),
+              : Center(child: CircularProgressIndicator(color: appColorYellow,),),
         ),
       ),
     );

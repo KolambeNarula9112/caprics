@@ -110,8 +110,8 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                   child: Text('Failed to load grades!'),
                 );
               } else if (!snapshot.hasData) {
-                return const Center(
-                  child: CircularProgressIndicator(),
+                return Center(
+                  child: CircularProgressIndicator(color: appColorYellow,),
                 );
               } else {
                 List<GradeModel> gradesList = snapshot.data;

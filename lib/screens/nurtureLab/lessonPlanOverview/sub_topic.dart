@@ -1,7 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
-import 'package:caprics/widgets/bottomSheets/filters.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -84,52 +83,52 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          decoration: textInputDecoration.copyWith(
-                            contentPadding:
-                                const EdgeInsets.symmetric(horizontal: 20),
-                            hintText: 'Search...',
-                            hintStyle: setTextStyle(14, FontWeight.w400),
-                            suffixIcon: const Padding(
-                              padding: EdgeInsets.only(
-                                  top: 12, bottom: 12, right: 20),
-                              child: ImageIcon(
-                                  AssetImage('assets/icons/search.png')),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(
-                        width: 10,
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          showFiltersBottomSheet(context);
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                              border: Border.all(
-                                  color: const Color.fromRGBO(26, 35, 47, 0.1),
-                                  width: 1),
-                              borderRadius: BorderRadius.circular(20)),
-                          height: 50,
-                          width: 35,
-                          // padding: EdgeInsets.all(8),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 5),
-                            child: Image.asset(
-                              'assets/icons/filter.png',
-                              scale: 1.6,
-                            ),
-                          ),
-                        ),
-                      )
-                    ],
-                  ),
-                  const SizedBox(height: 10),
+                  // Row(
+                  //   children: [
+                  //     Expanded(
+                  //       child: TextFormField(
+                  //         decoration: textInputDecoration.copyWith(
+                  //           contentPadding:
+                  //               const EdgeInsets.symmetric(horizontal: 20),
+                  //           hintText: 'Search...',
+                  //           hintStyle: setTextStyle(14, FontWeight.w400),
+                  //           suffixIcon: const Padding(
+                  //             padding: EdgeInsets.only(
+                  //                 top: 12, bottom: 12, right: 20),
+                  //             child: ImageIcon(
+                  //                 AssetImage('assets/icons/search.png')),
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ),
+                  //     const SizedBox(
+                  //       width: 10,
+                  //     ),
+                  //     GestureDetector(
+                  //       onTap: () {
+                  //         showFiltersBottomSheet(context);
+                  //       },
+                  //       child: Container(
+                  //         decoration: BoxDecoration(
+                  //             border: Border.all(
+                  //                 color: const Color.fromRGBO(26, 35, 47, 0.1),
+                  //                 width: 1),
+                  //             borderRadius: BorderRadius.circular(20)),
+                  //         height: 50,
+                  //         width: 35,
+                  //         // padding: EdgeInsets.all(8),
+                  //         child: Padding(
+                  //           padding: const EdgeInsets.symmetric(horizontal: 5),
+                  //           child: Image.asset(
+                  //             'assets/icons/filter.png',
+                  //             scale: 1.6,
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     )
+                  //   ],
+                  // ),
+                  // const SizedBox(height: 10),
                   Container(
                     decoration: BoxDecoration(
                         color: appColorYellow.withOpacity(0.1),
@@ -159,6 +158,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                 tabController.index),
                         ]),
                   ),
+                  const SizedBox(height: 10),
                   ListView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -315,7 +315,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                       if (widget.categories[tabController.index].categoryId!.isAssignedToStudents!)
                                         InkWell(
                                           onTap: () {
-                                            showAssignToClassBottomSheet(context);
+                                            showAssignToClassBottomSheet(context, widget.categories[tabController.index].courses![index].id, Constants.currentBranchId, widget.categories[tabController.index].courses![index].name);
                                           },
                                           child: Container(
                                             decoration: BoxDecoration(

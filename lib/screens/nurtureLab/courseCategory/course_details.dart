@@ -55,12 +55,6 @@ class _CourseDetailsState extends State<CourseDetails> {
         expandableControllerList.add(ExpandableController());
       }
       getGradesByCourse();
-      // getStaffProgressByCourse();
-      // getCompletionStatus();
-      // courseFetched = true;
-      // if(mounted){
-      //   setState(() {});
-      // }
     });
 
   }
@@ -133,7 +127,6 @@ class _CourseDetailsState extends State<CourseDetails> {
 
   @override
   Widget build(BuildContext context) {
-    // debugPrint('^^^ $totalSubtopics // $totalCompleted // $totalSkipped');
     return Scaffold(
       backgroundColor: Colors.white,
       body: courseFetched?
@@ -198,7 +191,10 @@ class _CourseDetailsState extends State<CourseDetails> {
                     });
                   },
                   icon: completeClicked?
-                  const Center(child: CircularProgressIndicator(),):
+                  SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(color: appColorYellow, strokeWidth: 3,),):
                   Icon(
                     Icons.check_circle,
                     size: 20,
@@ -221,7 +217,10 @@ class _CourseDetailsState extends State<CourseDetails> {
                     });
                   },
                   icon: skipClicked?
-                  const Center(child: CircularProgressIndicator(),):
+                  SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(color: appColorYellow, strokeWidth: 3,),) :
                   Text(
                     'Skip',
                     style: TextStyle(
@@ -449,7 +448,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                           return const Text('Failed to load related tags!');
                                         }
                                         else if (!snapshot.hasData) {
-                                          return const Center(child: CircularProgressIndicator(),);
+                                          return Center(child: CircularProgressIndicator(color: appColorYellow,),);
                                         }
                                         else {
                                           CourseOverviewModel? courseOverview;
@@ -649,7 +648,7 @@ class _CourseDetailsState extends State<CourseDetails> {
           ),
         ),
       ):
-      const Center(child: CircularProgressIndicator(),),
+      Center(child: CircularProgressIndicator(color: appColorYellow,),),
     );
   }
 }

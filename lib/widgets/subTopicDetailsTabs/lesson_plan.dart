@@ -209,7 +209,7 @@ class _LessonPlanState extends State<LessonPlan> {
       );
     } else {
       getContents();
-      return const CircularProgressIndicator();
+      return CircularProgressIndicator(color: appColorYellow,);
     }
   }
 
@@ -1026,7 +1026,7 @@ class ControlButtons extends StatelessWidget {
                 margin: const EdgeInsets.all(8.0),
                 width: 40,
                 height: 40,
-                child: const CircularProgressIndicator(),
+                child: CircularProgressIndicator(color: appColorYellow,),
               );
             } else if (playing != true) {
               return IconButton(

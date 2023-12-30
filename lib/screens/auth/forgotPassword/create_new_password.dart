@@ -1,3 +1,4 @@
+import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/auth/forgotPassword/forgot_password_screen.dart';
 import 'package:caprics/screens/auth/forgotPassword/verify_otp.dart';
 import 'package:caprics/services/auth/forgotPassword/create_new_password.dart';
@@ -43,7 +44,7 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
                 return const ForgotPasswordScreen(otpGenerationFailed: true, errorMsg: 'Couldn\'t generate otp, please try again!',);
               } else if(!snapshot.hasData) {
                 // debugPrint('2');
-                return const Center(child: CircularProgressIndicator(),);
+                return Center(child: CircularProgressIndicator(color: appColorYellow,),);
               } else if(snapshot.hasData) {
                 if(snapshot.data.toString() == 'true'){
                   // debugPrint('3');

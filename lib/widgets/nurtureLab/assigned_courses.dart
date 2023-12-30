@@ -49,9 +49,9 @@ class _AssignedCoursesState extends State<AssignedCourses> {
             if (snapshot.hasError) {
               return const Center(child: Text('Failed to load categories!'),);
             } else if (!snapshot.hasData) {
-              return const Center(child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
-                child: CircularProgressIndicator(),
+              return Center(child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                child: CircularProgressIndicator(color: appColorYellow,),
               ),);
             } else {
               List<AssignedCoursesAllCategoriesModel>

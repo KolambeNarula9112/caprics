@@ -70,9 +70,9 @@ class TopicId {
 class Categories {
   CategoryId? categoryId;
   List<Courses>? courses;
-  String? sId;
+  String? id;
 
-  Categories({this.categoryId, this.courses, this.sId});
+  Categories({this.categoryId, this.courses, this.id});
 
   Categories.fromJson(Map<String, dynamic> json) {
     categoryId = json['categoryId'] != null
@@ -84,7 +84,7 @@ class Categories {
         courses!.add(Courses.fromJson(v));
       });
     }
-    sId = json['_id'];
+    id = json['_id'];
   }
 
   Map<String, dynamic> toJson() {
@@ -95,7 +95,7 @@ class Categories {
     if (courses != null) {
       data['courses'] = courses!.map((v) => v.toJson()).toList();
     }
-    data['_id'] = sId;
+    data['_id'] = id;
     return data;
   }
 }
@@ -162,21 +162,21 @@ class CategoryId {
 }
 
 class Courses {
-  String? sId;
+  String? id;
   String? name;
   String? fileName;
   String? durationUnit;
   int? durationValue;
 
   Courses(
-      {this.sId,
+      {this.id,
       this.name,
       this.fileName,
       this.durationUnit,
       this.durationValue});
 
   Courses.fromJson(Map<String, dynamic> json) {
-    sId = json['_id'];
+    id = json['_id'];
     name = json['name'];
     fileName = json['fileName'];
     durationUnit = json['durationUnit'] ?? '';
@@ -185,7 +185,7 @@ class Courses {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
-    data['_id'] = sId;
+    data['_id'] = id;
     data['name'] = name;
     data['fileName'] = fileName;
     data['durationUnit'] = durationUnit;
