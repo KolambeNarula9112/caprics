@@ -133,7 +133,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                               ),
                             ),
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 25),
+                              padding: const EdgeInsets.symmetric(horizontal: 0),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [

@@ -22,17 +22,6 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
 
   List<StudentByCourseModel> studentsList = [];
   bool studentsFetched = false;
-  // [
-  //   ['assets/images/course.png', 'Student 1', 'student1@gmai.com',0],
-  //   ['assets/images/course.png', 'Student 2', 'student2@gmai.com',1],
-  //   ['assets/images/course.png', 'Student 3', 'student3@gmai.com',2],
-  //   ['assets/images/course.png', 'Student 4', 'student4@gmai.com',0],
-  //   ['assets/images/course.png', 'Student 5', 'student5@gmai.com',2],
-  //   ['assets/images/course.png', 'Student 6', 'student6@gmai.com',1],
-  //   ['assets/images/course.png', 'Student 7', 'student7@gmai.com',0],
-  //   ['assets/images/course.png', 'Student 8', 'student8@gmai.com',1],
-  //   ['assets/images/course.png', 'Student 9', 'student9@gmai.com',2],
-  // ];
 
   @override
   void initState() {

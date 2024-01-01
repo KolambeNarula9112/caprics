@@ -1,11 +1,9 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/student_by_course_model.dart';
-import 'package:caprics/screens/nurtureLab/studentProgress/classwise_assign_course_student_list.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_grades.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_students_by_course.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
-import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -37,7 +35,6 @@ showAssignToClassBottomSheet(context, courseId, currentBranchId, courseName) asy
   List<GradeModel> grades = [];
   List uniqueSectionIds = [];
   List sectionCards = [];
-  List<StudentByCourseModel> students = [];
   showModalBottomSheet(
       context: context,
       builder: (context) => SizedBox(
@@ -54,7 +51,6 @@ showAssignToClassBottomSheet(context, courseId, currentBranchId, courseName) asy
       )
   );
   grades = await getGrades(context, currentBranchId);
-  students = await getStudentsByCourse(courseId);
   await getStudentsByCourse(courseId).then((value) {
     for(var student in value){
       if(!uniqueSectionIds.contains(student.studentSectionId)) {
@@ -74,28 +70,6 @@ showAssignToClassBottomSheet(context, courseId, currentBranchId, courseName) asy
       }
     }
   });
-  // for (var student in students) {
-  //   if (!uniqueSectionIds.contains(student.studentSectionId)) {
-  //     uniqueSectionIds.add(student.studentSectionId);
-  //     // for(var grade in grades) {
-  //     //   if(grade.id == student.studentSectionId) {
-  //     //     // sectionCards.add([false, student.studentSectionId, grade.sectionName]);
-  //     //
-  //     //   }
-  //     // }
-  //   }
-  // }
-  // for (var uniqueSectionId in uniqueSectionIds) {
-  //   List<StudentByCourseModel> studentList = [];
-  //   for (var student in students) {
-  //     if (uniqueSectionId == student.studentSectionId) {
-  //       studentList.add(student);
-  //     }
-  //     sectionCards
-  //         .add([false, student.studentSectionId, grade.sectionName, student]);
-  //     uniqueSectionIds.add(student.studentSectionId);
-  //   }
-  // }
   debugPrint('sectionCards  // $sectionCards');
   debugPrint('grades $grades // $uniqueSectionIds');
   Navigator.pop(context);
