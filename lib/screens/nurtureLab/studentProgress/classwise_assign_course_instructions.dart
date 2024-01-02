@@ -34,8 +34,7 @@ class _ClassAssignCourseInstructionsState
     extends State<ClassAssignCourseInstructions> {
   DateTime? selectedCheckInDate;
   TextEditingController dueDateController = TextEditingController();
-  TextEditingController teachersInstructionsController =
-      TextEditingController();
+  TextEditingController teachersInstructionsController = TextEditingController();
 
   Future<DateTime?> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(

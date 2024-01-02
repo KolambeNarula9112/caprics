@@ -375,7 +375,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                 children: [
                                                   InkWell(
                                                     onTap: () {
-                                                      showAssignToClassBottomSheet(context, '656ec8e1a6112bf4b2217690', widget.currentBranchId, filteredCourses[index].name);
+                                                      showAssignToClassBottomSheet(context, filteredCourses[index].id, widget.currentBranchId, filteredCourses[index].name);
                                                       },
                                                     child: Container(
                                                       decoration: BoxDecoration(

@@ -7,7 +7,6 @@ import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:percent_indicator/circular_percent_indicator.dart';
 
 class StudentProgressViewDetails extends StatefulWidget {
   final String courseId;
@@ -25,7 +24,6 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     getStudentsByCourse(widget.courseId).then((value) {
       for (var element in value) {
@@ -65,83 +63,8 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                       Text(widget.course.gradeId.name, style: setTextStyle(18, FontWeight.w500, appColorYellow),)
                     ],
                   ),
-                  // Padding(
-                  //   padding: const EdgeInsets.symmetric(vertical: 15),
-                  //   child: Row(
-                  //     children: [
-                  //       Expanded(
-                  //         child: TextFormField(
-                  //           decoration: textInputDecoration.copyWith(
-                  //             contentPadding:
-                  //             const EdgeInsets.symmetric(horizontal: 20),
-                  //             hintText: 'Search...',
-                  //             hintStyle: setTextStyle(14, FontWeight.w400),
-                  //             suffixIcon: const Padding(
-                  //               padding:
-                  //               EdgeInsets.only(top: 12, bottom: 12, right: 20),
-                  //               child:
-                  //               ImageIcon(AssetImage('assets/icons/search.png')),
-                  //             ),
-                  //           ),
-                  //         ),
-                  //       ),
-                  //       const SizedBox(
-                  //         width: 10,
-                  //       ),
-                  //       GestureDetector(
-                  //         onTap: () {
-                  //
-                  //         },
-                  //         child: Container(
-                  //           decoration: BoxDecoration(
-                  //               border: Border.all(
-                  //                   color: const Color.fromRGBO(26, 35, 47, 0.05),
-                  //                   width: 1),
-                  //               borderRadius: BorderRadius.circular(20)),
-                  //           height: 50,
-                  //           width: 35,
-                  //           // padding: EdgeInsets.all(8),
-                  //           child: Padding(
-                  //             padding: const EdgeInsets.symmetric(horizontal: 5),
-                  //             child: Image.asset(
-                  //               'assets/icons/filter.png',
-                  //               scale: 1.6,
-                  //             ),
-                  //           ),
-                  //         ),
-                  //       ),
-                  //       const SizedBox(
-                  //         width: 10,
-                  //       ),
-                  //       GestureDetector(
-                  //         onTap: () {
-                  //
-                  //         },
-                  //         child: Container(
-                  //           decoration: BoxDecoration(
-                  //               border: Border.all(
-                  //                   color: const Color.fromRGBO(26, 35, 47, 0.05),
-                  //                   width: 1),
-                  //               borderRadius: BorderRadius.circular(20)),
-                  //           height: 50,
-                  //           width: 35,
-                  //           // padding: EdgeInsets.all(8),
-                  //           child: Padding(
-                  //             padding: const EdgeInsets.symmetric(horizontal: 5),
-                  //             child: Image.asset(
-                  //               'assets/icons/sort.png',
-                  //               scale: 1.6,
-                  //             ),
-                  //           ),
-                  //         ),
-                  //       )
-                  //     ],
-                  //   ),
-                  // ),
                   Column(
                       children: studentsList.map((student) {
-                        final dayOfTheWeek = DateFormat('EEEE').format(DateTime.parse((student.course?.assignedAt) ?? (DateFormat('yyyy-MM-dd').format(DateTime.now()))));
-                        final assignedDays = (DateTime.now()).difference(DateTime.parse((student.course?.assignedAt) ?? (DateFormat('yyyy-MM-dd').format(DateTime.now())))).inDays;
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           child: Row(
@@ -160,40 +83,29 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                               ),
                               const SizedBox(width: 10,),
                               Expanded(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text((student.studentUserId?.fName ?? '') + (student.studentUserId?.lName ?? ''), style: setTextStyle(16, FontWeight.w400),),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Row(
-                                          children: [
-                                            Container(
-                                              decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(26),
-                                                color: appColorOrange,
-                                              ),
-                                              padding: const EdgeInsets.symmetric(horizontal: 8),
-                                              child: Text(fetchStatusText(studentsList.indexOf(student)%3), style: setTextStyle(12, FontWeight.w500, Colors.white),),
-                                            ),
-                                            const SizedBox(width: 10,),
-                                            Text('$dayOfTheWeek - ', style: setTextStyle(12, FontWeight.w500),),
-                                            Text(assignedDays==0? 'Today': '${assignedDays>1? '$assignedDays days': '$assignedDays day'} ago', style: setTextStyle(12, FontWeight.w500, appColorRed),),
-                                          ],
+                                        Text((student.studentUserId?.fName ?? '') + (student.studentUserId?.lName ?? ''), style: setTextStyle(16, FontWeight.w400),),
+                                        Container(
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(26),
+                                            color: appColorOrange,
+                                          ),
+                                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                                          child: Text(fetchStatusText(studentsList.indexOf(student)%3), style: setTextStyle(12, FontWeight.w500, Colors.white),),
                                         ),
-
-                                        // Flexible(child: SizedBox()),
-                                        if((studentsList.indexOf(student)%3)==2)
-                                        CircularPercentIndicator(
-                                          radius: 13.0,
-                                          lineWidth: 3.0,
-                                          percent: 0.50,
-                                          center: Text("50%", style: setTextStyle(9, FontWeight.w500, appColorGreen),),
-                                          progressColor: appColorGreen,
-                                          backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
-                                        ),
+                                      ],
+                                    ),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      children: [
+                                        Text('Assigned on: ${DateFormat('yyyy-MM-dd').format(DateTime.parse(student.course?.assignedAt ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
+                                        Text('Due date: ${DateFormat('yyyy-MM-dd').format(DateTime.parse(student.course?.dueDate ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
                                       ],
                                     )
                                   ],
@@ -204,7 +116,6 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                         );
                       }).toList()
                   ),
-
                 ],
               ),
             )

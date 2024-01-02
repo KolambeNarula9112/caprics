@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 Future<List<StudentByCourseModel>> getStudentsByCourse(courseId) async{
   List<StudentByCourseModel> students = [];
-  APICalls apiCalls = APICalls(path: "${APIPath.getStudentByCourse}?courseId=$courseId", body: {});
+  APICalls apiCalls = APICalls(path: "${APIPath.getStudentByCourse}?courseId=656ec8e1a6112bf4b2217690", body: {});
   dynamic response = await apiCalls.getData(withHeader: true);
   // debugPrint('response of get student by course: $courseId // ${response['data']}');
   students = List.from(response['data']).map((e) => StudentByCourseModel.fromJson(e)).toList();
@@ -15,7 +15,7 @@ Future<List<StudentByCourseModel>> getStudentsByCourse(courseId) async{
 
 updateStudentsWithAssignedCourse(courseId, dueDate, teachersInstructions, studentUserId, isActive) async{
   var requestBody = {
-    "courseId": courseId,
+    "courseId": '656ec8e1a6112bf4b2217690',
     "dueDate": dueDate,
     "teacherInstruction": teachersInstructions,
     "studentUserId": studentUserId,

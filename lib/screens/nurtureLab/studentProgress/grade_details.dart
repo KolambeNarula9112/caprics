@@ -356,7 +356,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                       children: [
                                         InkWell(
                                           onTap: () {
-                                            nextScreen(context, ClassAssignCourseStudentList(courseId: '656ec8e1a6112bf4b2217690', course: filteredCourseList[index], gradeId: widget.grade.id,));
+                                            nextScreen(context, ClassAssignCourseStudentList(courseId: filteredCourseList[index].id, course: filteredCourseList[index], gradeId: widget.grade.id,));
                                           },
                                           child: Container(
                                             decoration: BoxDecoration(

@@ -133,7 +133,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                               ),
                             ),
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 0),
+                              padding: const EdgeInsets.only(left: 20),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
@@ -166,7 +166,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                       });
                                     },
                                     child: Container(
-                                      color: (student[student.keys.first]! || unassignedSelectAll)? const Color.fromRGBO(248, 248, 248, 1) : Colors.transparent,
+                                      color: (student[student.keys.first]! || unassignedSelectAll || assignedSelectAll)? const Color.fromRGBO(248, 248, 248, 1) : Colors.transparent,
                                       padding: const EdgeInsets.symmetric(vertical: 10),
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -321,23 +321,6 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                         )
                       ],
                     )
-                  // FutureBuilder(
-                  //     future: studentByCoursePost,
-                  //     builder: (context, snapshot) {
-                  //       if(snapshot.hasError) {
-                  //         return const Center(child: Text('Failed to load students!'));
-                  //       }
-                  //       else if(!snapshot.hasData){
-                  //         return const Center(child: CircularProgressIndicator());
-                  //       }
-                  //       else{
-                  //         // List<StudentByCourseModel> students = snapshot.data;
-                  //         // studentsList = [];
-                  //
-                  //
-                  //       }
-                  //     }
-                  // )
                 ) :
                 Center(child: CircularProgressIndicator(color: appColorYellow,),),
 
