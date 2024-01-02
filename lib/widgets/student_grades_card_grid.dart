@@ -1,7 +1,6 @@
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/dummyData/dummy_data.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/screens/nurtureLab/studentProgress/grade_details.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/grade_details.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_grades.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -68,7 +67,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                     child: Row(
                       children: [
                         Text(
-                          selectedGrade ?? 'Grade',
+                          selectedGrade,
                           style: setTextStyle(14, FontWeight.w400,
                               const Color.fromRGBO(21, 22, 23, 0.7)),
                         ),

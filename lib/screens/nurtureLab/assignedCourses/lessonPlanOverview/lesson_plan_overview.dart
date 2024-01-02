@@ -1,10 +1,11 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/course_details_model.dart';
-import 'package:caprics/screens/nurtureLab/lessonPlanOverview/sub_topic.dart';
-import 'package:caprics/screens/nurtureLab/lessonPlanOverview/topic_screen.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/lessonPlanOverview/sub_topic.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/lessonPlanOverview/topic_screen.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/utility/constants.dart';
@@ -13,8 +14,6 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
-
-import '../../../models/categoryModels/course_category.dart';
 
 class LessonPlanOverview extends StatefulWidget {
   final List<CourseModel> courseList;
@@ -44,7 +43,6 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     Future.wait(widget.courseList
             .map<Future<CourseDetailsModel>>(

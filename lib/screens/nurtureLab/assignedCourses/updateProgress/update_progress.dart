@@ -1,8 +1,9 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/screens/nurtureLab/lessonPlanOverview/sub_topic.dart';
-import 'package:caprics/screens/nurtureLab/lessonPlanOverview/topic_screen.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/lessonPlanOverview/sub_topic.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/lessonPlanOverview/topic_screen.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_grades.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';
@@ -20,7 +21,6 @@ import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
-import 'package:caprics/screens/nurtureLab/courseCategory/sub_topic_details.dart';
 
 class UpdateProgress extends StatefulWidget {
   final List<CourseModel> courseList;

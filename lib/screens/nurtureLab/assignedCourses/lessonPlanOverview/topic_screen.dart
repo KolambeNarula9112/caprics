@@ -2,15 +2,14 @@ import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/topic_screen_functions.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/course_details_model.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
-
 import 'package:caprics/models/categoryModels/course.dart';
-import 'package:caprics/screens/nurtureLab/courseCategory/sub_topic_details.dart';
 
 class TopicScreen extends StatefulWidget {
   final CourseOverviewModel? courseOverview;
@@ -34,7 +33,6 @@ class _TopicScreenState extends State<TopicScreen> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     courseOverview = widget.courseOverview;
     topic = widget.topic;

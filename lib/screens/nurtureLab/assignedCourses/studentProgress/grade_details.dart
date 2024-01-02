@@ -1,7 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
-import 'package:caprics/screens/nurtureLab/studentProgress/classwise_assign_course_student_list.dart';
-import 'package:caprics/screens/nurtureLab/studentProgress/student_progress_details.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/classwise_assign_course_student_list.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/student_progress_details.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';

@@ -1,7 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/student_by_course_model.dart';
-import 'package:caprics/screens/nurtureLab/studentProgress/classwise_assign_course_instructions.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/classwise_assign_course_instructions.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_students_by_course.dart';
 import 'package:caprics/stateManagementModel/student_progress_details_model.dart';
 import 'package:caprics/utility/constants.dart';

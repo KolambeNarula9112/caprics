@@ -1,10 +1,9 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/course.dart';
-import 'package:caprics/screens/nurtureLab/courseCategory/course_details.dart';
-import 'package:caprics/screens/nurtureLab/studentProgress/classwise_assign_course_student_list.dart';
-import 'package:caprics/services/nurtureLab/assignedCourses/courseCategory/get_grade_and_subject_name.dart';
-import 'package:caprics/stateManagementModel/student_progress_details_model.dart';
+import 'package:caprics/models/categoryModels/course_category.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/assign_to_class.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -13,10 +12,6 @@ import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
-import 'package:provider/provider.dart';
-
-import '../../../models/categoryModels/course_category.dart';
-import '../../../utility/constants.dart';
 
 class CategoryDetails extends StatefulWidget {
   final List<CourseModel> courses;
