@@ -12,3 +12,14 @@ void nextScreenPushAndRemoveUntil(context, page) {
   Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(
       builder: (context) => page), (Route route) => false);
 }
+
+void nextScreenPushWithoutAnimation(context, page) {
+  Navigator.push(
+    context,
+    PageRouteBuilder(
+      pageBuilder: (context, animation1, animation2) => page,
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
+    ),
+  );
+}

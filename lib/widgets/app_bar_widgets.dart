@@ -51,8 +51,17 @@ getBackButtonAppBar(context, title) {
   );
 }
 
+func() {}
 
-getBackButtonSliverAppBar(context, title, {search = false, more = false}) {
+getBackButtonSliverAppBar(
+  context,
+  title, {
+  search = false,
+  searchFunction = func,
+  more = false,
+  moreFunction = func,
+  addKnowledge = false,
+  addKnowledgeFunction = func}) {
   return SliverAppBar(
     automaticallyImplyLeading: false,
     floating: true,
@@ -96,7 +105,9 @@ getBackButtonSliverAppBar(context, title, {search = false, more = false}) {
           //     height: 30,
           //     child: buildMarquee(title)),
         ),
-        const SizedBox(width: 20,),
+        const SizedBox(
+          width: 20,
+        ),
       ],
     ),
     actions: [
@@ -141,6 +152,19 @@ getBackButtonSliverAppBar(context, title, {search = false, more = false}) {
           ],
         ),
       ),
+      Visibility(
+        visible: addKnowledge,
+        child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                shape: const CircleBorder(),
+                backgroundColor: appColorYellow,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 8)),
+            onPressed: addKnowledgeFunction,
+            child: const Icon(
+              Icons.add,
+            )),
+      )
     ],
   );
 }
