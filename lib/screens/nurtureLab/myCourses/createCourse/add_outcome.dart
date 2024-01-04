@@ -22,6 +22,7 @@ class _AddOutcomeState extends State<AddOutcome> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: NestedScrollView(
+        floatHeaderSlivers: true,
         headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) =>
             [getBackButtonSliverAppBar(context, 'Outcome')],
         body: SingleChildScrollView(

@@ -42,13 +42,13 @@ class _MyCoursesState extends State<MyCourses> {
             Text('Created Courses', style: setTextStyle(20, FontWeight.w600),),
 
             GridView.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 5,
                   mainAxisExtent: 240
                 ),
-                itemCount: 5,
+                itemCount: 4,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
@@ -173,12 +173,12 @@ class _MyCoursesState extends State<MyCourses> {
                       shape: const CircleBorder(),
                       backgroundColor: appColorYellow,
                       foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(vertical: 10)
+                      padding: const EdgeInsets.symmetric(vertical: 10)
                     ),
                     onPressed: (){
-                      nextScreen(context, AddCourse());
+                      nextScreen(context, const AddCourse());
                     },
-                    child: Icon(Icons.add, size: 40,)
+                    child: const Icon(Icons.add, size: 40,)
                 ),
               ),
             ),

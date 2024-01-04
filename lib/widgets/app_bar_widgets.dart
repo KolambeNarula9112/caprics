@@ -56,12 +56,11 @@ func() {}
 getBackButtonSliverAppBar(
   context,
   title, {
-  search = false,
-  searchFunction = func,
-  more = false,
-  moreFunction = func,
-  addKnowledge = false,
-  addKnowledgeFunction = func}) {
+  search = false, searchFunction = func,
+  more = false, moreFunction = func,
+  addKnowledge = false, addKnowledgeFunction = func,
+  addTopicOrSubtopic = false, addTopicOrSubtopicFunction = func, topOrSubtopic = '',
+    }) {
   return SliverAppBar(
     automaticallyImplyLeading: false,
     floating: true,
@@ -162,8 +161,30 @@ getBackButtonSliverAppBar(
                 padding: const EdgeInsets.symmetric(vertical: 8)),
             onPressed: addKnowledgeFunction,
             child: const Icon(
-              Icons.add,
+              Icons.add, color: Colors.black,
             )),
+      ),
+      Visibility(
+        visible: addTopicOrSubtopic,
+        child: Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: GestureDetector(
+            onTap: addTopicOrSubtopicFunction,
+            child: Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: appColorYellow,
+                borderRadius: BorderRadius.circular(30),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.add, color: Colors.black, size: 20,),
+                  Text('Add $topOrSubtopic', style: setTextStyle(11, FontWeight.w500, Colors.black),),
+                ],
+              ),
+            ),
+          ),
+        ),
       )
     ],
   );

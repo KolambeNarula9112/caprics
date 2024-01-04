@@ -1,12 +1,10 @@
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_topic_and_view.dart';
+import 'package:caprics/screens/nurtureLab/myCourses/createCourse/topics_view.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter_svg_provider/flutter_svg_provider.dart';
 
 class AddKnowledge extends StatefulWidget {
   const AddKnowledge({super.key});
@@ -16,13 +14,16 @@ class AddKnowledge extends StatefulWidget {
 }
 
 class _AddKnowledgeState extends State<AddKnowledge> {
+  List knowledge = [];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: NestedScrollView(
         headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) =>
-        [getBackButtonSliverAppBar(context, 'Knowledge', addKnowledge: true, addKnowledgeFunction: (){debugPrint('#########');})],
+        [getBackButtonSliverAppBar(context, 'Knowledge', addKnowledge: true, addKnowledgeFunction: (){knowledge.add([]); setState(() {
+
+        });})],
         body: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -100,62 +101,74 @@ class _AddKnowledgeState extends State<AddKnowledge> {
                     ],
                   ),
                 ),
-                for(int i=0; i<10; i++)
-                  Column(
-                    children: [
-                      const SizedBox(height: 15),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Expanded(
-                            flex: 12,
-                            child: TextFormField(
-                              cursorColor: Colors.black,
-                              decoration: textInputDecoration.copyWith(
-                                  hintText: 'Name',
-                                  hintStyle: setTextStyle(16.0, FontWeight.w400),
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
+                Column(
+                    children: knowledge.map((e) => Column(
+                      children: [
+                        const SizedBox(height: 15),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Expanded(
+                              flex: 12,
+                              child: TextFormField(
+                                cursorColor: Colors.black,
+                                decoration: textInputDecoration.copyWith(
+                                    hintText: 'Name',
+                                    hintStyle: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
+                                ),
+                                style: setTextStyle(16.0, FontWeight.w400),
+                                onTap: () {},
+                                validator: (val) {
+                                  return null;
+                                },
                               ),
-                              style: setTextStyle(16.0, FontWeight.w400),
-                              onTap: () {},
-                              validator: (val) {
-                                return null;
-                              },
                             ),
-                          ),
-                          const Expanded(
-                              flex: 1,
-                              child: SizedBox()),
-                          Expanded(
-                            flex: 4,
-                            child: TextFormField(
-                              cursorColor: Colors.black,
-                              textAlign: TextAlign.center,
-                              decoration: textInputDecoration.copyWith(
-                                  hintText: 'Pts',
-                                  hintStyle: setTextStyle(16.0, FontWeight.w400),
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
+                            const Expanded(
+                                flex: 1,
+                                child: SizedBox()),
+                            Expanded(
+                              flex: 4,
+                              child: TextFormField(
+                                cursorColor: Colors.black,
+                                textAlign: TextAlign.center,
+                                decoration: textInputDecoration.copyWith(
+                                    hintText: 'Pts',
+                                    hintStyle: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
+                                ),
+                                style: setTextStyle(16.0, FontWeight.w400),
+                                onTap: () {},
+                                validator: (val) {
+                                  return null;
+                                },
                               ),
-                              style: setTextStyle(16.0, FontWeight.w400),
-                              onTap: () {},
-                              validator: (val) {
-                                return null;
-                              },
                             ),
-                          ),
-                          const Expanded(
-                              flex: 1,
-                              child: SizedBox()),
-                          ImageIcon(const AssetImage('assets/icons/trash.png'), color: appColorRed, size: 30,),
-                        ],
-                      ),
-                    ],
+                            const Expanded(
+                                flex: 1,
+                                child: SizedBox()),
+                            GestureDetector(
+                                onTap: () {
+                                  int index = knowledge.indexOf(e);
+                                  knowledge.removeAt(index);
+                                  setState(() {});
+                                },
+                                child: ImageIcon(
+                                  const AssetImage('assets/icons/trash.png'),
+                                  color: appColorRed,
+                                  size: 30,
+                                ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    )).toList()
                   ),
                 Padding(
                   padding:
                   const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                   child: yellowRoundedButton(() {
-                    nextScreen(context, const AddTopicAndView());
+                    nextScreen(context, const TopicsView());
                   }, 'Save'),
                 ),
               ],

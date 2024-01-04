@@ -30,6 +30,7 @@ class _AddCourseState extends State<AddCourse> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: NestedScrollView(
+        floatHeaderSlivers: true,
         headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) => [
           getBackButtonSliverAppBar(context, 'Add Course')
         ],

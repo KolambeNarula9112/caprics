@@ -28,6 +28,7 @@ class _AddDurationState extends State<AddDuration> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: NestedScrollView(
+        floatHeaderSlivers: true,
         headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) => [
           getBackButtonSliverAppBar(context, 'Duration')
         ],
