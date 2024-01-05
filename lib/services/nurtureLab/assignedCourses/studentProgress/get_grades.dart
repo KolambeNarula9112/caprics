@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 Future<List<GradeModel>> getGrades(context, currentBranchId) async {
   APICalls apiCalls =
-      APICalls(path: '${APIPath.getGrades}${Constants.userIdValue}');
+      APICalls(path: '${APIPath.getGrades}/${Constants.userIdValue}');
   dynamic response = await apiCalls.getData(withHeader: true);
   // debugPrint('get grades path: ${APIPath.getGrades}${Constants.userIdValue}');
   // debugPrint('get grades response: $response');

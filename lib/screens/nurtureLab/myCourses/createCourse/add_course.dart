@@ -29,321 +29,320 @@ class _AddCourseState extends State<AddCourse> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: NestedScrollView(
-        floatHeaderSlivers: true,
-        headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) => [
-          getBackButtonSliverAppBar(context, 'Add Course')
-        ],
-        body: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Row(
-                          children: [
-                            Icon(Icons.check_circle, color: appColorYellow,),
-                            Expanded(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: Colors.grey)
+      body: CustomScrollView(
+        slivers: [
+          getBackButtonSliverAppBar(context, 'Add Course'),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Row(
+                            children: [
+                              Icon(Icons.check_circle, color: appColorYellow,),
+                              Expanded(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                      border: Border.all(color: Colors.grey)
+                                  ),
                                 ),
                               ),
-                            ),
-                            const Icon(Icons.radio_button_checked, color: Colors.grey,),
-                            Expanded(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey)
+                              const Icon(Icons.radio_button_checked, color: Colors.grey,),
+                              Expanded(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                      border: Border.all(color: Colors.grey)
+                                  ),
                                 ),
                               ),
-                            ),
-                            const Icon(Icons.radio_button_checked, color: Colors.grey,),
-                            Expanded(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey)
+                              const Icon(Icons.radio_button_checked, color: Colors.grey,),
+                              Expanded(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                      border: Border.all(color: Colors.grey)
+                                  ),
                                 ),
                               ),
-                            ),
-                            const Icon(Icons.radio_button_checked, color: Colors.grey,)
-                          ],
+                              const Icon(Icons.radio_button_checked, color: Colors.grey,)
+                            ],
+                          ),
                         ),
-                      ),
-                      Row(
-                        children: [
-                          Text('Step 1', style: setTextStyle(14, FontWeight.w400),),
-                          const Expanded(child: SizedBox()),
-                          Text('Step 2', style: setTextStyle(14, FontWeight.w400),),
-                          const Expanded(child: SizedBox()),
-                          Text('Step 3', style: setTextStyle(14, FontWeight.w400),),
-                          const Expanded(child: SizedBox()),
-                          Text('Step 4', style: setTextStyle(14, FontWeight.w400),),
-                        ],
-                      )
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 15,),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: selectedGrade,
-                  buttonStyleData: ButtonStyleData(
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                            color: const Color.fromRGBO(26, 35, 47, 0.1),
-                            width: 1),
-                        borderRadius: BorderRadius.circular(50),
-                      ),
-                      padding: const EdgeInsets.only(right: 10)
-                  ),
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    '-- select --',
-                    style: setTextStyle(
-                        12.0, FontWeight.w700, Colors.grey),
-                  ),
-                  items: gradeList.map((subject) {
-                    return DropdownMenuItem(
-                        value: subject,
-                        child: Text(
-                          subject,
-                          style: setTextStyle(16.0, FontWeight.w400),
-                        ));
-                  }).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      selectedGrade = val as String;
-                    });
-                  },
-                ),
-                const SizedBox(height: 15,),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: selectedSubject,
-                  buttonStyleData: ButtonStyleData(
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                          color: const Color.fromRGBO(26, 35, 47, 0.1),
-                          width: 1),
-                      borderRadius: BorderRadius.circular(50),
+                        Row(
+                          children: [
+                            Text('Step 1', style: setTextStyle(14, FontWeight.w400),),
+                            const Expanded(child: SizedBox()),
+                            Text('Step 2', style: setTextStyle(14, FontWeight.w400),),
+                            const Expanded(child: SizedBox()),
+                            Text('Step 3', style: setTextStyle(14, FontWeight.w400),),
+                            const Expanded(child: SizedBox()),
+                            Text('Step 4', style: setTextStyle(14, FontWeight.w400),),
+                          ],
+                        )
+                      ],
                     ),
-                    padding: const EdgeInsets.only(right: 10)
                   ),
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    '-- select --',
-                    style: setTextStyle(
-                        12.0, FontWeight.w700, Colors.grey),
+                  const SizedBox(height: 15,),
+                  DropdownButton2(
+                    isExpanded: true,
+                    underline: Container(),
+                    value: selectedGrade,
+                    buttonStyleData: ButtonStyleData(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                              color: const Color.fromRGBO(26, 35, 47, 0.1),
+                              width: 1),
+                          borderRadius: BorderRadius.circular(50),
+                        ),
+                        padding: const EdgeInsets.only(right: 10)
+                    ),
+                    iconStyleData: const IconStyleData(
+                        icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                    hint: Text(
+                      '-- select --',
+                      style: setTextStyle(
+                          12.0, FontWeight.w700, Colors.grey),
+                    ),
+                    items: gradeList.map((subject) {
+                      return DropdownMenuItem(
+                          value: subject,
+                          child: Text(
+                            subject,
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ));
+                    }).toList(),
+                    onChanged: (val) {
+                      setState(() {
+                        selectedGrade = val as String;
+                      });
+                    },
                   ),
-                  items: subjectList.map((subject) {
-                    return DropdownMenuItem(
-                        value: subject,
-                        child: Text(
-                          subject,
-                          style: setTextStyle(16.0, FontWeight.w400),
-                        ));
-                  }).toList(),
-                  onChanged: (changedSubject) {
-                    setState(() {
-                      selectedSubject = changedSubject as String;
-                    });
-                  },
-                ),
-                const SizedBox(height: 15,),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: courseName,
-                  buttonStyleData: ButtonStyleData(
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                            color: const Color.fromRGBO(26, 35, 47, 0.1),
-                            width: 1),
-                        borderRadius: BorderRadius.circular(50),
-                      ),
-                      padding: const EdgeInsets.only(right: 10)
+                  const SizedBox(height: 15,),
+                  DropdownButton2(
+                    isExpanded: true,
+                    underline: Container(),
+                    value: selectedSubject,
+                    buttonStyleData: ButtonStyleData(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                              color: const Color.fromRGBO(26, 35, 47, 0.1),
+                              width: 1),
+                          borderRadius: BorderRadius.circular(50),
+                        ),
+                        padding: const EdgeInsets.only(right: 10)
+                    ),
+                    iconStyleData: const IconStyleData(
+                        icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                    hint: Text(
+                      '-- select --',
+                      style: setTextStyle(
+                          12.0, FontWeight.w700, Colors.grey),
+                    ),
+                    items: subjectList.map((subject) {
+                      return DropdownMenuItem(
+                          value: subject,
+                          child: Text(
+                            subject,
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ));
+                    }).toList(),
+                    onChanged: (changedSubject) {
+                      setState(() {
+                        selectedSubject = changedSubject as String;
+                      });
+                    },
                   ),
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    '-- select --',
-                    style: setTextStyle(
-                        12.0, FontWeight.w700, Colors.grey),
+                  const SizedBox(height: 15,),
+                  DropdownButton2(
+                    isExpanded: true,
+                    underline: Container(),
+                    value: courseName,
+                    buttonStyleData: ButtonStyleData(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                              color: const Color.fromRGBO(26, 35, 47, 0.1),
+                              width: 1),
+                          borderRadius: BorderRadius.circular(50),
+                        ),
+                        padding: const EdgeInsets.only(right: 10)
+                    ),
+                    iconStyleData: const IconStyleData(
+                        icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                    hint: Text(
+                      '-- select --',
+                      style: setTextStyle(
+                          12.0, FontWeight.w700, Colors.grey),
+                    ),
+                    items: courseList.map((course) {
+                      return DropdownMenuItem(
+                          value: course,
+                          child: Text(
+                            course,
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ));
+                    }).toList(),
+                    onChanged: (val) {
+                      setState(() {
+                        courseName = val as String;
+                      });
+                    },
                   ),
-                  items: courseList.map((course) {
-                    return DropdownMenuItem(
-                        value: course,
-                        child: Text(
-                          course,
-                          style: setTextStyle(16.0, FontWeight.w400),
-                        ));
-                  }).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      courseName = val as String;
-                    });
-                  },
-                ),
-                const SizedBox(height: 15,),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: modeOfDelivery,
-                  buttonStyleData: ButtonStyleData(
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                            color: const Color.fromRGBO(26, 35, 47, 0.1),
-                            width: 1),
-                        borderRadius: BorderRadius.circular(50),
-                      ),
-                      padding: const EdgeInsets.only(right: 10)
+                  const SizedBox(height: 15,),
+                  DropdownButton2(
+                    isExpanded: true,
+                    underline: Container(),
+                    value: modeOfDelivery,
+                    buttonStyleData: ButtonStyleData(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                              color: const Color.fromRGBO(26, 35, 47, 0.1),
+                              width: 1),
+                          borderRadius: BorderRadius.circular(50),
+                        ),
+                        padding: const EdgeInsets.only(right: 10)
+                    ),
+                    iconStyleData: const IconStyleData(
+                        icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                    hint: Text(
+                      '-- select --',
+                      style: setTextStyle(
+                          12.0, FontWeight.w700, Colors.grey),
+                    ),
+                    items: modeOfDeliveryTypes.map((modeOfDelivery) {
+                      return DropdownMenuItem(
+                          value: modeOfDelivery,
+                          child: Text(
+                            modeOfDelivery,
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ));
+                    }).toList(),
+                    onChanged: (val) {
+                      setState(() {
+                        modeOfDelivery = val as String;
+                      });
+                    },
                   ),
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    '-- select --',
-                    style: setTextStyle(
-                        12.0, FontWeight.w700, Colors.grey),
+                  const SizedBox(height: 15,),
+                  DropdownButton2(
+                    isExpanded: true,
+                    underline: Container(),
+                    value: language,
+                    buttonStyleData: ButtonStyleData(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                              color: const Color.fromRGBO(26, 35, 47, 0.1),
+                              width: 1),
+                          borderRadius: BorderRadius.circular(50),
+                        ),
+                        padding: const EdgeInsets.only(right: 10)
+                    ),
+                    iconStyleData: const IconStyleData(
+                        icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                    hint: Text(
+                      '-- select --',
+                      style: setTextStyle(
+                          12.0, FontWeight.w700, Colors.grey),
+                    ),
+                    items: languageList.map((subject) {
+                      return DropdownMenuItem(
+                          value: subject,
+                          child: Text(
+                            subject,
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ));
+                    }).toList(),
+                    onChanged: (val) {
+                      setState(() {
+                        language = val as String;
+                      });
+                    },
                   ),
-                  items: modeOfDeliveryTypes.map((modeOfDelivery) {
-                    return DropdownMenuItem(
-                        value: modeOfDelivery,
-                        child: Text(
-                          modeOfDelivery,
-                          style: setTextStyle(16.0, FontWeight.w400),
-                        ));
-                  }).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      modeOfDelivery = val as String;
-                    });
-                  },
-                ),
-                const SizedBox(height: 15,),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: language,
-                  buttonStyleData: ButtonStyleData(
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                            color: const Color.fromRGBO(26, 35, 47, 0.1),
-                            width: 1),
-                        borderRadius: BorderRadius.circular(50),
-                      ),
-                      padding: const EdgeInsets.only(right: 10)
+                  const SizedBox(height: 15,),
+                  DropdownButton2(
+                    isExpanded: true,
+                    underline: Container(),
+                    value: level,
+                    buttonStyleData: ButtonStyleData(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                              color: const Color.fromRGBO(26, 35, 47, 0.1),
+                              width: 1),
+                          borderRadius: BorderRadius.circular(50),
+                        ),
+                        padding: const EdgeInsets.only(right: 10)
+                    ),
+                    iconStyleData: const IconStyleData(
+                        icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                    hint: Text(
+                      '-- select --',
+                      style: setTextStyle(
+                          12.0, FontWeight.w700, Colors.grey),
+                    ),
+                    items: levelList.map((level) {
+                      return DropdownMenuItem(
+                          value: level,
+                          child: Text(
+                            level,
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ));
+                    }).toList(),
+                    onChanged: (val) {
+                      setState(() {
+                        level = val as String;
+                      });
+                    },
                   ),
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    '-- select --',
-                    style: setTextStyle(
-                        12.0, FontWeight.w700, Colors.grey),
+                  const SizedBox(height: 15,),
+                  DropdownButton2(
+                    isExpanded: true,
+                    underline: Container(),
+                    value: category,
+                    buttonStyleData: ButtonStyleData(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                              color: const Color.fromRGBO(26, 35, 47, 0.1),
+                              width: 1),
+                          borderRadius: BorderRadius.circular(50),
+                        ),
+                        padding: const EdgeInsets.only(right: 10)
+                    ),
+                    iconStyleData: const IconStyleData(
+                        icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                    hint: Text(
+                      '-- select --',
+                      style: setTextStyle(
+                          12.0, FontWeight.w700, Colors.grey),
+                    ),
+                    items: categoryList.map((value) {
+                      return DropdownMenuItem(
+                          value: value,
+                          child: Text(
+                            value,
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ));
+                    }).toList(),
+                    onChanged: (val) {
+                      setState(() {
+                        category = val as String;
+                      });
+                    },
                   ),
-                  items: languageList.map((subject) {
-                    return DropdownMenuItem(
-                        value: subject,
-                        child: Text(
-                          subject,
-                          style: setTextStyle(16.0, FontWeight.w400),
-                        ));
-                  }).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      language = val as String;
-                    });
-                  },
-                ),
-                const SizedBox(height: 15,),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: level,
-                  buttonStyleData: ButtonStyleData(
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                            color: const Color.fromRGBO(26, 35, 47, 0.1),
-                            width: 1),
-                        borderRadius: BorderRadius.circular(50),
-                      ),
-                      padding: const EdgeInsets.only(right: 10)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+                    child: yellowRoundedButton((){
+                      nextScreenPushWithoutAnimation(context, const AddDuration());
+                    }, 'Next'),
                   ),
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    '-- select --',
-                    style: setTextStyle(
-                        12.0, FontWeight.w700, Colors.grey),
-                  ),
-                  items: levelList.map((level) {
-                    return DropdownMenuItem(
-                        value: level,
-                        child: Text(
-                          level,
-                          style: setTextStyle(16.0, FontWeight.w400),
-                        ));
-                  }).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      level = val as String;
-                    });
-                  },
-                ),
-                const SizedBox(height: 15,),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: category,
-                  buttonStyleData: ButtonStyleData(
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                            color: const Color.fromRGBO(26, 35, 47, 0.1),
-                            width: 1),
-                        borderRadius: BorderRadius.circular(50),
-                      ),
-                      padding: const EdgeInsets.only(right: 10)
-                  ),
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    '-- select --',
-                    style: setTextStyle(
-                        12.0, FontWeight.w700, Colors.grey),
-                  ),
-                  items: categoryList.map((value) {
-                    return DropdownMenuItem(
-                        value: value,
-                        child: Text(
-                          value,
-                          style: setTextStyle(16.0, FontWeight.w400),
-                        ));
-                  }).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      category = val as String;
-                    });
-                  },
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-                  child: yellowRoundedButton((){
-                    nextScreenPushWithoutAnimation(context, const AddDuration());
-                  }, 'Next'),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ),
+          )
+        ],
       ),
     );
   }

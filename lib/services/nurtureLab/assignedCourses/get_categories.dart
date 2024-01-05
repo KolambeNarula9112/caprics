@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 Future getCategories(context) async {
   APICalls apiCalls =
-      APICalls(path: '${APIPath.getCategories}${Constants.userIdValue}');
+      APICalls(path: '${APIPath.getCategories}/${Constants.userIdValue}');
   dynamic response = await apiCalls.getData(withHeader: true);
   // debugPrint('categories: $response');
   List<AssignedCoursesAllCategoriesModel> assignedCoursesAllCategoriesModel =

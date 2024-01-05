@@ -20,70 +20,71 @@ class _TopicsViewState extends State<TopicsView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: NestedScrollView(
-        headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) =>
-        [getBackButtonSliverAppBar(context, 'Course Name', addTopicOrSubtopic: true, addTopicOrSubtopicFunction: (){nextScreen(context, const AddTopic());}, topOrSubtopic: 'Topic')],
-        body: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              children: [
-                for(int i=0;i<7;i++)
-                  Column(
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(15),
-                            border: Border.all(color: const Color.fromRGBO(197, 197, 197, 1))
-                        ),
-                        padding: const EdgeInsets.only(left: 15, bottom: 11),
-                        child: Column(
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text('Topic Name', style: setTextStyle(16, FontWeight.w600),),
-                                PopupMenuButton(
+      body: CustomScrollView(
+        slivers: [
+          getBackButtonSliverAppBar(context, 'Course Name', addTopicOrSubtopic: true, addTopicOrSubtopicFunction: (){nextScreen(context, const AddTopic());}, topOrSubtopic: 'Topic'),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                children: [
+                  for(int i=0;i<2;i++)
+                    Column(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              border: Border.all(color: const Color.fromRGBO(197, 197, 197, 1))
+                          ),
+                          padding: const EdgeInsets.only(left: 15, bottom: 11),
+                          child: Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text('Topic Name', style: setTextStyle(16, FontWeight.w600),),
+                                  PopupMenuButton(
                                     surfaceTintColor: Colors.white,
                                     offset: const Offset(-10,0),
                                     enableFeedback: false,
                                     // padding: const EdgeInsets.only(left: 10),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10)
+                                        borderRadius: BorderRadius.circular(10)
                                     ),
                                     position: PopupMenuPosition.under,
                                     itemBuilder: (context) {
                                       return moreItemList.map((e) => CustomPopupMenuItem(e)).toList();
                                     },
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8,),
-                            Row(
-                              children: [
-                                ImageIcon(const AssetImage('assets/icons/skill.png'), color: appColorYellow, size: 20,),
-                                const SizedBox(width: 10,),
-                                Text('Skills', style: setTextStyle(15, FontWeight.w500, appColorYellow),)
-                              ],
-                            ),
-                            const SizedBox(height: 8,),
-                            Row(
-                              children: [
-                                Image.asset('assets/icons/methodology.png', scale: 2.9,),
-                                const SizedBox(width: 10,),
-                                Text('Methodology', style: setTextStyle(15, FontWeight.w500),)
-                              ],
-                            ),
-                          ],
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8,),
+                              Row(
+                                children: [
+                                  ImageIcon(const AssetImage('assets/icons/skill.png'), color: appColorYellow, size: 20,),
+                                  const SizedBox(width: 10,),
+                                  Text('Skills', style: setTextStyle(15, FontWeight.w500, appColorYellow),)
+                                ],
+                              ),
+                              const SizedBox(height: 8,),
+                              Row(
+                                children: [
+                                  Image.asset('assets/icons/methodology.png', scale: 2.9,),
+                                  const SizedBox(width: 10,),
+                                  Text('Methodology', style: setTextStyle(15, FontWeight.w500),)
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 15,)
-                    ],
-                  )
-              ],
+                        const SizedBox(height: 15,)
+                      ],
+                    )
+                ],
+              ),
             ),
-          ),
-        ),
+          )
+        ],
       ),
     );
   }

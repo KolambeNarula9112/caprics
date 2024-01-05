@@ -7,7 +7,7 @@ import '../api/api_path.dart';
 
 getBranches(context) async {
   APICalls apiCalls =
-      APICalls(path: '${APIPath.getBranches}${Constants.userIdValue}');
+      APICalls(path: '${APIPath.getBranches}/${Constants.userIdValue}');
   dynamic response = await apiCalls.getData(withHeader: true);
   // debugPrint('categories: $response');
   List<Branch> allBranches = [];

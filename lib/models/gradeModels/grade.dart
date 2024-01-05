@@ -8,8 +8,8 @@ class GradeModel{
   late final String classTeacherId;
   late final int V;
   late final int studentCount;
-  late final List<SectionModel> sections;
-  late final String instituteId;
+  // late final List<SectionModel> sections;
+  // late final String instituteId;
   late final String gradeName;
 
   GradeModel({
@@ -20,21 +20,21 @@ class GradeModel{
     required this.classTeacherId,
     required this.V,
     required this.studentCount,
-    required this.sections,
-    required this.instituteId,
+    // required this.sections,
+    // required this.instituteId,
     required this.gradeName
   });
 
   GradeModel.fromJson(Map<String, dynamic> json){
     id = json['_id'];
-    branchId = json['branchId'];
+    branchId = json['branchId'][0];
     gradeId = json['classId'];
     sectionName = json['sectionName'];
     classTeacherId = json['classTeacherId'];
     V = json['__v'];
     studentCount = json['studentCount'];
     // sections = List.from(json['sections']).map((e) => SectionModel.fromJson(e)).toList();
-    instituteId = json['instituteId'];
+    // instituteId = json['instituteId'];
     gradeName = json['className'];
   }
 }

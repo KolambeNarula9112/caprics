@@ -20,59 +20,59 @@ class _SubtopicsViewState extends State<SubtopicsView> {
     return SafeArea(
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: NestedScrollView(
-          floatHeaderSlivers: true,
-          headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) =>
-          [getBackButtonSliverAppBar(context, 'Topic Name', addTopicOrSubtopic: true, topOrSubtopic: 'Sub-Topic', addTopicOrSubtopicFunction: (){nextScreen(context, const AddSubtopic());})],
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                children: [
-                  for(int i=0;i<4;i++)
-                    Column(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(15),
-                              border: Border.all(color: const Color.fromRGBO(197, 197, 197, 1))
-                          ),
-                          padding: const EdgeInsets.only(left: 15, bottom: 11),
-                          child: Column(
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text('Topic Name', style: setTextStyle(16, FontWeight.w500),),
-                                  PopupMenuButton(
-                                    surfaceTintColor: Colors.white,
-                                    offset: const Offset(-10,0),
-                                    enableFeedback: false,
-                                    // padding: const EdgeInsets.only(left: 10),
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10)
-                                    ),
-                                    position: PopupMenuPosition.under,
-                                    itemBuilder: (context) {
-                                      return moreItemList.map((e) => CustomPopupMenuItem(e)).toList();
-                                    },
-                                  ),
-                                ],
+        body: CustomScrollView(
+          slivers: [
+            getBackButtonSliverAppBar(context, 'Topic Name', addTopicOrSubtopic: true, topOrSubtopic: 'Sub-Topic', addTopicOrSubtopicFunction: (){nextScreen(context, const AddSubtopic());}),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(
+                  children: [
+                    for(int i=0;i<4;i++)
+                      Column(
+                        children: [
+                          Container(
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  border: Border.all(color: const Color.fromRGBO(197, 197, 197, 1))
                               ),
-                              Text(
-                                  'Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry\'s standard ',
-                                style: setTextStyle(13, FontWeight.w400),
+                              padding: const EdgeInsets.only(left: 15, bottom: 11),
+                              child: Column(
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text('Subtopic Name', style: setTextStyle(16, FontWeight.w500),),
+                                      PopupMenuButton(
+                                        surfaceTintColor: Colors.white,
+                                        offset: const Offset(-10,0),
+                                        enableFeedback: false,
+                                        // padding: const EdgeInsets.only(left: 10),
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(10)
+                                        ),
+                                        position: PopupMenuPosition.under,
+                                        itemBuilder: (context) {
+                                          return moreItemList.map((e) => CustomPopupMenuItem(e)).toList();
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                  Text(
+                                    'Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry\'s standard ',
+                                    style: setTextStyle(13, FontWeight.w400),
+                                  )
+                                ],
                               )
-                            ],
-                          )
-                        ),
-                        const SizedBox(height: 15,)
-                      ],
-                    )
-                ],
+                          ),
+                          const SizedBox(height: 15,)
+                        ],
+                      )
+                  ],
+                ),
               ),
-            ),
-          ),
+            )
+          ],
         ),
       ),
     );
