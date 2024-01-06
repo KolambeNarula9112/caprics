@@ -1,9 +1,9 @@
-import 'package:caprics/models/content_model.dart';
-import 'package:caprics/models/taxanomy_model.dart';
+import 'package:caprics/models/lessonPlanModel/content_model.dart';
+import 'package:caprics/models/lessonPlanModel/taxanomy_model.dart';
 import 'package:flutter/cupertino.dart';
 
 import '../../models/course_details_model.dart';
-import '../../models/domain_model.dart';
+import '../../models/lessonPlanModel/domain_model.dart';
 import '../../utility/constants.dart';
 import '../api/api_calls.dart';
 import '../api/api_path.dart';

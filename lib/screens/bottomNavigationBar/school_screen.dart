@@ -69,14 +69,14 @@ class _SchoolScreenState extends State<SchoolScreen> {
                 ),
               ),
               const SizedBox(height: 20,),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   children: [
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                     // const StudentGradesCardGrid(title: 'My Classes'),
-                    const SizedBox(height: 25),
-                    CoursesHorizontalGrid(title: 'My Courses', onTap: (){})
+                    SizedBox(height: 25),
+                    // CoursesHorizontalGrid(title: 'My Courses', onTap: (){})
                   ],
                 ),
               )

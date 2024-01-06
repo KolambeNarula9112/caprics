@@ -1,7 +1,9 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/classwise_assign_course_student_list.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/student_progress_details.dart';
+import 'package:caprics/services/studentProgress/get_course_progress.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -30,6 +32,8 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
   late TabController tabController;
   final List subjectList = ['Subject']; //, 'English', 'Physics', 'Maths'];
   String selectedSubject = 'Subject';
+  List<CourseProgressModel> courseProgressList = [];
+  List<Map<String, List>> overallCourseProgress = [];
   late CourseCategoryModel currentCategory;
   @override
   void initState() {
@@ -42,6 +46,22 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
         subjectList.add(widget.courses[i].subjectId.name);
       }
     }
+    Future.wait(
+        widget.courses.map((e) => getCourseProgress(e.id)).
+        toList()).then((value) {
+          courseProgressList = value;
+          // debugPrint('result of ${courseProgressList.length}');
+          for(CourseProgressModel courseProgress in courseProgressList) {
+            List progress = [0,0];
+            for(int i=0; i<(courseProgress.courseProgress?.length ?? 0); i++) {
+              progress[0] += courseProgress.courseProgress?[i].progress?[0];
+              progress[1] += courseProgress.courseProgress?[i].progress?[1];
+            }
+            overallCourseProgress.add({courseProgress.courseId!: progress});
+          }
+          // debugPrint('in then: $overallCourseProgress');
+          setState(() {});
+    });
   }
 
   @override
@@ -177,6 +197,12 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                     itemCount: filteredCourseList.length,
                     itemExtent: 200,
                     itemBuilder: (context, index) {
+                      List progress = [0,1];
+                      for(Map<String, List> element in overallCourseProgress) {
+                        if(element.keys.first == filteredCourseList[index].id) {
+                          progress = element[element.keys.first]!;
+                        }
+                      }
                       return Card(
                         surfaceTintColor: Colors.white,
                         color: Colors.white,
@@ -260,8 +286,10 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                         CircularPercentIndicator(
                                           radius: 13.0,
                                           lineWidth: 3.0,
-                                          percent: 0.50,
-                                          center: Text("50%", style: setTextStyle(9, FontWeight.w500, appColorGreen),),
+                                          percent: progress[0]/(progress[1]==0?1:progress[1]),
+                                          center: Text(
+                                            '${(progress[0]/(progress[1]==0?1:progress[1])*100).toInt()}%',
+                                            style: setTextStyle(9, FontWeight.w500, appColorGreen),),
                                           progressColor: appColorGreen,
                                           backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
                                         ),

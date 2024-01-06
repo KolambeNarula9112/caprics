@@ -2,6 +2,7 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/auth/login_screen.dart';
 import 'package:caprics/screens/intro_slides.dart';
 import 'package:caprics/screens/landing_screen.dart';
+import 'package:caprics/stateManagementModel/course_progress_details_model.dart';
 import 'package:caprics/stateManagementModel/student_progress_details_model.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -30,6 +31,9 @@ class _MyAppState extends State<MyApp> {
       providers: [
         ChangeNotifierProvider(
           create: (context) => StudentProgressDetailsModel(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => CourseProgressDetailsModel(),
         ),
       ],
       child: MaterialApp(

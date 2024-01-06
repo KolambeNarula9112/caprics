@@ -33,7 +33,6 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
   bool unassignedSelectAll = false;
   bool assignedSelectAll = false;
   List<Map<StudentByCourseModel, bool>> studentList = [];
-  bool studentsFetched = true;
   int currentTab = 0;
   late StudentProgressDetailsModel studentProgressProvider;
 
@@ -70,8 +69,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                 [
                   getBackButtonSliverAppBar(context, 'Assign Course')
                 ],
-                body: studentsFetched ?
-                SingleChildScrollView(
+                body: SingleChildScrollView(
                     child: Column(
                       children: [
                         Padding(
@@ -238,6 +236,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                                       context: context,
                                                       builder: (context) {
                                                         return AlertDialog(
+                                                          scrollable: true,
                                                           title: Text('Teacher\'s Instructions', style: setTextStyle(16, FontWeight.w600),),
                                                           content: Text(student.keys.first.course?.teacherInstruction ?? '', style: setTextStyle(13, FontWeight.w400),),
                                                         );
@@ -321,14 +320,12 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                         )
                       ],
                     )
-                ) :
-                Center(child: CircularProgressIndicator(color: appColorYellow,),),
+                )
 
               ),
             ),
           );
         }
-
     );
   }
 

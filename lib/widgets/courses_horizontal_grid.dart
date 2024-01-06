@@ -1,159 +1,243 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/categoryModels/course_category.dart';
+import 'package:caprics/models/courseProgress/course_progress_model.dart';
+import 'package:caprics/services/nurtureLab/get_recent_courses.dart';
+import 'package:caprics/stateManagementModel/course_progress_details_model.dart';
+import 'package:caprics/stateManagementModel/recent_courses_model.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
+import 'package:provider/provider.dart';
 
 class CoursesHorizontalGrid extends StatefulWidget {
   final dynamic title, onTap;
-  const CoursesHorizontalGrid({required this.title, required this.onTap, super.key});
+  final List<CourseCategoryModel> categories;
+  final List<CourseModel> courses;
+
+  const CoursesHorizontalGrid({
+    required this.title,
+    required this.onTap,
+    required this.categories,
+    required this.courses,
+    super.key});
 
   @override
   State<CoursesHorizontalGrid> createState() => _CoursesHorizontalGridState();
 }
 
 class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
+  List<CourseModel> courses = [];
+  List<String> courseIds = [];
+  List<CourseProgressModel> courseProgressList = [];
+  List<Map<String, List>> overallCourseProgress = [];
+  late CourseProgressDetailsModel courseProgressDetailsModel;
+  bool recentCoursesFetched =false;
+  @override
+  void initState() {
+    super.initState();
+    getRecentCourses().then((value) {
+      for(String id in value) {
+        for(CourseModel course in widget.courses) {
+          if(course.id == id) {
+            courses.add(course);
+            break;
+          }
+        }
+      }
+      // courseIds = context.watch<RecentCoursesModel>().courseIdsGetter;
+      courseProgressDetailsModel = Provider.of<CourseProgressDetailsModel>(context, listen: false);
+      courseProgressDetailsModel.addCourses(widget.courses);
+      courseProgressDetailsModel.getProgressOfCourse();
+      recentCoursesFetched = true;
+      setState(() {});
+    });
+  }
+
+  getCategoryWidget(String id) {
+    for (int i = 0; i < widget.categories.length; i++) {
+      if (widget.categories[i].id == id) {
+        return Container(
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(40),
+              color: getColorFromHexString(widget.categories[i].colorCode)),
+          child: Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(2),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(100),
+                  child: Image.network(
+                    Constants.capricsUploadsAPI + widget.categories[i].logo,
+                    fit: BoxFit.cover,
+                    height: 15,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 3),
+              Text(
+                widget.categories[i].name,
+                style: setTextStyle(10, FontWeight.w500),
+              ),
+              const SizedBox(width: 5)
+            ],
+          ),
+        );
+      }
+    }
+    return const SizedBox.shrink();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(widget.title, style: setTextStyle(20, FontWeight.w600),),
-            GestureDetector(
-                onTap: widget.onTap,
-                child: Text('View all', style: setTextStyle(12, FontWeight.w400),)),
-          ],
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 240,
-          child: GridView.builder(
-              shrinkWrap: true,
-              scrollDirection: Axis.horizontal,
-              itemCount: 4,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 1,
-                  crossAxisSpacing: 4,
-                  mainAxisSpacing: 4,
-                  childAspectRatio: 1.1
+
+    courseProgressList = context.watch<CourseProgressDetailsModel>().courseProgressListGetter;
+    for(CourseProgressModel courseProgress in courseProgressList) {
+      List progress = [0,0];
+      for(int i=0; i<(courseProgress.courseProgress?.length ?? 0); i++) {
+        progress[0] += courseProgress.courseProgress?[i].progress?[0];
+        progress[1] += courseProgress.courseProgress?[i].progress?[1];
+      }
+      overallCourseProgress.add({courseProgress.courseId!: progress});
+    }
+
+    return Consumer<CourseProgressDetailsModel>(
+        builder: (context, value, child) {
+          return Column(
+            children: recentCoursesFetched?
+            [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(widget.title, style: setTextStyle(20, FontWeight.w600),),
+                  // GestureDetector(
+                  //     onTap: widget.onTap,
+                  //     child: Text('View all', style: setTextStyle(12, FontWeight.w400),)),
+                ],
               ),
-              itemBuilder: (context, index) {
-                return Card(
-                  surfaceTintColor: Colors.white,
-                  color: Colors.white,
-                  elevation: 4,
-                  child: Column(
-                    children: [
-                      Flexible(
-                        child: Stack(
-                          fit: StackFit.expand,
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 240,
+                child: GridView.builder(
+                    shrinkWrap: true,
+                    scrollDirection: Axis.horizontal,
+                    itemCount: courses.length,
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 1,
+                        crossAxisSpacing: 4,
+                        mainAxisSpacing: 4,
+                        childAspectRatio: 1.1
+                    ),
+                    itemBuilder: (context, index) {
+                      List progress = [0,1];
+                      for(Map<String, List> element in overallCourseProgress) {
+                        if(element.keys.first == courses[index].id) {
+                          progress = element[element.keys.first]!;
+                        }
+                      }
+                      return Card(
+                        surfaceTintColor: Colors.white,
+                        color: Colors.white,
+                        elevation: 4,
+                        child: Column(
                           children: [
-                            ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(5.0),
-                                  child: Image.asset('assets/images/course.png', fit: BoxFit.fill,),
-                                )
-                            ),
-                            Positioned(
-                              top: 10,
-                              left: 10,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(40),
-                                    color: appColorYellow
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                  child: Text('Grade 1', style: setTextStyle(10, FontWeight.w500),),
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              bottom: 10,
-                              left: 10,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(40),
-                                    color: const Color.fromRGBO(255, 231, 247, 1)
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      decoration: const BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: Color.fromRGBO(255, 211, 241, 1)
+                            Flexible(
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(5.0),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Image.network(
+                                        Constants.capricsUploadsAPI + courses[index].fileName,
+                                        fit: BoxFit.cover,
                                       ),
-                                      height: 25,
-                                      padding: const EdgeInsets.all(5),
-                                      child: Image.asset('assets/icons/category1.png', fit: BoxFit.fill,),
                                     ),
-                                    const SizedBox(width: 3,),
-                                    Text('Category 1', style: setTextStyle(10, FontWeight.w500),),
-                                    const SizedBox(width: 5,)
-                                  ],
-                                ),
+                                  ),
+                                  Positioned(
+                                    top: 10,
+                                    left: 10,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(40),
+                                          color: appColorYellow
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                        child: Text(courses[index].gradeId.name, style: setTextStyle(10, FontWeight.w500),),
+                                      ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                      bottom: 10,
+                                      left: 10,
+                                      child: getCategoryWidget(courses[index].courseCategoryId)
+                                  ),
+                                ],
                               ),
+                            ),
+                            Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 5),
+                                child: Column(
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Flexible(child: Text(courses[index].name, maxLines: 2, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
+                                          const SizedBox(width: 10,),
+                                          Container(
+                                            decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(26),
+                                                color: getColorFromHexString(courses[index].subjectId.colorCode)
+                                            ),
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                            child: Text(courses[index].subjectId.name, style: setTextStyle(12, FontWeight.w500),),
+                                          )
+                                        ],
+                                      ),
+                                      const SizedBox(height: 10,),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              SvgPicture.asset('assets/icons/duration.svg', height: 18,),
+                                              const SizedBox(width: 5,),
+                                              Text('${courses[index].durationValue} ${courses[index].durationUnit}', style: setTextStyle(12, FontWeight.w400)),
+                                            ],
+                                          ),
+                                          CircularPercentIndicator(
+                                            radius: 15.0,
+                                            lineWidth: 4.0,
+                                            percent: progress[0]/(progress[1]==0?1:progress[1]),
+                                            center: Text(
+                                              '${(progress[0]/(progress[1]==0?1:progress[1])*100).toInt()}%',
+                                              style: setTextStyle(10, FontWeight.w500, appColorGreen),),
+                                            progressColor: appColorGreen,
+                                            backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
+                                          ),
+                                        ],
+                                      ),
+                                    ]
+                                )
                             ),
                           ],
                         ),
-                      ),
-                      Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 5),
-                          child: Column(
-                              crossAxisAlignment:
-                              CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Flexible(child: Text('What are things made of', maxLines: 1, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
-                                    const SizedBox(width: 10,),
-                                    Container(
-                                      decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(26),
-                                          color: const Color.fromRGBO(141, 205, 251, 1)
-                                      ),
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                      child: Text('Physics', style: setTextStyle(12, FontWeight.w500),),
-                                    )
-                                  ],
-                                ),
-                                const SizedBox(height: 10,),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        SvgPicture.asset('assets/icons/duration.svg', height: 18,),
-                                        const SizedBox(width: 5,),
-                                        Text('20 Minutes', style: setTextStyle(12, FontWeight.w400)),
-                                      ],
-                                    ),
-                                    CircularPercentIndicator(
-                                      radius: 15.0,
-                                      lineWidth: 4.0,
-                                      percent: 0.50,
-                                      center: Text("50%", style: setTextStyle(10, FontWeight.w500, appColorGreen),),
-                                      progressColor: appColorGreen,
-                                      backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
-                                    ),
-                                  ],
-                                ),
-                              ]
-                          )
-                      ),
-                    ],
-                  ),
-                );
-              }
-          ),
-        )
-      ],
+                      );
+                    }
+                ),
+              )
+            ]:[],
+          );
+        },
     );
   }
 }

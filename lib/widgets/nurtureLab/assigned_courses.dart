@@ -261,7 +261,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                     },
                   ),
                   const SizedBox(height: 20),
-                  CoursesHorizontalGrid(title: 'Recent Courses', onTap: () {}),
+                  CoursesHorizontalGrid(title: 'Recent Courses', onTap: () {}, categories: categories, courses: courses),
                   const SizedBox(height: 20),
                   StudentGradesCardGrid(
                     title: 'Student Progress',

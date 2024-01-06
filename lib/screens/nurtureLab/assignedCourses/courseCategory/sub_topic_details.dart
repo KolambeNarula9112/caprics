@@ -1,6 +1,8 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/services/studentProgress/put_subtopic_in_course_progress.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/screens/landing_screen.dart';
+import 'package:caprics/stateManagementModel/course_progress_details_model.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/subTopicDetailsTabs/lesson_plan.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
@@ -9,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:caprics/models/categoryModels/course.dart';
+import 'package:provider/provider.dart';
 
 class SubTopicDetails extends StatefulWidget {
   final String topicName, subjectColor;
@@ -36,6 +39,8 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
       length: widget.subtopic.tabs.length,
       vsync: this,
     );
+    putSubtopicInCourseProgress(widget.subtopic.id);
+    Provider.of<CourseProgressDetailsModel>(context, listen: false).getProgressOfCourse();
   }
 
   @override
