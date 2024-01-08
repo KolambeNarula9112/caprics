@@ -43,7 +43,7 @@ getBackButtonAppBar(context, title) {
         ),
       ),
     ),
-    titleSpacing: 100,
+    titleSpacing: 0,
     title: Text(
       title,
       style: setTextStyle(19, FontWeight.w700),

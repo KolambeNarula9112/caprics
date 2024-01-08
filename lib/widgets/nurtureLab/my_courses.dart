@@ -1,10 +1,10 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_course.dart';
+import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:percent_indicator/circular_percent_indicator.dart';
 
 class MyCourses extends StatefulWidget {
   const MyCourses({super.key});
@@ -146,14 +146,7 @@ class _MyCoursesState extends State<MyCourses> {
                                           Text('20 Minutes', style: setTextStyle(12, FontWeight.w400)),
                                         ],
                                       ),
-                                      CircularPercentIndicator(
-                                        radius: 15.0,
-                                        lineWidth: 4.0,
-                                        percent: 0.50,
-                                        center: Text("50%", style: setTextStyle(10, FontWeight.w500, appColorGreen),),
-                                        progressColor: appColorGreen,
-                                        backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
-                                      ),
+                                      getCircularPercentIndicatorWidget(0.5, "50%"),
                                     ],
                                   ),
                                 ]

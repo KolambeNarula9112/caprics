@@ -3,7 +3,7 @@ import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/student_by_course_model.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/classwise_assign_course_instructions.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_students_by_course.dart';
-import 'package:caprics/stateManagementModel/student_progress_details_model.dart';
+import 'package:caprics/stateManagementProviders/student_progress_details_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
@@ -34,19 +34,19 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
   bool assignedSelectAll = false;
   List<Map<StudentByCourseModel, bool>> studentList = [];
   int currentTab = 0;
-  late StudentProgressDetailsModel studentProgressProvider;
+  late StudentProgressDetailsProvider studentProgressProvider;
 
   @override
   void initState() {
     super.initState();
     tabController = TabController(length: 2, vsync: this);
-    studentProgressProvider =  Provider.of<StudentProgressDetailsModel>(context, listen: false);
+    studentProgressProvider =  Provider.of<StudentProgressDetailsProvider>(context, listen: false);
     studentProgressProvider.getStudents(widget.courseId, widget.gradeId);
   }
 
   @override
   Widget build(BuildContext context) {
-    studentList = context.watch<StudentProgressDetailsModel>().studentListGetter;
+    studentList = context.watch<StudentProgressDetailsProvider>().studentListGetter;
     List<Map<StudentByCourseModel, bool>> filteredStudentList = [];
     for (Map<StudentByCourseModel, bool> student in studentList) {
       if (((student.keys.first.course?.isActive) ?? false) && currentTab == 0) {
@@ -58,7 +58,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
     }
     // debugPrint('filtered stud: $filteredStudentList');
 
-    return Consumer<StudentProgressDetailsModel>(
+    return Consumer<StudentProgressDetailsProvider>(
         builder: (context, value, child) {
           return Scaffold(
             backgroundColor: Colors.white,
@@ -286,7 +286,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                       showSnackbar(context, 'Could not assign courses to students right now.\nPlease try again!');
                                     } else{
                                       await Future.delayed(const Duration(seconds: 1));
-                                      await context.read<StudentProgressDetailsModel>().getStudents(widget.courseId, widget.gradeId);
+                                      await context.read<StudentProgressDetailsProvider>().getStudents(widget.courseId, widget.gradeId);
                                     }
                                   }
                                   else{

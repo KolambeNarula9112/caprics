@@ -3,7 +3,7 @@ import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/services/studentProgress/get_course_progress.dart';
 import 'package:flutter/material.dart';
 
-class CourseProgressDetailsModel extends ChangeNotifier {
+class CourseProgressDetailsProvider extends ChangeNotifier {
   List<CourseProgressModel> courseProgressList = [];
   List<CourseProgressModel> get courseProgressListGetter => courseProgressList;
   List<CourseModel> courses = [];

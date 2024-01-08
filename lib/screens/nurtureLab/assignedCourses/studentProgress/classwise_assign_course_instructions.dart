@@ -1,7 +1,7 @@
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/student_by_course_model.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_students_by_course.dart';
-import 'package:caprics/stateManagementModel/student_progress_details_model.dart';
+import 'package:caprics/stateManagementProviders/student_progress_details_provider.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/snackbar.dart';
@@ -50,7 +50,7 @@ class _ClassAssignCourseInstructionsState
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<StudentProgressDetailsModel>(
+    return Consumer<StudentProgressDetailsProvider>(
         builder: (context, value, child) =>
             Scaffold(
               backgroundColor: Colors.white,
@@ -139,7 +139,7 @@ class _ClassAssignCourseInstructionsState
                                     showSnackbar(context, 'Could not assign courses to students right now.\nPlease try again!');
                                   } else{
                                     await Future.delayed(const Duration(seconds: 1));
-                                    await context.read<StudentProgressDetailsModel>().getStudents(widget.courseId, widget.gradeId);
+                                    await context.read<StudentProgressDetailsProvider>().getStudents(widget.courseId, widget.gradeId);
                                     Navigator.pop(context);
                                   }
                                 }

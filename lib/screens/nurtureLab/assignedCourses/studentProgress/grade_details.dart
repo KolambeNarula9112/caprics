@@ -6,13 +6,13 @@ import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/stude
 import 'package:caprics/services/studentProgress/get_course_progress.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:percent_indicator/circular_percent_indicator.dart';
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
@@ -283,16 +283,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Flexible(child: Text(filteredCourseList[index].name, maxLines: 2, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
-                                        CircularPercentIndicator(
-                                          radius: 13.0,
-                                          lineWidth: 3.0,
-                                          percent: progress[0]/(progress[1]==0?1:progress[1]),
-                                          center: Text(
-                                            '${(progress[0]/(progress[1]==0?1:progress[1])*100).toInt()}%',
-                                            style: setTextStyle(9, FontWeight.w500, appColorGreen),),
-                                          progressColor: appColorGreen,
-                                          backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
-                                        ),
+                                        getCircularPercentIndicatorWidget(progress[0]/(progress[1]==0?1:progress[1]), '${(progress[0]/(progress[1]==0?1:progress[1])*100).toInt()}%'),
                                       ],
                                     ),
                                     Container(

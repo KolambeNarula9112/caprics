@@ -1,12 +1,11 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:percent_indicator/circular_percent_indicator.dart';
-
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/courseOverviewModels/topic_level_model.dart';
 import 'package:caprics/utility/constants.dart';
@@ -272,17 +271,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                                   )
                                               ),
                                               const SizedBox(width: 5),
-                                              CircularPercentIndicator(
-                                                radius: 15.0,
-                                                lineWidth: 3.0,
-                                                percent: 0.50,
-                                                center: Text(
-                                                  "50%",
-                                                  style: setTextStyle(11, FontWeight.w500, appColorGreen),
-                                                ),
-                                                progressColor: appColorGreen,
-                                                backgroundColor: const Color.fromRGBO(155, 155, 155, 1),
-                                              ),
+                                              getCircularPercentIndicatorWidget(0.5, "50%"),
                                             ],
                                           ),
                                           const SizedBox(height: 4),

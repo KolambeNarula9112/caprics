@@ -14,16 +14,15 @@ class AddKnowledge extends StatefulWidget {
 }
 
 class _AddKnowledgeState extends State<AddKnowledge> {
-  List knowledge = [];
+  List knowledge = [[]];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: CustomScrollView(
         slivers: [
-          getBackButtonSliverAppBar(context, 'Knowledge', addKnowledge: true, addKnowledgeFunction: (){knowledge.add([]); setState(() {
-
-          });}),
+          getBackButtonSliverAppBar(context, 'Knowledge', addKnowledge: true,
+              addKnowledgeFunction: (){knowledge.add([]); setState(() {});}),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),

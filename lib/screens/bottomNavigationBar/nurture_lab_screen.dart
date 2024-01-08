@@ -35,6 +35,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen>
       branchList = list;
       branchesFetched = true;
       selectedBranch = branchList[currentBranch].name;
+      Constants.currentBranchId = branchList[currentBranch].id;
       // debugPrint("BRANCHES: $branchList $branchesFetched");
       setState(() {});
     });

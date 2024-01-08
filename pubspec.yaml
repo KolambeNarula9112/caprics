@@ -26,7 +26,6 @@ dependencies:
   http:
   http_parser:
   shared_preferences:
-  appinio_video_player: ^1.2.2
   flutter_html: 
   flutter_widget_from_html: ^0.14.9
   html_unescape:

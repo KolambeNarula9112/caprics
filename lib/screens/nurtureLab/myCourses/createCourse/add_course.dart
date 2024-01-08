@@ -1,5 +1,8 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_duration.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_grades.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -23,8 +26,18 @@ class _AddCourseState extends State<AddCourse> {
   List<String> gradeList = ['Class', 'Grade 1'],
       subjectList = ['Subject'],
       courseList = ['Course Name'],
-      modeOfDeliveryTypes = ['Mode of Delivery'],
-      languageList = ['Language'], levelList = ['Level'], categoryList = ['Category'];
+      modeOfDeliveryTypes = ['Mode of Delivery', "Online", "Offline"],
+      languageList = ['Language'], levelList = ['Level', "Easy", "Medium", "Hard"], categoryList = ['Category'];
+
+  @override
+  void initState() {
+    super.initState();
+    getGrades(context, Constants.currentBranchId).then((value) {
+      debugPrint('value: $value // ${Constants.currentBranchId}');
+    });
+    getSubjects();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -158,40 +171,53 @@ class _AddCourseState extends State<AddCourse> {
                     },
                   ),
                   const SizedBox(height: 15,),
-                  DropdownButton2(
-                    isExpanded: true,
-                    underline: Container(),
-                    value: courseName,
-                    buttonStyleData: ButtonStyleData(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                              color: const Color.fromRGBO(26, 35, 47, 0.1),
-                              width: 1),
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        padding: const EdgeInsets.only(right: 10)
+                  TextFormField(
+                    cursorColor: Colors.black,
+                    decoration: textInputDecoration.copyWith(
+                        hintText: 'Course Name',
+                        hintStyle: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
                     ),
-                    iconStyleData: const IconStyleData(
-                        icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                    hint: Text(
-                      '-- select --',
-                      style: setTextStyle(
-                          12.0, FontWeight.w700, Colors.grey),
-                    ),
-                    items: courseList.map((course) {
-                      return DropdownMenuItem(
-                          value: course,
-                          child: Text(
-                            course,
-                            style: setTextStyle(16.0, FontWeight.w400),
-                          ));
-                    }).toList(),
-                    onChanged: (val) {
-                      setState(() {
-                        courseName = val as String;
-                      });
+                    style: setTextStyle(16.0, FontWeight.w400),
+                    onTap: () {},
+                    validator: (val) {
+                      return null;
                     },
                   ),
+                  // DropdownButton2(
+                  //   isExpanded: true,
+                  //   underline: Container(),
+                  //   value: courseName,
+                  //   buttonStyleData: ButtonStyleData(
+                  //       decoration: BoxDecoration(
+                  //         border: Border.all(
+                  //             color: const Color.fromRGBO(26, 35, 47, 0.1),
+                  //             width: 1),
+                  //         borderRadius: BorderRadius.circular(50),
+                  //       ),
+                  //       padding: const EdgeInsets.only(right: 10)
+                  //   ),
+                  //   iconStyleData: const IconStyleData(
+                  //       icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                  //   hint: Text(
+                  //     '-- select --',
+                  //     style: setTextStyle(
+                  //         12.0, FontWeight.w700, Colors.grey),
+                  //   ),
+                  //   items: courseList.map((course) {
+                  //     return DropdownMenuItem(
+                  //         value: course,
+                  //         child: Text(
+                  //           course,
+                  //           style: setTextStyle(16.0, FontWeight.w400),
+                  //         ));
+                  //   }).toList(),
+                  //   onChanged: (val) {
+                  //     setState(() {
+                  //       courseName = val as String;
+                  //     });
+                  //   },
+                  // ),
                   const SizedBox(height: 15,),
                   DropdownButton2(
                     isExpanded: true,
@@ -228,38 +254,17 @@ class _AddCourseState extends State<AddCourse> {
                     },
                   ),
                   const SizedBox(height: 15,),
-                  DropdownButton2(
-                    isExpanded: true,
-                    underline: Container(),
-                    value: language,
-                    buttonStyleData: ButtonStyleData(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                              color: const Color.fromRGBO(26, 35, 47, 0.1),
-                              width: 1),
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        padding: const EdgeInsets.only(right: 10)
+                  TextFormField(
+                    cursorColor: Colors.black,
+                    decoration: textInputDecoration.copyWith(
+                        hintText: 'Language',
+                        hintStyle: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
                     ),
-                    iconStyleData: const IconStyleData(
-                        icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                    hint: Text(
-                      '-- select --',
-                      style: setTextStyle(
-                          12.0, FontWeight.w700, Colors.grey),
-                    ),
-                    items: languageList.map((subject) {
-                      return DropdownMenuItem(
-                          value: subject,
-                          child: Text(
-                            subject,
-                            style: setTextStyle(16.0, FontWeight.w400),
-                          ));
-                    }).toList(),
-                    onChanged: (val) {
-                      setState(() {
-                        language = val as String;
-                      });
+                    style: setTextStyle(16.0, FontWeight.w400),
+                    onTap: () {},
+                    validator: (val) {
+                      return null;
                     },
                   ),
                   const SizedBox(height: 15,),

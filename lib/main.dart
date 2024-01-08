@@ -2,8 +2,9 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/auth/login_screen.dart';
 import 'package:caprics/screens/intro_slides.dart';
 import 'package:caprics/screens/landing_screen.dart';
-import 'package:caprics/stateManagementModel/course_progress_details_model.dart';
-import 'package:caprics/stateManagementModel/student_progress_details_model.dart';
+import 'package:caprics/stateManagementProviders/course_progress_details_provider.dart';
+import 'package:caprics/stateManagementProviders/recent_courses_provider.dart';
+import 'package:caprics/stateManagementProviders/student_progress_details_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -30,10 +31,13 @@ class _MyAppState extends State<MyApp> {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (context) => StudentProgressDetailsModel(),
+          create: (context) => StudentProgressDetailsProvider(),
         ),
         ChangeNotifierProvider(
-          create: (context) => CourseProgressDetailsModel(),
+          create: (context) => CourseProgressDetailsProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => RecentCoursesProvider(),
         ),
       ],
       child: MaterialApp(

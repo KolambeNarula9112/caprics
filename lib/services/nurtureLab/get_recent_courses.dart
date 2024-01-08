@@ -9,6 +9,6 @@ Future<List<String>> getRecentCourses() async {
   for(int i=0; i<response['courses'].length; i++) {
     courseIds.add(response['courses'][i]['_id']);
   }
-  debugPrint('response of recent courses: $courseIds');
+  // debugPrint('response of recent courses: $courseIds');
   return courseIds;
 }

@@ -2,7 +2,8 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/services/studentProgress/put_subtopic_in_course_progress.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/screens/landing_screen.dart';
-import 'package:caprics/stateManagementModel/course_progress_details_model.dart';
+import 'package:caprics/stateManagementProviders/course_progress_details_provider.dart';
+import 'package:caprics/stateManagementProviders/recent_courses_provider.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/subTopicDetailsTabs/lesson_plan.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
@@ -40,7 +41,8 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
       vsync: this,
     );
     putSubtopicInCourseProgress(widget.subtopic.id);
-    Provider.of<CourseProgressDetailsModel>(context, listen: false).getProgressOfCourse();
+    Provider.of<CourseProgressDetailsProvider>(context, listen: false).getProgressOfCourse();
+    Provider.of<RecentCoursesProvider>(context, listen: false).getCoursesIds();
   }
 
   @override
