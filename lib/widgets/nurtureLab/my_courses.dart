@@ -1,5 +1,8 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
+import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_course.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -14,10 +17,32 @@ class MyCourses extends StatefulWidget {
 }
 
 class _MyCoursesState extends State<MyCourses> {
+  List<AssignedCoursesAllCategoriesModel> allCategories = [];
+  List<CourseCategoryModel> categories = [];
+  List uniqueCategories = [];
+  bool categoriesFetched = false;
+
+  @override
+  void initState() {
+    super.initState();
+    getCategories(context).then((value) {
+      for (int i = 0; i < value.length; i++) {
+        for (int j = 0; j < value[i].bundle.courseCategoryIds.length; j++) {
+          if (!categories.contains(value[i].bundle.courseCategoryIds[j]) &&
+              !uniqueCategories.contains(value[i].bundle.courseCategoryIds[j].id)) {
+            categories.add(value[i].bundle.courseCategoryIds[j]);
+            uniqueCategories.add(value[i].bundle.courseCategoryIds[j].id);
+          }}}
+      categoriesFetched = true;
+      setState(() {});
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      child: Padding(
+      child: categoriesFetched?
+      Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,20 +189,38 @@ class _MyCoursesState extends State<MyCourses> {
                 child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       shape: const CircleBorder(),
-                      backgroundColor: appColorYellow,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 10)
+
                     ),
                     onPressed: (){
-                      nextScreen(context, const AddCourse());
+                      nextScreen(context, AddCourse(categories: categories,));
                     },
-                    child: const Icon(Icons.add, size: 40,)
+                    child: Container(
+                        decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Color.fromRGBO(251, 227, 165, 1),
+                                  Color.fromRGBO(255, 195, 39, 1)
+                                ]
+                            )
+                        ),
+                        child: const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(Icons.add, size: 40,color: Colors.white,),
+                        )
+                    )
                 ),
               ),
             ),
           ],
         ),
-      ),
+      ):
+      Center(child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        child: CircularProgressIndicator(color: appColorYellow,),
+      ),),
     );
   }
 }

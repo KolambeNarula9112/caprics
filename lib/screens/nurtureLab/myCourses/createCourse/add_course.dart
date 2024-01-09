@@ -1,4 +1,6 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/categoryModels/course_category.dart';
+import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_duration.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
@@ -11,31 +13,44 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 
 class AddCourse extends StatefulWidget {
-  const AddCourse({super.key});
+  final List<CourseCategoryModel> categories;
+  const AddCourse({required this.categories, super.key});
 
   @override
   State<AddCourse> createState() => _AddCourseState();
 }
 
 class _AddCourseState extends State<AddCourse> {
-  String selectedGrade = 'Class',
-      selectedSubject = 'Subject',
-      courseName = 'Course Name',
-      modeOfDelivery = 'Mode of Delivery',
-      language = 'Language', level = 'Level', category = 'Category';
-  List<String> gradeList = ['Class', 'Grade 1'],
-      subjectList = ['Subject'],
-      courseList = ['Course Name'],
-      modeOfDeliveryTypes = ['Mode of Delivery', "Online", "Offline"],
-      languageList = ['Language'], levelList = ['Level', "Easy", "Medium", "Hard"], categoryList = ['Category'];
+  TextEditingController courseNameController = TextEditingController();
+  TextEditingController languageController = TextEditingController();
+  String? selectedModeOfDelivery, selectedLevel;
+  List selectedGrade = [], selectedSubject = [], selectedCategory = [];
+  List gradeList = [], subjectList = [], categoryList = [],
+      modesOfDelivery = ["Online", "Offline"],
+      levelList = ["Easy", "Medium", "Hard"];
+  bool showError = false;
 
   @override
   void initState() {
     super.initState();
+    for(var category in widget.categories) {
+      categoryList.add([category.name, category.id]);
+    }
     getGrades(context, Constants.currentBranchId).then((value) {
-      debugPrint('value: $value // ${Constants.currentBranchId}');
+      List classIds = [];
+      for(GradeModel grade in value) {
+        if(!classIds.contains(grade.gradeId)){
+          classIds.add(grade.gradeId);
+          gradeList.add([grade.gradeName, grade.gradeId]);
+        }
+      }
+      // debugPrint('value: $value // ${Constants.currentBranchId}');
+      setState(() {});
     });
-    getSubjects();
+    getSubjects().then((value) {
+      subjectList = value;
+      setState(() {});
+    });
   }
 
   @override
@@ -49,6 +64,7 @@ class _AddCourseState extends State<AddCourse> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
+                // crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
@@ -104,7 +120,7 @@ class _AddCourseState extends State<AddCourse> {
                   DropdownButton2(
                     isExpanded: true,
                     underline: Container(),
-                    value: selectedGrade,
+                    value: selectedGrade.isNotEmpty? selectedGrade: null,
                     buttonStyleData: ButtonStyleData(
                         decoration: BoxDecoration(
                           border: Border.all(
@@ -117,21 +133,21 @@ class _AddCourseState extends State<AddCourse> {
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(
-                      '-- select --',
-                      style: setTextStyle(
-                          12.0, FontWeight.w700, Colors.grey),
+                      'Class',
+                      style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                     ),
-                    items: gradeList.map((subject) {
+                    items: gradeList.map((grade) {
                       return DropdownMenuItem(
-                          value: subject,
+                          value: grade,
                           child: Text(
-                            subject,
+                            grade[0],
                             style: setTextStyle(16.0, FontWeight.w400),
                           ));
                     }).toList(),
                     onChanged: (val) {
                       setState(() {
-                        selectedGrade = val as String;
+                        selectedGrade = val as List;
+                        debugPrint('changes: $selectedGrade');
                       });
                     },
                   ),
@@ -139,7 +155,7 @@ class _AddCourseState extends State<AddCourse> {
                   DropdownButton2(
                     isExpanded: true,
                     underline: Container(),
-                    value: selectedSubject,
+                    value: selectedSubject.isNotEmpty? selectedSubject: null,
                     buttonStyleData: ButtonStyleData(
                         decoration: BoxDecoration(
                           border: Border.all(
@@ -152,26 +168,27 @@ class _AddCourseState extends State<AddCourse> {
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(
-                      '-- select --',
-                      style: setTextStyle(
-                          12.0, FontWeight.w700, Colors.grey),
+                      'Subject',
+                      style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                     ),
                     items: subjectList.map((subject) {
                       return DropdownMenuItem(
                           value: subject,
                           child: Text(
-                            subject,
+                            subject[0],
                             style: setTextStyle(16.0, FontWeight.w400),
                           ));
                     }).toList(),
                     onChanged: (changedSubject) {
                       setState(() {
-                        selectedSubject = changedSubject as String;
+                        selectedSubject = (changedSubject as List);
+                        debugPrint('changes: $selectedSubject');
                       });
                     },
                   ),
                   const SizedBox(height: 15,),
                   TextFormField(
+                    controller: courseNameController,
                     cursorColor: Colors.black,
                     decoration: textInputDecoration.copyWith(
                         hintText: 'Course Name',
@@ -184,45 +201,11 @@ class _AddCourseState extends State<AddCourse> {
                       return null;
                     },
                   ),
-                  // DropdownButton2(
-                  //   isExpanded: true,
-                  //   underline: Container(),
-                  //   value: courseName,
-                  //   buttonStyleData: ButtonStyleData(
-                  //       decoration: BoxDecoration(
-                  //         border: Border.all(
-                  //             color: const Color.fromRGBO(26, 35, 47, 0.1),
-                  //             width: 1),
-                  //         borderRadius: BorderRadius.circular(50),
-                  //       ),
-                  //       padding: const EdgeInsets.only(right: 10)
-                  //   ),
-                  //   iconStyleData: const IconStyleData(
-                  //       icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  //   hint: Text(
-                  //     '-- select --',
-                  //     style: setTextStyle(
-                  //         12.0, FontWeight.w700, Colors.grey),
-                  //   ),
-                  //   items: courseList.map((course) {
-                  //     return DropdownMenuItem(
-                  //         value: course,
-                  //         child: Text(
-                  //           course,
-                  //           style: setTextStyle(16.0, FontWeight.w400),
-                  //         ));
-                  //   }).toList(),
-                  //   onChanged: (val) {
-                  //     setState(() {
-                  //       courseName = val as String;
-                  //     });
-                  //   },
-                  // ),
                   const SizedBox(height: 15,),
                   DropdownButton2(
                     isExpanded: true,
                     underline: Container(),
-                    value: modeOfDelivery,
+                    value: selectedModeOfDelivery,
                     buttonStyleData: ButtonStyleData(
                         decoration: BoxDecoration(
                           border: Border.all(
@@ -235,11 +218,10 @@ class _AddCourseState extends State<AddCourse> {
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(
-                      '-- select --',
-                      style: setTextStyle(
-                          12.0, FontWeight.w700, Colors.grey),
+                      'Mode of Delivery',
+                      style: setTextStyle(16, FontWeight.w400, Colors.grey),
                     ),
-                    items: modeOfDeliveryTypes.map((modeOfDelivery) {
+                    items: modesOfDelivery.map((modeOfDelivery) {
                       return DropdownMenuItem(
                           value: modeOfDelivery,
                           child: Text(
@@ -249,12 +231,13 @@ class _AddCourseState extends State<AddCourse> {
                     }).toList(),
                     onChanged: (val) {
                       setState(() {
-                        modeOfDelivery = val as String;
+                        selectedModeOfDelivery = val as String;
                       });
                     },
                   ),
                   const SizedBox(height: 15,),
                   TextFormField(
+                    controller: languageController,
                     cursorColor: Colors.black,
                     decoration: textInputDecoration.copyWith(
                         hintText: 'Language',
@@ -271,7 +254,7 @@ class _AddCourseState extends State<AddCourse> {
                   DropdownButton2(
                     isExpanded: true,
                     underline: Container(),
-                    value: level,
+                    value: selectedLevel,
                     buttonStyleData: ButtonStyleData(
                         decoration: BoxDecoration(
                           border: Border.all(
@@ -284,9 +267,8 @@ class _AddCourseState extends State<AddCourse> {
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(
-                      '-- select --',
-                      style: setTextStyle(
-                          12.0, FontWeight.w700, Colors.grey),
+                      'Level',
+                      style: setTextStyle(16, FontWeight.w400, Colors.grey),
                     ),
                     items: levelList.map((level) {
                       return DropdownMenuItem(
@@ -298,7 +280,7 @@ class _AddCourseState extends State<AddCourse> {
                     }).toList(),
                     onChanged: (val) {
                       setState(() {
-                        level = val as String;
+                        selectedLevel = val as String;
                       });
                     },
                   ),
@@ -306,7 +288,7 @@ class _AddCourseState extends State<AddCourse> {
                   DropdownButton2(
                     isExpanded: true,
                     underline: Container(),
-                    value: category,
+                    value: selectedCategory.isNotEmpty? selectedCategory: null,
                     buttonStyleData: ButtonStyleData(
                         decoration: BoxDecoration(
                           border: Border.all(
@@ -319,28 +301,55 @@ class _AddCourseState extends State<AddCourse> {
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(
-                      '-- select --',
-                      style: setTextStyle(
-                          12.0, FontWeight.w700, Colors.grey),
+                      'Selected Category',
+                      style: setTextStyle(16, FontWeight.w400, Colors.grey),
                     ),
                     items: categoryList.map((value) {
                       return DropdownMenuItem(
                           value: value,
                           child: Text(
-                            value,
+                            value[0],
                             style: setTextStyle(16.0, FontWeight.w400),
                           ));
                     }).toList(),
                     onChanged: (val) {
                       setState(() {
-                        category = val as String;
+                        selectedCategory = val as List;
                       });
                     },
                   ),
+                  const SizedBox(height: 15,),
+                  Visibility(
+                      visible: showError,
+                      child: Text('One or more fields are missing!', style: setTextStyle(12, FontWeight.normal, const Color.fromRGBO(240, 41, 41, 1)),)),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                     child: yellowRoundedButton((){
-                      nextScreenPushWithoutAnimation(context, const AddDuration());
+                      if(
+                      selectedGrade.isEmpty || selectedSubject.isEmpty || courseNameController.text.isEmpty ||
+                      selectedModeOfDelivery == null || languageController.text.isEmpty || selectedLevel == null ||
+                      selectedCategory.isEmpty
+                      ) {
+                        showError = true;
+                        setState(() {});
+                      } else {
+                        showError = false;
+                        setState(() {});
+                        Map courseDetails = {
+                          'classId': selectedGrade[1],
+                          'subjectId': selectedSubject[1],
+                          'courseName': courseNameController.text,
+                          'modeOfDelivery': selectedModeOfDelivery,
+                          'language': languageController.text,
+                          'level': selectedLevel,
+                          'categoryId': selectedCategory[1],
+                        };
+                        nextScreenPushWithoutAnimation(
+                            context,
+                            AddDuration(
+                              courseDetails: courseDetails,
+                            ));
+                      }
                     }, 'Next'),
                   ),
                 ],

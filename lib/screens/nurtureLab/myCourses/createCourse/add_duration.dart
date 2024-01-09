@@ -1,27 +1,67 @@
+import 'dart:io';
+
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_outcome.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_boards.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_versions.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 class AddDuration extends StatefulWidget {
-  const AddDuration({super.key});
+  final Map courseDetails;
+  const AddDuration({super.key, required this.courseDetails});
 
   @override
   State<AddDuration> createState() => _AddDurationState();
 }
 
 class _AddDurationState extends State<AddDuration> {
-  String selectedVersion = 'Version',
-      selectedSubject = 'Subject',
-      selectedAccessibility = 'Accessibility',
-      proofTitle = 'Thumbnail';
-  List<String> versionList = ['Version', 'Version 1'],
-      subjectList = ['Subject'],
-      accessibilityList = ['Accessibility'];
+  late Map courseDetails;
+  TextEditingController durationValue = TextEditingController();
+  String? selectedAccessibility, selectedDurationUnit, proofTitle = 'Thumbnail';
+  List selectedBoard = [], selectedVersion = [];
+  List versionList = [],
+      boardList = [],
+      accessibilityList = ["School", "Teacher", "Student"],
+      durationUnitList =  ["Days", "Hours", "Periods", "Minutes"];
+  bool showError = false;
+  @override
+  void initState() {
+    super.initState();
+    courseDetails = widget.courseDetails;
+    getBoards().then((value) {
+      boardList =value;
+      setState(() {});
+    });
+    getVersions().then((value) {
+      versionList = value;
+      setState(() {});
+    });
+  }
+
+  File? image;
+  Future pickImage() async {
+    try {
+      var image = await ImagePicker().pickImage(source: ImageSource.gallery);
+      if(image == null) return;
+      final imageTemp = File(image.path);
+      List? path;
+      setState(() {
+        this.image = imageTemp;
+        path = this.image!.path.split('/');
+        proofTitle = path![path!.length-1].toString();
+      });
+      // debugPrint('image: ${this.image!.path}');
+    } on PlatformException catch(e) {
+      debugPrint('Failed to pick image: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +129,7 @@ class _AddDurationState extends State<AddDuration> {
                   DropdownButton2(
                     isExpanded: true,
                     underline: Container(),
-                    value: selectedVersion,
+                    value: selectedVersion.isNotEmpty? selectedVersion: null,
                     buttonStyleData: ButtonStyleData(
                         decoration: BoxDecoration(
                           border: Border.all(
@@ -102,21 +142,20 @@ class _AddDurationState extends State<AddDuration> {
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(
-                      '-- select --',
-                      style: setTextStyle(
-                          12.0, FontWeight.w700, Colors.grey),
+                      'Version',
+                      style: setTextStyle(16, FontWeight.w400, Colors.grey),
                     ),
-                    items: versionList.map((subject) {
+                    items: versionList.map((version) {
                       return DropdownMenuItem(
-                          value: subject,
+                          value: version,
                           child: Text(
-                            subject,
+                            version[0],
                             style: setTextStyle(16.0, FontWeight.w400),
                           ));
                     }).toList(),
                     onChanged: (val) {
                       setState(() {
-                        selectedVersion = val as String;
+                        selectedVersion = val as List;
                       });
                     },
                   ),
@@ -124,7 +163,7 @@ class _AddDurationState extends State<AddDuration> {
                   DropdownButton2(
                     isExpanded: true,
                     underline: Container(),
-                    value: selectedSubject,
+                    value: selectedBoard.isNotEmpty? selectedBoard: null,
                     buttonStyleData: ButtonStyleData(
                         decoration: BoxDecoration(
                           border: Border.all(
@@ -137,21 +176,20 @@ class _AddDurationState extends State<AddDuration> {
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(
-                      '-- select --',
-                      style: setTextStyle(
-                          12.0, FontWeight.w700, Colors.grey),
+                      'Board',
+                      style: setTextStyle(16, FontWeight.w400, Colors.grey),
                     ),
-                    items: subjectList.map((subject) {
+                    items: boardList.map((board) {
                       return DropdownMenuItem(
-                          value: subject,
+                          value: board,
                           child: Text(
-                            subject,
+                            board[0],
                             style: setTextStyle(16.0, FontWeight.w400),
                           ));
                     }).toList(),
                     onChanged: (changedSubject) {
                       setState(() {
-                        selectedSubject = changedSubject as String;
+                        selectedBoard = changedSubject as List;
                       });
                     },
                   ),
@@ -172,9 +210,8 @@ class _AddDurationState extends State<AddDuration> {
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(
-                      '-- select --',
-                      style: setTextStyle(
-                          12.0, FontWeight.w700, Colors.grey),
+                      'Accessibility',
+                      style: setTextStyle(16, FontWeight.w400, Colors.grey),
                     ),
                     items: accessibilityList.map((course) {
                       return DropdownMenuItem(
@@ -192,24 +229,74 @@ class _AddDurationState extends State<AddDuration> {
                   ),
                   const SizedBox(height: 15,),
                   TextFormField(
+                    controller: durationValue,
+                    cursorColor: Colors.black,
+                    keyboardType: TextInputType.number,
+                    decoration: textInputDecoration.copyWith(
+                        hintText: 'Duration',
+                        hintStyle: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
+                    ),
+                    style: setTextStyle(16.0, FontWeight.w400),
+                  ),
+                  const SizedBox(height: 15,),
+                  DropdownButton2(
+                    isExpanded: true,
+                    underline: Container(),
+                    value: selectedDurationUnit,
+                    buttonStyleData: ButtonStyleData(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                              color: const Color.fromRGBO(26, 35, 47, 0.1),
+                              width: 1),
+                          borderRadius: BorderRadius.circular(50),
+                        ),
+                        padding: const EdgeInsets.only(right: 10)
+                    ),
+                    iconStyleData: const IconStyleData(
+                        icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                    hint: Text(
+                      'Duration Unit',
+                      style: setTextStyle(16, FontWeight.w400, Colors.grey),
+                    ),
+                    items: durationUnitList.map((modeOfDelivery) {
+                      return DropdownMenuItem(
+                          value: modeOfDelivery,
+                          child: Text(
+                            modeOfDelivery,
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ));
+                    }).toList(),
+                    onChanged: (val) {
+                      setState(() {
+                        selectedDurationUnit = val as String;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 15,),
+                  TextFormField(
                     readOnly: true,
                     cursorColor: Colors.black,
                     decoration: textInputDecoration.copyWith(
                         hintText: proofTitle,
-                        hintStyle: setTextStyle(16.0, FontWeight.w400),
-                        suffixIcon: Image.asset('assets/icons/link.png', color: Colors.black.withOpacity(0.7),),
+                        hintStyle: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                        suffixIcon: Image.asset('assets/icons/link.png', color: Colors.grey),
                         suffixIconConstraints: const BoxConstraints(maxHeight: 18, maxWidth: 45, minHeight: 18, minWidth: 45),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
                     ),
                     style: setTextStyle(16.0, FontWeight.w400),
                     onTap: () {
-
+                      pickImage();
                     },
                     validator: (val) {
-
+                      if (proofTitle ==
+                          'Thumbnail') {
+                        return 'select a proof';
+                      }
                       return null;
                     },
                   ),
+
                   Padding(
                     padding: const EdgeInsets.only(top: 40, bottom: 10),
                     child: Text(
@@ -224,10 +311,27 @@ class _AddDurationState extends State<AddDuration> {
                       ),
                     ),
                   ),
+                  Visibility(
+                      visible: showError,
+                      child: Text(
+                        'One or more fields are missing!',
+                        style: setTextStyle(12, FontWeight.normal, const Color.fromRGBO(240, 41, 41, 1)),
+                      ),
+                  ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                     child: yellowRoundedButton((){
-                      nextScreenPushWithoutAnimation(context, const AddOutcome());
+                      if(
+                      selectedVersion.isEmpty || selectedBoard.isEmpty || selectedAccessibility == null ||
+                      durationValue.text.isEmpty || selectedDurationUnit == null
+                      ) {
+                        showError = true;
+                        setState(() {});
+                      } else {
+                        showError = false;
+                        setState(() {});
+                        nextScreenPushWithoutAnimation(context, const AddOutcome());
+                      }
                     }, 'Next'),
                   ),
                 ],

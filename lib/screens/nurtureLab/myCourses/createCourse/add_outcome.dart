@@ -16,6 +16,7 @@ class AddOutcome extends StatefulWidget {
 
 class _AddOutcomeState extends State<AddOutcome> {
   final QuillController quillController = QuillController.basic();
+  bool showError = false;
 
   @override
   Widget build(BuildContext context) {
@@ -132,12 +133,27 @@ class _AddOutcomeState extends State<AddOutcome> {
                       )),
                 ),
               ),
+              const SizedBox(height: 15),
+              Visibility(
+                visible: showError,
+                child: Text(
+                  'Outcome is required!',
+                  style: setTextStyle(12, FontWeight.normal, const Color.fromRGBO(240, 41, 41, 1)),
+                ),
+              ),
               Padding(
                 padding:
                 const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                 child: yellowRoundedButton(() {
                   // debugPrint('//// \n ${quillController.document.toDelta()}');
-                  nextScreenPushWithoutAnimation(context, const AddKnowledge());
+                  if(!quillController.document.isEmpty()) {
+                    showError = false;
+                    setState(() {});
+                    nextScreenPushWithoutAnimation(context, const AddKnowledge());
+                  } else {
+                    showError = true;
+                    setState(() {});
+                  }
                 }, 'Next'),
               ),
             ],

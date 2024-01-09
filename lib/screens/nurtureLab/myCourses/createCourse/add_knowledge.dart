@@ -15,6 +15,16 @@ class AddKnowledge extends StatefulWidget {
 
 class _AddKnowledgeState extends State<AddKnowledge> {
   List knowledge = [[]];
+  List controller = [TextEditingController(), TextEditingController()];
+  List knowledgeControllers = [];
+  bool showError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    knowledgeControllers.add([TextEditingController(), TextEditingController()]);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -22,7 +32,7 @@ class _AddKnowledgeState extends State<AddKnowledge> {
       body: CustomScrollView(
         slivers: [
           getBackButtonSliverAppBar(context, 'Knowledge', addKnowledge: true,
-              addKnowledgeFunction: (){knowledge.add([]); setState(() {});}),
+              addKnowledgeFunction: (){knowledge.add([]); knowledgeControllers.add([TextEditingController(), TextEditingController()]); setState(() {});}),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -101,73 +111,113 @@ class _AddKnowledgeState extends State<AddKnowledge> {
                     ),
                   ),
                   Column(
-                      children: knowledge.map((e) => Column(
-                        children: [
-                          const SizedBox(height: 15),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Expanded(
-                                flex: 12,
-                                child: TextFormField(
-                                  cursorColor: Colors.black,
-                                  decoration: textInputDecoration.copyWith(
-                                      hintText: 'Name',
-                                      hintStyle: setTextStyle(16.0, FontWeight.w400, Colors.grey),
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
+                      children: knowledge.map((e) {
+                        int index = knowledge.indexOf(e);
+                        return Column(
+                          children: [
+                            const SizedBox(height: 15),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Expanded(
+                                  flex: 12,
+                                  child: TextFormField(
+                                    controller: knowledgeControllers[index][0],
+                                    cursorColor: Colors.black,
+                                    decoration: textInputDecoration.copyWith(
+                                        hintText: 'Name',
+                                        hintStyle: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                                        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
+                                    ),
+                                    style: setTextStyle(16.0, FontWeight.w400),
+                                    onChanged: (val) {
+                                      debugPrint('name: ${knowledgeControllers[index][0].text}');
+                                    },
                                   ),
-                                  style: setTextStyle(16.0, FontWeight.w400),
-                                  onTap: () {},
-                                  validator: (val) {
-                                    return null;
-                                  },
                                 ),
-                              ),
-                              const Expanded(
-                                  flex: 1,
-                                  child: SizedBox()),
-                              Expanded(
-                                flex: 4,
-                                child: TextFormField(
-                                  cursorColor: Colors.black,
-                                  textAlign: TextAlign.center,
-                                  decoration: textInputDecoration.copyWith(
-                                      hintText: 'Pts',
-                                      hintStyle: setTextStyle(16.0, FontWeight.w400, Colors.grey),
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
+                                const Expanded(
+                                    flex: 1,
+                                    child: SizedBox()),
+                                Expanded(
+                                  flex: 4,
+                                  child: TextFormField(
+                                    controller: knowledgeControllers[index][1],
+                                    cursorColor: Colors.black,
+                                    textAlign: TextAlign.center,
+                                    keyboardType: TextInputType.number,
+                                    decoration: textInputDecoration.copyWith(
+                                        hintText: 'Pts',
+                                        hintStyle: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                                        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
+                                    ),
+                                    style: setTextStyle(16.0, FontWeight.w400),
+                                    onChanged: (val) {
+                                      debugPrint('pts: ${knowledgeControllers[index][1].text}');
+                                    },
                                   ),
-                                  style: setTextStyle(16.0, FontWeight.w400),
-                                  onTap: () {},
-                                  validator: (val) {
-                                    return null;
+                                ),
+                                const Expanded(
+                                    flex: 1,
+                                    child: SizedBox()),
+                                if(index !=0)
+                                  GestureDetector(
+                                  onTap: () {
+                                    knowledge.removeAt(index);
+                                    knowledgeControllers.removeAt(index);
+                                    setState(() {});
                                   },
-                                ),
-                              ),
-                              const Expanded(
-                                  flex: 1,
-                                  child: SizedBox()),
-                              GestureDetector(
-                                onTap: () {
-                                  int index = knowledge.indexOf(e);
-                                  knowledge.removeAt(index);
-                                  setState(() {});
-                                },
-                                child: ImageIcon(
-                                  const AssetImage('assets/icons/trash.png'),
-                                  color: appColorRed,
-                                  size: 30,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      )).toList()
+                                  child: ImageIcon(
+                                    const AssetImage('assets/icons/trash.png'),
+                                    color: appColorRed,
+                                    size: 30,
+                                  ),
+                                )
+                                else
+                                  GestureDetector(
+                                    onTap: () {
+                                    },
+                                    child: const ImageIcon(
+                                      AssetImage('assets/icons/trash.png'),
+                                      color: Colors.white,
+                                      size: 30,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        );
+                      }).toList()
+                  ),
+                  Visibility(
+                    visible: showError,
+                    child: Text(
+                      'At least one knowledge point is required!',
+                      style: setTextStyle(12, FontWeight.normal, const Color.fromRGBO(240, 41, 41, 1)),
+                    ),
                   ),
                   Padding(
                     padding:
                     const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                     child: yellowRoundedButton(() {
-                      nextScreen(context, const TopicsView());
+                      if(knowledgeControllers[0][0].text.isEmpty || knowledgeControllers[0][1].text.isEmpty) {
+                        showError = true;
+                        setState(() {
+
+                        });
+                      }
+                      else {
+                        List knowledgeGained = [];
+                        for(int i=0; i<knowledge.length; i++) {
+                          knowledgeGained.add(
+                              {
+                                'name': knowledgeControllers[i][0].text,
+                                'points': int.parse(knowledgeControllers[i][1].text),
+                              }
+                          );
+                        }
+                        debugPrint('knowledge gained: $knowledgeGained');
+                      }
+                      // nextScreen(context, const TopicsView());
                     }, 'Save'),
                   ),
                 ],
