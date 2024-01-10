@@ -23,4 +23,5 @@ class APIPath {
   static String getRecentCourses = 'school-admin/track/recent/course';
   static String markSubtopicViewed = 'school-admin/track/progress/sub-topic';
   static String getCourseProgress = 'school-admin/track/progress/course';
+  static String createCourse = 'course/create';
 }

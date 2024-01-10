@@ -6,17 +6,28 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
+import 'dart:convert' as convert;
+
 
 class AddOutcome extends StatefulWidget {
-  const AddOutcome({super.key});
+  final Map courseDetails;
+  const AddOutcome({required this.courseDetails, super.key});
 
   @override
   State<AddOutcome> createState() => _AddOutcomeState();
 }
 
 class _AddOutcomeState extends State<AddOutcome> {
+  late Map courseDetails;
   final QuillController quillController = QuillController.basic();
   bool showError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    courseDetails = widget.courseDetails;
+    // debugPrint('in outcome init: $courseDetails');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +118,8 @@ class _AddOutcomeState extends State<AddOutcome> {
                       border: Border.all(),
                       borderRadius: BorderRadius.circular(10)
                   ),
-                  child: QuillProvider(
+                  child:
+                  QuillProvider(
                       configurations: QuillConfigurations(controller: quillController),
                       child: Column(
                         children: [
@@ -145,11 +157,11 @@ class _AddOutcomeState extends State<AddOutcome> {
                 padding:
                 const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                 child: yellowRoundedButton(() {
-                  // debugPrint('//// \n ${quillController.document.toDelta()}');
                   if(!quillController.document.isEmpty()) {
                     showError = false;
                     setState(() {});
-                    nextScreenPushWithoutAnimation(context, const AddKnowledge());
+                    courseDetails['outcome'] = toList(convert.jsonEncode(quillController.document.toDelta()));
+                    nextScreenPushWithoutAnimation(context, AddKnowledge(courseDetails: courseDetails,));
                   } else {
                     showError = true;
                     setState(() {});
@@ -161,5 +173,14 @@ class _AddOutcomeState extends State<AddOutcome> {
         ),
       ),
     );
+  }
+
+  toList(data) {
+    List<Map<String, dynamic>> outcome = [];
+    data = convert.jsonDecode(data);
+    for(var dat in data) {
+      outcome.add(dat);
+    }
+    return outcome;
   }
 }

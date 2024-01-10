@@ -1,0 +1,29 @@
+import 'package:caprics/services/api/api_calls.dart';
+import 'package:caprics/services/api/api_path.dart';
+import 'package:flutter/material.dart';
+import 'dart:convert' as convert;
+
+import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
+
+createCourse(courseDetails) async{
+  Map<String, String> createCourseJsonBody = {
+    'classId': courseDetails['classId'],
+    'subjectId': courseDetails['subjectId'],
+    'name': courseDetails['courseName'],
+    'modeOfDelivery': courseDetails['modeOfDelivery'],
+    'language': courseDetails['language'],
+    'level': courseDetails['level'],
+    'courseCategoryId': courseDetails['categoryId'],
+    'versionId': courseDetails['versionId'],
+    'boardId': courseDetails['boardId'],
+    'accessibility': courseDetails['accessibility'],
+    'durationValue': courseDetails['durationValue'],
+    'durationUnit': courseDetails['durationUnit'],
+    'outcome': QuillDeltaToHtmlConverter(courseDetails['outcome']).convert(),
+    'knowledgeGained': convert.jsonEncode(courseDetails['knowledgeGained']),
+  };
+  debugPrint('post body:${courseDetails['knowledgeGained']} $createCourseJsonBody');
+  APICalls apiCalls = APICalls(path: APIPath.createCourse, file: courseDetails['thumbnail']);
+  dynamic response = await apiCalls.multipartPostData(withHeader: true, multipartBody: createCourseJsonBody);
+  debugPrint('response of create course: $response');
+}

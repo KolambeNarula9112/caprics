@@ -23,7 +23,7 @@ class AddDuration extends StatefulWidget {
 
 class _AddDurationState extends State<AddDuration> {
   late Map courseDetails;
-  TextEditingController durationValue = TextEditingController();
+  TextEditingController durationValueController = TextEditingController();
   String? selectedAccessibility, selectedDurationUnit, proofTitle = 'Thumbnail';
   List selectedBoard = [], selectedVersion = [];
   List versionList = [],
@@ -229,7 +229,7 @@ class _AddDurationState extends State<AddDuration> {
                   ),
                   const SizedBox(height: 15,),
                   TextFormField(
-                    controller: durationValue,
+                    controller: durationValueController,
                     cursorColor: Colors.black,
                     keyboardType: TextInputType.number,
                     decoration: textInputDecoration.copyWith(
@@ -279,7 +279,7 @@ class _AddDurationState extends State<AddDuration> {
                     cursorColor: Colors.black,
                     decoration: textInputDecoration.copyWith(
                         hintText: proofTitle,
-                        hintStyle: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                        hintStyle: setTextStyle(16.0, FontWeight.w400, proofTitle == 'Thumbnail'? Colors.grey: Colors.black),
                         suffixIcon: Image.asset('assets/icons/link.png', color: Colors.grey),
                         suffixIconConstraints: const BoxConstraints(maxHeight: 18, maxWidth: 45, minHeight: 18, minWidth: 45),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
@@ -296,7 +296,6 @@ class _AddDurationState extends State<AddDuration> {
                       return null;
                     },
                   ),
-
                   Padding(
                     padding: const EdgeInsets.only(top: 40, bottom: 10),
                     child: Text(
@@ -323,14 +322,20 @@ class _AddDurationState extends State<AddDuration> {
                     child: yellowRoundedButton((){
                       if(
                       selectedVersion.isEmpty || selectedBoard.isEmpty || selectedAccessibility == null ||
-                      durationValue.text.isEmpty || selectedDurationUnit == null
+                      durationValueController.text.isEmpty || selectedDurationUnit == null || proofTitle == 'Thumbnail'
                       ) {
                         showError = true;
                         setState(() {});
                       } else {
                         showError = false;
                         setState(() {});
-                        nextScreenPushWithoutAnimation(context, const AddOutcome());
+                        courseDetails['versionId'] = selectedVersion[1];
+                        courseDetails['boardId'] = selectedBoard[1];
+                        courseDetails['accessibility'] = selectedAccessibility;
+                        courseDetails['durationValue'] = durationValueController.text;
+                        courseDetails['durationUnit'] = selectedDurationUnit;
+                        courseDetails['thumbnail'] = image;
+                        nextScreenPushWithoutAnimation(context, AddOutcome(courseDetails: courseDetails,));
                       }
                     }, 'Next'),
                   ),
