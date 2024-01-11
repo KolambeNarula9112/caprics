@@ -188,8 +188,8 @@ class _MyCoursesState extends State<MyCourses> {
                 alignment: Alignment.centerRight,
                 child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.all(0),
                       shape: const CircleBorder(),
-
                     ),
                     onPressed: (){
                       nextScreen(context, AddCourse(categories: categories,));

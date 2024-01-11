@@ -123,14 +123,18 @@ class _AddOutcomeState extends State<AddOutcome> {
                       configurations: QuillConfigurations(controller: quillController),
                       child: Column(
                         children: [
-                          const QuillToolbar(
-                            configurations: QuillToolbarConfigurations(
-                              toolbarIconAlignment: WrapAlignment.start,
-                              toolbarIconCrossAlignment: WrapCrossAlignment.start,
-                              toolbarSectionSpacing: 0,
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: const QuillToolbar(
+                              configurations: QuillToolbarConfigurations(
+                                multiRowsDisplay: false,
+                                toolbarIconAlignment: WrapAlignment.start,
+                                toolbarIconCrossAlignment: WrapCrossAlignment.start,
+                                toolbarSectionSpacing: 0,
+                              ),
                             ),
                           ),
-                          const Divider(color: Colors.black,),
+                          const Divider(color: Colors.black, height: 1,),
                             Expanded(
                               child: QuillEditor(
                                 configurations: const QuillEditorConfigurations(
@@ -145,7 +149,6 @@ class _AddOutcomeState extends State<AddOutcome> {
                       )),
                 ),
               ),
-              const SizedBox(height: 15),
               Visibility(
                 visible: showError,
                 child: Text(
@@ -153,6 +156,7 @@ class _AddOutcomeState extends State<AddOutcome> {
                   style: setTextStyle(12, FontWeight.normal, const Color.fromRGBO(240, 41, 41, 1)),
                 ),
               ),
+              if(WidgetsBinding.instance.window.viewInsets.bottom  == 0)
               Padding(
                 padding:
                 const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
@@ -174,6 +178,8 @@ class _AddOutcomeState extends State<AddOutcome> {
       ),
     );
   }
+
+
 
   toList(data) {
     List<Map<String, dynamic>> outcome = [];

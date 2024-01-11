@@ -1,4 +1,5 @@
 import 'dart:convert' as convert;
+import 'dart:convert';
 import 'dart:io';
 import 'package:caprics/utility/constants.dart';
 import 'package:flutter/material.dart';
@@ -58,7 +59,7 @@ class APICalls {
   }
 
   Future multipartPostData(
-      {bool withHeader = false, Map<String, String>? multipartBody}) async {
+      {bool withHeader = false, required Map<String, String> multipartBody}) async {
     var request = http.MultipartRequest(
         'POST', Uri.parse(Constants.capricsBaseAPI + path));
 

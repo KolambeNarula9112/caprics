@@ -1,15 +1,8 @@
-import 'dart:convert' as convert;
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/screens/nurtureLab/myCourses/createCourse/topics_view.dart';
-import 'package:caprics/services/nurtureLab/myCourses/create_course.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
-import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
-
-import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
 
 class AddKnowledge extends StatefulWidget {
   final Map courseDetails;
@@ -25,19 +18,12 @@ class _AddKnowledgeState extends State<AddKnowledge> {
   List knowledgeControllers = [];
   bool showError = false;
 
-  final deltaOps = [
-    {'insert': 'Hello\n'},
-    {
-      'insert': 'This is colorful',
-      'attributes': {'color': '#f00'}
-    }
-  ];
-
   @override
   void initState() {
     super.initState();
     courseDetails = widget.courseDetails;
-    debugPrint('in knowledge init: ${(QuillDeltaToHtmlConverter(courseDetails['outcome']).convert())}');
+    // debugPrint('##in knowledge init: $courseDetails');
+    // debugPrint('in knowledge init: ${(QuillDeltaToHtmlConverter(courseDetails['outcome']).convert())}');
     knowledgeControllers.add([TextEditingController(), TextEditingController()]);
   }
 
@@ -161,7 +147,7 @@ class _AddKnowledgeState extends State<AddKnowledge> {
                                     ),
                                     style: setTextStyle(16.0, FontWeight.w400),
                                     onChanged: (val) {
-                                      debugPrint('name: ${knowledgeControllers[index][0].text}');
+                                      // debugPrint('name: ${knowledgeControllers[index][0].text}');
                                     },
                                   ),
                                 ),
@@ -182,7 +168,7 @@ class _AddKnowledgeState extends State<AddKnowledge> {
                                     ),
                                     style: setTextStyle(16.0, FontWeight.w400),
                                     onChanged: (val) {
-                                      debugPrint('pts: ${knowledgeControllers[index][1].text}');
+                                      // debugPrint('pts: ${knowledgeControllers[index][1].text}');
                                     },
                                   ),
                                 ),
@@ -239,20 +225,19 @@ class _AddKnowledgeState extends State<AddKnowledge> {
                         setState(() {});
                         for(int i=0; i<knowledge.length; i++) {
                           if(knowledgeControllers[i][0].text.isNotEmpty && knowledgeControllers[i][1].text.isNotEmpty) {
-                            knowledgeGained.add(
-                                {
-                                  "name": knowledgeControllers[i][0].text,
-                                  "points": int.parse(knowledgeControllers[i][1].text),
-                                }
-                            );
+                            Map map = {
+                              "name": knowledgeControllers[i][0].text,
+                              "points": (int.parse(knowledgeControllers[i][1].text)),
+                            };
+                            knowledgeGained.add((map));
                           }
                         }
                         courseDetails['knowledgeGained'] = knowledgeGained;
                         // debugPrint('knowledge gained: $knowledgeGained');
                         // debugPrint('data: $courseDetails');
+                        // createCourse(courseDetails);
                       }
-                      createCourse(courseDetails);
-                      // nextScreen(context, const TopicsView());
+                      //
                     }, 'Save'),
                   ),
                 ],

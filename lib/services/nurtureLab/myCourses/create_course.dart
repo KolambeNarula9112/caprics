@@ -6,6 +6,10 @@ import 'dart:convert' as convert;
 import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
 
 createCourse(courseDetails) async{
+
+  // debugPrint('123 ${(courseDetails)}');
+  // debugPrint('123 ${convert.jsonEncode(courseDetails['knowledgeGained'])}');
+  // debugPrint('123 ${convert.jsonDecode(convert.jsonEncode(courseDetails['knowledgeGained']))}');
   Map<String, String> createCourseJsonBody = {
     'classId': courseDetails['classId'],
     'subjectId': courseDetails['subjectId'],
@@ -22,8 +26,12 @@ createCourse(courseDetails) async{
     'outcome': QuillDeltaToHtmlConverter(courseDetails['outcome']).convert(),
     'knowledgeGained': convert.jsonEncode(courseDetails['knowledgeGained']),
   };
-  debugPrint('post body:${courseDetails['knowledgeGained']} $createCourseJsonBody');
+  // debugPrint('post body:${courseDetails['knowledgeGained']} $createCourseJsonBody');
+
   APICalls apiCalls = APICalls(path: APIPath.createCourse, file: courseDetails['thumbnail']);
   dynamic response = await apiCalls.multipartPostData(withHeader: true, multipartBody: createCourseJsonBody);
   debugPrint('response of create course: $response');
+  if(response['status'] == 'success') {
+
+  }
 }
