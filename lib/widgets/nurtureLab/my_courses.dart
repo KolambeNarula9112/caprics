@@ -34,7 +34,9 @@ class _MyCoursesState extends State<MyCourses> {
             uniqueCategories.add(value[i].bundle.courseCategoryIds[j].id);
           }}}
       categoriesFetched = true;
-      setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
     });
   }
 

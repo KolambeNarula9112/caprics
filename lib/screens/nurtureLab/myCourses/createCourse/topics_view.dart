@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_topic.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/custom_popup_menu_item.dart';
@@ -7,7 +8,8 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
 class TopicsView extends StatefulWidget {
-  const TopicsView({super.key});
+  final NewCourseModel newCourse;
+  const TopicsView({required this.newCourse, super.key});
 
   @override
   State<TopicsView> createState() => _TopicsViewState();
@@ -22,7 +24,7 @@ class _TopicsViewState extends State<TopicsView> {
       backgroundColor: Colors.white,
       body: CustomScrollView(
         slivers: [
-          getBackButtonSliverAppBar(context, 'Course Name', addTopicOrSubtopic: true, addTopicOrSubtopicFunction: (){nextScreen(context, const AddTopic());}, topOrSubtopic: 'Topic'),
+          getBackButtonSliverAppBar(context, 'Course Name', addTopicOrSubtopic: true, addTopicOrSubtopicFunction: (){nextScreen(context, AddTopic(newCourse: widget.newCourse));}, topOrSubtopic: 'Topic'),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),

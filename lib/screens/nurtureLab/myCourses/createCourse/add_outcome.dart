@@ -156,7 +156,6 @@ class _AddOutcomeState extends State<AddOutcome> {
                   style: setTextStyle(12, FontWeight.normal, const Color.fromRGBO(240, 41, 41, 1)),
                 ),
               ),
-              if(WidgetsBinding.instance.window.viewInsets.bottom  == 0)
               Padding(
                 padding:
                 const EdgeInsets.symmetric(horizontal: 30, vertical: 20),

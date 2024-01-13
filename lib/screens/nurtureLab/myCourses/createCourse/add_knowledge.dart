@@ -1,6 +1,9 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_topic.dart';
+import 'package:caprics/services/nurtureLab/myCourses/create_course.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
@@ -235,7 +238,7 @@ class _AddKnowledgeState extends State<AddKnowledge> {
                         courseDetails['knowledgeGained'] = knowledgeGained;
                         // debugPrint('knowledge gained: $knowledgeGained');
                         // debugPrint('data: $courseDetails');
-                        // createCourse(courseDetails);
+                        createCourse(context, courseDetails);
                       }
                       //
                     }, 'Save'),

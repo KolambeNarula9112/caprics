@@ -1,11 +1,14 @@
+import 'package:caprics/models/createCourseModels/new_course_model.dart';
+import 'package:caprics/screens/nurtureLab/myCourses/createCourse/topics_view.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:flutter/material.dart';
 import 'dart:convert' as convert;
 
 import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
 
-createCourse(courseDetails) async{
+createCourse(context, courseDetails) async{
 
   // debugPrint('123 ${(courseDetails)}');
   // debugPrint('123 ${convert.jsonEncode(courseDetails['knowledgeGained'])}');
@@ -32,6 +35,7 @@ createCourse(courseDetails) async{
   dynamic response = await apiCalls.multipartPostData(withHeader: true, multipartBody: createCourseJsonBody);
   debugPrint('response of create course: $response');
   if(response['status'] == 'success') {
-
+    NewCourseModel newCourse = NewCourseModel.fromJson(response['newCourse']);
+    nextScreen(context, TopicsView(newCourse: newCourse));
   }
 }

@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/landing_screen.dart';
+import 'package:caprics/screens/nurtureLab/qr_scanner.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';
 import 'package:caprics/widgets/nurtureLab/my_courses.dart';
@@ -10,6 +11,7 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:qr_code_scanner/qr_code_scanner.dart';
 
 import '../../models/branchModels/branch.dart';
 import '../../services/nurtureLab/get_branches.dart';
@@ -21,9 +23,12 @@ class NurtureLabScreen extends StatefulWidget {
   State<NurtureLabScreen> createState() => _NurtureLabScreenState();
 }
 
-class _NurtureLabScreenState extends State<NurtureLabScreen>
-    with TickerProviderStateMixin {
+class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProviderStateMixin {
   late TabController tabController;
+  final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
+  Barcode? result;
+  QRViewController? controller;
+
   String selectedBranch = '';
   List<Branch> branchList = [];
   bool branchesFetched = false;
@@ -156,7 +161,14 @@ class _NurtureLabScreenState extends State<NurtureLabScreen>
                         }).toList();
                       },
                     ),
-                  )
+                  ),
+
+                GestureDetector(
+                    onTap: () {
+                      nextScreen(context, const QRViewExample());
+                    },
+                    child: Image.asset('assets/icons/QR.png', height: 40,)),
+                const SizedBox(width: 10,)
               ],
             )
           ],
@@ -233,5 +245,20 @@ class _NurtureLabScreenState extends State<NurtureLabScreen>
         ),
       ),
     );
+  }
+
+  void _onQRViewCreated(QRViewController controller) {
+    this.controller = controller;
+    controller.scannedDataStream.listen((scanData) {
+      setState(() {
+        result = scanData;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    controller?.dispose();
+    super.dispose();
   }
 }
