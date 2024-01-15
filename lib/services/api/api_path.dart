@@ -27,4 +27,5 @@ class APIPath {
   static String getTopics = 'topic/read';
   static String getSkills = 'skill/read';
   static String getMethodologies = 'methodology/read';
+  static String getQrContent = 'qr-content/read/id';
 }

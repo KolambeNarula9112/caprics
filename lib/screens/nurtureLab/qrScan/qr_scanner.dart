@@ -1,21 +1,18 @@
-import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
-
-import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:flutter/foundation.dart';
+import 'package:caprics/screens/nurtureLab/qrScan/qrContent.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-class QRViewExample extends StatefulWidget {
-  const QRViewExample({Key? key}) : super(key: key);
+class QRScanner extends StatefulWidget {
+  const QRScanner({Key? key}) : super(key: key);
 
   @override
-  State<StatefulWidget> createState() => _QRViewExampleState();
+  State<StatefulWidget> createState() => _QRScannerState();
 }
 
-class _QRViewExampleState extends State<QRViewExample> {
+class _QRScannerState extends State<QRScanner> {
   Barcode? result;
   QRViewController? controller;
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
@@ -36,7 +33,7 @@ class _QRViewExampleState extends State<QRViewExample> {
     return Scaffold(
       body: Column(
         children: [
-          Expanded(flex: 4, child: _buildQrView(context)),
+          Expanded(flex: 7, child: _buildQrView(context)),
           Expanded(
             flex: 1,
             child: FittedBox(
@@ -45,12 +42,11 @@ class _QRViewExampleState extends State<QRViewExample> {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   if (result != null)
-                    // Text('Barcode Type: ${describeEnum(result!.format)}   Data: ${result!.code}')
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: GestureDetector(
                           onTap: () {
-                            launchUrl(Uri.parse(result!.code!));
+                            nextScreenReplacement(context, const QRContent(qrCodeId: 'IiM9N0'));
                           },
                           child: Text(
                             result!.code!,
@@ -66,7 +62,12 @@ class _QRViewExampleState extends State<QRViewExample> {
                       ),
                     )
                   else
-                    const Text('Scan a code'),
+                    GestureDetector(
+                        onTap: () {
+                          nextScreenReplacement(context, const QRContent(qrCodeId: 'IiM9N0'));
+                        },
+                        child: const Text('Scan a code')
+                    ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -81,7 +82,7 @@ class _QRViewExampleState extends State<QRViewExample> {
                             child: FutureBuilder(
                               future: controller?.getFlashStatus(),
                               builder: (context, snapshot) {
-                                return (snapshot.data!)?
+                                return (snapshot.data ?? false)?
                                   const Icon(Icons.flashlight_on):
                                   const Icon(Icons.flashlight_off);
                               },
@@ -99,8 +100,6 @@ class _QRViewExampleState extends State<QRViewExample> {
                               builder: (context, snapshot) {
                                 if (snapshot.data != null) {
                                   return const Icon(Icons.cameraswitch_rounded);
-                                    Text(
-                                      'Camera facing ${describeEnum(snapshot.data!)}');
                                 } else {
                                   return const Text('loading');
                                 }
@@ -109,32 +108,32 @@ class _QRViewExampleState extends State<QRViewExample> {
                       )
                     ],
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: <Widget>[
-                      Container(
-                        margin: const EdgeInsets.all(8),
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            await controller?.pauseCamera();
-                          },
-                          child: const Text('Pause',
-                              style: TextStyle(fontSize: 20)),
-                        ),
-                      ),
-                      Container(
-                        margin: const EdgeInsets.all(8),
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            await controller?.resumeCamera();
-                          },
-                          child: const Text('Resume',
-                              style: TextStyle(fontSize: 20)),
-                        ),
-                      )
-                    ],
-                  ),
+                  // Row(
+                  //   mainAxisAlignment: MainAxisAlignment.center,
+                  //   crossAxisAlignment: CrossAxisAlignment.center,
+                  //   children: <Widget>[
+                  //     Container(
+                  //       margin: const EdgeInsets.all(8),
+                  //       child: ElevatedButton(
+                  //         onPressed: () async {
+                  //           await controller?.pauseCamera();
+                  //         },
+                  //         child: const Text('Pause',
+                  //             style: TextStyle(fontSize: 20)),
+                  //       ),
+                  //     ),
+                  //     Container(
+                  //       margin: const EdgeInsets.all(8),
+                  //       child: ElevatedButton(
+                  //         onPressed: () async {
+                  //           await controller?.resumeCamera();
+                  //         },
+                  //         child: const Text('Resume',
+                  //             style: TextStyle(fontSize: 20)),
+                  //       ),
+                  //     )
+                  //   ],
+                  // ),
                 ],
               ),
             ),
@@ -148,8 +147,8 @@ class _QRViewExampleState extends State<QRViewExample> {
     // For this example we check how width or tall the device is and change the scanArea and overlay accordingly.
     var scanArea = (MediaQuery.of(context).size.width < 400 ||
         MediaQuery.of(context).size.height < 400)
-        ? 250.0
-        : 450.0;
+        ? 200.0
+        : 300.0;
     // To ensure the Scanner view is properly sizes after rotation
     // we need to listen for Flutter SizeChanged notification and update controller
     return QRView(
@@ -172,6 +171,7 @@ class _QRViewExampleState extends State<QRViewExample> {
     controller.scannedDataStream.listen((scanData) {
       setState(() {
         result = scanData;
+        debugPrint('result: ${result?.code!}');
       });
     });
   }

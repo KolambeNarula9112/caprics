@@ -1,12 +1,12 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/landing_screen.dart';
-import 'package:caprics/screens/nurtureLab/qr_scanner.dart';
+import 'package:caprics/screens/nurtureLab/qrScan/qrContent.dart';
+import 'package:caprics/screens/nurtureLab/qrScan/qr_scanner.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';
 import 'package:caprics/widgets/nurtureLab/my_courses.dart';
 import 'package:caprics/widgets/nurtureLab/purchased_courses.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -165,7 +165,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
 
                 GestureDetector(
                     onTap: () {
-                      nextScreen(context, const QRViewExample());
+                      nextScreen(context, const QRScanner());
                     },
                     child: Image.asset('assets/icons/QR.png', height: 40,)),
                 const SizedBox(width: 10,)
@@ -234,8 +234,8 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                         physics: const NeverScrollableScrollPhysics(),
                         children: [
                           AssignedCourses(branchList[currentBranch].id),
-                          MyCourses(),
-                          PurchasedCourses()
+                          const MyCourses(),
+                          const PurchasedCourses()
                         ],
                       ),
                     )
@@ -245,15 +245,6 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
         ),
       ),
     );
-  }
-
-  void _onQRViewCreated(QRViewController controller) {
-    this.controller = controller;
-    controller.scannedDataStream.listen((scanData) {
-      setState(() {
-        result = scanData;
-      });
-    });
   }
 
   @override
