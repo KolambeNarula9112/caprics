@@ -714,8 +714,7 @@ class _QRDetailsState extends State<QRDetails> {
                               onTap: () async {
                                 await player.setAudioSource(AudioSource.uri(
                                     Uri.parse(/*Constants.capricsUploadsAPI +*/
-                                        contentItem['contentId']
-                                        ['contentUrl'])));
+                                        contentItem['contentId']['contentUrl'])));
                               },
                               child: Align(
                                   alignment: Alignment.center,
