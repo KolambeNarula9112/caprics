@@ -25,7 +25,7 @@ class _MyCoursesState extends State<MyCourses> {
   @override
   void initState() {
     super.initState();
-    getCategories(context).then((value) {
+    getCategories().then((value) {
       for (int i = 0; i < value.length; i++) {
         for (int j = 0; j < value[i].bundle.courseCategoryIds.length; j++) {
           if (!categories.contains(value[i].bundle.courseCategoryIds[j]) &&

@@ -1,6 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/landing_screen.dart';
-import 'package:caprics/screens/nurtureLab/qrScan/qrContent.dart';
+import 'package:caprics/screens/nurtureLab/qrScan/qr_details.dart';
 import 'package:caprics/screens/nurtureLab/qrScan/qr_scanner.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';

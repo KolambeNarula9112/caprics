@@ -2,10 +2,12 @@ import 'dart:collection';
 
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
+import 'package:flutter/material.dart';
 
 Future getQRContent(qrCodeId) async{
   APICalls apiCalls = APICalls(path: '${APIPath.getQrContent}/$qrCodeId');
   dynamic response = await apiCalls.getData(withHeader: true);
+  debugPrint('response of get qr content: $response');
   if(response["status"]== "success") {
     final SplayTreeMap<int, dynamic> orderedContentMap = SplayTreeMap<int, dynamic>();
     for(int i=0; i<response["data"].length; i++) {

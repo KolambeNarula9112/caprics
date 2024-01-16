@@ -1,5 +1,5 @@
 import 'package:caprics/models/student_by_course_model.dart';
-import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_students_by_course.dart';
+import 'package:caprics/services/studentProgress/get_students_by_course.dart';
 import 'package:flutter/cupertino.dart';
 
 class StudentProgressDetailsProvider extends ChangeNotifier {

@@ -2,7 +2,7 @@ import 'package:caprics/dummyData/dummy_data.dart';
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/subtopics_view.dart';
-import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_grades.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_methodologies.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_skills.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
@@ -53,8 +53,8 @@ class _AddTopicState extends State<AddTopic> {
     });
     getSubjects().then((value) {
       for(var subject in value) {
-        if(subject[1] == newCourse.subjectId){
-          subjectName = subject[0];
+        if(subject.id == newCourse.subjectId){
+          subjectName = subject.name!;
           break;
         }
       }

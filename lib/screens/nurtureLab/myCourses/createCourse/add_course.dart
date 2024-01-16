@@ -1,8 +1,9 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
+import 'package:caprics/models/subject_model.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_duration.dart';
-import 'package:caprics/services/nurtureLab/assignedCourses/studentProgress/get_grades.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -48,7 +49,9 @@ class _AddCourseState extends State<AddCourse> {
       setState(() {});
     });
     getSubjects().then((value) {
-      subjectList = value;
+      for(SubjectModel subject in value) {
+        subjectList.add([subject.name, subject.id]);
+      }
       setState(() {});
     });
   }

@@ -1,6 +1,8 @@
 import 'dart:developer';
 import 'dart:io';
-import 'package:caprics/screens/nurtureLab/qrScan/qrContent.dart';
+import 'package:caprics/screens/nurtureLab/qrScan/qr_details.dart';
+import 'package:caprics/services/api/api_path.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
@@ -14,6 +16,7 @@ class QRScanner extends StatefulWidget {
 
 class _QRScannerState extends State<QRScanner> {
   Barcode? result;
+  List dat = [];
   QRViewController? controller;
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
 
@@ -46,10 +49,10 @@ class _QRScannerState extends State<QRScanner> {
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: GestureDetector(
                           onTap: () {
-                            nextScreenReplacement(context, const QRContent(qrCodeId: 'IiM9N0'));
+                            nextScreenReplacement(context, QRDetails(qrCodeId: dat[dat.length-1]));
                           },
                           child: Text(
-                            result!.code!,
+                            '${Constants.capricsUploadsAPI}${APIPath.getQrContent}/${dat[dat.length-1]}',
                             style: const TextStyle(
                                 fontSize: 16,
                                 decoration: TextDecoration.underline,
@@ -64,7 +67,7 @@ class _QRScannerState extends State<QRScanner> {
                   else
                     GestureDetector(
                         onTap: () {
-                          nextScreenReplacement(context, const QRContent(qrCodeId: 'IiM9N0'));
+                          nextScreenReplacement(context, const QRDetails(qrCodeId: 'IiM9N0'));
                         },
                         child: const Text('Scan a code')
                     ),
@@ -171,6 +174,7 @@ class _QRScannerState extends State<QRScanner> {
     controller.scannedDataStream.listen((scanData) {
       setState(() {
         result = scanData;
+        dat = scanData.code!.split('/');
         debugPrint('result: ${result?.code!}');
       });
     });
