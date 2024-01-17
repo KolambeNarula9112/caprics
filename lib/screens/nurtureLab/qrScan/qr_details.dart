@@ -31,13 +31,15 @@ class QRDetails extends StatefulWidget {
   State<QRDetails> createState() => _QRDetailsState();
 }
 
-class _QRDetailsState extends State<QRDetails> {
+class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
   late Future getQrContentFuture;
   late List<AssignedCoursesAllCategoriesModel> assignedCoursesAllCategoriesModel;
   List<CourseCategoryModel> categories = [];
   List uniqueCategories = [];
   List<GradeModel> gradeList = [];
   List<SubjectModel> subjects = [];
+  AudioPlayer player = AudioPlayer();
+  late AnimationController controller;
 
   @override
   void initState() {
@@ -146,6 +148,12 @@ class _QRDetailsState extends State<QRDetails> {
       }
     }
     return const SizedBox.shrink();
+  }
+
+  @override
+  void dispose() {
+    player.dispose();
+    super.dispose();
   }
 
   @override
@@ -698,40 +706,47 @@ class _QRDetailsState extends State<QRDetails> {
           onTap: () async{
             switch(contentItem['contentId']['contentType'] ) {
               case 'Audio' :
-                final player = AudioPlayer();
-                showDialog(
+                showModalBottomSheet(
+                    useSafeArea: true,
                     context: context,
-                    builder: (context) {
-                      return AlertDialog(
-                        scrollable: true,
-                        title: Text(
-                          'Content Audio file',
-                          style: setTextStyle(16, FontWeight.w600),
-                        ),
-                        content: Column(
-                          children: [
-                            InkWell(
-                              onTap: () async {
-                                await player.setAudioSource(AudioSource.uri(
-                                    Uri.parse(/*Constants.capricsUploadsAPI +*/
-                                        contentItem['contentId']['contentUrl'])));
-                              },
-                              child: Align(
-                                  alignment: Alignment.center,
-                                  child: Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                          color: Colors.grey.withOpacity(0.7),
-                                          borderRadius: const BorderRadius.all(
-                                              Radius.circular(16))),
-                                      child: Column(
-                                        children: [ControlButtons(player)],
-                                      ))),
-                            )
-                          ],
-                        ),
-                      );
-                    });
+                    isScrollControlled: true,
+                    builder: (context) => StatefulBuilder(
+                      builder: (context, setState)
+                      {
+                        player = AudioPlayer();
+                        return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  contentItem['contentId']['title'],
+                                  style: setTextStyle(16, FontWeight.w600),
+                                ),
+                                const SizedBox(height: 20),
+                                Text(
+                                  contentItem['contentId']['description'],
+                                  style: setTextStyle(16, FontWeight.w500),
+                                ),
+                                const SizedBox(height: 20),
+                                Align(
+                                    alignment: Alignment.center,
+                                    child: Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                            color: Colors.grey.withOpacity(0.7),
+                                            borderRadius: const BorderRadius.all(
+                                                Radius.circular(16))),
+                                        child: Column(
+                                          children: [ControlButtons(player: player, sourceUrl: contentItem['contentId']['contentUrl'],)],
+                                        )))
+                              ],
+                            ),
+                          );
+                      }
+                    )
+                    ).whenComplete(() => player.dispose());
                 break;
               case 'Document':
                 var uri = Uri.parse(Constants.capricsUploadsAPI + contentItem['contentId']['document']['fileName']);
@@ -740,9 +755,9 @@ class _QRDetailsState extends State<QRDetails> {
                   return false;
                 });
                 break;
-              case 'Video' :
-                await launchUrl(Uri.parse(contentItem['contentId']['contentUrl']));
-                break;
+              // case 'Video' :
+              //   await launchUrl(Uri.parse(contentItem['contentId']['contentUrl']));
+              //   break;
               // case 'Video':
               //   break;
               // case 'Audio':
@@ -750,8 +765,8 @@ class _QRDetailsState extends State<QRDetails> {
               // case 'H5P':
               //
               //   break;
-              // default:
-              //   nextScreen(context, QRContent(qrContentItem: contentItem));
+              default:
+                nextScreen(context, QRContent(qrContentItem: contentItem));
             }
           },
           child: Card(
