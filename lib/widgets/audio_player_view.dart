@@ -3,27 +3,38 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
 class ControlButtons extends StatefulWidget {
-  final AudioPlayer player;
   final String sourceUrl;
 
-  const ControlButtons({required this.sourceUrl, required this.player, Key? key}) : super(key: key);
+  const ControlButtons({required this.sourceUrl, Key? key}) : super(key: key);
 
   @override
   State<ControlButtons> createState() => _ControlButtonsState();
 }
 
-class _ControlButtonsState extends State<ControlButtons> {
-  late AudioPlayer player;
-  late String sourceUrl;
+class _ControlButtonsState extends State<ControlButtons> with TickerProviderStateMixin {
+  late AnimationController controller;
+  AudioPlayer player = AudioPlayer();
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    player = widget.player;
-    // sourceUrl =widget.sourceUrl;
     player.setAudioSource(AudioSource.uri(
-        Uri.parse(widget.sourceUrl)));
+        Uri.parse(widget.sourceUrl))).then((value) {
+      // debugPrint('len ${player.duration!.inMilliseconds}');
+      controller = AnimationController(
+        vsync: this,
+        duration: Duration(milliseconds: player.duration!.inMilliseconds),
+      )..addListener(() {
+        setState(() {});
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    player.dispose();
+    controller.dispose();
+    super.dispose();
   }
 
   @override
@@ -89,7 +100,7 @@ class _ControlButtonsState extends State<ControlButtons> {
             ),
             // Flexible(
             //   child: LinearProgressIndicator(
-            //     value: (player.position.inSeconds).toDouble(),
+            //     value: 0.1,
             //   ),
             // )
             // Opens speed slider dialog

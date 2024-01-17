@@ -20,7 +20,6 @@ import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class QRDetails extends StatefulWidget {
@@ -38,8 +37,6 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
   List uniqueCategories = [];
   List<GradeModel> gradeList = [];
   List<SubjectModel> subjects = [];
-  AudioPlayer player = AudioPlayer();
-  late AnimationController controller;
 
   @override
   void initState() {
@@ -150,11 +147,6 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
     return const SizedBox.shrink();
   }
 
-  @override
-  void dispose() {
-    player.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -713,7 +705,6 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                     builder: (context) => StatefulBuilder(
                       builder: (context, setState)
                       {
-                        player = AudioPlayer();
                         return Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
                             child: Column(
@@ -739,14 +730,14 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                                             borderRadius: const BorderRadius.all(
                                                 Radius.circular(16))),
                                         child: Column(
-                                          children: [ControlButtons(player: player, sourceUrl: contentItem['contentId']['contentUrl'],)],
+                                          children: [ControlButtons(sourceUrl: contentItem['contentId']['contentUrl'],)],
                                         )))
                               ],
                             ),
                           );
                       }
                     )
-                    ).whenComplete(() => player.dispose());
+                    );
                 break;
               case 'Document':
                 var uri = Uri.parse(Constants.capricsUploadsAPI + contentItem['contentId']['document']['fileName']);

@@ -305,7 +305,6 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       case "audio":
         {
-          final player = AudioPlayer();
           contentWidget = InkWell(
             onTap: () async {
               // await player.setAudioSource(AudioSource.uri(Uri.parse(
@@ -321,7 +320,7 @@ class _LessonPlanState extends State<LessonPlan> {
                         borderRadius:
                             const BorderRadius.all(Radius.circular(16))),
                     child: Column(
-                      children: [ControlButtons(player: player, sourceUrl: Constants.capricsUploadsAPI +
+                      children: [ControlButtons(sourceUrl: Constants.capricsUploadsAPI +
                           jsonDecode(page.content)['file'])],
                     ))),
           );

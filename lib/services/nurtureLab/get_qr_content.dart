@@ -13,6 +13,7 @@ Future getQRContent(qrCodeId) async{
     for(int i=0; i<response["data"].length; i++) {
       orderedContentMap[response["data"][i]['priorityOrder']] = response["data"][i];
     }
+    debugPrint('response of get qr content: $orderedContentMap');
     return orderedContentMap;
   } else {
     return 'error';

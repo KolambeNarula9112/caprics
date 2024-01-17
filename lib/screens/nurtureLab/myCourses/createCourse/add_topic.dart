@@ -1,7 +1,7 @@
 import 'package:caprics/dummyData/dummy_data.dart';
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/screens/nurtureLab/myCourses/createCourse/subtopics_view.dart';
+import 'package:caprics/services/nurtureLab/myCourses/create_topic.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_methodologies.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_skills.dart';
@@ -11,11 +11,13 @@ import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_quill/flutter_quill.dart';
-import 'package:multi_dropdown/multiselect_dropdown.dart';
+import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
+import 'package:multi_select_flutter/util/multi_select_item.dart';
+import 'package:multi_select_flutter/util/multi_select_list_type.dart';
+import 'dart:convert' as convert;
 
 class AddTopic extends StatefulWidget {
   final NewCourseModel newCourse;
@@ -72,225 +74,199 @@ class _AddTopicState extends State<AddTopic> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          getBackButtonSliverAppBar(context, 'Add Topic'),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                children: [
-                  Container(
-                    height: 90,
-                    decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: [
-                          BoxShadow(
-                              color: Colors.grey.withOpacity(0.4),
-                              offset: const Offset(2, 5),
-                              blurRadius: 20,
-                              spreadRadius: 1
-                          )
-                        ]
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Row(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: Image.network(
-                              Constants.capricsUploadsAPI + newCourse.fileName!,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          Flexible(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(newCourse.name!, style: setTextStyle(14, FontWeight.w600),softWrap: true, maxLines: 2, overflow: TextOverflow.ellipsis,),
-                                  Text('$gradeName $subjectName', style: setTextStyle(12, FontWeight.w400),),
-                                  // Html(data: newCourse.outcome, shrinkWrap: true,),
-                                  Text(schoolData[0]['description']!, softWrap: true, maxLines: 2, style: setTextStyle(10, FontWeight.w400), overflow: TextOverflow.ellipsis,)
-                                ],
-                              ),
-                            ),
-                          )
-                        ],
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            getBackButtonSliverAppBar(context, 'Add Topic'),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(
+                  children: [
+                    Container(
+                      height: 90,
+                      decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: [
+                            BoxShadow(
+                                color: Colors.grey.withOpacity(0.4),
+                                offset: const Offset(2, 5),
+                                blurRadius: 20,
+                                spreadRadius: 1
+                            )
+                          ]
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 15,),
-                  Text('Add Your Topic', style: setTextStyle(18, FontWeight.w600),),
-                  const SizedBox(height: 15,),
-                  TextFormField(
-                    controller: topicNameController,
-                    cursorColor: Colors.black,
-                    decoration: textInputDecoration.copyWith(
-                        hintText: 'Topic Name',
-                        hintStyle: setTextStyle(16.0, FontWeight.w400, Colors.grey),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
-                    ),
-                    style: setTextStyle(16.0, FontWeight.w400),
-                    onTap: () {},
-                    validator: (val) {
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 15,),
-                  Container(
-                    decoration: BoxDecoration(
-                        border: Border.all(color: const Color.fromRGBO(26, 35, 47, 0.1), width: 1),
-                        borderRadius: BorderRadius.circular(10)
-                    ),
-                    child:
-                    QuillProvider(
-                        configurations: QuillConfigurations(controller: quillController),
-                        child: Column(
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Row(
                           children: [
                             ClipRRect(
                               borderRadius: BorderRadius.circular(10),
-                              child: const QuillToolbar(
-                                configurations: QuillToolbarConfigurations(
-                                  multiRowsDisplay: false,
-                                  toolbarIconAlignment: WrapAlignment.start,
-                                  toolbarIconCrossAlignment: WrapCrossAlignment.start,
-                                  toolbarSectionSpacing: 0,
-                                ),
+                              child: Image.network(
+                                Constants.capricsUploadsAPI + newCourse.fileName!,
+                                fit: BoxFit.cover,
                               ),
                             ),
-                            const Divider(color: Color.fromRGBO(26, 35, 47, 0.1), thickness: 1, height: 1,),
-                            QuillEditor(
-                                configurations: QuillEditorConfigurations(
-                                  scrollable: true,
-                                  minHeight: MediaQuery.of(context).size.height*0.3,
-                                  padding: const EdgeInsets.all(10),
+                            Flexible(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(newCourse.name!, style: setTextStyle(14, FontWeight.w600),softWrap: true, maxLines: 2, overflow: TextOverflow.ellipsis,),
+                                    Text('$gradeName $subjectName', style: setTextStyle(12, FontWeight.w400),),
+                                    // Html(data: newCourse.outcome, shrinkWrap: true,),
+                                    Text(schoolData[0]['description']!, softWrap: true, maxLines: 2, style: setTextStyle(10, FontWeight.w400), overflow: TextOverflow.ellipsis,)
+                                  ],
                                 ),
-                                focusNode: FocusNode(),
-                                scrollController: ScrollController()
+                              ),
                             )
                           ],
-                        )),
-                  ),
-                  const SizedBox(height: 15,),
-                  DropdownButton2(
-                    isExpanded: true,
-                    underline: Container(),
-                    value: selectedSkill.isNotEmpty? selectedSkill: null,
-                    buttonStyleData: ButtonStyleData(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                              color: const Color.fromRGBO(26, 35, 47, 0.1),
-                              width: 1),
-                          borderRadius: BorderRadius.circular(50),
                         ),
-                        padding: const EdgeInsets.only(right: 10)
+                      ),
                     ),
-                    iconStyleData: const IconStyleData(
-                        icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                    hint: Text(
-                      'Skill',
-                      style: setTextStyle(16, FontWeight.w400, Colors.grey, ),
+                    const SizedBox(height: 15,),
+                    Text('Add Your Topic', style: setTextStyle(18, FontWeight.w600),),
+                    const SizedBox(height: 15,),
+                    TextFormField(
+                      controller: topicNameController,
+                      cursorColor: Colors.black,
+                      decoration: textInputDecoration.copyWith(
+                          hintText: 'Topic Name',
+                          hintStyle: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
+                      ),
+                      style: setTextStyle(16.0, FontWeight.w400),
+                      onTap: () {},
+                      validator: (val) {
+                        return null;
+                      },
                     ),
-                    items: skillList.map((skill) {
-                      return DropdownMenuItem(
-                          value: skill,
-                          child: Text(
-                            skill[0],
-                            style: setTextStyle(16.0, FontWeight.w400),
-                          ));
-                    }).toList(),
-                    onChanged: (val) {
-                      setState(() {
-                        selectedSkill = val as List;
-                      });
-                    },
-                  ),
-                  const SizedBox(height: 15,),
-                MultiSelectDropDown(
-                    hint: 'Skill',
-                    suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
-                    hintStyle: setTextStyle(
-                      16,
-                      FontWeight.w400,
-                      Colors.grey,
+                    const SizedBox(height: 15,),
+                    Container(
+                      decoration: BoxDecoration(
+                          border: Border.all(color: const Color.fromRGBO(26, 35, 47, 0.1), width: 1),
+                          borderRadius: BorderRadius.circular(10)
+                      ),
+                      child:
+                      QuillProvider(
+                          configurations: QuillConfigurations(controller: quillController),
+                          child: Column(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: const QuillToolbar(
+                                  configurations: QuillToolbarConfigurations(
+                                    multiRowsDisplay: false,
+                                    toolbarIconAlignment: WrapAlignment.start,
+                                    toolbarIconCrossAlignment: WrapCrossAlignment.start,
+                                    toolbarSectionSpacing: 0,
+                                  ),
+                                ),
+                              ),
+                              const Divider(color: Color.fromRGBO(26, 35, 47, 0.1), thickness: 1, height: 1,),
+                              QuillEditor(
+                                  configurations: QuillEditorConfigurations(
+                                    scrollable: true,
+                                    minHeight: MediaQuery.of(context).size.height*0.3,
+                                    padding: const EdgeInsets.all(10),
+                                  ),
+                                  focusNode: FocusNode(),
+                                  scrollController: ScrollController()
+                              )
+                            ],
+                          )),
                     ),
-                    inputDecoration: BoxDecoration(
-                      border: Border.all(color: const Color.fromRGBO(26, 35, 47, 0.1), width: 1),
-                      borderRadius: BorderRadius.circular(50),
+                    const SizedBox(height: 15,),
+                    MultiSelectDialogField(
+                      title: Text(
+                        'Skills',
+                        style: setTextStyle(18, FontWeight.w500),
+                      ),
+                      buttonText: Text(
+                        'Skill',
+                        style: setTextStyle(16, FontWeight.w400, Colors.grey,),
+                      ),
+                      buttonIcon: const Icon(Icons.keyboard_arrow_down_rounded),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: const Color.fromRGBO(26, 35, 47, 0.1), width: 1),
+                        borderRadius: BorderRadius.circular(50),
+                      ),
+                      selectedItemsTextStyle: setTextStyle(16.0, FontWeight.w400),
+                      items: skillList.map((e) => MultiSelectItem(e[1], e[0])).toList(),
+                      listType: MultiSelectListType.CHIP,
+                      onConfirm: (values) {
+                        selectedSkill = values;
+                        // debugPrint('skills: $selectedSkill');
+                      },
                     ),
-                    onOptionSelected: (options) {},
-                    options: skillList.map((e) {
-                      return ValueItem(label: e[0], value: e[1]);
-                    }).toList()),
-                const SizedBox(height: 15,),
-                  DropdownButton2(
-                    isExpanded: true,
-                    underline: Container(),
-                    value: selectedMethodology.isNotEmpty? selectedMethodology: null,
-                    buttonStyleData: ButtonStyleData(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                              color: const Color.fromRGBO(26, 35, 47, 0.1),
-                              width: 1),
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        padding: const EdgeInsets.only(right: 10)
+                    const SizedBox(height: 15,),
+                    MultiSelectDialogField(
+                      title: Text(
+                        'Methodologies',
+                        style: setTextStyle(18, FontWeight.w500),
+                      ),
+                      buttonText: Text(
+                        'Methodology',
+                        style: setTextStyle(16, FontWeight.w400, Colors.grey,),
+                      ),
+                      buttonIcon: const Icon(Icons.keyboard_arrow_down_rounded),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: const Color.fromRGBO(26, 35, 47, 0.1), width: 1),
+                        borderRadius: BorderRadius.circular(50),
+                      ),
+                      selectedItemsTextStyle: setTextStyle(16.0, FontWeight.w400),
+                      items: methodologyList.map((e) => MultiSelectItem(e[1], e[0])).toList(),
+                      listType: MultiSelectListType.CHIP,
+                      onConfirm: (values) {
+                        selectedMethodology = values;
+                        // debugPrint('methodos: $selectedMethodology');
+                      },
                     ),
-                    iconStyleData: const IconStyleData(
-                        icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                    hint: Text(
-                      'Methodology',
-                      style: setTextStyle(16, FontWeight.w400, Colors.grey),
+                    const SizedBox(height: 15,),
+                    Visibility(
+                      visible: showError,
+                      child: Text(
+                        'One or more fields are missing!',
+                        style: setTextStyle(12, FontWeight.normal, const Color.fromRGBO(240, 41, 41, 1)),
+                      ),
                     ),
-                    items: methodologyList.map((methodology) {
-                      return DropdownMenuItem(
-                          value: methodology,
-                          child: Text(
-                            methodology[0],
-                            style: setTextStyle(16.0, FontWeight.w400),
-                          ));
-                    }).toList(),
-                    onChanged: (changedSubject) {
-                      setState(() {
-                        selectedMethodology = changedSubject as List;
-                      });
-                    },
-                  ),
-                  Visibility(
-                    visible: showError,
-                    child: Text(
-                      'One or more fields are missing!',
-                      style: setTextStyle(12, FontWeight.normal, const Color.fromRGBO(240, 41, 41, 1)),
+                    Padding(
+                      padding:
+                      const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+                      child: yellowRoundedButton(() {
+                        if(
+                          quillController.document.isEmpty() || topicNameController.text.isEmpty ||
+                          selectedSkill.isEmpty || selectedMethodology.isEmpty
+                        ) {
+                          showError = true;
+                          setState(() {});
+                        } else {
+                          showError = false;
+                          setState(() {});
+                          createTopic(topicNameController.text, toList(convert.jsonEncode(quillController.document.toDelta())), selectedSkill, methodologyList, newCourse.id);
+                          // nextScreenReplacement(context, const SubtopicsView());
+                        }
+                      }, 'Save'),
                     ),
-                  ),
-                  Padding(
-                    padding:
-                    const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-                    child: yellowRoundedButton(() {
-                      if(
-                        quillController.document.isEmpty() || topicNameController.text.isEmpty ||
-                        selectedSkill.isEmpty || selectedMethodology.isEmpty
-                      ) {
-                        showError = true;
-                        setState(() {});
-                      } else {
-                        showError = false;
-                        setState(() {});
-                        nextScreenReplacement(context, const SubtopicsView());
-                      }
-                    }, 'Save'),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          )
-        ],
+            )
+          ],
+        ),
       )
     );
+  }
+
+  toList(data) {
+    List<Map<String, dynamic>> outcome = [];
+    data = convert.jsonDecode(data);
+    for(var dat in data) {
+      outcome.add(dat);
+    }
+    return outcome;
   }
 }

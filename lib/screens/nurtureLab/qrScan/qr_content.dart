@@ -1,11 +1,9 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:caprics/widgets/video_player_view.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:pod_player/pod_player.dart';
-import 'package:video_player/video_player.dart';
 
 class QRContent extends StatefulWidget {
   final dynamic qrContentItem;
