@@ -1,12 +1,18 @@
+import 'package:caprics/models/courseModels/subtopic.dart';
+import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_subtopic.dart';
+import 'package:caprics/stateManagementProviders/get_subtopics_by_topic_provider.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/custom_popup_menu_item.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class SubtopicsView extends StatefulWidget {
-  const SubtopicsView({super.key});
+  final NewCourseModel newCourse;
+  final String topicName, topicId;
+  const SubtopicsView({required this.newCourse, required this.topicName, required this.topicId, super.key});
 
   @override
   State<SubtopicsView> createState() => _SubtopicsViewState();
@@ -14,22 +20,34 @@ class SubtopicsView extends StatefulWidget {
 
 class _SubtopicsViewState extends State<SubtopicsView> {
   List moreItemList = ['Delete', 'Edit', 'View Content'];
+  List<SubtopicModel> subtopics = [];
+  
+  @override
+  void initState() {
+    super.initState();
+    Provider.of<SubtopicsByTopicProvider>(context, listen: false).getSubtopicsByTopic(widget.topicId);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        body: CustomScrollView(
-          slivers: [
-            getBackButtonSliverAppBar(context, 'Topic Name', addTopicOrSubtopic: true, topOrSubtopic: 'Sub-Topic', addTopicOrSubtopicFunction: (){nextScreen(context, const AddSubtopic());}),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  children: [
-                    for(int i=0;i<4;i++)
-                      Column(
+    return Consumer<SubtopicsByTopicProvider>(
+      builder: (context, value, child) {
+        return SafeArea(
+          child: Scaffold(
+            backgroundColor: Colors.white,
+            body: CustomScrollView(
+              slivers: [
+                getBackButtonSliverAppBar(context, widget.topicName, addTopicOrSubtopic: true, topOrSubtopic: 'Sub-Topic', addTopicOrSubtopicFunction: (){nextScreen(context, AddSubtopic(newCourse: widget.newCourse,));}),
+                value.subtopics.isEmpty?
+                SliverToBoxAdapter(child: Center(child: Text('Create subtopic for the topic!', style: setTextStyle(18, FontWeight.w500),))):
+                SliverToBoxAdapter(
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: value.subtopics.length,
+                    padding: const EdgeInsets.all(0),
+                    itemBuilder: (context, index) {
+                      var currentSubtopic = value.subtopics[index];
+                      return Column(
                         children: [
                           Container(
                               decoration: BoxDecoration(
@@ -42,7 +60,7 @@ class _SubtopicsViewState extends State<SubtopicsView> {
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text('Subtopic Name', style: setTextStyle(16, FontWeight.w500),),
+                                      Text(currentSubtopic.name, style: setTextStyle(16, FontWeight.w500),),
                                       PopupMenuButton(
                                         surfaceTintColor: Colors.white,
                                         offset: const Offset(-10,0),
@@ -67,14 +85,25 @@ class _SubtopicsViewState extends State<SubtopicsView> {
                           ),
                           const SizedBox(height: 15,)
                         ],
-                      )
-                  ],
-                ),
-              ),
-            )
-          ],
-        ),
-      ),
+                      );
+                    },
+                  )
+                  // Padding(
+                  //   padding: const EdgeInsets.symmetric(horizontal: 20),
+                  //   child: Column(
+                  //     children: [
+                  //
+                  //
+                  //     ],
+                  //   ),
+                  // ),
+                )
+              ],
+            ),
+          ),
+        );
+      },
     );
+
   }
 }

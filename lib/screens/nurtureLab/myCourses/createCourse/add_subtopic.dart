@@ -1,5 +1,10 @@
 import 'package:caprics/dummyData/dummy_data.dart';
+import 'package:caprics/models/createCourseModels/new_course_model.dart';
+import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_content.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -7,7 +12,8 @@ import 'package:flutter/material.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 
 class AddSubtopic extends StatefulWidget {
-  const AddSubtopic({super.key});
+  final NewCourseModel newCourse;
+  const AddSubtopic({super.key, required this.newCourse});
 
   @override
   State<AddSubtopic> createState() => _AddSubtopicState();
@@ -15,6 +21,37 @@ class AddSubtopic extends StatefulWidget {
 
 class _AddSubtopicState extends State<AddSubtopic> {
   final schoolData = DummyData.dummySchool;
+  final TextEditingController topicNameController = TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
+  late final NewCourseModel newCourse;
+  String gradeName = '_', subjectName = '_';
+  bool showError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    newCourse = widget.newCourse;
+    getGrades(context, Constants.currentBranchId).then((value) {
+      List classIds = [];
+      for(GradeModel grade in value) {
+        if(grade.gradeId == newCourse.classId){
+          gradeName = grade.gradeName;
+          break;
+        }
+      }
+      // debugPrint('value: $value // ${Constants.currentBranchId}');
+      setState(() {});
+    });
+    getSubjects().then((value) {
+      for(var subject in value) {
+        if(subject.id == newCourse.subjectId){
+          subjectName = subject.name!;
+          break;
+        }
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -47,7 +84,10 @@ class _AddSubtopicState extends State<AddSubtopic> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(10),
-                            child: Image.asset(schoolData[0]['image']!),
+                            child: Image.network(
+                              Constants.capricsUploadsAPI + newCourse.fileName!,
+                              fit: BoxFit.cover,
+                            )
                           ),
                           Flexible(
                             child: Padding(
@@ -56,8 +96,8 @@ class _AddSubtopicState extends State<AddSubtopic> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(schoolData[0]['name']!, style: setTextStyle(14, FontWeight.w600),softWrap: true, maxLines: 2, overflow: TextOverflow.ellipsis,),
-                                  Text('Grade 1 Math', style: setTextStyle(12, FontWeight.w400),),
+                                  Text(newCourse.name!, style: setTextStyle(14, FontWeight.w600),softWrap: true, maxLines: 2, overflow: TextOverflow.ellipsis,),
+                                  Text('$gradeName $subjectName', style: setTextStyle(12, FontWeight.w400),),
                                   Text(schoolData[0]['description']!, softWrap: true, maxLines: 2, style: setTextStyle(10, FontWeight.w400), overflow: TextOverflow.ellipsis,)
                                 ],
                               ),

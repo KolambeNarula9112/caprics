@@ -1,10 +1,10 @@
 import 'package:caprics/dummyData/dummy_data.dart';
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/services/nurtureLab/myCourses/create_topic.dart';
+import 'package:caprics/services/nurtureLab/myCourses/topic/create_topic.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_methodologies.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_skills.dart';
+import 'package:caprics/services/nurtureLab/myCourses/topic/get_methodologies.dart';
+import 'package:caprics/services/nurtureLab/myCourses/topic/get_skills.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -63,10 +63,16 @@ class _AddTopicState extends State<AddTopic> {
     });
 
     getSkills().then((value) {
-      skillList = value;
+      for(var skill in value) {
+        skillList.add([skill.name, skill.id]);
+      }
+      setState(() {});
+      // skillList = value;
     });
     getMethodologies().then((value) {
-      methodologyList = value;
+      for(var methodology in value) {
+        methodologyList.add([methodology.name, methodology.id]);
+      }
       setState(() {});
     });
   }
@@ -238,15 +244,15 @@ class _AddTopicState extends State<AddTopic> {
                       const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                       child: yellowRoundedButton(() {
                         if(
-                          quillController.document.isEmpty() || topicNameController.text.isEmpty ||
-                          selectedSkill.isEmpty || selectedMethodology.isEmpty
+                          quillController.document.isEmpty() || topicNameController.text.isEmpty /*||
+                          selectedSkill.isEmpty || selectedMethodology.isEmpty*/
                         ) {
                           showError = true;
                           setState(() {});
                         } else {
                           showError = false;
                           setState(() {});
-                          createTopic(topicNameController.text, toList(convert.jsonEncode(quillController.document.toDelta())), selectedSkill, methodologyList, newCourse.id);
+                          createTopic(context, topicNameController.text, toList(convert.jsonEncode(quillController.document.toDelta())), selectedSkill, selectedMethodology, newCourse);
                           // nextScreenReplacement(context, const SubtopicsView());
                         }
                       }, 'Save'),
