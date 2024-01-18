@@ -4,6 +4,7 @@ import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_content.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
+import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/create_subtopic.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
@@ -13,7 +14,8 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 
 class AddSubtopic extends StatefulWidget {
   final NewCourseModel newCourse;
-  const AddSubtopic({super.key, required this.newCourse});
+  final String topicId;
+  const AddSubtopic({super.key, required this.newCourse, required this.topicId});
 
   @override
   State<AddSubtopic> createState() => _AddSubtopicState();
@@ -21,7 +23,7 @@ class AddSubtopic extends StatefulWidget {
 
 class _AddSubtopicState extends State<AddSubtopic> {
   final schoolData = DummyData.dummySchool;
-  final TextEditingController topicNameController = TextEditingController();
+  final TextEditingController subtopicNameController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
   late final NewCourseModel newCourse;
   String gradeName = '_', subjectName = '_';
@@ -110,9 +112,10 @@ class _AddSubtopicState extends State<AddSubtopic> {
                   const SizedBox(height: 15,),
                   const SizedBox(height: 15,),
                   TextFormField(
+                    controller: subtopicNameController,
                     cursorColor: Colors.black,
                     decoration: textInputDecoration.copyWith(
-                        hintText: 'Topic Name',
+                        hintText: 'Subtopic Name',
                         hintStyle: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13)
                     ),
@@ -124,6 +127,7 @@ class _AddSubtopicState extends State<AddSubtopic> {
                   ),
                   const SizedBox(height: 15,),
                   TextFormField(
+                    controller: descriptionController,
                     decoration: bottomSheetTextInputDecoration.copyWith(
                       hintText: 'Description',
                       hintStyle: setTextStyle(16, FontWeight.w400, Colors.grey),
@@ -143,11 +147,27 @@ class _AddSubtopicState extends State<AddSubtopic> {
                       return null;
                     },
                   ),
+                  const SizedBox(height: 15,),
+                  Visibility(
+                    visible: showError,
+                    child: Text(
+                      'One or more fields are missing!',
+                      style: setTextStyle(12, FontWeight.normal, const Color.fromRGBO(240, 41, 41, 1)),
+                    ),
+                  ),
                   Padding(
                     padding:
                     const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                     child: yellowRoundedButton(() {
-                      nextScreenReplacement(context, const AddContent());
+                      if(subtopicNameController.text.isEmpty || descriptionController.text.isEmpty) {
+                        showError = true;
+                        setState(() {});
+                      } else {
+                        showError = false;
+                        setState(() {});
+                        createSubtopic(context, subtopicNameController.text, descriptionController.text, widget.topicId);
+                        // nextScreenReplacement(context, const AddContent());
+                      }
                     }, 'Save'),
                   ),
                 ],

@@ -37,7 +37,7 @@ class _SubtopicsViewState extends State<SubtopicsView> {
             backgroundColor: Colors.white,
             body: CustomScrollView(
               slivers: [
-                getBackButtonSliverAppBar(context, widget.topicName, addTopicOrSubtopic: true, topOrSubtopic: 'Sub-Topic', addTopicOrSubtopicFunction: (){nextScreen(context, AddSubtopic(newCourse: widget.newCourse,));}),
+                getBackButtonSliverAppBar(context, widget.topicName, addTopicOrSubtopic: true, topOrSubtopic: 'Sub-Topic', addTopicOrSubtopicFunction: (){nextScreen(context, AddSubtopic(newCourse: widget.newCourse, topicId: widget.topicId));}),
                 value.subtopics.isEmpty?
                 SliverToBoxAdapter(child: Center(child: Text('Create subtopic for the topic!', style: setTextStyle(18, FontWeight.w500),))):
                 SliverToBoxAdapter(
