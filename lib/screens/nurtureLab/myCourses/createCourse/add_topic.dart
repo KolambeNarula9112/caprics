@@ -9,10 +9,8 @@ import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
-import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
 import 'package:multi_select_flutter/util/multi_select_item.dart';
@@ -43,7 +41,6 @@ class _AddTopicState extends State<AddTopic> {
     super.initState();
     newCourse = widget.newCourse;
     getGrades(context, Constants.currentBranchId).then((value) {
-      List classIds = [];
       for(GradeModel grade in value) {
         if(grade.gradeId == newCourse.classId){
           gradeName = grade.gradeName;

@@ -34,7 +34,7 @@ createCourse(context, courseDetails) async{
 
   APICalls apiCalls = APICalls(path: APIPath.createCourse, file: courseDetails['thumbnail']);
   dynamic response = await apiCalls.multipartPostData(withHeader: true, multipartBody: createCourseJsonBody);
-  debugPrint('response of create course: $response');
+  // debugPrint('response of create course: $response');
   if(response['status'] == 'success') {
     NewCourseModel newCourse = NewCourseModel.fromJson(response['newCourse']);
     nextScreen(context, TopicsView(newCourse: newCourse));

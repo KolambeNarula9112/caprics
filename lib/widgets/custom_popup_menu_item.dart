@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 const double kCustomPopupMenuItemHeight = 15;
 class CustomPopupMenuItem extends PopupMenuEntry {
   final dynamic value;
+  final VoidCallback onTap;
 
-  const CustomPopupMenuItem(this.value, {super.key});
+  const CustomPopupMenuItem(this.value,{required this.onTap, super.key});
 
   @override
   double get height => kCustomPopupMenuItemHeight;
@@ -28,9 +29,7 @@ class _CustomPopupMenuItemState extends State<CustomPopupMenuItem> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
-            onTap: () {
-              Navigator.pop(context);
-            },
+            onTap: widget.onTap,
             child: Row(
               children: [
                 Padding(

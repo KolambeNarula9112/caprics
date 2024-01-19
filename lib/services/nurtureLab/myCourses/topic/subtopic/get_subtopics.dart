@@ -9,7 +9,7 @@ Future<List<SubtopicModel>> getSubtopics(topicId) async {
   var response = await apiCalls.getData(withHeader: true);
   debugPrint('response of get subtopics for topics: $response');
   if(response['status'] == 'success') {
-    subtopics = List.from(response['subtopics']).map((e) => SubtopicModel.fromJson(e)).toList();
+    subtopics = List.from(response['SubTopics']).map((e) => SubtopicModel.fromJson(e)).toList();
   }
   return subtopics;
 }

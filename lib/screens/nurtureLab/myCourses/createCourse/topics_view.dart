@@ -4,15 +4,19 @@ import 'package:caprics/models/courseModels/skills.dart';
 import 'package:caprics/models/courseModels/topic.dart';
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_topic.dart';
+import 'package:caprics/services/nurtureLab/myCourses/topic/delete_topic.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_methodologies.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_skills.dart';
 import 'package:caprics/stateManagementProviders/get_topics_by_course_provider.dart';
 import 'package:caprics/utility/constants.dart';
-import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/custom_popup_menu_item.dart';
+import 'package:caprics/widgets/nurtureLab/my_courses.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 
 class TopicsView extends StatefulWidget {
@@ -44,6 +48,12 @@ class _TopicsViewState extends State<TopicsView> {
   }
 
   @override
+  void dispose() {
+
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Consumer<TopicsByCourseProvider>(
       builder: (context, value, child) {
@@ -51,7 +61,78 @@ class _TopicsViewState extends State<TopicsView> {
           backgroundColor: Colors.white,
           body: CustomScrollView(
             slivers: [
-              getBackButtonSliverAppBar(context, widget.newCourse.name, addTopicOrSubtopic: true, addTopicOrSubtopicFunction: (){nextScreen(context, AddTopic(newCourse: widget.newCourse));}, topOrSubtopic: 'Topic'),
+              SliverAppBar(
+                automaticallyImplyLeading: false,
+                floating: true,
+                scrolledUnderElevation: 0,
+                backgroundColor: Colors.white,
+                systemOverlayStyle: const SystemUiOverlayStyle(
+                    statusBarColor: Colors.white,
+                    statusBarIconBrightness: Brightness.dark),
+                leading: Padding(
+                  padding: const EdgeInsets.all(0),
+                  child: IconButton(
+                    onPressed: () {
+
+                    },
+                    icon: SvgPicture.asset(
+                      'assets/icons/backArrow.svg',
+                      height: 18,
+                    ),
+                  ),
+                ),
+                titleSpacing: 0,
+                title: Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Text(
+                          widget.newCourse.name!,
+                          style: setTextStyle(19.0, FontWeight.w600),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(
+                      width: 20,
+                    ),
+                  ],
+                ),
+                actions: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: GestureDetector(
+                      onTap: () {
+                        nextScreen(
+                            context, AddTopic(newCourse: widget.newCourse));
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          color: appColorYellow,
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.add,
+                              color: Colors.black,
+                              size: 20,
+                            ),
+                            Text(
+                              'Add Topic',
+                              style: setTextStyle(
+                                  11, FontWeight.w500, Colors.black),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                ],
+              ),
+              // getBackButtonSliverAppBar(context, widget.newCourse.name, addTopicOrSubtopic: true, addTopicOrSubtopicFunction: , topOrSubtopic: ''),
               (value.topics.isEmpty)?
               SliverToBoxAdapter(child: Center(child: Text('Create topic for the course!', style: setTextStyle(18, FontWeight.w500),))):
               SliverToBoxAdapter(
@@ -106,8 +187,30 @@ class _TopicsViewState extends State<TopicsView> {
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                       position: PopupMenuPosition.under,
                                       itemBuilder: (context) {
-                                        return moreItemList.map((e) =>
-                                            CustomPopupMenuItem(e)).toList();
+                                        return moreItemList.map((e) {
+                                          onDelete() {
+                                            deleteTopic(context, widget.newCourse.id, currentTopic.id);
+                                            Navigator.pop(context);
+                                          }
+
+                                          onEdit() {
+                                            showSnackbar(context, 'edit tapped.');
+                                            Navigator.pop(context);
+                                          }
+
+                                          onViewContent() {
+                                            showSnackbar(context, 'viewContent tapped.');
+                                            Navigator.pop(context);
+                                          }
+
+                                          return CustomPopupMenuItem(
+                                            e,
+                                            onTap: e == 'Delete'? onDelete: (e == 'Edit'? onEdit: onViewContent),
+                                          );
+                                        }).toList();
+                                      },
+                                      onSelected: (val) {
+                                        showSnackbar(context, 'selected item: $val');
                                       },
                                     ),
                                   ],

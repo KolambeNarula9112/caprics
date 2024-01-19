@@ -1,6 +1,5 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/landing_screen.dart';
-import 'package:caprics/screens/nurtureLab/qrScan/qr_details.dart';
 import 'package:caprics/screens/nurtureLab/qrScan/qr_scanner.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';
@@ -12,9 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
-
-import '../../models/branchModels/branch.dart';
-import '../../services/nurtureLab/get_branches.dart';
+import 'package:caprics/models/branchModels/branch.dart';
+import 'package:caprics/services/nurtureLab/get_branches.dart';
 
 class NurtureLabScreen extends StatefulWidget {
   const NurtureLabScreen({super.key});

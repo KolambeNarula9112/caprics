@@ -24,11 +24,14 @@ class APIPath {
   static String markSubtopicViewed = 'school-admin/track/progress/sub-topic';
   static String getCourseProgress = 'school-admin/track/progress/course';
   static String createCourse = 'course/create';
+  static String getCreatedCourses = 'course/read/byUser';
   static String getSkills = 'skill/read';
   static String getMethodologies = 'methodology/read';
   static String getQrContent = 'qr-content/read/id';
   static String createTopic = 'topic/create';
   static String getTopicsForCourse = 'topic/read';
+  static String deleteTopic = 'topic/delete';
   static String createSubtopic = 'subtopic/create';
   static String getSubtopicsForTopic = 'subtopic/read';
+  static String deleteSubtopic = 'subtopic/delete';
 }

@@ -10,6 +10,22 @@ class SearchContent extends StatefulWidget {
 }
 
 class _SearchContentState extends State<SearchContent> {
+
+  List contentTypes = [
+    'Heading 1',
+    'Heading 2',
+    'Heading 3',
+    'Domain',
+    'Paragraph',
+    'Image',
+    'Divider',
+    'Audio',
+    'Video',
+    'PPT/PDF',
+    'Math & Text',
+    'Code Block'
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -34,9 +50,26 @@ class _SearchContentState extends State<SearchContent> {
                         child:
                         ImageIcon(AssetImage('assets/icons/search.png')),
                       ),
-                    ),
+                    )
                   ),
                 ),
+                const SizedBox(height: 10),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Color.fromRGBO(248, 248, 248, 1)
+                  ),
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: contentTypes.map((e) => Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Text(e, style: setTextStyle(16, FontWeight.w400),),
+                      )).toList()
+                    ),
+                  ),
+                )
               ],
             ),
           )

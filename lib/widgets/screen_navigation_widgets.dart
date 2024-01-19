@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+void popScreen(context) {
+  Navigator.pop(context);
+}
+
 void nextScreen(context, page) {
   Navigator.push(context, MaterialPageRoute(builder: (context) => page));
 }

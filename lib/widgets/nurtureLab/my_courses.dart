@@ -1,6 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
+import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_content.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_course.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
@@ -194,7 +195,8 @@ class _MyCoursesState extends State<MyCourses> {
                       shape: const CircleBorder(),
                     ),
                     onPressed: (){
-                      nextScreen(context, AddCourse(categories: categories,));
+                      // nextScreen(context, AddCourse(categories: categories,));
+                      nextScreen(context, const AddContent());
                     },
                     child: Container(
                         decoration: const BoxDecoration(
