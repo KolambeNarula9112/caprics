@@ -15,6 +15,7 @@ class AddContent extends StatefulWidget {
 class _AddContentState extends State<AddContent> {
   final String dummyText = 'Lorem ipsum dolor sit amet consectetur. Vel et dui id orci vehi donec vehicula placerat tortor. Eu fames adipiscing praesent at. Nullam malesuada pellentesque enim malesuada scelerisque diam aliquam. Elementum id elementum odio venenatis sed amet.Lorem ipsum dolor sit amet consectetur lam malesuada pellentesque enim.';
   List<Widget> myWidgetItems = [];
+  List<String> tabTitles = ['Tab 1'];
 
   @override
   void initState() {
@@ -27,7 +28,6 @@ class _AddContentState extends State<AddContent> {
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-
               Padding(
                 padding: const EdgeInsets.only(left: 10),
                 child: GestureDetector(
@@ -35,15 +35,6 @@ class _AddContentState extends State<AddContent> {
                       nextScreen(context, const SearchContent());
                     },
                     child: const Icon(Icons.add, size: 15,)
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: GestureDetector(
-                    onTap: (){
-
-                    },
-                    child: const Icon(Icons.apps_rounded, size: 15,)
                 ),
               ),
               IntrinsicHeight(
@@ -85,15 +76,6 @@ class _AddContentState extends State<AddContent> {
                       nextScreen(context, const SearchContent());
                     },
                     child: const Icon(Icons.add, size: 15,)
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: GestureDetector(
-                    onTap: (){
-
-                    },
-                    child: const Icon(Icons.apps_rounded, size: 15,)
                 ),
               ),
               Flexible(
@@ -219,6 +201,105 @@ class _AddContentState extends State<AddContent> {
         slivers: [
           getBackButtonSliverAppBar(context, 'Add Content'),
           SliverToBoxAdapter(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(left: 10),
+                      child: GestureDetector(
+                          onTap: (){
+                            tabTitles.add('Tab ${tabTitles.length+1}');
+                            setState(() {});
+                          },
+                          child: const Icon(Icons.add, size: 15,)
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Column(
+                          children: [
+                            const SizedBox(height: 12),
+                            Wrap(
+                              children: tabTitles.map((e) => Row(
+                                children: [
+                                  Stack(
+                                    alignment: Alignment.topCenter,
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      Positioned(
+                                        right: -12,
+                                        top: -15,
+                                        child: IconButton(
+                                          visualDensity: VisualDensity(horizontal: -4, vertical: -4),
+                                          padding: EdgeInsets.all(0),
+                                          alignment: AlignmentDirectional.centerEnd,
+                                          onPressed: () {
+                                            tabTitles.removeAt(tabTitles.indexOf(e));
+                                            setState(() {});
+                                          },
+                                          icon: Container(
+                                              clipBehavior: Clip.antiAlias,
+                                              decoration: const BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  color: Colors.cyanAccent
+                                              ),
+                                              child: const Icon(Icons.close, color: Colors.red, size: 18,)),
+                                        ),
+                                      ),
+                                      GestureDetector(
+                                        onTap: () {
+                                          showDialog(
+                                              context: context,
+                                              builder: (context) {
+                                                return AlertDialog(
+                                                  title: Text('Tab Name', style: setTextStyle(16, FontWeight.w600),),
+                                                  content: Column(
+                                                    mainAxisSize: MainAxisSize.min,
+                                                    children: [
+                                                      TextFormField(
+                                                        decoration: textInputDecoration.copyWith(
+                                                          contentPadding: const EdgeInsets.symmetric(horizontal: 15)
+                                                        ),
+                                                        cursorColor: Colors.black,
+                                                      )
+                                                    ],
+                                                  ),
+                                                );
+                                              }
+                                          );
+                                        },
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(5),
+                                              border: Border.all(color: Colors.grey)
+                                          ),
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                          child: Text(e, style: setTextStyle(15, FontWeight.w500),),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+
+                                  const SizedBox(width: 10)
+                                ],
+                              )).toList()
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  ],
+                ),
+              ],
+            ),
+          ),
+          SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.only(right: 20, top: 20),
               child: ReorderableListView(
@@ -226,7 +307,6 @@ class _AddContentState extends State<AddContent> {
                 onReorder: (int oldIndex, int newIndex) => updateMyList(oldIndex, newIndex),
                 children: myWidgetItems.map((e) => e).toList(),
               )
-
             ),
           )
         ],

@@ -7,23 +7,31 @@ import 'package:caprics/widgets/snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-createSubtopic(context, subtopicName, description, topicId) async {
-  var createSubtopicJsonBody = {
+createOrPatchSubtopic(context, subtopicName, description, topicId, isPatch, subtopicId) async {
+  var createOrPatchSubtopicJsonBody = {
     "name": subtopicName,
     "description": description,
     "topicId": topicId
   };
 
-  debugPrint('request body of create subtopic: $createSubtopicJsonBody');
-  APICalls apiCalls = APICalls(path: APIPath.createSubtopic, body: createSubtopicJsonBody);
-  dynamic response = await apiCalls.postData(withHeader: true);
+  debugPrint('request body of create subtopic: $createOrPatchSubtopicJsonBody');
+  var path = isPatch? '${APIPath.updateSubtopic}/$subtopicId' :APIPath.createSubtopic;
+  APICalls apiCalls = APICalls(path: path, body: createOrPatchSubtopicJsonBody);
+  dynamic response;
+  if(isPatch) {
+    response = await apiCalls.patchData(withHeader: true);
+  } else {
+    response = await apiCalls.postData(withHeader: true);
+  }
   debugPrint('response of create subtopic: $response');
   if(response['status'] == 'success') {
     Provider.of<SubtopicsByTopicProvider>(context, listen: false).getSubtopicsByTopic(topicId);
+    isPatch?
+    Navigator.pop(context):
     nextScreenReplacement(
         context,
         const AddContent());
   } else {
-    showSnackbar(context, 'Subtopic creation failed, please try again!');
+    showSnackbar(context, 'Failed, please try again!');
   }
 }

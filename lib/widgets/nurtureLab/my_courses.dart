@@ -195,8 +195,8 @@ class _MyCoursesState extends State<MyCourses> {
                       shape: const CircleBorder(),
                     ),
                     onPressed: (){
-                      // nextScreen(context, AddCourse(categories: categories,));
-                      nextScreen(context, const AddContent());
+                      nextScreen(context, AddCourse(categories: categories,));
+                      // nextScreen(context, const AddContent());
                     },
                     child: Container(
                         decoration: const BoxDecoration(

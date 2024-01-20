@@ -1,5 +1,6 @@
 import 'package:caprics/models/courseModels/subtopic.dart';
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
+import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_content.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_subtopic.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/delete_subtopic.dart';
 import 'package:caprics/stateManagementProviders/get_subtopics_by_topic_provider.dart';
@@ -39,7 +40,7 @@ class _SubtopicsViewState extends State<SubtopicsView> {
             backgroundColor: Colors.white,
             body: CustomScrollView(
               slivers: [
-                getBackButtonSliverAppBar(context, widget.topicName, addTopicOrSubtopic: true, topOrSubtopic: 'Sub-Topic', addTopicOrSubtopicFunction: (){nextScreen(context, AddSubtopic(newCourse: widget.newCourse, topicId: widget.topicId));}),
+                getBackButtonSliverAppBar(context, widget.topicName, addTopicOrSubtopic: true, topOrSubtopic: 'Sub-Topic', addTopicOrSubtopicFunction: (){nextScreen(context, AddSubtopic(widget.newCourse, widget.topicId));}),
                 value.subtopics.isEmpty?
                 SliverToBoxAdapter(child: Center(child: Text('Create subtopic for the topic!', style: setTextStyle(18, FontWeight.w500),))):
                 SliverToBoxAdapter(
@@ -53,65 +54,70 @@ class _SubtopicsViewState extends State<SubtopicsView> {
                         var currentSubtopic = value.subtopics[index];
                         return Column(
                           children: [
-                            Container(
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(15),
-                                    border: Border.all(color: const Color.fromRGBO(197, 197, 197, 1))
-                                ),
-                                padding: const EdgeInsets.only(left: 15, bottom: 11),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(currentSubtopic.name, style: setTextStyle(16, FontWeight.w500),),
-                                        PopupMenuButton(
-                                          surfaceTintColor: Colors.white,
-                                          offset: const Offset(-10,0),
-                                          enableFeedback: false,
-                                          // padding: const EdgeInsets.only(left: 10),
-                                          shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(10)
+                            GestureDetector(
+                              onTap: () {
+                                nextScreen(context, const AddContent());
+                              },
+                              child: Container(
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(15),
+                                      border: Border.all(color: const Color.fromRGBO(197, 197, 197, 1))
+                                  ),
+                                  padding: const EdgeInsets.only(left: 15, bottom: 11),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(currentSubtopic.name, style: setTextStyle(16, FontWeight.w500),),
+                                          PopupMenuButton(
+                                            surfaceTintColor: Colors.white,
+                                            offset: const Offset(-10,0),
+                                            enableFeedback: false,
+                                            // padding: const EdgeInsets.only(left: 10),
+                                            shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(10)
+                                            ),
+                                            position: PopupMenuPosition.under,
+                                            itemBuilder: (context) {
+                                              return moreItemList.map((e) {
+                                                onDelete() {
+                                                  deleteSubtopic(context, widget.topicId, currentSubtopic.id);
+                                                  Navigator.pop(context);
+                                                }
+
+                                                onEdit() {
+                                                  Navigator.pop(context);
+                                                  nextScreen(context, AddSubtopic(widget.newCourse, widget.topicId, subtopicId: currentSubtopic.id, isPatch: true,));
+                                                }
+
+                                                onViewContent() {
+                                                  Navigator.pop(context);
+                                                  nextScreen(context, const AddContent());
+                                                }
+
+                                                return CustomPopupMenuItem(
+                                                  e,
+                                                  onTap: e == 'Delete'? onDelete: (e == 'Edit'? onEdit: onViewContent),
+                                                );
+                                              }).toList();
+                                            },
+                                            onSelected: (val) {
+                                              showSnackbar(context, 'selected item: $val');
+                                              debugPrint('hhhh');
+                                            },
                                           ),
-                                          position: PopupMenuPosition.under,
-                                          itemBuilder: (context) {
-                                            return moreItemList.map((e) {
-                                              onDelete() {
-                                                deleteSubtopic(context, widget.topicId, currentSubtopic.id);
-                                                Navigator.pop(context);
-                                              }
-
-                                              onEdit() {
-                                                showSnackbar(context, 'edit tapped.');
-                                                Navigator.pop(context);
-                                              }
-
-                                              onViewContent() {
-                                                showSnackbar(context, 'viewContent tapped.');
-                                                Navigator.pop(context);
-                                              }
-
-                                              return CustomPopupMenuItem(
-                                                e,
-                                                onTap: e == 'Delete'? onDelete: (e == 'Edit'? onEdit: onViewContent),
-                                              );
-                                            }).toList();
-                                          },
-                                          onSelected: (val) {
-                                            showSnackbar(context, 'selected item: $val');
-                                            debugPrint('hhhh');
-                                          },
-                                        ),
-                                      ],
-                                    ),
-                                    Text(
-                                      // 'Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry\'s standard ',
-                                      currentSubtopic.description,
-                                      style: setTextStyle(13, FontWeight.w400),
-                                    )
-                                  ],
-                                )
+                                        ],
+                                      ),
+                                      Text(
+                                        // 'Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry\'s standard ',
+                                        currentSubtopic.description,
+                                        style: setTextStyle(13, FontWeight.w400),
+                                      )
+                                    ],
+                                  )
+                              ),
                             ),
                             const SizedBox(height: 15,)
                           ],

@@ -7,6 +7,7 @@ import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_topic.dart
 import 'package:caprics/services/nurtureLab/myCourses/topic/delete_topic.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_methodologies.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_skills.dart';
+import 'package:caprics/services/nurtureLab/myCourses/topic/get_topic_details.dart';
 import 'package:caprics/stateManagementProviders/get_topics_by_course_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/custom_popup_menu_item.dart';
@@ -196,6 +197,7 @@ class _TopicsViewState extends State<TopicsView> {
                                           onEdit() {
                                             showSnackbar(context, 'edit tapped.');
                                             Navigator.pop(context);
+                                            getTopicDetails(widget.newCourse.id, currentTopic.id);
                                           }
 
                                           onViewContent() {

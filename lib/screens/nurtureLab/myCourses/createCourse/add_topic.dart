@@ -249,7 +249,8 @@ class _AddTopicState extends State<AddTopic> {
                         } else {
                           showError = false;
                           setState(() {});
-                          createTopic(context, topicNameController.text, toList(convert.jsonEncode(quillController.document.toDelta())), selectedSkill, selectedMethodology, newCourse);
+                          debugPrint('doc: ${convert.jsonDecode(convert.jsonEncode(quillController.document.toDelta()))}');
+                          // createTopic(context, topicNameController.text, toList(convert.jsonEncode(quillController.document.toDelta())), selectedSkill, selectedMethodology, newCourse);
                           // nextScreenReplacement(context, const SubtopicsView());
                         }
                       }, 'Save'),

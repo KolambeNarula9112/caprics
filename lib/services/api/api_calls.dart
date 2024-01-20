@@ -1,5 +1,4 @@
 import 'dart:convert' as convert;
-import 'dart:convert';
 import 'dart:io';
 import 'package:caprics/utility/constants.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +16,7 @@ class APICalls {
   APICalls({required this.path, this.body, this.file});
 
   Future<dynamic> getData({bool withHeader = false}) async {
-    print(Constants.accessTokenValue);
+    debugPrint(Constants.accessTokenValue);
     try {
       if (withHeader) {
         response = await http.get(
@@ -71,7 +70,7 @@ class APICalls {
       contentType: MediaType('image', 'jpeg'),
     ));
 
-    request.fields.addAll(multipartBody!);
+    request.fields.addAll(multipartBody);
     if (withHeader) {
       Map<String, String> headers = {
         "Authorization": "Bearer ${Constants.accessTokenValue}",
@@ -120,6 +119,35 @@ class APICalls {
         debugPrint('after request');
       } else {
         response = await http.put(Uri.parse(Constants.capricsBaseAPI + path),
+            body: convert.jsonEncode(body),
+            headers: {'Content-Type': 'application/json'});
+      }
+
+      debugPrint('response status: ${response!.statusCode} ${response!.body}');
+      return convert.jsonDecode((response?.body)!);
+    } catch (e) {
+      debugPrint(
+          '========\nPUT REQUEST ERROR: URL: ${Constants.capricsBaseAPI}$path\nREQUEST BODY: $body\nERROR: $e\n==========');
+    }
+    return null;
+  }
+
+  Future<Map<String, dynamic>?>? patchData({bool withHeader = true}) async {
+    try {
+      if (withHeader) {
+        debugPrint(
+            'before request ${Constants.accessTokenValue} ${convert.jsonEncode(body)}');
+        response = await http.patch(
+          Uri.parse(Constants.capricsBaseAPI + path),
+          headers: {
+            'Authorization': 'Bearer ${Constants.accessTokenValue}',
+            'Content-Type': 'application/json'
+          },
+          body: convert.jsonEncode(body),
+        );
+        debugPrint('after request');
+      } else {
+        response = await http.patch(Uri.parse(Constants.capricsBaseAPI + path),
             body: convert.jsonEncode(body),
             headers: {'Content-Type': 'application/json'});
       }

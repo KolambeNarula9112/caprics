@@ -1,21 +1,24 @@
+import 'package:caprics/colors/colors.dart';
 import 'package:caprics/dummyData/dummy_data.dart';
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_content.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
-import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/create_subtopic.dart';
+import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/create_or_patch_subtopic.dart';
+import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/get_subtopic_details.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
-import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 
 class AddSubtopic extends StatefulWidget {
   final NewCourseModel newCourse;
+  final String subtopicId;
   final String topicId;
-  const AddSubtopic({super.key, required this.newCourse, required this.topicId});
+  final bool isPatch;
+  const AddSubtopic(this.newCourse, this.topicId, {super.key, this.isPatch = false, this.subtopicId = ''});
 
   @override
   State<AddSubtopic> createState() => _AddSubtopicState();
@@ -23,18 +26,17 @@ class AddSubtopic extends StatefulWidget {
 
 class _AddSubtopicState extends State<AddSubtopic> {
   final schoolData = DummyData.dummySchool;
-  final TextEditingController subtopicNameController = TextEditingController();
-  final TextEditingController descriptionController = TextEditingController();
+  late final TextEditingController subtopicNameController;
+  late final TextEditingController descriptionController;
   late final NewCourseModel newCourse;
   String gradeName = '_', subjectName = '_';
-  bool showError = false;
+  bool showError = false, isDataFetched = false;
 
   @override
   void initState() {
     super.initState();
     newCourse = widget.newCourse;
     getGrades(context, Constants.currentBranchId).then((value) {
-      List classIds = [];
       for(GradeModel grade in value) {
         if(grade.gradeId == newCourse.classId){
           gradeName = grade.gradeName;
@@ -52,13 +54,34 @@ class _AddSubtopicState extends State<AddSubtopic> {
         }
       }
     });
+    if(!widget.isPatch) {
+      isDataFetched = true;
+      setState(() {});
+    }
+    if(widget.isPatch) {
+      getSubtopicDetails(widget.subtopicId).then((value) {
+        if(value != 'error') {
+          subtopicNameController = TextEditingController(text: value['subTopic']['name']);
+          descriptionController = TextEditingController(text: value['subTopic']['description']);
+        } else {
+          Navigator.pop(context);
+          showSnackbar(context, 'Edit failed, please try again!');
+        }
+        isDataFetched = true;
+        setState(() {});
+      });
+    } else {
+      subtopicNameController = TextEditingController();
+      descriptionController = TextEditingController();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: CustomScrollView(
+      body: isDataFetched?
+      CustomScrollView(
         slivers: [
           getBackButtonSliverAppBar(context, 'Add Sub-Topic'),
           SliverToBoxAdapter(
@@ -165,7 +188,7 @@ class _AddSubtopicState extends State<AddSubtopic> {
                       } else {
                         showError = false;
                         setState(() {});
-                        createSubtopic(context, subtopicNameController.text, descriptionController.text, widget.topicId);
+                        createOrPatchSubtopic(context, subtopicNameController.text, descriptionController.text, widget.topicId, widget.isPatch, widget.subtopicId);
                         // nextScreenReplacement(context, const AddContent());
                       }
                     }, 'Save'),
@@ -175,7 +198,8 @@ class _AddSubtopicState extends State<AddSubtopic> {
             ),
           )
         ],
-      ),
+      ):
+      Center(child: CircularProgressIndicator(color: appColorYellow)),
     );
   }
 }

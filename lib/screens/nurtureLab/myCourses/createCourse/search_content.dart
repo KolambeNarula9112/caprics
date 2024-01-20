@@ -53,7 +53,7 @@ class _SearchContentState extends State<SearchContent> {
                     )
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 10) ,
                 Container(
                   decoration: BoxDecoration(
                     color: Color.fromRGBO(248, 248, 248, 1)
