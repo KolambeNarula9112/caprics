@@ -195,9 +195,9 @@ class _TopicsViewState extends State<TopicsView> {
                                           }
 
                                           onEdit() {
-                                            showSnackbar(context, 'edit tapped.');
-                                            Navigator.pop(context);
-                                            nextScreen(context, AddTopic(newCourse: widget.newCourse));
+                                            // showSnackbar(context, 'edit tapped.');
+                                            // Navigator.pop(context);
+                                            nextScreenReplacement(context, AddTopic(newCourse: widget.newCourse, topicId: currentTopic.id, isPatch: true,));
 
                                           }
 

@@ -88,8 +88,8 @@ class _SubtopicsViewState extends State<SubtopicsView> {
                                                 }
 
                                                 onEdit() {
-                                                  Navigator.pop(context);
-                                                  nextScreen(context, AddSubtopic(widget.newCourse, widget.topicId, subtopicId: currentSubtopic.id, isPatch: true,));
+                                                  // Navigator.pop(context);
+                                                  nextScreenReplacement(context, AddSubtopic(widget.newCourse, widget.topicId, subtopicId: currentSubtopic.id, isPatch: true,));
                                                 }
 
                                                 onViewContent() {

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 Future<List<TopicModel>> getTopics(courseId) async {
   List<TopicModel> topics = [];
-  APICalls apiCalls = APICalls(path: '${APIPath.getTopicsForCourse}/$courseId');
+  APICalls apiCalls = APICalls(path: '${APIPath.getTopicDetails}/$courseId');
   var response = await apiCalls.getData(withHeader: true);
   debugPrint('response of get topics for course: $response');
   if(response['status'] == 'success') {

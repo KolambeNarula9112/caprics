@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
 
-createTopic(context, topicName, learningObjective, skillIdList, methodologyIdList, newCourse) async {
+createOrPatchTopic(context, topicName, learningObjective, skillIdList, methodologyIdList, newCourse, topicId, isPatch) async {
   var createTopicJsonBody = {
     'learningObjective': QuillDeltaToHtmlConverter(learningObjective).convert(),
     'skills': skillIdList,
@@ -16,13 +16,20 @@ createTopic(context, topicName, learningObjective, skillIdList, methodologyIdLis
     'topicName': topicName,
     'courseId': newCourse.id
   };
-
+  var path = isPatch? '${APIPath.updateTopic}/$topicId': APIPath.createTopic;
   debugPrint('request body of create topic: $createTopicJsonBody');
-  APICalls apiCalls = APICalls(path: APIPath.createTopic, body: createTopicJsonBody);
-  dynamic response = await apiCalls.postData(withHeader: true);
+  APICalls apiCalls = APICalls(path: path, body: createTopicJsonBody);
+  dynamic response;
+  if(isPatch) {
+    response = await apiCalls.patchData();
+  } else {
+    response = await apiCalls.postData(withHeader: true);
+  }
   debugPrint('response of create topic: $response');
   if(response['status'] == 'success') {
     Provider.of<TopicsByCourseProvider>(context, listen: false).getTopicsByCourse(newCourse.id);
+    isPatch?
+    Navigator.pop(context):
     nextScreenReplacement(
         context,
         SubtopicsView(
@@ -31,6 +38,6 @@ createTopic(context, topicName, learningObjective, skillIdList, methodologyIdLis
             topicId: response['newTopic']['_id']
         ));
   } else {
-    showSnackbar(context, 'Topic creation failed, please try again!');
+    showSnackbar(context, 'Failed, please try again!');
   }
 }

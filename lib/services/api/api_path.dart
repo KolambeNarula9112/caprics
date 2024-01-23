@@ -29,9 +29,8 @@ class APIPath {
   static String getMethodologies = 'methodology/read';
   static String getQrContent = 'qr-content/read/id';
   static String createTopic = 'topic/create';
-  static String getTopicsForCourse = 'topic/read';
   static String getTopicDetails = 'topic/read';
-  static String updateTopic = 'update';
+  static String updateTopic = 'topic/update';
   static String deleteTopic = 'topic/delete';
   static String createSubtopic = 'subtopic/create';
   static String getSubtopicsForTopic = 'subtopic/read';

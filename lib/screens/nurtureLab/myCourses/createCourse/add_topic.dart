@@ -31,13 +31,16 @@ class AddTopic extends StatefulWidget {
 class _AddTopicState extends State<AddTopic> {
 
   late final NewCourseModel newCourse;
-  final QuillController quillController = QuillController.basic();
-  final TextEditingController topicNameController = TextEditingController();
+  late final QuillController quillController = QuillController.basic();
+  TextEditingController topicNameController= TextEditingController();
   final schoolData = DummyData.dummySchool;
   String gradeName = '_', subjectName = '_';
   List selectedSkill = [], selectedMethodology = [];
   List skillList = [], methodologyList = [];
   bool showError = false;
+
+
+
 
   @override
   void initState() {
@@ -77,8 +80,13 @@ class _AddTopicState extends State<AddTopic> {
     });
     if(widget.isPatch) {
       getTopicDetails(widget.newCourse.id, widget.topicId).then((value) {
-
+        topicNameController = TextEditingController(text: value['topic']['topicName']);
+        selectedSkill = value['topic']['skills'] as List;
+        selectedMethodology = value['topic']['methodologies'] as List;
       });
+    } else {
+      // quillController = QuillController.basic();
+      topicNameController = TextEditingController();
     }
   }
 
@@ -196,6 +204,7 @@ class _AddTopicState extends State<AddTopic> {
                         'Skills',
                         style: setTextStyle(18, FontWeight.w500),
                       ),
+                      initialValue: selectedSkill,
                       buttonText: Text(
                         'Skill',
                         style: setTextStyle(16, FontWeight.w400, Colors.grey,),
@@ -210,7 +219,7 @@ class _AddTopicState extends State<AddTopic> {
                       listType: MultiSelectListType.CHIP,
                       onConfirm: (values) {
                         selectedSkill = values;
-                        // debugPrint('skills: $selectedSkill');
+                        debugPrint('###skills: $selectedSkill');
                       },
                     ),
                     const SizedBox(height: 15,),
@@ -223,6 +232,7 @@ class _AddTopicState extends State<AddTopic> {
                         'Methodology',
                         style: setTextStyle(16, FontWeight.w400, Colors.grey,),
                       ),
+                      initialValue: selectedMethodology,
                       buttonIcon: const Icon(Icons.keyboard_arrow_down_rounded),
                       decoration: BoxDecoration(
                         border: Border.all(color: const Color.fromRGBO(26, 35, 47, 0.1), width: 1),
@@ -258,8 +268,17 @@ class _AddTopicState extends State<AddTopic> {
                           showError = false;
                           setState(() {});
                           // debugPrint('doc: ${convert.jsonDecode(convert.jsonEncode(quillController.document.toDelta()))}');
-                          createTopic(context, topicNameController.text, toList(convert.jsonEncode(quillController.document.toDelta())), selectedSkill, selectedMethodology, newCourse);
-                        }
+                        createOrPatchTopic(
+                            context,
+                            topicNameController.text,
+                            toList(convert.jsonEncode(quillController.document.toDelta())),
+                            selectedSkill,
+                            selectedMethodology,
+                            newCourse,
+                            widget.topicId,
+                            widget.isPatch
+                        );
+                      }
                       }, 'Save'),
                     ),
                   ],
