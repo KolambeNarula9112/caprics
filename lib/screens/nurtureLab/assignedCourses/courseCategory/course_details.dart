@@ -11,6 +11,7 @@ import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/creat
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
 import 'package:caprics/widgets/bottomSheets/knowledge.dart';
+import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';
@@ -56,7 +57,7 @@ class _CourseDetailsState extends State<CourseDetails> {
       }
       getGradesByCourse();
     });
-
+    // debugPrint('### ${}');
   }
 
   getGradesByCourse() async{
@@ -73,6 +74,7 @@ class _CourseDetailsState extends State<CourseDetails> {
   }
 
   getStaffProgressByCourse() async{
+    totalSubtopics = 0; totalSkipped=0; totalCompleted=0;
     staffProgressResponse = await getStaffProgress();
     // debugPrint('staff $staffProgressResponse');
     await getCompletionStatus();
@@ -101,9 +103,13 @@ class _CourseDetailsState extends State<CourseDetails> {
         }
       }
     }
-    setState(() {
-      courseFetched = true;
-    });
+    totalSubtopics *= grades.length;
+    // debugPrint('### $totalCompleted // $totalSkipped // $totalSubtopics');
+    if(mounted) {
+      setState(() {
+        courseFetched = true;
+      });
+    }
   }
 
   markSkipOrComplete(status) async{
@@ -123,6 +129,22 @@ class _CourseDetailsState extends State<CourseDetails> {
       }
     }
     // debugPrint('out of marking');
+  }
+
+  getCourseContentPreviewWidget(dataType) {
+    switch(dataType) {
+      case 'png':
+      case 'peg':
+        // short form used for jpeg image
+      case 'jpg':
+      case 'gif':
+        return Image.network(
+          Constants.capricsUploadsAPI + widget.course.fileName,
+          fit: BoxFit.fill,
+        );
+      case 'mp4':
+        return PodVideoPlayerWidget(videoPath: widget.course.fileName, source: 'Network', autoPlay: true);
+    }
   }
 
   @override
@@ -198,7 +220,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                   Icon(
                     Icons.check_circle,
                     size: 20,
-                    color: (totalCompleted==totalSubtopics)? Colors.green: (totalCompleted==0)? Colors.grey: Colors.orange,
+                    color: ((totalCompleted==totalSubtopics) && !skipClicked)? Colors.green: (totalCompleted==0)? Colors.grey: Colors.orange,
                   ),
                 ),
                 IconButton(
@@ -220,11 +242,12 @@ class _CourseDetailsState extends State<CourseDetails> {
                   SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(color: appColorYellow, strokeWidth: 3,),) :
+                    child: CircularProgressIndicator(color: appColorYellow, strokeWidth: 3,)
+                  ) :
                   Text(
                     'Skip',
                     style: TextStyle(
-                        color: (totalSkipped==totalSubtopics)? Colors.green: (totalSkipped==0)? Colors.grey: Colors.orange,
+                        color: ((totalSkipped==totalSubtopics) && !completeClicked)? Colors.green: (totalSkipped==0)? Colors.grey: Colors.orange,
                         decoration: TextDecoration.underline,
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
@@ -244,16 +267,13 @@ class _CourseDetailsState extends State<CourseDetails> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 SizedBox(
-                  height: 280,
+                  height: 250,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.all(5.0),
-                        child: Image.network(
-                          Constants.capricsUploadsAPI + widget.course.fileName,
-                          fit: BoxFit.fill,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        child: getCourseContentPreviewWidget(widget.course.fileName.substring(widget.course.fileName.length-3)),
                       ),
                       Positioned(
                         top: 10,
@@ -274,40 +294,11 @@ class _CourseDetailsState extends State<CourseDetails> {
                       ),
                       Positioned(
                           bottom: 10, left: 10, child: widget.categoryWidget
-                          // Container(
-                          //   decoration: BoxDecoration(
-                          //       borderRadius: BorderRadius.circular(40),
-                          //       color: const Color.fromRGBO(255, 231, 247, 1)),
-                          //   child: Row(
-                          //     children: [
-                          //       Container(
-                          //         decoration: const BoxDecoration(
-                          //             shape: BoxShape.circle,
-                          //             color: Color.fromRGBO(255, 211, 241, 1)),
-                          //         height: 25,
-                          //         padding: const EdgeInsets.all(5),
-                          //         child: Image.asset(
-                          //           'assets/icons/category1.png',
-                          //           fit: BoxFit.fill,
-                          //         ),
-                          //       ),
-                          //       const SizedBox(
-                          //         width: 3,
-                          //       ),
-                          //       Text(
-                          //         'Category 1',
-                          //         style: setTextStyle(10, FontWeight.w500),
-                          //       ),
-                          //       const SizedBox(
-                          //         width: 5,
-                          //       )
-                          //     ],
-                          //   ),
-                          // ),
                           ),
                     ],
                   ),
                 ),
+                const SizedBox(height: 5),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
@@ -315,6 +306,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
+                          if(widget.course.outcome.isNotEmpty)
                           Text(
                             'Course Outcome',
                             style: setTextStyle(18, FontWeight.w600),
@@ -562,7 +554,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                                 widget.course.subjectId.colorCode,
                                                                 courseDetails.topics[i].subTopics[j],
                                                                 widget.currentBranchId,
-                                                                    () {}
+                                                                getStaffProgressByCourse
                                                             ));
                                                       },
                                                       child: Container(

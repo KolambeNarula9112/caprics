@@ -566,186 +566,196 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
   getContentItemWidget(contentItem) {
     switch(contentItem['type']) {
       case 'Course':
-        return GestureDetector(
-          onTap: () {
-            // debugPrint('on tap// ${contentItem['courseId']}');
-            contentItem['courseId']['classId'] = {
-              "_id": contentItem['courseId']['classId'],
-              "name": getGradeName(contentItem['courseId']['classId'])
-            };
-            contentItem['courseId']['subjectId'] = {
-              "_id": contentItem['courseId']['subjectId'],
-              "name": getSubjectName(contentItem['courseId']['subjectId']),
-              "subjectCode": getSubjectCode(contentItem['courseId']['subjectId']),
-              "colorCode": getSubjectBgColorCode(contentItem['courseId']['subjectId'])
-            };
-            // debugPrint('on tap// ${contentItem['courseId']}');
-            CourseModel courseDetails = CourseModel.fromJson(contentItem['courseId']);
-            nextScreen(
-              context,
-              CourseDetails(
-                  courseDetails,
-                  getCategoryWidget(contentItem['courseId']['courseCategoryId']),
-                  getCurrentCategory(contentItem['courseId']['courseCategoryId']),
-                  Constants.currentBranchId),
-            );
-            contentItem['courseId']['classId'] = contentItem['courseId']['classId']['_id'];
-            contentItem['courseId']['subjectId'] = contentItem['courseId']['subjectId']['_id'];
-            // debugPrint('on tap// ${contentItem['courseId']}');
-          },
-          child: Card(
-            surfaceTintColor: Colors.white,
-            color: Colors.white,
-            elevation: 4,
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                      flex: 4,
-                      child: contentItem['courseId']['fileName'] != null?
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.network(
+        Widget courseWidget;
+        if(contentItem['courseId'] == null) {
+          courseWidget = const SizedBox.shrink();
+        } else {
+          courseWidget = GestureDetector(
+            onTap: () {
+              // debugPrint('on tap// ${contentItem['courseId']}');
+              contentItem['courseId']['classId'] = {
+                "_id": contentItem['courseId']['classId'],
+                "name": getGradeName(contentItem['courseId']['classId'])
+              };
+              contentItem['courseId']['subjectId'] = {
+                "_id": contentItem['courseId']['subjectId'],
+                "name": getSubjectName(contentItem['courseId']['subjectId']),
+                "subjectCode": getSubjectCode(contentItem['courseId']['subjectId']),
+                "colorCode": getSubjectBgColorCode(contentItem['courseId']['subjectId'])
+              };
+              // debugPrint('on tap// ${contentItem['courseId']}');
+              CourseModel courseDetails = CourseModel.fromJson(contentItem['courseId']);
+              nextScreen(
+                context,
+                CourseDetails(
+                    courseDetails,
+                    getCategoryWidget(contentItem['courseId']['courseCategoryId']),
+                    getCurrentCategory(contentItem['courseId']['courseCategoryId']),
+                    Constants.currentBranchId),
+              );
+              contentItem['courseId']['classId'] = contentItem['courseId']['classId']['_id'];
+              contentItem['courseId']['subjectId'] = contentItem['courseId']['subjectId']['_id'];
+              // debugPrint('on tap// ${contentItem['courseId']}');
+            },
+            child: Card(
+              surfaceTintColor: Colors.white,
+              color: Colors.white,
+              elevation: 4,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                        flex: 4,
+                        child: contentItem['courseId']['fileName'] != null?
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.network(
                             Constants.capricsUploadsAPI + contentItem['courseId']['fileName'],
-                          fit: BoxFit.cover,
-                          height: 100,
-                        ),
-                      ):
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.asset(
-                          'assets/qrImages/courseName.png',
-                          fit: BoxFit.cover,
-                          height: 100,
-                        ),
-                      )),
-                  Expanded(
-                    flex: 7,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            fit: BoxFit.cover,
+                            height: 100,
+                          ),
+                        ):
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.asset(
+                            'assets/qrImages/courseName.png',
+                            fit: BoxFit.cover,
+                            height: 100,
+                          ),
+                        )),
+                    Expanded(
+                      flex: 7,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      contentItem['courseId']['name'],
+                                      style: setTextStyle(16, FontWeight.w500),
+                                    ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      SvgPicture.asset(
+                                        'assets/icons/duration.svg',
+                                        height: 15,
+                                      ),
+                                      const SizedBox(
+                                        width: 4,
+                                      ),
+                                      Text('${contentItem['courseId']['durationValue']} ${contentItem['courseId']['durationUnit']}',
+                                          style: setTextStyle(11, FontWeight.w400)),
+                                    ],
+                                  ),
+                                ]),
+                            const SizedBox(height: 5),
+                            getCategoryWidget(contentItem['courseId']['courseCategoryId']),
+                            const SizedBox(height: 10),
+                            Row(
                               children: [
-                                Flexible(
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(26),
+                                    color:
+                                    appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 2),
                                   child: Text(
-                                    contentItem['courseId']['name'],
-                                    style: setTextStyle(16, FontWeight.w500),
+                                    getGradeName(contentItem['courseId']['classId']),
+                                    style: setTextStyle(10, FontWeight.w500),
                                   ),
                                 ),
-                                Row(
-                                  children: [
-                                    SvgPicture.asset(
-                                      'assets/icons/duration.svg',
-                                      height: 15,
-                                    ),
-                                    const SizedBox(
-                                      width: 4,
-                                    ),
-                                    Text('${contentItem['courseId']['durationValue']} ${contentItem['courseId']['durationUnit']}',
-                                        style: setTextStyle(11, FontWeight.w400)),
-                                  ],
+                                const SizedBox(width: 10),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(26),
+                                    color: getColorFromHexString(getSubjectBgColorCode(contentItem['courseId']['subjectId'])),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  child: Text(
+                                    getSubjectName(contentItem['courseId']['subjectId']),
+                                    style: setTextStyle(10, FontWeight.w500),
+                                  ),
                                 ),
-                              ]),
-                          const SizedBox(height: 5),
-                          getCategoryWidget(contentItem['courseId']['courseCategoryId']),
-                          const SizedBox(height: 10),
-                          Row(
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(26),
-                                  color:
-                                      appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 2),
-                                child: Text(
-                                  getGradeName(contentItem['courseId']['classId']),
-                                  style: setTextStyle(10, FontWeight.w500),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(26),
-                                  color: getColorFromHexString(getSubjectBgColorCode(contentItem['courseId']['subjectId'])),
-                                ),
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                child: Text(
-                                  getSubjectName(contentItem['courseId']['subjectId']),
-                                  style: setTextStyle(10, FontWeight.w500),
-                                ),
-                              ),
-                            ],
-                          )
-                        ],
+                              ],
+                            )
+                          ],
+                        ),
                       ),
-                    ),
-                  )
-                ],
+                    )
+                  ],
+                ),
               ),
             ),
-          ),
-        );
+          );
+        }
+        return courseWidget;
       case 'Content':
-        return GestureDetector(
-          onTap: () async{
-            switch(contentItem['contentId']['contentType'] ) {
-              case 'Audio' :
-                showModalBottomSheet(
-                    useSafeArea: true,
-                    context: context,
-                    isScrollControlled: true,
-                    builder: (context) => StatefulBuilder(
-                      builder: (context, setState)
-                      {
-                        return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  contentItem['contentId']['title'],
-                                  style: setTextStyle(16, FontWeight.w600),
-                                ),
-                                const SizedBox(height: 20),
-                                Text(
-                                  contentItem['contentId']['description'],
-                                  style: setTextStyle(16, FontWeight.w500),
-                                ),
-                                const SizedBox(height: 20),
-                                Align(
-                                    alignment: Alignment.center,
-                                    child: Container(
-                                        padding: const EdgeInsets.all(8),
-                                        decoration: BoxDecoration(
-                                            color: Colors.grey.withOpacity(0.7),
-                                            borderRadius: const BorderRadius.all(
-                                                Radius.circular(16))),
-                                        child: Column(
-                                          children: [ControlButtons(sourceUrl: contentItem['contentId']['contentUrl'],)],
-                                        )))
-                              ],
-                            ),
-                          );
-                      }
-                    )
-                    );
-                break;
-              case 'Document':
-                var uri = Uri.parse(Constants.capricsUploadsAPI + contentItem['contentId']['document']['fileName']);
-                await launchUrl(uri).onError((error, stackTrace) {
-                  showSnackbar(context, 'Url Not Found!');
-                  return false;
-                });
-                break;
+        Widget contentWidget;
+        if(contentItem['contentId'] == null) {
+          contentWidget = const SizedBox.shrink();
+        } else {
+          contentWidget = GestureDetector(
+            onTap: () async{
+              switch(contentItem['contentId']['contentType'] ) {
+                case 'Audio' :
+                  showModalBottomSheet(
+                      useSafeArea: true,
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (context) => StatefulBuilder(
+                          builder: (context, setState)
+                          {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    contentItem['contentId']['title'],
+                                    style: setTextStyle(16, FontWeight.w600),
+                                  ),
+                                  const SizedBox(height: 20),
+                                  Text(
+                                    contentItem['contentId']['description'],
+                                    style: setTextStyle(16, FontWeight.w500),
+                                  ),
+                                  const SizedBox(height: 20),
+                                  Align(
+                                      alignment: Alignment.center,
+                                      child: Container(
+                                          padding: const EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                              color: Colors.grey.withOpacity(0.7),
+                                              borderRadius: const BorderRadius.all(
+                                                  Radius.circular(16))),
+                                          child: Column(
+                                            children: [ControlButtons(sourceUrl: contentItem['contentId']['contentUrl'],)],
+                                          )))
+                                ],
+                              ),
+                            );
+                          }
+                      )
+                  );
+                  break;
+                case 'Document':
+                  var uri = Uri.parse(Constants.capricsUploadsAPI + contentItem['contentId']['document']['fileName']);
+                  await launchUrl(uri).onError((error, stackTrace) {
+                    showSnackbar(context, 'Url Not Found!');
+                    return false;
+                  });
+                  break;
               // case 'Video' :
               //   await launchUrl(Uri.parse(contentItem['contentId']['contentUrl']));
               //   break;
@@ -756,172 +766,180 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
               // case 'H5P':
               //
               //   break;
-              default:
-                nextScreen(context, QRContent(qrContentItem: contentItem));
-            }
-          },
-          child: Card(
-            surfaceTintColor: Colors.white,
-            color: Colors.white,
-            elevation: 4,
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Flexible(
-                      flex: 4,
-                      child: contentItem['contentId']['thumbnail']['fileName'] != null
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.network(
-                                Constants.capricsUploadsAPI +
-                                    contentItem['contentId']['thumbnail']['fileName'],
-                                fit: BoxFit.cover,
-                                height: 100,
-                              ),
-                            )
-                          : ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.asset(
-                                'assets/qrImages/contentName.png',
-                                fit: BoxFit.cover,
-                                height: 100,
-                              ),
-                            )
-                  ),
-                  Expanded(
-                    flex: 7,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            contentItem['contentId']['title'],
-                            style: setTextStyle(16, FontWeight.w500),
+                default:
+                  nextScreen(context, QRContent(qrContentItem: contentItem));
+              }
+            },
+            child: Card(
+              surfaceTintColor: Colors.white,
+              color: Colors.white,
+              elevation: 4,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Flexible(
+                        flex: 4,
+                        child: contentItem['contentId']['thumbnail']['fileName'] != null
+                            ? ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.network(
+                            Constants.capricsUploadsAPI +
+                                contentItem['contentId']['thumbnail']['fileName'],
+                            fit: BoxFit.cover,
+                            height: 100,
                           ),
-                          Text(
-                            contentItem['contentId']['contentType'],
-                            style: setTextStyle(12, FontWeight.w400),
+                        )
+                            : ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.asset(
+                            'assets/qrImages/contentName.png',
+                            fit: BoxFit.cover,
+                            height: 100,
                           ),
-                          const SizedBox(
-                            height: 10,
-                          ),
-                          Row(
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(26),
-                                  color:
-                                      appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 2),
-                                child: Text(
-                                  getGradeName(contentItem['contentId']['classId']),
-                                  style: setTextStyle(10, FontWeight.w500),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(26),
-                                  color: getColorFromHexString(getSubjectBgColorCode(contentItem['contentId']['subjectId']))
-                                ),
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                child: Text(
-                                  getSubjectName(contentItem['contentId']['subjectId']),
-                                  style: setTextStyle(10, FontWeight.w500),
-                                ),
-                              ),
-                            ],
-                          )
-                        ],
-                      ),
+                        )
                     ),
-                  )
-                ],
+                    Expanded(
+                      flex: 7,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              contentItem['contentId']['title'],
+                              style: setTextStyle(16, FontWeight.w500),
+                            ),
+                            Text(
+                              contentItem['contentId']['contentType'],
+                              style: setTextStyle(12, FontWeight.w400),
+                            ),
+                            const SizedBox(
+                              height: 10,
+                            ),
+                            Row(
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(26),
+                                    color:
+                                    appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 2),
+                                  child: Text(
+                                    getGradeName(contentItem['contentId']['classId']),
+                                    style: setTextStyle(10, FontWeight.w500),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Container(
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(26),
+                                      color: getColorFromHexString(getSubjectBgColorCode(contentItem['contentId']['subjectId']))
+                                  ),
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  child: Text(
+                                    getSubjectName(contentItem['contentId']['subjectId']),
+                                    style: setTextStyle(10, FontWeight.w500),
+                                  ),
+                                ),
+                              ],
+                            )
+                          ],
+                        ),
+                      ),
+                    )
+                  ],
+                ),
               ),
             ),
-          ),
-        );
+          );
+        }
+        return contentWidget;
       case 'Link':
-        return GestureDetector(
-          onTap: () async {
-            // var uri = Uri.parse('https://www.africau.edu/images/default/sample.pdf');
-            var uri = Uri.parse(Constants.capricsUploadsAPI + contentItem['link']);
-            await launchUrl(uri).onError((error, stackTrace) {
-              showSnackbar(context, 'Url Not Found!');
-              return false;
-            });
-          },
-          child: Card(
-            surfaceTintColor: Colors.white,
-            color: Colors.white,
-            elevation: 4,
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Flexible(
-                      flex: 4,
-                      child: Image.asset('assets/qrImages/viewLink.png')),
-                  Expanded(
-                    flex: 7,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'View Link',
-                            style: setTextStyle(16, FontWeight.w500),
-                          ),
-                          const SizedBox(
-                            height: 20,
-                          ),
-                          Row(
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(26),
-                                  color:
-                                      appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
+        Widget linkWidget;
+        if(contentItem['link'] == null) {
+          linkWidget = const SizedBox.shrink();
+        } else {
+          linkWidget = GestureDetector(
+            onTap: () async {
+              // var uri = Uri.parse('https://www.africau.edu/images/default/sample.pdf');
+              var uri = Uri.parse(Constants.capricsUploadsAPI + contentItem['link']);
+              await launchUrl(uri).onError((error, stackTrace) {
+                showSnackbar(context, 'Url Not Found!');
+                return false;
+              });
+            },
+            child: Card(
+              surfaceTintColor: Colors.white,
+              color: Colors.white,
+              elevation: 4,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Flexible(
+                        flex: 4,
+                        child: Image.asset('assets/qrImages/viewLink.png')),
+                    Expanded(
+                      flex: 7,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'View Link',
+                              style: setTextStyle(16, FontWeight.w500),
+                            ),
+                            const SizedBox(
+                              height: 20,
+                            ),
+                            Row(
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(26),
+                                    color:
+                                    appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 2),
+                                  child: Text(
+                                    'Grade 1',
+                                    style: setTextStyle(10, FontWeight.w500),
+                                  ),
                                 ),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 2),
-                                child: Text(
-                                  'Grade 1',
-                                  style: setTextStyle(10, FontWeight.w500),
+                                const SizedBox(width: 10),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(26),
+                                    color: const Color.fromRGBO(141, 205, 251,
+                                        1), //const Color.fromRGBO(141, 205, 251, 1)
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 2),
+                                  child: Text(
+                                    'English',
+                                    style: setTextStyle(10, FontWeight.w500),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(26),
-                                  color: const Color.fromRGBO(141, 205, 251,
-                                      1), //const Color.fromRGBO(141, 205, 251, 1)
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 2),
-                                child: Text(
-                                  'English',
-                                  style: setTextStyle(10, FontWeight.w500),
-                                ),
-                              ),
-                            ],
-                          )
-                        ],
+                              ],
+                            )
+                          ],
+                        ),
                       ),
-                    ),
-                  )
-                ],
+                    )
+                  ],
+                ),
               ),
             ),
-          ),
-        );
+          );
+        }
+        return linkWidget;
     }
   }
 }

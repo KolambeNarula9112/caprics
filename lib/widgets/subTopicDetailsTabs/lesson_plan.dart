@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/widgets/audio_player_view.dart';
+import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/widgets/video_player_view.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/utility/constants.dart';
@@ -31,9 +32,9 @@ class LessonPlan extends StatefulWidget {
   String subjectColor, currentBranchId, subtopicId;
   CourseModel course;
   List<PageModel> page;
-  Function callbackFunction;
+  Function getStaffProgressByCourseCallback;
   LessonPlan(this.subjectColor, this.course, this.currentBranchId,
-      this.subtopicId, this.page, this.callbackFunction,
+      this.subtopicId, this.page, this.getStaffProgressByCourseCallback,
       {super.key});
 
   @override
@@ -44,7 +45,7 @@ class _LessonPlanState extends State<LessonPlan> {
   List<DomainModel> allDomains = [];
   List<TaxanomyModel> allTaxanomy = [];
   Map<String, ContentModel> gotContents = {};
-  bool domainFetched = false, taxanomyFetched = false;
+  bool domainFetched = false, taxanomyFetched = false, gradesFetched = false;
   List<Map<GradeModel, CompleteStatus>> gradesList = [];
 
   @override
@@ -94,6 +95,7 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       });
     });
+    setState(() { gradesFetched = true; });
     // debugPrint('here in get staff: $gradesList');
   }
 
@@ -296,7 +298,7 @@ class _LessonPlanState extends State<LessonPlan> {
                 height: 20,
               ),
               Text(
-                jsonDecode(page.content)['caption'],
+                jsonDecode(page.content)['caption'] ?? '',
                 style: setTextStyle(15, FontWeight.w500),
               )
             ],
@@ -329,11 +331,7 @@ class _LessonPlanState extends State<LessonPlan> {
       case "video":
         {
           // debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
-          contentWidget = VideoPlayerView(
-            url:
-                '${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}',
-            dataSourceType: DataSourceType.network,
-          );
+          contentWidget = PodVideoPlayerWidget(videoPath: jsonDecode(page.content)['file'], source: 'Network', autoPlay: false);
           // if (page.contentId.isNotEmpty &&
           //     gotContents[page.contentId] != null) {
           //   // getContentValues(page.contentId).then((data) {
@@ -493,6 +491,96 @@ class _LessonPlanState extends State<LessonPlan> {
 
           break;
         }
+      case "ask a question":
+        {
+          contentWidget = Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: (tax == null)? appColorYellow: getColorFromHexString(tax.colorCode)
+                ),
+                padding: const EdgeInsets.all(5),
+                child: const Icon(Icons.question_mark_rounded, size: 25, color: Colors.white,),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  "\"${jsonDecode(page.content)['textContent']}\"",
+                  style: setTextStyle(
+                    12,
+                    FontWeight.w400,
+                  ).copyWith(fontStyle: FontStyle.italic),
+                  softWrap: true,
+                  textAlign: TextAlign.justify,
+                  // maxLines: 4,
+                ),
+              ),
+            ],
+          );
+          break;
+        }
+      case "tip":
+        {
+          contentWidget = Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: (tax == null)? appColorYellow: getColorFromHexString(tax.colorCode)
+                ),
+                padding: const EdgeInsets.all(5),
+                child: const Icon(Icons.lightbulb, size: 25, color: Colors.white,),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  "\"${jsonDecode(page.content)['textContent']}\"",
+                  style: setTextStyle(
+                    12,
+                    FontWeight.w400,
+                  ).copyWith(fontStyle: FontStyle.italic),
+                  softWrap: true,
+                  textAlign: TextAlign.justify,
+                  // maxLines: 4,
+                ),
+              ),
+            ],
+          );
+          break;
+        }
+      case "todo":
+        {
+          contentWidget = Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: (tax == null)? appColorYellow: getColorFromHexString(tax.colorCode)
+                ),
+                padding: const EdgeInsets.all(5),
+                child: const Icon(Icons.check_rounded, size: 25, color: Colors.white,),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  "\"${jsonDecode(page.content)['textContent']}\"",
+                  style: setTextStyle(
+                    12,
+                    FontWeight.w400,
+                  ).copyWith(fontStyle: FontStyle.italic),
+                  softWrap: true,
+                  textAlign: TextAlign.justify,
+                  // maxLines: 4,
+                ),
+              ),
+            ],
+          );
+          break;
+        }
     }
     return Padding(
       padding: const EdgeInsets.only(left: 8),
@@ -624,6 +712,9 @@ class _LessonPlanState extends State<LessonPlan> {
       case "link":
       case "file":
       case "document":
+      case "ask a question":
+      case "todo":
+      case "tip":
         return getParagraph(page);
       case "heading1":
         return Text(
@@ -651,7 +742,8 @@ class _LessonPlanState extends State<LessonPlan> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      child: Column(
+      child: gradesFetched?
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (int i = 0; i < widget.page.length; i++)
@@ -718,7 +810,7 @@ class _LessonPlanState extends State<LessonPlan> {
                       ]);
                     }
                   }
-                  debugPrint('ffffilteredList $filteredList');
+                  // debugPrint('ffffilteredList $filteredList');
                   showClassCompletionBottomSheet(context, filteredList);
                 },
                 child: Text(
@@ -730,6 +822,10 @@ class _LessonPlanState extends State<LessonPlan> {
           ),
           const SizedBox(height: 30),
         ],
+      ):
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: CircularProgressIndicator(color: appColorYellow),
       ),
     );
   }
@@ -831,10 +927,11 @@ class _LessonPlanState extends State<LessonPlan> {
                                 }
                               }
                               getGradesAndProgress();
-                              widget.callbackFunction();
+                              widget.getStaffProgressByCourseCallback();
                               setState(() {
                                 isSaving = false;
                               });
+                              widget.getStaffProgressByCourseCallback;
                               Navigator.of(context).pop();
                             }),
                           ],
@@ -949,7 +1046,7 @@ class _LessonPlanState extends State<LessonPlan> {
                         }
                       }
                       getGradesAndProgress();
-                      widget.callbackFunction();
+                      widget.getStaffProgressByCourseCallback();
                       setState(() {
                         isSaving = false;
                       });

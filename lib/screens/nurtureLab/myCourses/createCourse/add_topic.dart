@@ -6,6 +6,7 @@ import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_methodologies.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_skills.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
+import 'package:caprics/services/nurtureLab/myCourses/topic/get_topic_details.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
@@ -19,7 +20,9 @@ import 'dart:convert' as convert;
 
 class AddTopic extends StatefulWidget {
   final NewCourseModel newCourse;
-  const AddTopic({super.key, required this.newCourse});
+  final bool isPatch;
+  final String topicId;
+  const AddTopic({super.key, required this.newCourse, this.isPatch = false, this.topicId = ''});
 
   @override
   State<AddTopic> createState() => _AddTopicState();
@@ -72,6 +75,11 @@ class _AddTopicState extends State<AddTopic> {
       }
       setState(() {});
     });
+    if(widget.isPatch) {
+      getTopicDetails(widget.newCourse.id, widget.topicId).then((value) {
+
+      });
+    }
   }
 
   @override
@@ -249,9 +257,8 @@ class _AddTopicState extends State<AddTopic> {
                         } else {
                           showError = false;
                           setState(() {});
-                          debugPrint('doc: ${convert.jsonDecode(convert.jsonEncode(quillController.document.toDelta()))}');
-                          // createTopic(context, topicNameController.text, toList(convert.jsonEncode(quillController.document.toDelta())), selectedSkill, selectedMethodology, newCourse);
-                          // nextScreenReplacement(context, const SubtopicsView());
+                          // debugPrint('doc: ${convert.jsonDecode(convert.jsonEncode(quillController.document.toDelta()))}');
+                          createTopic(context, topicNameController.text, toList(convert.jsonEncode(quillController.document.toDelta())), selectedSkill, selectedMethodology, newCourse);
                         }
                       }, 'Save'),
                     ),
