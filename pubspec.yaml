@@ -60,6 +60,7 @@ flutter:
     - assets/bottomNavbar/
     - assets/appIntroSlides/
     - assets/qrImages/
+    - assets/profileIcons/
   fonts:
     - family: Poppins
       fonts:

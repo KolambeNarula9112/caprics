@@ -3,7 +3,6 @@ import 'package:caprics/models/courseModels/methodologies.dart';
 import 'package:caprics/models/courseModels/skills.dart';
 import 'package:caprics/models/courseModels/topic.dart';
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
-import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_topic.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/delete_topic.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_methodologies.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_skills.dart';
@@ -19,6 +18,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
+
+import 'add_or_update_topic.dart';
 
 class TopicsView extends StatefulWidget {
   final NewCourseModel newCourse;

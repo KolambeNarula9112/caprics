@@ -1,5 +1,4 @@
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_topic.dart';
 import 'package:caprics/services/nurtureLab/myCourses/create_course.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
