@@ -18,17 +18,17 @@ import 'package:multi_select_flutter/util/multi_select_item.dart';
 import 'package:multi_select_flutter/util/multi_select_list_type.dart';
 import 'dart:convert' as convert;
 
-class AddTopic extends StatefulWidget {
+class AddOrUpdateTopic extends StatefulWidget {
   final NewCourseModel newCourse;
   final bool isPatch;
   final String topicId;
-  const AddTopic({super.key, required this.newCourse, this.isPatch = false, this.topicId = ''});
+  const AddOrUpdateTopic({super.key, required this.newCourse, this.isPatch = false, this.topicId = ''});
 
   @override
-  State<AddTopic> createState() => _AddTopicState();
+  State<AddOrUpdateTopic> createState() => _AddOrUpdateTopicState();
 }
 
-class _AddTopicState extends State<AddTopic> {
+class _AddOrUpdateTopicState extends State<AddOrUpdateTopic> {
 
   late final NewCourseModel newCourse;
   late final QuillController quillController = QuillController.basic();

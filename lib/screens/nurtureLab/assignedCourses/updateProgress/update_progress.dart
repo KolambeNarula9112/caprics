@@ -400,7 +400,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                             visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
                                                             icon: Icon(
                                                               Icons.check_circle,
-                                                              color: ((completionStatus[i][j].reduce((sum, e) => sum+e)) == (completionStatus[i][j].length)*2)? Colors.green: ((completionStatus[i][j].reduce((sum, e) => sum+e))==0? Colors.grey: Colors.orange),
+                                                              color: (completionStatus[i][j].isEmpty)? Colors.grey:  ((completionStatus[i][j].reduce((sum, e) => sum+e)) == (completionStatus[i][j].length)*2)? Colors.green: ((completionStatus[i][j].reduce((sum, e) => sum+e))==0? Colors.grey: Colors.orange),
                                                               size: 18,
                                                             ),
                                                           ),

@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/widgets/audio_player_view.dart';
 import 'package:caprics/widgets/pod_video_player.dart';
-import 'package:caprics/widgets/video_player_view.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -13,9 +13,7 @@ import 'package:flutter_highlighter/themes/github.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html_unescape/html_unescape.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:video_player/video_player.dart';
 import 'package:caprics/models/lessonPlanModel/content_model.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/models/lessonPlanModel/domain_model.dart';
@@ -95,7 +93,9 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       });
     });
-    setState(() { gradesFetched = true; });
+    if(mounted) {
+      setState(() { gradesFetched = true; });
+    }
     // debugPrint('here in get staff: $gradesList');
   }
 
@@ -182,32 +182,6 @@ class _LessonPlanState extends State<LessonPlan> {
                   )
             )
           ),
-          // Column(
-          //   crossAxisAlignment: CrossAxisAlignment.start,
-          //   children: [
-          //     Text(
-          //       dom.name,
-          //       key: textKeys[length - 1],
-          //       // style : const TextStyle(
-          //       //     fontSize: 15,
-          //       //     fontWeight: FontWeight.w400,
-          //       //     color: Colors.black,
-          //       //     fontFamily: 'Poppins'
-          //       // )),
-          //       style: setTextStyle(15, FontWeight.w400, Colors.black),
-          //     ),
-          //     Image.asset('assets/images/domain_underline_black.png',
-          //         color: Colors.amber,)// getColorFromHexString(widget.subjectColor))
-          //     // SvgPicture.asset(
-          //     //   'assets/images/domain_underline_black.svg',
-          //     //   color: getColorFromHexString(widget.subjectColor),
-          //     //   height: 6,
-          //     //   // width: getTextWidth(context),
-          //     //   // color: getColorFromHexString(widget.subjectColor),
-          //     // )
-          //   ],
-          // ),
-          // const Expanded(child: SizedBox())
         ],
       );
     } else {
@@ -331,7 +305,9 @@ class _LessonPlanState extends State<LessonPlan> {
       case "video":
         {
           // debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
-          contentWidget = PodVideoPlayerWidget(videoPath: jsonDecode(page.content)['file'], source: 'Network', autoPlay: false);
+          contentWidget = PodVideoPlayerWidget(
+              podPlayerController: initializePodPlayer('source', jsonDecode(page.content)['file'], false),
+          );
           // if (page.contentId.isNotEmpty &&
           //     gotContents[page.contentId] != null) {
           //   // getContentValues(page.contentId).then((data) {
@@ -511,7 +487,7 @@ class _LessonPlanState extends State<LessonPlan> {
                   style: setTextStyle(
                     12,
                     FontWeight.w400,
-                  ).copyWith(fontStyle: FontStyle.italic),
+                  ),
                   softWrap: true,
                   textAlign: TextAlign.justify,
                   // maxLines: 4,
@@ -541,7 +517,7 @@ class _LessonPlanState extends State<LessonPlan> {
                   style: setTextStyle(
                     12,
                     FontWeight.w400,
-                  ).copyWith(fontStyle: FontStyle.italic),
+                  ),
                   softWrap: true,
                   textAlign: TextAlign.justify,
                   // maxLines: 4,
@@ -571,7 +547,7 @@ class _LessonPlanState extends State<LessonPlan> {
                   style: setTextStyle(
                     12,
                     FontWeight.w400,
-                  ).copyWith(fontStyle: FontStyle.italic),
+                  ),
                   softWrap: true,
                   textAlign: TextAlign.justify,
                   // maxLines: 4,
@@ -719,19 +695,19 @@ class _LessonPlanState extends State<LessonPlan> {
       case "heading1":
         return Text(
           jsonDecode(page.content)['text'],
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          style: setTextStyle(18, FontWeight.bold),
         );
 
       case "heading2":
         return Text(
           jsonDecode(page.content)['text'],
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          style: setTextStyle(16, FontWeight.w800)
         );
 
       case "heading3":
         return Text(
           jsonDecode(page.content)['text'],
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          style: setTextStyle(14, FontWeight.w600),
         );
       case "divider":
         return const Divider();

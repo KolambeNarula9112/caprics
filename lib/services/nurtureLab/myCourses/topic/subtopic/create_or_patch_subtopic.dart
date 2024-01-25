@@ -1,4 +1,4 @@
-import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_content.dart';
+import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_tabs.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/stateManagementProviders/get_subtopics_by_topic_provider.dart';
@@ -30,7 +30,7 @@ createOrPatchSubtopic(context, subtopicName, description, topicId, isPatch, subt
     Navigator.pop(context):
     nextScreenReplacement(
         context,
-        const AddContent());
+        const AddTabs());
   } else {
     showSnackbar(context, 'Failed, please try again!');
   }

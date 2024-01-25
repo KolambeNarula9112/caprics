@@ -1,12 +1,19 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/search_content.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class AddContent extends StatefulWidget {
-  const AddContent({super.key});
+  final String tabName;
+  const AddContent({
+    super.key,
+    required this.tabName
+  });
 
   @override
   State<AddContent> createState() => _AddContentState();
@@ -25,40 +32,26 @@ class _AddContentState extends State<AddContent> {
         mainAxisSize: MainAxisSize.min,
         key: const ValueKey(1),
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 10),
-                child: GestureDetector(
-                    onTap: (){
-                      nextScreen(context, const SearchContent());
-                    },
-                    child: const Icon(Icons.add, size: 15,)
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                Container(
+                  decoration:
+                  BoxDecoration(shape: BoxShape.circle, color: appColorYellow),
+                  padding: const EdgeInsets.all(5),
+                  child: const ImageIcon(
+                    AssetImage('assets/icons/web.png'),
+                    color: Colors.white,
+                  ),
                 ),
-              ),
-              IntrinsicHeight(
-                child: Row(
-                  children: [
-                    Container(
-                      decoration:
-                      BoxDecoration(shape: BoxShape.circle, color: appColorYellow),
-                      padding: const EdgeInsets.all(5),
-                      child: const ImageIcon(
-                        AssetImage('assets/icons/web.png'),
-                        color: Colors.white,
-                      ),
-                    ),
-                    const VerticalDivider(),
-                    Text(
-                      'Domain Name',
-                      style: setTextStyle(15, FontWeight.w400,
-                          Colors.black.withOpacity(0.38)),
-                    )
-                  ],
-                ),
-              ),
-            ],
+                const VerticalDivider(),
+                Text(
+                  'Domain Name',
+                  style: setTextStyle(15, FontWeight.w400,
+                      Colors.black.withOpacity(0.38)),
+                )
+              ],
+            ),
           ),
           const SizedBox(height: 15),
         ],
@@ -67,92 +60,66 @@ class _AddContentState extends State<AddContent> {
         mainAxisSize: MainAxisSize.min,
         key: const ValueKey(2),
         children: [
-          Row(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 10),
-                child: GestureDetector(
-                    onTap: (){
-                      nextScreen(context, const SearchContent());
-                    },
-                    child: const Icon(Icons.add, size: 15,)
-                ),
-              ),
-              Flexible(
-                child: Container(
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(4),
-                      boxShadow: [
-                        BoxShadow(
-                            color: Colors.grey.withOpacity(0.3),
-                            offset: const Offset(1.0, 0),
-                            blurRadius: 1,
-                            spreadRadius: 2)
-                      ]),
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      IntrinsicHeight(
-                        child: Row(
+          Flexible(
+            child: Container(
+              decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(4),
+                  boxShadow: [
+                    BoxShadow(
+                        color: Colors.grey.withOpacity(0.3),
+                        offset: const Offset(1.0, 0),
+                        blurRadius: 1,
+                        spreadRadius: 2)
+                  ]),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  IntrinsicHeight(
+                    child: Row(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(100),
+                                bottomLeft: Radius.circular(100),
+                              ),
+                              border: Border.all(color: appColorYellow, width: 2)),
+                        ),
+                        Flexible(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
+                            child: Text(
+                              dummyText,
+                              style: setTextStyle(12, FontWeight.w400),
+                              softWrap: true,
+                              textAlign: TextAlign.justify,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Positioned(
+                    top: -15,
+                    right: 0,
+                    child: Stack(
+                      alignment: Alignment.centerRight,
+                      clipBehavior: Clip.none,
+                      children: [
+                        Row(
                           children: [
                             Container(
                               decoration: BoxDecoration(
-                                  borderRadius: const BorderRadius.only(
-                                    topLeft: Radius.circular(100),
-                                    bottomLeft: Radius.circular(100),
-                                  ),
-                                  border: Border.all(color: appColorYellow, width: 2)),
-                            ),
-                            Flexible(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
-                                child: Text(
-                                  dummyText,
-                                  style: setTextStyle(12, FontWeight.w400),
-                                  softWrap: true,
-                                  textAlign: TextAlign.justify,
-                                ),
+                                  color: appColorYellow,
+                                  shape: BoxShape.circle),
+                              padding: const EdgeInsets.all(6),
+                              child: Image.asset(
+                                'assets/icons/flashbulbOn.png',
+                                height: 22,
+                                width: 22,
+                                // color: Colors.white,
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Positioned(
-                        top: -15,
-                        right: 0,
-                        child: Stack(
-                          alignment: Alignment.centerRight,
-                          clipBehavior: Clip.none,
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  decoration: BoxDecoration(
-                                      color: appColorYellow,
-                                      shape: BoxShape.circle),
-                                  padding: const EdgeInsets.all(6),
-                                  child: Image.asset(
-                                    'assets/icons/flashbulbOn.png',
-                                    height: 22,
-                                    width: 22,
-                                    // color: Colors.white,
-                                  ),
-                                ),
-                                Container(
-                                  decoration: BoxDecoration(
-                                      color: appColorYellow,
-                                      borderRadius: const BorderRadius.only(
-                                          topRight: Radius.circular(6))),
-                                  alignment: AlignmentDirectional.centerEnd,
-                                  padding: const EdgeInsets.all(4),
-                                  child: Text(
-                                    'Knowledge',
-                                    style: setTextStyle(
-                                        11.5, FontWeight.w400, Colors.white),
-                                  ),
-                                ),
-                              ],
                             ),
                             Container(
                               decoration: BoxDecoration(
@@ -160,22 +127,35 @@ class _AddContentState extends State<AddContent> {
                                   borderRadius: const BorderRadius.only(
                                       topRight: Radius.circular(6))),
                               alignment: AlignmentDirectional.centerEnd,
-                              padding: const EdgeInsets.only(
-                                  top: 4, bottom: 4, right: 4, left: 9),
+                              padding: const EdgeInsets.all(4),
                               child: Text(
                                 'Knowledge',
-                                style:
-                                setTextStyle(11.5, FontWeight.w400, Colors.white),
+                                style: setTextStyle(
+                                    11.5, FontWeight.w400, Colors.white),
                               ),
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                        Container(
+                          decoration: BoxDecoration(
+                              color: appColorYellow,
+                              borderRadius: const BorderRadius.only(
+                                  topRight: Radius.circular(6))),
+                          alignment: AlignmentDirectional.centerEnd,
+                          padding: const EdgeInsets.only(
+                              top: 4, bottom: 4, right: 4, left: 9),
+                          child: Text(
+                            'Knowledge',
+                            style:
+                            setTextStyle(11.5, FontWeight.w400, Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
           const SizedBox(height: 15),
         ],
@@ -199,109 +179,61 @@ class _AddContentState extends State<AddContent> {
       backgroundColor: Colors.white,
       body: CustomScrollView(
         slivers: [
-          getBackButtonSliverAppBar(context, 'Add Content'),
-          SliverToBoxAdapter(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+          SliverAppBar(
+            automaticallyImplyLeading: false,
+            floating: true,
+            scrolledUnderElevation: 0,
+            backgroundColor: Colors.white,
+            systemOverlayStyle: const SystemUiOverlayStyle(
+                statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
+            leading: Padding(
+              padding: const EdgeInsets.all(0),
+              child: IconButton(
+                onPressed: () {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.pop(context);
+                  } else {
+                    nextScreenReplacement(
+                        context,
+                        const LandingScreen(
+                          landingIndex: 0,
+                        ));
+                  }
+                },
+                icon: SvgPicture.asset(
+                  'assets/icons/backArrow.svg',
+                  height: 18,
+                ),
+              ),
+            ),
+            titleSpacing: 0,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(left: 10),
-                      child: GestureDetector(
-                          onTap: (){
-                            tabTitles.add('Tab ${tabTitles.length+1}');
-                            setState(() {});
-                          },
-                          child: const Icon(Icons.add, size: 15,)
-                      ),
-                    ),
-                    const SizedBox(width: 10),
                     Expanded(
+                      flex: 3,
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
-                        child: Column(
-                          children: [
-                            const SizedBox(height: 12),
-                            Wrap(
-                              children: tabTitles.map((e) => Row(
-                                children: [
-                                  Stack(
-                                    alignment: Alignment.topCenter,
-                                    clipBehavior: Clip.none,
-                                    children: [
-                                      Positioned(
-                                        right: -12,
-                                        top: -15,
-                                        child: IconButton(
-                                          visualDensity: VisualDensity(horizontal: -4, vertical: -4),
-                                          padding: EdgeInsets.all(0),
-                                          alignment: AlignmentDirectional.centerEnd,
-                                          onPressed: () {
-                                            tabTitles.removeAt(tabTitles.indexOf(e));
-                                            setState(() {});
-                                          },
-                                          icon: Container(
-                                              clipBehavior: Clip.antiAlias,
-                                              decoration: const BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  color: Colors.cyanAccent
-                                              ),
-                                              child: const Icon(Icons.close, color: Colors.red, size: 18,)),
-                                        ),
-                                      ),
-                                      GestureDetector(
-                                        onTap: () {
-                                          showDialog(
-                                              context: context,
-                                              builder: (context) {
-                                                return AlertDialog(
-                                                  title: Text('Tab Name', style: setTextStyle(16, FontWeight.w600),),
-                                                  content: Column(
-                                                    mainAxisSize: MainAxisSize.min,
-                                                    children: [
-                                                      TextFormField(
-                                                        decoration: textInputDecoration.copyWith(
-                                                          contentPadding: const EdgeInsets.symmetric(horizontal: 15)
-                                                        ),
-                                                        cursorColor: Colors.black,
-                                                      )
-                                                    ],
-                                                  ),
-                                                );
-                                              }
-                                          );
-                                        },
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(5),
-                                              border: Border.all(color: Colors.grey)
-                                          ),
-                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                          child: Text(e, style: setTextStyle(15, FontWeight.w500),),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-
-                                  const SizedBox(width: 10)
-                                ],
-                              )).toList()
-                            ),
-                          ],
+                        child: Text(
+                          'Subtopic Name > ${widget.tabName}',
+                          style: setTextStyle(19.0, FontWeight.w600),
                         ),
                       ),
-                    )
+                    ),
+                    const SizedBox(
+                      width: 20,
+                    ),
                   ],
                 ),
+                Text('Add Content', style: setTextStyle(12, FontWeight.w400),)
               ],
             ),
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(right: 20, top: 20),
+              padding: const EdgeInsets.only(right: 20, top: 20, left: 20),
               child: ReorderableListView(
                 shrinkWrap: true,
                 onReorder: (int oldIndex, int newIndex) => updateMyList(oldIndex, newIndex),
@@ -310,6 +242,32 @@ class _AddContentState extends State<AddContent> {
             ),
           )
         ],
+      ),
+      floatingActionButton: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.all(0),
+            shape: const CircleBorder(),
+          ),
+          onPressed: (){
+            nextScreen(context, const SearchContent());
+          },
+          child: Container(
+              decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color.fromRGBO(251, 227, 165, 1),
+                        Color.fromRGBO(255, 195, 39, 1)
+                      ]
+                  )
+              ),
+              child: const Padding(
+                padding: EdgeInsets.all(8.0),
+                child: Icon(Icons.add, size: 40,color: Colors.white,),
+              )
+          )
       ),
     );
   }
