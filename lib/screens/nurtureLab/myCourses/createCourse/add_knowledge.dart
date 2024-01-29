@@ -2,7 +2,6 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/services/nurtureLab/myCourses/create_course.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
-import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
@@ -35,12 +34,6 @@ class _AddKnowledgeState extends State<AddKnowledge> {
     knowledge.add([]);
     knowledgeControllers.add([TextEditingController(), TextEditingController()]);
     setState(() {});
-    // int len = knowledge.length;
-    // if(knowledgeControllers[len-1][0].text.isNotEmpty && knowledgeControllers[len-1][1].text.isNotEmpty) {
-    //
-    // } else {
-    //   showSnackbar(context, 'Please enter details in already existing field object!');
-    // }
   }
 
   @override

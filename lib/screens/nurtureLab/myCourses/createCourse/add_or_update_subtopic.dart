@@ -13,18 +13,18 @@ import 'package:caprics/widgets/snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 
-class AddSubtopic extends StatefulWidget {
+class AddOrUpdateSubtopic extends StatefulWidget {
   final NewCourseModel newCourse;
   final String subtopicId;
   final String topicId;
   final bool isPatch;
-  const AddSubtopic(this.newCourse, this.topicId, {super.key, this.isPatch = false, this.subtopicId = ''});
+  const AddOrUpdateSubtopic(this.newCourse, this.topicId, {super.key, this.isPatch = false, this.subtopicId = ''});
 
   @override
-  State<AddSubtopic> createState() => _AddSubtopicState();
+  State<AddOrUpdateSubtopic> createState() => _AddOrUpdateSubtopicState();
 }
 
-class _AddSubtopicState extends State<AddSubtopic> {
+class _AddOrUpdateSubtopicState extends State<AddOrUpdateSubtopic> {
   final schoolData = DummyData.dummySchool;
   late final TextEditingController subtopicNameController;
   late final TextEditingController descriptionController;

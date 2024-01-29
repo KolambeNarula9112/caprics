@@ -1,7 +1,9 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/profile/edit_about.dart';
-import 'package:caprics/utility/constants.dart';
+import 'package:caprics/screens/profile/employment_details.dart';
+import 'package:caprics/screens/profile/personal_details.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +16,17 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+
+  final _aboutFormKey = GlobalKey<FormState>();
+  late TextEditingController descriptionController;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    descriptionController = TextEditingController();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -51,13 +64,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       shape: BoxShape.circle,
                                       color: Colors.black.withOpacity(.60)
                                     ),
-                                    child:Image(image: AssetImage('assets/icons/camera.png'),height: 20,) ,
+                                    child:const Image(image: AssetImage('assets/icons/camera.png'),height: 20,) ,
                                   )
-                                  // Icon(
-                                  //   Icons.verified,
-                                  //   color: Colors.blue,
-                                  //   size: 5,
-                                  // ),
                                 ),
                               ),
                               Padding(
@@ -74,7 +82,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               const Spacer(),
                               InkWell(
                                   onTap: (){
-                                    nextScreen(context, EditAbout());
+                                    nextScreen(context, const EditAbout());
                                   },
                                   child: Image.asset('assets/profileIcons/edit.png',height: 15,))
                             ],
@@ -83,14 +91,103 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Text('Lorem ipsum dolor sit amet consectetur. Vel et dui id orci '
                               'vehicula donec vehicula placerat tortor.Lorem ipsum dolor sit amet '
                               'consectetur.',style: setTextStyle(10, FontWeight.w400,appColorBlack.withOpacity(.50))),
-                          Row(
-                            children: [
-                              Text('Edit About Me',style: setTextStyle(8, FontWeight.w400),),
-                              Icon(
-                                Icons.arrow_right,
-                                size: 18,
-                              )
-                            ],
+                          InkWell(
+                            onTap: (){
+                              showModalBottomSheet(
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.white,
+                                  context: context,
+                                  builder: (context) => StatefulBuilder(
+                                      builder: (context,setState){
+                                        return Stack(
+                                          clipBehavior: Clip.none,
+                                          children: [
+                                            Positioned(
+                                              top: -45,
+                                              right: 15,
+                                              child: InkWell(
+                                                  onTap: () {
+                                                    Navigator.pop(context);
+                                                  },
+                                                  child: Icon(Icons.close, size: 35, color: Colors.white,)),
+                                            ),
+                                            Container(
+                                              decoration: const BoxDecoration(
+                                                color:Colors.white,
+                                                borderRadius: BorderRadius.vertical(
+                                                  top: Radius.circular(20),
+                                                ),
+                                              ),
+                                              child: Padding(
+                                                padding: const EdgeInsets.symmetric(horizontal: 18),
+                                                child: Form(
+                                                  key: _aboutFormKey,
+                                                  child: Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    mainAxisSize: MainAxisSize.min,
+                                                    children: [
+                                                      SizedBox(height: 20,),
+                                                      Text("About Me", style: setTextStyle(20, FontWeight.w600)),
+                                                      Padding(
+                                                        padding: const EdgeInsets.only(top:15,bottom: 15),
+                                                        child: Stack(
+                                                          clipBehavior: Clip.none,
+                                                          children: [
+                                                            Container(
+                                                              height: 130,
+                                                              decoration: BoxDecoration(
+                                                                borderRadius: BorderRadius.all(Radius.circular(10)),
+                                                                border:Border.all(color: Colors.grey),
+                                                              ),
+                                                              child: TextFormField(
+                                                                controller: descriptionController,
+                                                                cursorColor: Colors.black,
+                                                                maxLines: 5,
+                                                                style: setTextStyle(14, FontWeight.w500),
+                                                                decoration: editInputDecoration,
+                                                                validator: (value) {
+                                                                  if (value!.isEmpty) {
+                                                                    return 'Please enter descriptions';
+                                                                  }
+                                                                  return null;
+                                                                },
+                                                              ),
+                                                            ),
+                                                            Positioned(
+                                                                top: -8,
+                                                                left: 15,
+                                                                child: Container(
+                                                                    color: Colors.white,
+                                                                    child: Text('Description',style: setTextStyle(13, FontWeight.w500),))
+                                                            )
+                                                          ],
+                                                        ),
+                                                      ),
+                                                      Align(alignment: Alignment.center,
+                                                        child: Padding(
+                                                          padding: const EdgeInsets.symmetric(horizontal: 30,vertical: 20),
+                                                          child: yellowRoundedButton(saveAbout, 'Save'),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        );
+                                      })
+                              );
+                            },
+                            child: Row(
+                              children: [
+                                Text('Edit About Me',style: setTextStyle(8, FontWeight.w400),),
+                                const Icon(
+                                  Icons.arrow_right,
+                                  size: 18,
+                                )
+                              ],
+                            ),
                           )
                         ],
                       ),
@@ -154,7 +251,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             InkWell(
                               onTap: (){
-
+                                nextScreen(context, const EmploymentDetails());
                               },
                               child: detailsItems(
                                   Image.asset('assets/profileIcons/employeDetails.png',height: 20),
@@ -163,7 +260,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             InkWell(
                               onTap: (){
-
+                                nextScreen(context, PersonalDetails());
                               },
                               child: detailsItems(
                                   Image.asset('assets/profileIcons/personalDetails.png',height: 20),
@@ -412,6 +509,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
     );
+  }
+
+  saveAbout() {
+
   }
 
 

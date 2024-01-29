@@ -15,7 +15,7 @@ AppBar appBar = AppBar(
   scrolledUnderElevation: 0,
 );
 
-getBackButtonAppBar(context, title) {
+getBackButtonAppBar(context, title, {edit = false,}) {
   return AppBar(
     backgroundColor: Colors.white,
     automaticallyImplyLeading: false,
@@ -48,6 +48,17 @@ getBackButtonAppBar(context, title) {
       title,
       style: setTextStyle(19, FontWeight.w700),
     ),
+    actions: [
+      Visibility(
+        visible: edit,
+        child: Row(
+          children: [
+            Text('Edit',style: setTextStyle(12, FontWeight.w400),),
+            const SizedBox(width: 15,)
+          ],
+        ),
+      ),
+    ],
   );
 }
 
@@ -59,7 +70,7 @@ getBackButtonSliverAppBar(
   search = false, searchFunction = func,
   more = false, moreFunction = func,
   addKnowledge = false, addKnowledgeFunction = func,
-  addTopicOrSubtopic = false, addTopicOrSubtopicFunction = func, topOrSubtopic = '',
+  addYellowActionableButton = false, addYellowButtonOnTap = func, addYellowButtonTitle = '',
     }) {
   return SliverAppBar(
     automaticallyImplyLeading: false,
@@ -165,11 +176,11 @@ getBackButtonSliverAppBar(
             )),
       ),
       Visibility(
-        visible: addTopicOrSubtopic,
+        visible: addYellowActionableButton,
         child: Padding(
           padding: const EdgeInsets.only(right: 8),
           child: GestureDetector(
-            onTap: addTopicOrSubtopicFunction,
+            onTap: addYellowButtonOnTap,
             child: Container(
               padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
@@ -179,7 +190,7 @@ getBackButtonSliverAppBar(
               child: Row(
                 children: [
                   const Icon(Icons.add, color: Colors.black, size: 20,),
-                  Text('Add $topOrSubtopic', style: setTextStyle(11, FontWeight.w500, Colors.black),),
+                  Text('Add $addYellowButtonTitle', style: setTextStyle(11, FontWeight.w500, Colors.black),),
                 ],
               ),
             ),

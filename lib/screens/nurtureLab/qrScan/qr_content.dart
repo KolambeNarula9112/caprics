@@ -1,3 +1,4 @@
+import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 
 class QRContent extends StatefulWidget {
   final dynamic qrContentItem;
+
   const QRContent({required this.qrContentItem, super.key});
 
   @override
@@ -32,7 +34,9 @@ class _QRContentState extends State<QRContent> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  PodVideoPlayerWidget(videoPath: qrContentItem['contentId']['contentUrl'], source: qrContentItem['contentId']['videoType'], autoPlay: true),
+                  PodVideoPlayerWidget(
+                      podPlayerController: initializePodPlayer(qrContentItem['contentId']['videoType'], qrContentItem['contentId']['contentUrl'], true),
+                  ),
                   Padding(
                     padding: const EdgeInsets.all(20),
                     child: Text(
@@ -48,5 +52,4 @@ class _QRContentState extends State<QRContent> {
       ),
     );
   }
-
 }

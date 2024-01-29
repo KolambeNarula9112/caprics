@@ -1,0 +1,165 @@
+import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_content.dart';
+import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
+
+class AddTabs extends StatefulWidget {
+  const AddTabs({super.key});
+
+  @override
+  State<AddTabs> createState() => _AddTabsState();
+}
+
+class _AddTabsState extends State<AddTabs> {
+  List tabs = ['New Tab'];
+  TextEditingController tabNameController = TextEditingController();
+
+
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: CustomScrollView(
+        slivers: [
+          getBackButtonSliverAppBar(context, 'Subtopic name',
+              addYellowActionableButton: true,
+              addYellowButtonTitle: 'Tab',
+              addYellowButtonOnTap: openTabNameBottomSheet
+          ),
+          SliverList(
+              delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      return Column(
+                        children: [
+                          Slidable(
+                            key: const ValueKey(0),
+                            startActionPane: ActionPane(
+                              extentRatio: 0.11,
+                              motion: const ScrollMotion(),
+                              children: [
+                                SlidableAction(
+                                  onPressed: (context) {
+                                    tabNameController = TextEditingController(text: tabs[index]);
+                                    openTabNameBottomSheet(newTab: false);
+                                  },
+                                  spacing: 0,
+                                  backgroundColor: Colors.cyan,
+                                  foregroundColor: Colors.white,
+                                  icon: Icons.edit,
+                                  padding: const EdgeInsets.all(0),
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                              ],
+                            ),
+                            endActionPane: ActionPane(
+                              extentRatio: 0.11,
+                              motion: const ScrollMotion(),
+                              children: [
+                                SlidableAction(
+                                  onPressed: (context) {
+                                    tabs.removeAt(index);
+                                    setState(() {});
+                                  },
+                                  spacing: 0,
+                                  backgroundColor: Colors.red,
+                                  foregroundColor: Colors.white,
+                                  icon: Icons.delete,
+                                  padding: const EdgeInsets.all(0),
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                              ],
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              child: GestureDetector(
+                                onTap: () {
+                                  nextScreen(context, AddContent(tabName: tabs[index],));
+                                },
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(5),
+                                    border: Border.all(color: Colors.grey.withOpacity(0.5)),
+                                    boxShadow: [
+                                      BoxShadow(
+                                          color: Colors.grey.withOpacity(0.4),
+                                          offset: const Offset(0, 0),
+                                          blurRadius: 5,
+                                          spreadRadius: 1
+                                      )
+                                    ]
+                                  ),
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(tabs[index], style: setTextStyle(18, FontWeight.w500),),
+                                      const Icon(Icons.arrow_forward_ios_rounded)
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 15)
+                        ],
+                      );
+                    },
+                childCount: tabs.length,
+              )
+          )
+        ],
+      ),
+    );
+  }
+
+  openTabNameBottomSheet({newTab = true}) {
+    if(newTab){
+      tabNameController.clear();
+    }
+    showModalBottomSheet(
+        context: context,
+        useSafeArea: true,
+        isScrollControlled: true,
+        builder: (context) => Container(
+              width: double.maxFinite,
+              padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+                  left: 20,
+                  top: 20
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 15),
+                  Text(
+                    'Tab Name',
+                    style: setTextStyle(18, FontWeight.w600),
+                  ),
+                  const SizedBox(height: 15),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    child: TextFormField(
+                      controller: tabNameController,
+                      decoration: bottomSheetTextInputDecoration.copyWith(
+                          hintText: 'Enter tab name'),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  bottomSheetsButton(context, 'Save', () {
+                    tabs.add(tabNameController.text);
+                    tabNameController.clear();
+                    setState(() {});
+                    Navigator.pop(context);
+                  })
+                ],
+              ),
+            ),
+    );
+  }
+}

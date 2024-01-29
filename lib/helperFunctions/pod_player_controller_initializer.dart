@@ -1,0 +1,35 @@
+import 'package:caprics/utility/constants.dart';
+import 'package:pod_player/pod_player.dart';
+
+initializePodPlayer(source, videoPath, autoPlay) {
+  switch(source) {
+    case 'Youtube':
+      return PodPlayerController(
+          playVideoFrom: PlayVideoFrom.youtube(
+              videoPath),
+          podPlayerConfig: PodPlayerConfig(
+              autoPlay: autoPlay,
+              videoQualityPriority: [1080, 720, 360]
+          )
+      )..initialise();
+    case 'Vimeo':
+      return PodPlayerController(
+          playVideoFrom: PlayVideoFrom.vimeo(
+              videoPath),
+          podPlayerConfig: PodPlayerConfig(
+              autoPlay: autoPlay,
+              videoQualityPriority: [1080, 720, 360]
+          )
+      )..initialise();
+    default:
+      return PodPlayerController(
+          playVideoFrom: PlayVideoFrom.network(
+              Constants.capricsUploadsAPI + videoPath
+          ),
+          podPlayerConfig: PodPlayerConfig(
+              autoPlay: autoPlay,
+              videoQualityPriority: [1080, 720, 360]
+          )
+      )..initialise();
+  }
+}

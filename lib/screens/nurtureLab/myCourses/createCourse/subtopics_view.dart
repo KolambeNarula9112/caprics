@@ -1,6 +1,7 @@
 import 'package:caprics/models/courseModels/subtopic.dart';
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
-import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_content.dart';
+import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_or_update_subtopic.dart';
+import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_tabs.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/delete_subtopic.dart';
 import 'package:caprics/stateManagementProviders/get_subtopics_by_topic_provider.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -41,7 +42,7 @@ class _SubtopicsViewState extends State<SubtopicsView> {
             backgroundColor: Colors.white,
             body: CustomScrollView(
               slivers: [
-                getBackButtonSliverAppBar(context, widget.topicName, addTopicOrSubtopic: true, topOrSubtopic: 'Sub-Topic', addTopicOrSubtopicFunction: (){nextScreen(context, AddSubtopic(widget.newCourse, widget.topicId));}),
+                getBackButtonSliverAppBar(context, widget.topicName, addYellowActionableButton: true, addYellowButtonTitle: 'Sub-Topic', addYellowButtonOnTap: (){nextScreen(context, AddOrUpdateSubtopic(widget.newCourse, widget.topicId));}),
                 value.subtopics.isEmpty?
                 SliverToBoxAdapter(child: Center(child: Text('Create subtopic for the topic!', style: setTextStyle(18, FontWeight.w500),))):
                 SliverToBoxAdapter(
@@ -57,7 +58,7 @@ class _SubtopicsViewState extends State<SubtopicsView> {
                           children: [
                             GestureDetector(
                               onTap: () {
-                                nextScreen(context, const AddContent());
+                                nextScreen(context, const AddTabs());
                               },
                               child: Container(
                                   decoration: BoxDecoration(
@@ -90,12 +91,12 @@ class _SubtopicsViewState extends State<SubtopicsView> {
 
                                                 onEdit() {
                                                   // Navigator.pop(context);
-                                                  nextScreenReplacement(context, AddSubtopic(widget.newCourse, widget.topicId, subtopicId: currentSubtopic.id, isPatch: true,));
+                                                  nextScreenReplacement(context, AddOrUpdateSubtopic(widget.newCourse, widget.topicId, subtopicId: currentSubtopic.id, isPatch: true,));
                                                 }
 
                                                 onViewContent() {
                                                   Navigator.pop(context);
-                                                  nextScreen(context, const AddContent());
+                                                  nextScreen(context, const AddTabs());
                                                 }
 
                                                 return CustomPopupMenuItem(

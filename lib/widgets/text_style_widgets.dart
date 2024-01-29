@@ -67,3 +67,17 @@ var textInputDecoration = InputDecoration(
       borderRadius: BorderRadius.circular(50.0)
   ),
 );
+
+var editInputDecoration = const InputDecoration(
+  border: InputBorder.none,
+  fillColor: Colors.grey,
+  errorStyle: TextStyle(
+      fontSize: 12,
+      color: Color.fromRGBO(240, 41, 41, 1)
+  ),
+  contentPadding: EdgeInsets.all(15),
+  isDense: true,
+  enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
+  focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
+  errorBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.red)),
+);

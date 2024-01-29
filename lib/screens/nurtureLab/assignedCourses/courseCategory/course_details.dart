@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/landing_screen.dart';
@@ -24,6 +25,7 @@ import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/utility/constants.dart';
+import 'package:pod_player/pod_player.dart';
 
 class CourseDetails extends StatefulWidget {
   final CourseCategoryModel currentCategory;
@@ -45,6 +47,7 @@ class _CourseDetailsState extends State<CourseDetails> {
   List<GradeModel> grades = [];
   List staffProgressResponse = [];
   int totalSubtopics = 0, totalSkipped = 0, totalCompleted = 0;
+  late final PodPlayerController podPlayerController;
 
   @override
   initState() {
@@ -57,6 +60,7 @@ class _CourseDetailsState extends State<CourseDetails> {
       }
       getGradesByCourse();
     });
+    podPlayerController = initializePodPlayer('Network', widget.course.fileName, true);
     // debugPrint('### ${}');
   }
 
@@ -143,8 +147,17 @@ class _CourseDetailsState extends State<CourseDetails> {
           fit: BoxFit.fill,
         );
       case 'mp4':
-        return PodVideoPlayerWidget(videoPath: widget.course.fileName, source: 'Network', autoPlay: true);
+        return PodVideoPlayerWidget(
+          podPlayerController: podPlayerController
+        );
     }
+  }
+
+  @override
+  void dispose() {
+    debugPrint('!@#in course dispose');
+    podPlayerController.dispose();
+    super.dispose();
   }
 
   @override
@@ -267,7 +280,7 @@ class _CourseDetailsState extends State<CourseDetails> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 SizedBox(
-                  height: 250,
+                  height: 290,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -306,9 +319,9 @@ class _CourseDetailsState extends State<CourseDetails> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          if(widget.course.outcome.isNotEmpty)
+                          // if(widget.course.outcome.isNotEmpty)
                           Text(
-                            'Course Outcome',
+                            widget.course.outcome.isNotEmpty? 'Course Outcome': '',
                             style: setTextStyle(18, FontWeight.w600),
                           ),
                           Row(
@@ -546,6 +559,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                   children: [
                                                     GestureDetector(
                                                       onTap: () {
+                                                        podPlayerController.pause();
                                                         nextScreen(
                                                             context,
                                                             SubTopicDetails(
