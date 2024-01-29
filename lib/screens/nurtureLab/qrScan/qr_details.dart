@@ -43,6 +43,9 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
     super.initState();
     getQrContentFuture = getQRContent(widget.qrCodeId);
     getCategories().then((value) {
+      if(value == 'error') {
+        Navigator.pop(context);
+      }
       assignedCoursesAllCategoriesModel = value;
       for (int i = 0; i < assignedCoursesAllCategoriesModel.length; i++) {
         for (int j = 0; j < assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds.length; j++) {
@@ -781,25 +784,25 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                   children: [
                     Flexible(
                         flex: 4,
-                        child: contentItem['contentId']['thumbnail']['fileName'] != null
+                        child: (contentItem['contentId']['thumbnail'] != null)
+
                             ? ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.network(
-                            Constants.capricsUploadsAPI +
-                                contentItem['contentId']['thumbnail']['fileName'],
-                            fit: BoxFit.cover,
-                            height: 100,
-                          ),
-                        )
+                                borderRadius: BorderRadius.circular(10),
+                                child: Image.network(
+                                  Constants.capricsUploadsAPI +
+                                      contentItem['contentId']['thumbnail']['fileName'],
+                                  fit: BoxFit.cover,
+                                  height: 100,
+                                ),
+                              )
                             : ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(
-                            'assets/qrImages/contentName.png',
-                            fit: BoxFit.cover,
-                            height: 100,
-                          ),
-                        )
-                    ),
+                                borderRadius: BorderRadius.circular(10),
+                                child: Image.asset(
+                                  'assets/qrImages/contentName.png',
+                                  fit: BoxFit.cover,
+                                  height: 100,
+                                ),
+                              )),
                     Expanded(
                       flex: 7,
                       child: Padding(

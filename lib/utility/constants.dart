@@ -3,8 +3,8 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Constants {
-  static String capricsBaseAPI = 'http://13.54.222.177:5100/api/';
-  static String capricsUploadsAPI = 'http://13.54.222.177:5100/';
+  static String capricsBaseAPI = 'https://apiuat.caprics.app/api/';
+  static String capricsUploadsAPI = 'https://apiuat.caprics.app/';
 
   static String userLoggedInKey = 'LOGGEDINKEY',
       accessToken = 'ACCESSTOKEN',

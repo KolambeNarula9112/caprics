@@ -44,7 +44,7 @@ class _AddTabsState extends State<AddTabs> {
                                 SlidableAction(
                                   onPressed: (context) {
                                     tabNameController = TextEditingController(text: tabs[index]);
-                                    openTabNameBottomSheet(newTab: false);
+                                    openTabNameBottomSheet(newTab: false, tabIndex: index);
                                   },
                                   spacing: 0,
                                   backgroundColor: Colors.cyan,
@@ -82,7 +82,7 @@ class _AddTabsState extends State<AddTabs> {
                                 child: Container(
                                   decoration: BoxDecoration(
                                     color: Colors.white,
-                                    borderRadius: BorderRadius.circular(5),
+                                    borderRadius: BorderRadius.circular(10),
                                     border: Border.all(color: Colors.grey.withOpacity(0.5)),
                                     boxShadow: [
                                       BoxShadow(
@@ -117,7 +117,7 @@ class _AddTabsState extends State<AddTabs> {
     );
   }
 
-  openTabNameBottomSheet({newTab = true}) {
+  openTabNameBottomSheet({newTab = true, tabIndex = -1}) {
     if(newTab){
       tabNameController.clear();
     }
@@ -152,7 +152,11 @@ class _AddTabsState extends State<AddTabs> {
                   ),
                   const SizedBox(height: 20),
                   bottomSheetsButton(context, 'Save', () {
-                    tabs.add(tabNameController.text);
+                    if(newTab) {
+                      tabs.add(tabNameController.text);
+                    } else {
+                      tabs[tabIndex] = tabNameController.text;
+                    }
                     tabNameController.clear();
                     setState(() {});
                     Navigator.pop(context);

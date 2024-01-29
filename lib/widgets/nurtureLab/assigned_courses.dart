@@ -108,18 +108,19 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                               ],
                             ),
                             padding: const EdgeInsets.symmetric(
-                                vertical: 10, horizontal: 8),
+                                vertical: 3, horizontal: 8),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 SizedBox(
-                                    width: 21,
-                                    height: 35,
+                                    // width: 32,
+                                    height: 49,
                                     child: Image.asset(
                                       'assets/icons/LPO.png',
+                                      fit: BoxFit.fill,
                                     )),
                                 const SizedBox(
-                                  width: 5,
+                                  width: 4,
                                 ),
                                 Flexible(
                                     child: Text(
@@ -159,17 +160,19 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                       spreadRadius: 2,
                                       offset: const Offset(0, 2))
                                 ]),
-                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                            padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 SizedBox(
-                                    width: 18,
-                                    height: 35,
+                                  // color: Colors.cyan,
+                                    // width: 32,
+                                    height: 49,
                                     child: Image.asset(
                                       'assets/icons/UP.png',
+                                      fit: BoxFit.fill,
                                     )),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
                                     'Update Progress',
