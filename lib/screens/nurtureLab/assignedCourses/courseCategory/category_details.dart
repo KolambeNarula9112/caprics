@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
@@ -9,11 +10,13 @@ import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/assign_to_class.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
+import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:pod_player/pod_player.dart';
 import 'package:provider/provider.dart';
 
 class CategoryDetails extends StatefulWidget {
@@ -105,6 +108,25 @@ class _CategoryDetailsState extends State<CategoryDetails> {
       }
     }
     return const SizedBox.shrink();
+  }
+
+  getCourseContentPreviewWidget(dataType, fileName) {
+    switch(dataType) {
+      case 'png':
+      case 'peg':
+      // short form used for jpeg image
+      case 'jpg':
+      case 'gif':
+        return Image.network(
+          Constants.capricsUploadsAPI + fileName,
+          fit: BoxFit.cover,
+        );
+      case 'mp4':
+        PodPlayerController podPlayerController = initializePodPlayer('Network', fileName, false);
+        return PodVideoPlayerWidget(
+            podPlayerController: podPlayerController
+        );
+    }
   }
 
   @override
@@ -266,10 +288,12 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                               padding: const EdgeInsets.all(5.0),
                                               child: ClipRRect(
                                                 borderRadius: BorderRadius.circular(8),
-                                                child: Image.network(
-                                                  Constants.capricsUploadsAPI + filteredCourses[index].fileName,
-                                                  fit: BoxFit.cover,
-                                                ),
+                                                child: getCourseContentPreviewWidget(
+                                                  filteredCourses[index].fileName.substring(filteredCourses[index].fileName.length-3), filteredCourses[index].fileName)
+                                                // Image.network(
+                                                //   Constants.capricsUploadsAPI + filteredCourses[index].fileName,
+                                                //   fit: BoxFit.cover,
+                                                // ),
                                               ),
                                             ),
                                             Positioned(

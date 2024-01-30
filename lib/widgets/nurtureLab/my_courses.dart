@@ -67,8 +67,7 @@ class _MyCoursesState extends State<MyCourses> {
                 ),
               ),
             ),
-            Text('Created Courses', style: setTextStyle(20, FontWeight.w600),),
-
+            Text('Created Courses', style: setTextStyle(20, FontWeight.w600)),
             GridView.builder(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
@@ -196,7 +195,7 @@ class _MyCoursesState extends State<MyCourses> {
                     ),
                     onPressed: (){
                       // nextScreen(context, AddCourse(categories: categories,));
-                      nextScreen(context, const AddTabs());
+                      nextScreen(context, const AddTabs(subtopicId: '65ab74298175e99e186e7b03'));
                     },
                     child: Container(
                         decoration: const BoxDecoration(

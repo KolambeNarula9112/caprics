@@ -92,7 +92,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                   Expanded(
                     flex: 3,
                     child: Text(
-                      'Courses',
+                      '',
                       style: setTextStyle(19.0, FontWeight.w600),
                     ),
                   ),
