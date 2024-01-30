@@ -49,10 +49,10 @@ class _QRScannerState extends State<QRScanner> {
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: GestureDetector(
                           onTap: () {
-                            nextScreenReplacement(context, QRDetails(qrCodeId: dat[dat.length-1]));
+                            nextScreenReplacement(context, QRDetails(qrCodeId: (dat[dat.length-1] == ""?dat[dat.length-2]:dat[dat.length-1])));
                           },
                           child: Text(
-                            '${Constants.capricsUploadsAPI}${APIPath.getQrContent}/${dat[dat.length-1]}',
+                            '${Constants.capricsUploadsAPI}${APIPath.getQrContent}/${(dat[dat.length-1] == ""?dat[dat.length-2]:dat[dat.length-1])}',
                             style: const TextStyle(
                                 fontSize: 16,
                                 decoration: TextDecoration.underline,
@@ -111,32 +111,6 @@ class _QRScannerState extends State<QRScanner> {
                       )
                     ],
                   ),
-                  // Row(
-                  //   mainAxisAlignment: MainAxisAlignment.center,
-                  //   crossAxisAlignment: CrossAxisAlignment.center,
-                  //   children: <Widget>[
-                  //     Container(
-                  //       margin: const EdgeInsets.all(8),
-                  //       child: ElevatedButton(
-                  //         onPressed: () async {
-                  //           await controller?.pauseCamera();
-                  //         },
-                  //         child: const Text('Pause',
-                  //             style: TextStyle(fontSize: 20)),
-                  //       ),
-                  //     ),
-                  //     Container(
-                  //       margin: const EdgeInsets.all(8),
-                  //       child: ElevatedButton(
-                  //         onPressed: () async {
-                  //           await controller?.resumeCamera();
-                  //         },
-                  //         child: const Text('Resume',
-                  //             style: TextStyle(fontSize: 20)),
-                  //       ),
-                  //     )
-                  //   ],
-                  // ),
                 ],
               ),
             ),
@@ -175,7 +149,7 @@ class _QRScannerState extends State<QRScanner> {
       setState(() {
         result = scanData;
         dat = scanData.code!.split('/');
-        debugPrint('result: ${result?.code!}');
+        debugPrint('result: ${result?.code!} // $dat');
       });
     });
   }

@@ -25,6 +25,8 @@ import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/utility/constants.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:html_unescape/html_unescape.dart';
 import 'package:pod_player/pod_player.dart';
 
 class CourseDetails extends StatefulWidget {
@@ -357,9 +359,13 @@ class _CourseDetailsState extends State<CourseDetails> {
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Html(
-                          data: widget.course.outcome,
-                        ),
+                        child:
+                        HtmlWidget(
+                          HtmlUnescape().convert(widget.course.outcome),
+                        )
+                        // Html(
+                        //   data: widget.course.outcome,
+                        // ),
                       )
                     ],
                   ),
