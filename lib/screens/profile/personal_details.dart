@@ -1,6 +1,8 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/profile/personalDetails/edit_personaldetails.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dots_indicator/dots_indicator.dart';
@@ -45,27 +47,33 @@ class _PersonalDetailsState extends State<PersonalDetails> {
       'image': 'assets/images/course.png',
       'mobile': "+91123456789",
       'email': "abc123@gmail.com",
+      'primary': true,
     },
     {
       'name': "Jacob Jones",
       'image': 'assets/images/course.png',
       'mobile': "+91123456789",
       'email': "abc123@gmail.com",
+      'primary': false,
     },
     {
       'name': "Jacob Jones",
       'image': 'assets/images/course.png',
       'mobile': "+91123456789",
       'email': "abc123@gmail.com",
+      'primary': false,
     },
   ];
 
   int currentIndex = 0;
+  personalDetailEdit(){
+    nextScreen(context, const EditPersonalDetails());
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: getBackButtonAppBar(context, 'Personal Details',edit: true ),
+      appBar: getBackButtonAppBar(context, 'Personal Details', edit: true, editFunction:personalDetailEdit ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -144,7 +152,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                                   Text(itemIdentifier['number'], style: setTextStyle(13, FontWeight.w500),),
                                   Container(
                                     width: MediaQuery.of(context).size.width*.2,
-                                    decoration: containerBoader(context,fontColor: appColorGreen),
+                                    decoration: containerBoader(context,fontColor: appColorYellow),
                                     child: Padding(
                                       padding: const EdgeInsets.only(top: 5,bottom: 5),
                                       child: Text(itemIdentifier['identity'],style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
@@ -210,7 +218,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                     itemCount: emergencyContactList.length,
                     // The length Of the array
                     gridDelegate:
-                    SliverGridDelegateWithFixedCrossAxisCount(
+                    const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,
                       crossAxisSpacing: 5,
                       childAspectRatio: 17/19,
@@ -218,7 +226,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                     ),
                     // The size of the grid box
                     itemBuilder: (context, index) {
-                      final item = emergencyContactList[index];
+                      final emergencyItem = emergencyContactList[index];
 
                       return Container(
                         decoration: BoxDecoration(
@@ -233,6 +241,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
+                                  emergencyItem['primary']  ?
                                   Container(
                                     width: MediaQuery.of(context).size.width*.1,
                                     decoration: containerBoader(context,fontColor: appColorGreen),
@@ -240,10 +249,11 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                                       padding: const EdgeInsets.only(top: 2,bottom: 2),
                                       child: Text('Primary',style: setTextStyle(5, FontWeight.w600),textAlign: TextAlign.center,),
                                     ),
-                                  ),
+                                  ) :
+                                  Container(),
                                   Container(
                                     width: MediaQuery.of(context).size.width*.1,
-                                    decoration: containerBoader(context,fontColor: appColorGreen),
+                                    decoration: containerBoader(context,fontColor: appColorYellow),
                                     child: Padding(
                                       padding: const EdgeInsets.only(top: 2,bottom: 2),
                                       child: Text('Mother',style: setTextStyle(5, FontWeight.w600),textAlign: TextAlign.center,),
@@ -251,11 +261,11 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                                   ),
                                 ],
                               ),
-                              CircleAvatar(radius: 25, backgroundImage: AssetImage(item['image']),),
-                              SizedBox(height: 5,),
-                              Text(item['name'],style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
-                              Text(item['mobile'],style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),),
-                              Text(item['email'],style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),),
+                              CircleAvatar(radius: 25, backgroundImage: AssetImage(emergencyItem['image']),),
+                              const SizedBox(height: 5,),
+                              Text(emergencyItem['name'],style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
+                              Text(emergencyItem['mobile'],style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),),
+                              Text(emergencyItem['email'],style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),),
                             ],
                           ),
                         ),

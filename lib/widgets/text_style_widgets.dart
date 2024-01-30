@@ -1,3 +1,4 @@
+import 'package:caprics/colors/colors.dart';
 import 'package:flutter/material.dart';
 
 setTextStyle(fontSize, fontWeight, [fontColor = Colors.black]) {
@@ -81,3 +82,20 @@ var editInputDecoration = const InputDecoration(
   focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
   errorBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.red)),
 );
+withIconInputDecoration(suffixIcon){
+  return InputDecoration(
+     // hintText: hintText,
+      fillColor: appColorBlack,
+      isDense: true,
+      contentPadding: const EdgeInsets.all(15),
+      enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
+      focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
+      errorBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.red)),
+      labelStyle:  TextStyle(color: appColorBlack),
+      suffixIcon: suffixIcon,
+      suffixIconConstraints: const BoxConstraints(
+          minHeight: 20,
+          maxHeight: 30,
+          minWidth: 42,
+          maxWidth: 50));
+}

@@ -15,7 +15,7 @@ AppBar appBar = AppBar(
   scrolledUnderElevation: 0,
 );
 
-getBackButtonAppBar(context, title, {edit = false,}) {
+getBackButtonAppBar(context, title, {edit = false,editFunction = func,}) {
   return AppBar(
     backgroundColor: Colors.white,
     automaticallyImplyLeading: false,
@@ -53,7 +53,9 @@ getBackButtonAppBar(context, title, {edit = false,}) {
         visible: edit,
         child: Row(
           children: [
-            Text('Edit',style: setTextStyle(12, FontWeight.w400),),
+            InkWell(
+                onTap: editFunction,
+                child: Text('Edit',style: setTextStyle(12, FontWeight.w400),)),
             const SizedBox(width: 15,)
           ],
         ),

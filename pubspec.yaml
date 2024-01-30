@@ -49,6 +49,7 @@ dependencies:
   intl_phone_field: ^3.2.0
   file_picker: ^6.1.1
   pluto_grid: ^7.0.2
+  country_picker: ^2.0.23
 
 dev_dependencies:
   flutter_test:
