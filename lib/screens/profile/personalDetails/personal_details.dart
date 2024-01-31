@@ -106,21 +106,21 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                 ),
               ),
               Padding(
-                  padding: const EdgeInsets.only(top: 5, bottom: 10),
+                  padding: const EdgeInsets.only(top: 5,),
                   child: employDetailsRacks('assets/profileIcons/dob.png','Date of Birth', '30 Jan 2024')),
               Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
                   child: employDetailsRacks('assets/profileIcons/gender.png','Gender', 'male')),
+              employDetailsRacks('assets/profileIcons/blood.png','Blood Group', 'O+'),
               Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: employDetailsRacks('assets/profileIcons/blood.png','Blood Group', 'O+')),
-              Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
                   child: employDetailsRacks('assets/profileIcons/flag.png','Nationality', 'Indian')),
-              Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: employDetailsRacks('assets/profileIcons/marital.png','Marital Status', 'Married')),
-              employDetailsRacks('assets/profileIcons/childreen.png','No. of Children', '1',false),
+              employDetailsRacks('assets/profileIcons/marital.png','Marital Status', 'Married'),
+               Padding(
+            padding: const EdgeInsets.only(top: 10,),
+              child:  employDetailsRacks('assets/profileIcons/childreen.png','No. of Children', '1',false),
+          ),
+
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 15),
                 child: Text('National Identifiers',style: setTextStyle(16, FontWeight.w600),),
@@ -135,10 +135,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                       padding: const EdgeInsets.only(right: 20,left: 20,bottom: 10),
                       child: Container(
                         width: double.infinity,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.all(Radius.circular(10)),
-                          border: Border.all(color: Colors.grey),
-                        ),
+                        decoration: containerBoader(),
                         child: Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: Column(
@@ -152,7 +149,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                                   Text(itemIdentifier['number'], style: setTextStyle(13, FontWeight.w500),),
                                   Container(
                                     width: MediaQuery.of(context).size.width*.2,
-                                    decoration: containerBoader(context,fontColor: appColorYellow),
+                                    decoration: containerWithBgBoader(context,fontColor: appColorYellow),
                                     child: Padding(
                                       padding: const EdgeInsets.only(top: 5,bottom: 5),
                                       child: Text(itemIdentifier['identity'],style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
@@ -244,7 +241,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                                   emergencyItem['primary']  ?
                                   Container(
                                     width: MediaQuery.of(context).size.width*.1,
-                                    decoration: containerBoader(context,fontColor: appColorGreen),
+                                    decoration: containerWithBgBoader(context,fontColor: appColorGreen),
                                     child: Padding(
                                       padding: const EdgeInsets.only(top: 2,bottom: 2),
                                       child: Text('Primary',style: setTextStyle(5, FontWeight.w600),textAlign: TextAlign.center,),
@@ -253,7 +250,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                                   Container(),
                                   Container(
                                     width: MediaQuery.of(context).size.width*.1,
-                                    decoration: containerBoader(context,fontColor: appColorYellow),
+                                    decoration: containerWithBgBoader(context,fontColor: appColorYellow),
                                     child: Padding(
                                       padding: const EdgeInsets.only(top: 2,bottom: 2),
                                       child: Text('Mother',style: setTextStyle(5, FontWeight.w600),textAlign: TextAlign.center,),

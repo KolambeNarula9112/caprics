@@ -77,7 +77,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                     onTap: () {
                                       Navigator.pop(context);
                                     },
-                                    child: Icon(Icons.close, size: 35, color: Colors.white,)),
+                                    child: const Icon(Icons.close, size: 35, color: Colors.white,)),
                               ),
                               Container(
                                 decoration: const BoxDecoration(
@@ -94,7 +94,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        SizedBox(height: 20,),
+                                        const SizedBox(height: 20,),
                                         Text("Add National Identifiers", style: setTextStyle(20, FontWeight.w600)),
                                         Padding(
                                           padding: const EdgeInsets.only(top:20,bottom: 25),
@@ -103,10 +103,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                             children: [
                                               Container(
                                                   width: double.infinity,
-                                                  decoration: BoxDecoration(
-                                                    borderRadius: BorderRadius.all(Radius.circular(10)),
-                                                    border:Border.all(color: Colors.grey),
-                                                  ),
+                                                  decoration: containerBoader(),
                                                   child: InkWell(
                                                     onTap: (){
                                                       showCountryPicker(
@@ -158,13 +155,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                                     ),
                                                   )
                                               ),
-                                              Positioned(
-                                                  top: -8,
-                                                  left: 15,
-                                                  child: Container(
-                                                      color: Colors.white,
-                                                      child: Text('Country',style: setTextStyle(13, FontWeight.w500),))
-                                              )
+                                              textFieldTitle(title:'Country')
                                             ],
                                           ),
                                         ),
@@ -174,10 +165,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                             clipBehavior: Clip.none,
                                             children: [
                                               Container(
-                                                  decoration: BoxDecoration(
-                                                    borderRadius: const BorderRadius.all(Radius.circular(10)),
-                                                    border:Border.all(color: Colors.grey),
-                                                  ),
+                                                  decoration: containerBoader(),
                                                   child: Padding(
                                                     padding: const EdgeInsets.all(5),
                                                     child: DropdownButton2<String>(
@@ -224,13 +212,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                                     ),
                                                   )
                                               ),
-                                              Positioned(
-                                                  top: -8,
-                                                  left: 15,
-                                                  child: Container(
-                                                      color: Colors.white,
-                                                      child: Text('Id Type',style: setTextStyle(13, FontWeight.w500),))
-                                              )
+                                              textFieldTitle(title:'Id Type')
                                             ],
                                           ),
                                         ),
@@ -240,10 +222,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                             clipBehavior: Clip.none,
                                             children: [
                                               Container(
-                                                decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.all(Radius.circular(10)),
-                                                  border:Border.all(color: Colors.grey),
-                                                ),
+                                                decoration: containerBoader(),
                                                 child: TextFormField(
                                                   controller: idNumberController,
                                                   cursorColor: Colors.black,
@@ -257,13 +236,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                                   },
                                                 ),
                                               ),
-                                              Positioned(
-                                                  top: -8,
-                                                  left: 15,
-                                                  child: Container(
-                                                      color: Colors.white,
-                                                      child: Text('Id Number',style: setTextStyle(13, FontWeight.w500),))
-                                              )
+                                              textFieldTitle(title:'Id Number')
                                             ],
                                           ),
                                         ),
@@ -273,10 +246,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                             clipBehavior: Clip.none,
                                             children: [
                                               Container(
-                                                decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.all(Radius.circular(10)),
-                                                  border:Border.all(color: Colors.grey),
-                                                ),
+                                                decoration: containerBoader(),
                                                 child: TextFormField(
                                                   controller: issueDateController,
                                                   style: TextStyle(color: appColorBlack,),
@@ -306,13 +276,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                                   },
                                                 ),
                                               ),
-                                              Positioned(
-                                                  top: -8,
-                                                  left: 15,
-                                                  child: Container(
-                                                      color: Colors.white,
-                                                      child: Text('Issue Date',style: setTextStyle(13, FontWeight.w500),))
-                                              )
+                                              textFieldTitle(title:'Issue Date')
                                             ],
                                           ),
                                         ),
@@ -322,10 +286,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                             clipBehavior: Clip.none,
                                             children: [
                                               Container(
-                                                decoration: BoxDecoration(
-                                                  borderRadius: const BorderRadius.all(Radius.circular(10)),
-                                                  border:Border.all(color: Colors.grey),
-                                                ),
+                                                decoration: containerBoader(),
                                                 child: TextFormField(
                                                   controller: expireDateController,
                                                   style: TextStyle(color: appColorBlack,),
@@ -355,13 +316,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                                   },
                                                 ),
                                               ),
-                                              Positioned(
-                                                  top: -8,
-                                                  left: 15,
-                                                  child: Container(
-                                                      color: Colors.white,
-                                                      child: Text('Expiry Date',style: setTextStyle(13, FontWeight.w500),))
-                                              )
+                                              textFieldTitle(title:'Expiry Date')
                                             ],
                                           ),
                                         ),
@@ -386,7 +341,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                 child: Container(
                   padding: const EdgeInsets.only(left: 5,right: 5),
                   width: MediaQuery.of(context).size.width*.20,
-                  decoration:containerBoader(context,fontColor: appColorYellow),
+                  decoration:containerWithBgBoader(context,fontColor: appColorYellow),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
@@ -409,10 +364,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Container(
                     width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.all(Radius.circular(10)),
-                      border: Border.all(color: Colors.grey),
-                    ),
+                    decoration: containerBoader(),
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: Column(
@@ -426,14 +378,14 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                               const Spacer(),
                               Container(
                                 width: MediaQuery.of(context).size.width*.2,
-                                decoration: containerBoader(context,fontColor: appColorYellow),
+                                decoration: containerWithBgBoader(context,fontColor: appColorYellow),
                                 child: Padding(
                                   padding: const EdgeInsets.only(top: 5,bottom: 5),
-                                  child: Text('Aadhar Card',style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
+                                  child: Text('Aadhaar Card',style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
                                 ),
                               ),
                               IconButton(
-                                  visualDensity: VisualDensity(horizontal: -4,vertical: -4),
+                                  visualDensity: const VisualDensity(horizontal: -4,vertical: -4),
                                   onPressed: (){},
                                   icon: Icon(Icons.edit_outlined)
                               ),

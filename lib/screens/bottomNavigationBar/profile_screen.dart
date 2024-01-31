@@ -1,9 +1,11 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/profile/contactDetails/contact_details.dart';
 import 'package:caprics/screens/profile/edit_about.dart';
 import 'package:caprics/screens/profile/employment_details.dart';
-import 'package:caprics/screens/profile/personal_details.dart';
+import 'package:caprics/screens/profile/personalDetails/personal_details.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
+import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +24,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     descriptionController = TextEditingController();
   }
@@ -42,7 +43,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   Container(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(10)),
+                      borderRadius: const BorderRadius.all(Radius.circular(10)),
                       color:appColorYellow.withOpacity(.30)
                     ),
                     child:  Padding(
@@ -59,7 +60,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   radius: 33,
                                   backgroundImage: AssetImage('assets/images/course.png'),
                                   child:Container(
-                                    padding: EdgeInsets.all(2),
+                                    padding: const EdgeInsets.all(2),
                                     decoration:BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: Colors.black.withOpacity(.60)
@@ -126,7 +127,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                     crossAxisAlignment: CrossAxisAlignment.start,
                                                     mainAxisSize: MainAxisSize.min,
                                                     children: [
-                                                      SizedBox(height: 20,),
+                                                      const SizedBox(height: 20,),
                                                       Text("About Me", style: setTextStyle(20, FontWeight.w600)),
                                                       Padding(
                                                         padding: const EdgeInsets.only(top:15,bottom: 15),
@@ -135,10 +136,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                           children: [
                                                             Container(
                                                               height: 130,
-                                                              decoration: BoxDecoration(
-                                                                borderRadius: BorderRadius.all(Radius.circular(10)),
-                                                                border:Border.all(color: Colors.grey),
-                                                              ),
+                                                              decoration: containerBoader(),
                                                               child: TextFormField(
                                                                 controller: descriptionController,
                                                                 cursorColor: Colors.black,
@@ -153,13 +151,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                                 },
                                                               ),
                                                             ),
-                                                            Positioned(
-                                                                top: -8,
-                                                                left: 15,
-                                                                child: Container(
-                                                                    color: Colors.white,
-                                                                    child: Text('Description',style: setTextStyle(13, FontWeight.w500),))
-                                                            )
+                                                            textFieldTitle(title:'Description')
                                                           ],
                                                         ),
                                                       ),
@@ -196,25 +188,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(10)),
-                        border: Border.all(color: Colors.grey),
-                      ),
+                      decoration:containerBoader(),
                       child:  Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
                         child: Row(
                           children: [
-                            Container(
-                              padding: EdgeInsets.all(5),
-                              decoration:BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: appColorYellow.withOpacity(.30)
-                              ),
-                              child:Image.asset('assets/profileIcons/appUpdate.png',height: 20)
-                            ),
-                            SizedBox(width: 10,),
+                            profileCircleItem(image: 'assets/profileIcons/appUpdate.png'),
+                            const SizedBox(width: 10,),
                             Text('App Update Avaliable',style: setTextStyle(12, FontWeight.w500),),
-                            Spacer(),
+                            const Spacer(),
                             Text('v 2.0.290.12',style: setTextStyle(10, FontWeight.w500,appColorDarkRed),),
                           ],
                         ),
@@ -224,54 +206,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(10)),
-                        border: Border.all(color: Colors.grey),
-                      ),
+                      decoration:containerBoader(),
                       child:Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         child: Column(
                           children: [
-                            Row(
-                              children: [
-                                Container(
-                                  width: 3,
-                                  height: 22,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.only(
-                                        topRight: Radius.circular(14),
-                                        bottomRight: Radius.circular(14)
-                                    ),
-                                    color: appColorYellow,
-                                  ),
-                                ),
-                                const SizedBox(width: 10,),
-                                Text('Professional Details',style: setTextStyle(10, FontWeight.w600),),
-                              ],
-                            ),
+                            indicatorWithTitle(title: 'Professional Details'),
                             InkWell(
                               onTap: (){
                                 nextScreen(context, const EmploymentDetails());
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/employeDetails.png',height: 20),
+                                  'assets/profileIcons/employeDetails.png',
                                   'Employment Details'
                               ),
                             ),
                             InkWell(
                               onTap: (){
-                                nextScreen(context, PersonalDetails());
+                                nextScreen(context, const PersonalDetails());
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/personalDetails.png',height: 20),
+                                  'assets/profileIcons/personalDetails.png',
                                   'Personal Details'
                               ),
                             ),
                             InkWell(
                               onTap: (){
+                              nextScreen(context, const ContactDetails());
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/contactDetails.png',height: 20),
+                                  'assets/profileIcons/contactDetails.png',
                                   'Contact Details'
                               ),
                             ),
@@ -279,7 +243,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               onTap: (){
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/qualifications.png',height: 20),
+                                  'assets/profileIcons/qualifications.png',
                                   'Qualification & Experience',
                                 visibilty: false
                               ),
@@ -292,37 +256,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(10)),
-                        border: Border.all(color: Colors.grey),
-                      ),
+                      decoration: containerBoader(),
                       child:Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         child: Column(
                           children: [
-                            Row(
-                              children: [
-                                Container(
-                                  width: 3,
-                                  height: 22,
-                                  decoration: BoxDecoration(
-                                    borderRadius: const BorderRadius.only(
-                                        topRight: Radius.circular(14),
-                                        bottomRight: Radius.circular(14)
-                                    ),
-                                    color: appColorYellow,
-                                  ),
-                                ),
-                                const SizedBox(width: 10,),
-                                Text('Recognition',style: setTextStyle(10, FontWeight.w600),),
-                              ],
-                            ),
+                            indicatorWithTitle(title: 'Recognition'),
                             InkWell(
                               onTap: (){
 
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/skills.png',height: 20),
+                                  'assets/profileIcons/skills.png',
                                   'Skills'
                               ),
                             ),
@@ -331,7 +276,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/certificate.png',height: 20),
+                                  'assets/profileIcons/certificate.png',
                                   'Certificate'
                               ),
                             ),
@@ -339,7 +284,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               onTap: (){
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/volunteer.png',height: 20),
+                                  'assets/profileIcons/volunteer.png',
                                   'Volunteer Experience'
                               ),
                             ),
@@ -347,7 +292,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               onTap: (){
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/publication.png',height: 20),
+                                'assets/profileIcons/publication.png',
                                   'My Publication',
                               ),
                             ),
@@ -355,7 +300,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               onTap: (){
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/honour.png',height: 20),
+                                'assets/profileIcons/honour.png',
                                   'Honour & Awards',
                               ),
                             ),
@@ -363,7 +308,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               onTap: (){
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/salary.png',height: 20),
+                                  'assets/profileIcons/salary.png',
                                   'Salary Details',
                                 visibilty: false
                               ),
@@ -376,36 +321,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(10)),
-                        border: Border.all(color: Colors.grey),
-                      ),
+                      decoration: containerBoader(),
                       child:Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         child: Column(
                           children: [
-                            Row(
-                              children: [
-                                Container(
-                                  width: 3,
-                                  height: 22,
-                                  decoration: BoxDecoration(
-                                    borderRadius: const BorderRadius.only(
-                                        topRight: Radius.circular(14),
-                                        bottomRight: Radius.circular(14)
-                                    ),
-                                    color: appColorYellow,
-                                  ),
-                                ),
-                                const SizedBox(width: 10,),
-                                Text('More',style: setTextStyle(10, FontWeight.w600),),
-                              ],
-                            ),
+                            indicatorWithTitle(title: 'More'),
                             InkWell(
                               onTap: (){
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/language.png',height: 20),
+                                  'assets/profileIcons/language.png',
                                   'Languages'
                               ),
                             ),
@@ -414,7 +340,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/password.png',height: 20),
+                                  'assets/profileIcons/password.png',
                                   'Update Password'
                               ),
                             ),
@@ -422,7 +348,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               onTap: (){
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/help.png',height: 20),
+                                  'assets/profileIcons/help.png',
                                   'Help & Support'
                               ),
                             ),
@@ -430,7 +356,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               onTap: (){
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/setting.png',height: 20),
+                                'assets/profileIcons/setting.png',
                                   'Settings',
                               ),
                             ),
@@ -438,7 +364,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               onTap: (){
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/logout.png',height: 20),
+                                'assets/profileIcons/logout.png',
                                   'Logout',
                               ),
                             ),
@@ -446,7 +372,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               onTap: (){
                               },
                               child: detailsItems(
-                                  Image.asset('assets/profileIcons/delete.png',height: 20),
+                                  'assets/profileIcons/delete.png',
                                   'Delete My Account',
                                 visibilty: false
                               ),
@@ -472,15 +398,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           Expanded(
             flex: 1,
-            child: Container(
-                padding: EdgeInsets.all(5),
-                decoration:BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: appColorYellow.withOpacity(.30)
-                ),
-                child: itemImage
-              //  Image.asset('assets/profileIcons/employeDetails.png',height: 20)
-            ),
+            child: profileCircleItem(image: itemImage),
           ),
           const SizedBox(width: 10,),
           Expanded(

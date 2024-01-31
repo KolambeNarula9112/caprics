@@ -99,3 +99,13 @@ withIconInputDecoration(suffixIcon){
           minWidth: 42,
           maxWidth: 50));
 }
+
+textFieldTitle({title}){
+  return  Positioned(
+      top: -8,
+      left: 15,
+      child: Container(
+          color: Colors.white,
+          child: Text(title,style: setTextStyle(13, FontWeight.w500),))
+  );
+}

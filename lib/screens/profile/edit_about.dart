@@ -1,6 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
+import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
@@ -81,10 +82,7 @@ class _EditAboutState extends State<EditAbout> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: const BorderRadius.all(Radius.circular(10)),
-                                      border:Border.all(color: Colors.grey),
-                                    ),
+                                    decoration: containerBoader(),
                                     child: Padding(
                                       padding: const EdgeInsets.all(5),
                                       child: DropdownButton2<String>(
@@ -131,13 +129,7 @@ class _EditAboutState extends State<EditAbout> {
                                       ),
                                     )
                                   ),
-                                  Positioned(
-                                      top: -8,
-                                      left: 15,
-                                      child: Container(
-                                          color: Colors.white,
-                                          child: Text('Salutation',style: setTextStyle(13, FontWeight.w500),))
-                                  )
+                                  textFieldTitle(title: 'Salutation')
                                 ],
                               ),
                             ),
@@ -147,10 +139,7 @@ class _EditAboutState extends State<EditAbout> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.all(Radius.circular(10)),
-                                      border:Border.all(color: Colors.grey),
-                                    ),
+                                    decoration: containerBoader(),
                                     child: TextFormField(
                                       controller: firstNameController,
                                       cursorColor: Colors.black,
@@ -164,13 +153,7 @@ class _EditAboutState extends State<EditAbout> {
                                       },
                                     ),
                                   ),
-                                  Positioned(
-                                      top: -8,
-                                      left: 15,
-                                      child: Container(
-                                          color: Colors.white,
-                                          child: Text('First Name',style: setTextStyle(13, FontWeight.w500),))
-                                  )
+                                  textFieldTitle(title:'First Name')
                                 ],
                               ),
                             ),
@@ -180,11 +163,7 @@ class _EditAboutState extends State<EditAbout> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.all(Radius.circular(10)),
-                                      border:Border.all(color: Colors.grey),
-                                      // color: Colors.grey
-                                    ),
+                                    decoration: containerBoader(),
                                     child: TextFormField(
                                       controller: lastNameController,
                                       cursorColor: Colors.black,
@@ -198,13 +177,7 @@ class _EditAboutState extends State<EditAbout> {
                                       },
                                     ),
                                   ),
-                                  Positioned(
-                                      top: -8,
-                                      left: 15,
-                                      child: Container(
-                                          color: Colors.white,
-                                          child: Text('Last Name',style: setTextStyle(13, FontWeight.w500),))
-                                  )
+                                  textFieldTitle(title:'Last Name')
                                 ],
                               ),
                             ),
@@ -214,11 +187,7 @@ class _EditAboutState extends State<EditAbout> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.all(Radius.circular(10)),
-                                      border:Border.all(color: Colors.grey),
-                                      // color: Colors.grey
-                                    ),
+                                    decoration: containerBoader(),
                                     child: TextFormField(
                                       controller: emailController,
                                       cursorColor: Colors.black,
@@ -234,13 +203,7 @@ class _EditAboutState extends State<EditAbout> {
                                       },
                                     ),
                                   ),
-                                  Positioned(
-                                      top: -8,
-                                      left: 15,
-                                      child: Container(
-                                          color: Colors.white,
-                                          child: Text('Email',style: setTextStyle(13, FontWeight.w500),))
-                                  )
+                                  textFieldTitle(title:'Email')
                                 ],
                               ),
                             ),
@@ -250,10 +213,7 @@ class _EditAboutState extends State<EditAbout> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.all(Radius.circular(10)),
-                                      border:Border.all(color: Colors.grey),
-                                    ),
+                                    decoration: containerBoader(),
                                     child:IntlPhoneField(
                                       controller: mobileController,
                                       initialCountryCode: 'IN',
@@ -297,13 +257,7 @@ class _EditAboutState extends State<EditAbout> {
                                       },
                                     ),
                                   ),
-                                  Positioned(
-                                      top: -8,
-                                      left: 15,
-                                      child: Container(
-                                          color: Colors.white,
-                                          child: Text('Phone No',style: setTextStyle(13, FontWeight.w500),))
-                                  )
+                                  textFieldTitle(title:'Phone No')
                                 ],
                               ),
                             ),

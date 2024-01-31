@@ -1,13 +1,8 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/profile/personalDetails/base_details.dart';
-import 'package:caprics/screens/profile/personal_details.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
-import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';
-import 'package:caprics/widgets/nurtureLab/my_courses.dart';
-import 'package:caprics/widgets/nurtureLab/purchased_courses.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
-
 import 'emergency_contact.dart';
 import 'national_identifications.dart';
 
