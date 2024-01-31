@@ -99,7 +99,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                           buttonStyleData: ButtonStyleData(
                             decoration: BoxDecoration(
                               border: Border.all(
-                                  color: const Color.fromRGBO(26, 35, 47, 0.1),
+                                  color: appColorYellow,
                                   width: 1),
                               borderRadius: BorderRadius.circular(50),
                             ),
@@ -124,15 +124,6 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                               selectedSubject = changedSubject as String;
                             });
                           },
-                          // dropdownStyleData: DropdownStyleData(
-                          //   maxHeight: 150,
-                          //   scrollbarTheme: ScrollbarThemeData(
-                          //     radius: const Radius.circular(40),
-                          //     thickness: MaterialStateProperty.all<double>(6),
-                          //     thumbVisibility:
-                          //     MaterialStateProperty.all<bool>(true),
-                          //   ),
-                          // ),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -191,6 +182,11 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                         ]),
                   ),
                   // Category1(courses: widget.courses, currentCategory: widget.uniqueCategories[tabController.index])
+                  filteredCourseList.isEmpty?
+                  Center(child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text('No courses available!', style: setTextStyle(18, FontWeight.w500),),
+                  )):
                   ListView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -370,7 +366,8 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                       ],
                                     ),
                                     const SizedBox(height: 5,),
-                                    Row(
+                                    if(currentCategory.isAssignedToStudents)
+                                      Row(
                                       // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         InkWell(

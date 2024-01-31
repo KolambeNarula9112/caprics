@@ -6,13 +6,13 @@ import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/catego
 import 'package:caprics/screens/nurtureLab/assignedCourses/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/updateProgress/update_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/courses_horizontal_grid.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/student_grades_card_grid.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:caprics/models/categoryModels/course.dart';
-import 'package:caprics/utility/constants.dart';
 
 class AssignedCourses extends StatefulWidget {
   final String currentBranchId;
@@ -76,6 +76,19 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                   }
                 }
               }
+              var tempCategories = [...categories];
+              for(var category in tempCategories) {
+                if(category.name.toLowerCase() == 'lesson plan') {
+                  categories[0] = category;
+                } else if(category.name.toLowerCase() == 'flip learning') {
+                  categories[1] = category;
+                } else if(category.name.toLowerCase() == 'in classroom activities') {
+                  categories[2] = category;
+                } else {
+                  categories[3] = category;
+                }
+              }
+
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -107,21 +120,20 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                     offset: const Offset(0, 2))
                               ],
                             ),
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 3, horizontal: 8),
+                            padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 5),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 SizedBox(
                                     // width: 32,
-                                    height: 49,
+                                    height: 40,
                                     child: Image.asset(
                                       'assets/icons/LPO.png',
                                       fit: BoxFit.fill,
-                                    )),
-                                const SizedBox(
-                                  width: 4,
+                                    ),
                                 ),
+                                // const SizedBox(width: 4),
                                 Flexible(
                                     child: Text(
                                       'Lesson Plan Overview',
@@ -160,19 +172,20 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                       spreadRadius: 2,
                                       offset: const Offset(0, 2))
                                 ]),
-                            padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
+                            padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 5),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 SizedBox(
                                   // color: Colors.cyan,
                                     // width: 32,
-                                    height: 49,
+                                    height: 40,
                                     child: Image.asset(
                                       'assets/icons/UP.png',
                                       fit: BoxFit.fill,
                                     )),
-                                const SizedBox(width: 4),
+                                // const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
                                     'Update Progress',

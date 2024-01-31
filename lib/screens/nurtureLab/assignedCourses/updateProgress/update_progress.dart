@@ -71,24 +71,28 @@ class _UpdateProgressState extends State<UpdateProgress> {
       filteredCourseDetailsList = value;
       courseDetailsFetched = true;
       getCompletionStatusForAllCourses();
+      // debugPrint('### ${widget.courseList.length}');
+      for (int i = 0; i < widget.courseList.length; i++) {
+        expandableControllerList.add(ExpandableController());
+        // debugPrint('###$i: ${widget.courseList[i].id}');
+      }
+
+      for (int i = 0; i < widget.courseList.length; i++) {
+        if (!gradeList.contains(widget.courseList[i].gradeId.name)) {
+          gradeList.add(widget.courseList[i].gradeId.name);
+        }
+        if (!subjectList.contains(widget.courseList[i].subjectId.name)) {
+          subjectList.add(widget.courseList[i].subjectId.name);
+        }
+      }
+      filteredCourses = widget.courseList;
+      getGradesAndStaffProgressData();
+      selectedGrade = (gradeList.length!=1)? gradeList[1] : 'Class';
+      selectedSubject = (subjectList.length!=1)? subjectList[1] : 'Subject';
+      filteredCourses = widget.courseList;
+      filterCourses();
       setState(() {});
     });
-    // debugPrint('### ${widget.courseList.length}');
-    for (int i = 0; i < widget.courseList.length; i++) {
-      expandableControllerList.add(ExpandableController());
-      // debugPrint('###$i: ${widget.courseList[i].id}');
-    }
-
-    for (int i = 0; i < widget.courseList.length; i++) {
-      if (!gradeList.contains(widget.courseList[i].gradeId.name)) {
-        gradeList.add(widget.courseList[i].gradeId.name);
-      }
-      if (!subjectList.contains(widget.courseList[i].subjectId.name)) {
-        subjectList.add(widget.courseList[i].subjectId.name);
-      }
-    }
-    filteredCourses = widget.courseList;
-    getGradesAndStaffProgressData();
   }
 
   getGradesAndStaffProgressData() async {
@@ -182,13 +186,11 @@ class _UpdateProgressState extends State<UpdateProgress> {
                             ));
                       }).toList(),
                       onChanged: (String? grade) async{
-                        setState(() {
-                          selectedGrade = grade!;
-                        });
+                        selectedGrade = grade!;
                         filterCourses();
                         await getCompletionStatusForAllCourses();
                       },
-                      decoration: textInputDecoration.copyWith(),
+                      decoration: filterDropDownDecoration.copyWith(),
                     ),
                   ),
                   const Expanded(flex: 1, child: SizedBox()),
@@ -212,18 +214,21 @@ class _UpdateProgressState extends State<UpdateProgress> {
                             ));
                       }).toList(),
                       onChanged: (String? lang) async{
-                        setState(() {
-                          selectedSubject = lang!;
-                        });
+                        selectedSubject = lang!;
                         filterCourses();
                         await getCompletionStatusForAllCourses();
                       },
-                      decoration: textInputDecoration.copyWith(),
+                      decoration: filterDropDownDecoration.copyWith(),
                     ),
                   )
                 ],
               ),
             ),
+            filteredCourses.isEmpty?
+            SliverToBoxAdapter(child: Center(child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text('No courses available!', style: setTextStyle(18, FontWeight.w500),),
+            ))):
             SliverList(
                 delegate: SliverChildBuilderDelegate(
                     (context, i) {
@@ -427,10 +432,14 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                       child: Container(
                                                         margin: const EdgeInsets.only(bottom: 8),
                                                         decoration: BoxDecoration(
+                                                          color: Colors.white,
                                                           borderRadius: BorderRadius.circular(10),
                                                           border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1)),
+                                                          boxShadow: [
+                                                            BoxShadow(color: Colors.grey.withOpacity(0.4), offset: const Offset(0, 0), blurRadius: 4, spreadRadius: 0.1)
+                                                          ]
                                                         ),
-                                                        padding: const EdgeInsets.only(left: 10, top: 10,),
+                                                        padding: const EdgeInsets.only(left: 10, top: 10, bottom: 10),
                                                         child: Column(
                                                           crossAxisAlignment:
                                                           CrossAxisAlignment.start,
@@ -493,6 +502,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                 )
                                                               ],
                                                             ),
+                                                            filteredCourseDetailsList[i].topics[j].subTopics[k].description.isNotEmpty?
                                                             Text(
                                                               filteredCourseDetailsList[i].topics[j].subTopics[k].description,
                                                               style: setTextStyle(
@@ -501,7 +511,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                               maxLines: 4,
                                                               overflow:
                                                               TextOverflow.ellipsis,
-                                                            )
+                                                            ):
+                                                            const SizedBox.shrink()
                                                           ],
                                                         ),
                                                       ),

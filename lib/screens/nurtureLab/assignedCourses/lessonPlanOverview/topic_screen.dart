@@ -242,6 +242,10 @@ class _TopicScreenState extends State<TopicScreen> {
                                       const EdgeInsets.symmetric(vertical: 10),
                                   child: Container(
                                     decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        boxShadow: [
+                                          BoxShadow(color: Colors.grey.withOpacity(0.4), offset: const Offset(0, 0), blurRadius: 4, spreadRadius: 0.1)
+                                        ],
                                         borderRadius: BorderRadius.circular(10),
                                         border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))),
                                     padding: const EdgeInsets.all(10),
@@ -255,21 +259,7 @@ class _TopicScreenState extends State<TopicScreen> {
                                               subtopic.name,
                                               style: setTextStyle(16, FontWeight.w600),
                                             ),
-                                            // const Row(
-                                            //   children: [
-                                            //     Icon(
-                                            //       Icons.remove_red_eye,
-                                            //       size: 20,
-                                            //     ),
-                                            //     SizedBox(width: 10),
-                                            //     Icon(
-                                            //       Icons.check_circle,
-                                            //       color: Colors.green,
-                                            //       size: 18,
-                                            //     ),
-                                            //     // Icon(Icons.keyboard_arrow_right_rounded, size: 32,),
-                                            //   ],
-                                            // )
+                                            const Icon(Icons.keyboard_arrow_right_rounded)
                                           ],
                                         ),
                                         if (subtopic.description.isNotEmpty)
@@ -281,7 +271,7 @@ class _TopicScreenState extends State<TopicScreen> {
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                           ),
-                                        const SizedBox(height: 15),
+                                        // const SizedBox(height: 15),
                                         for (int i = 0; i < ((courseOverview?.subtopicLevel?.length) ?? 0); i++)
                                           if (courseOverview?.subtopicLevel?[i].subTopicId?.id == subtopic.id)
                                             SingleChildScrollView(

@@ -45,11 +45,12 @@ class CourseDetails extends StatefulWidget {
 class _CourseDetailsState extends State<CourseDetails> {
   List<ExpandableController> expandableControllerList = [];
   late final CourseDetailsModel courseDetails;
-  bool courseFetched = false, skipClicked = false, completeClicked = false;
+  bool courseFetched = false, skipClicked = false, completeClicked = false, isExpanded = false;
   List<GradeModel> grades = [];
   List staffProgressResponse = [];
   int totalSubtopics = 0, totalSkipped = 0, totalCompleted = 0;
   late final PodPlayerController podPlayerController;
+  String courseOutcome = '';
 
   @override
   initState() {
@@ -62,7 +63,8 @@ class _CourseDetailsState extends State<CourseDetails> {
       }
       getGradesByCourse();
     });
-    podPlayerController = initializePodPlayer('Network', widget.course.fileName, true);
+    podPlayerController = initializePodPlayer('Network', widget.course.fileName, false);
+    courseOutcome = widget.course.outcome.isNotEmpty? widget.course.outcome.substring(0, 150): '';
     // debugPrint('### ${}');
   }
 
@@ -157,7 +159,6 @@ class _CourseDetailsState extends State<CourseDetails> {
 
   @override
   void dispose() {
-    debugPrint('!@#in course dispose');
     podPlayerController.dispose();
     super.dispose();
   }
@@ -360,12 +361,29 @@ class _CourseDetailsState extends State<CourseDetails> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child:
-                        HtmlWidget(
-                          HtmlUnescape().convert(widget.course.outcome),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            HtmlWidget(
+                              HtmlUnescape().convert(courseOutcome),
+                            ),
+                            GestureDetector(
+                              onTap: () {
+                                isExpanded = !isExpanded;
+                                courseOutcome =  isExpanded? widget.course.outcome:
+                                            (widget.course.outcome.isNotEmpty? widget.course.outcome.substring(0, 150): '');
+                                setState(() {});
+                              },
+                              child: Text(
+                                isExpanded ? 'Read Less' : 'Read More',
+                                style: TextStyle(
+                                  color: appColorYellow,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
                         )
-                        // Html(
-                        //   data: widget.course.outcome,
-                        // ),
                       )
                     ],
                   ),
@@ -378,8 +396,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                       itemCount: courseDetails.topics.length,
                       itemBuilder: (context, i) {
                         return Padding(
-                          padding: const EdgeInsets.only(
-                              top: 20, bottom: 10, left: 20, right: 20),
+                          padding: const EdgeInsets.only(top: 20, bottom: 10, left: 20, right: 20),
                           child: Container(
                             decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(10),
@@ -560,71 +577,89 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                   ],
                                                 ),
                                               const SizedBox(height: 12),
-                                              for (int j = 0; j < courseDetails.topics[i].subTopics.length; j++)
-                                                Column(
-                                                  children: [
-                                                    GestureDetector(
-                                                      onTap: () {
-                                                        podPlayerController.pause();
-                                                        nextScreen(
-                                                            context,
-                                                            SubTopicDetails(
-                                                                widget.course,
-                                                                courseDetails.topics[i].topicName,
-                                                                widget.course.subjectId.colorCode,
-                                                                courseDetails.topics[i].subTopics[j],
-                                                                widget.currentBranchId,
-                                                                getStaffProgressByCourse
-                                                            ));
-                                                      },
-                                                      child: Container(
-                                                        decoration: BoxDecoration(
-                                                            borderRadius: BorderRadius.circular(10),
-                                                            border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))
-                                                        ),
-                                                        padding: const EdgeInsets.all(10),
-                                                        child: Column(
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                          children: [
-                                                            Row(
-                                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                              children: [
-                                                                Text(
-                                                                  courseDetails.topics[i].subTopics[j].name,
-                                                                  style: setTextStyle(16, FontWeight.w500),
-                                                                ),
-                                                                Row(
-                                                                  children: [
-                                                                    for (int l = 0; l < ((courseOverview?.subtopicLevel?.length) ?? 0); l++)
-                                                                      if (courseOverview?.subtopicLevel?[l].subTopicId?.id == courseDetails.topics[i].subTopics[j].id)
-                                                                        GestureDetector(
-                                                                          onTap: () {
-                                                                            nextScreen(context, SubTopic(courseOverview!.subtopicLevel![l].categories!, widget.course));
-                                                                          },
-                                                                          child: const ImageIcon(
-                                                                            AssetImage('assets/icons/link.png'),
-                                                                            size: 15,
+                                              Column(
+                                                children: courseDetails.topics[i].subTopics.map((e) {
+                                                  int j = courseDetails.topics[i].subTopics.indexOf(e);
+                                                  return Column(
+                                                    children: [
+                                                      GestureDetector(
+                                                        onTap: () {
+                                                          podPlayerController.pause();
+                                                          nextScreen(
+                                                              context,
+                                                              SubTopicDetails(
+                                                                  widget.course,
+                                                                  courseDetails.topics[i].topicName,
+                                                                  widget.course.subjectId.colorCode,
+                                                                  courseDetails.topics[i].subTopics[j],
+                                                                  widget.currentBranchId,
+                                                                  getStaffProgressByCourse
+                                                              ));
+                                                        },
+                                                        child: Container(
+                                                          decoration: BoxDecoration(
+                                                              color: Colors.white,
+                                                              borderRadius: BorderRadius.circular(10),
+                                                              border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1)),
+                                                              boxShadow: [
+                                                                BoxShadow(
+                                                                    color: Colors.grey.withOpacity(0.4),
+                                                                    offset: const Offset(0, 0),
+                                                                    blurRadius: 4,
+                                                                    spreadRadius: 0.1)
+                                                              ]
+                                                          ),
+                                                          padding: const EdgeInsets.all(10),
+                                                          child: Column(
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            children: [
+                                                              Row(
+                                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                children: [
+                                                                  Text(
+                                                                    courseDetails.topics[i].subTopics[j].name,
+                                                                    style: setTextStyle(16, FontWeight.w500),
+                                                                  ),
+                                                                  Row(
+                                                                    children: [
+                                                                      for (int l = 0; l < ((courseOverview?.subtopicLevel?.length) ?? 0); l++)
+                                                                        if (courseOverview?.subtopicLevel?[l].subTopicId?.id == courseDetails.topics[i].subTopics[j].id)
+                                                                          GestureDetector(
+                                                                            onTap: () {
+                                                                              nextScreen(context, SubTopic(courseOverview!.subtopicLevel![l].categories!, widget.course));
+                                                                            },
+                                                                            child: const ImageIcon(
+                                                                              AssetImage('assets/icons/link.png'),
+                                                                              size: 15,
+                                                                            ),
                                                                           ),
-                                                                        ),
-                                                                    const SizedBox(width: 8),
-                                                                  ],
-                                                                )
-                                                              ],
-                                                            ),
-                                                            Text(
-                                                              courseDetails.topics[i].subTopics[j].description,
-                                                              style: setTextStyle(13, FontWeight.w400),
-                                                              softWrap: true,
-                                                              maxLines: 4,
-                                                              overflow: TextOverflow.ellipsis,
-                                                            )
-                                                          ],
+                                                                      const SizedBox(width: 8),
+                                                                      const Icon(Icons.keyboard_arrow_right)
+                                                                    ],
+                                                                  )
+                                                                ],
+                                                              ),
+                                                              courseDetails.topics[i].subTopics[j].description.isNotEmpty?
+                                                              Text(
+                                                                courseDetails.topics[i].subTopics[j].description,
+                                                                style: setTextStyle(13, FontWeight.w400),
+                                                                softWrap: true,
+                                                                maxLines: 4,
+                                                                overflow: TextOverflow.ellipsis,
+                                                              ):
+                                                              const SizedBox.shrink()
+                                                            ],
+                                                          ),
                                                         ),
                                                       ),
-                                                    ),
-                                                    const SizedBox(height: 10),
-                                                  ],
-                                                ),
+                                                      const SizedBox(height: 10),
+                                                    ],
+                                                  );
+                                                }).toList()
+                                              )
+
+                                              // for (int j = 0; j < courseDetails.topics[i].subTopics.length; j++)
+                                              //   ,
                                             ],
                                           );
                                         }

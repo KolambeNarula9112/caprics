@@ -52,22 +52,25 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
       courseDetailsList = value;
       filteredCourseDetailsList = value;
       courseDetailsFetched = true;
+      // debugPrint('### ${widget.courseList.length}');
+      for (int i = 0; i < widget.courseList.length; i++) {
+        expandableControllerList.add(ExpandableController());
+      }
+
+      for (int i = 0; i < widget.courseList.length; i++) {
+        if (!gradeList.contains(widget.courseList[i].gradeId.name)) {
+          gradeList.add(widget.courseList[i].gradeId.name);
+        }
+        if (!subjectList.contains(widget.courseList[i].subjectId.name)) {
+          subjectList.add(widget.courseList[i].subjectId.name);
+        }
+      }
+      selectedGrade = (gradeList.length!=1)? gradeList[1] : 'Class';
+      selectedSubject = (subjectList.length!=1)? subjectList[1] : 'Subject';
+      filteredCourses = widget.courseList;
+      filterCourses();
       setState(() {});
     });
-    // debugPrint('### ${widget.courseList.length}');
-    for (int i = 0; i < widget.courseList.length; i++) {
-      expandableControllerList.add(ExpandableController());
-    }
-
-    for (int i = 0; i < widget.courseList.length; i++) {
-      if (!gradeList.contains(widget.courseList[i].gradeId.name)) {
-        gradeList.add(widget.courseList[i].gradeId.name);
-      }
-      if (!subjectList.contains(widget.courseList[i].subjectId.name)) {
-        subjectList.add(widget.courseList[i].subjectId.name);
-      }
-    }
-    filteredCourses = widget.courseList;
   }
 
   filterCourses() {
@@ -88,31 +91,6 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
 
   @override
   Widget build(BuildContext context) {
-    // final List<CourseModel> filteredCourses = [...widget.courseList];
-    // subjectList = ['Subject'];
-    // if (selectedGrade != 'Class') {
-    //   filteredCourses.removeWhere((element) {
-    //     return element.gradeId.name != selectedGrade;
-    //   });
-    //   for (int i = 0; i < filteredCourses.length; i++) {
-    //     if (!subjectList.contains(filteredCourses[i].subjectId.name) &&
-    //         filteredCourses[i].gradeId.name == selectedGrade) {
-    //       subjectList.add(filteredCourses[i].subjectId.name);
-    //     }
-    //   }
-    // } else {
-    //   for (int i = 0; i < filteredCourses.length; i++) {
-    //     if (!subjectList.contains(filteredCourses[i].subjectId.name)) {
-    //       subjectList.add(filteredCourses[i].subjectId.name);
-    //     }
-    //   }
-    // }
-    // if (selectedSubject != 'Subject') {
-    //   filteredCourses.removeWhere((element) {
-    //     return element.subjectId.name != selectedSubject;
-    //   });
-    // }
-    // debugPrint('lesson plan: ${courseDetailsList.length}');
     return Scaffold(
         backgroundColor: Colors.white,
         body: courseDetailsFetched
@@ -149,10 +127,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                     ));
                               }).toList(),
                               onChanged: (String? grade) {
-                                setState(() {
-                                  selectedGrade = grade!;
-                                  selectedSubject = 'Subject';
-                                });
+                                selectedGrade = grade!;
                                 filterCourses();
                               },
                               validator: (String? loc) {
@@ -162,7 +137,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                 }
                                 return null;
                               },
-                              decoration: textInputDecoration.copyWith(),
+                              decoration: filterDropDownDecoration.copyWith(),
                             ),
                           ),
                           const Expanded(flex: 1, child: SizedBox()),
@@ -187,9 +162,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                     ));
                               }).toList(),
                               onChanged: (String? subject) {
-                                setState(() {
-                                  selectedSubject = subject!;
-                                });
+                                selectedSubject = subject!;
                                 filterCourses();
                               },
                               validator: (String? loc) {
@@ -199,12 +172,17 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                 }
                                 return null;
                               },
-                              decoration: textInputDecoration.copyWith(),
+                              decoration: filterDropDownDecoration.copyWith(),
                             ),
                           )
                         ],
                       ),
                     ),
+                    filteredCourses.isEmpty?
+                    SliverToBoxAdapter(child: Center(child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Text('No courses available!', style: setTextStyle(18, FontWeight.w500),),
+                    ))):
                     SliverList(
                         delegate: SliverChildBuilderDelegate(
                                 (context, index) {
@@ -381,8 +359,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                                             ],
                                                                           ),
                                                                         ),
-                                                                      ))
-                                                                      .toList() ??
+                                                                      )).toList() ??
                                                                       []),
                                                             ),
                                                             const SizedBox(height: 10),
@@ -394,11 +371,17 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                                           onTap: () {
                                                                             nextScreen(context, TopicScreen(courseOverview: courseOverview, topic: topic, course: filteredCourses[index], currentBranchId: widget.currentBranchId));
                                                                           },
-                                                                          child:
-                                                                          Container(
-                                                                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))),
-                                                                            padding: const EdgeInsets.all(10),
-                                                                            child: Column(
+                                                                          child: Container(
+                                                                            decoration: BoxDecoration(
+                                                                                    color: Colors.white,
+                                                                                    borderRadius: BorderRadius.circular(10),
+                                                                                    border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1)),
+                                                                                    boxShadow: [
+                                                                                      BoxShadow(color: Colors.grey.withOpacity(0.4), offset: const Offset(0, 0), blurRadius: 4, spreadRadius: 0.1)
+                                                                                    ]),
+                                                                                padding: const EdgeInsets.all(10),
+                                                                            child:
+                                                                                Column(
                                                                               crossAxisAlignment: CrossAxisAlignment.start,
                                                                               children: [
                                                                                 Row(
@@ -421,16 +404,6 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                                                     ),
                                                                                     const Row(
                                                                                       children: [
-                                                                                        // Icon(
-                                                                                        //   Icons.remove_red_eye,
-                                                                                        //   size: 20,
-                                                                                        // ),
-                                                                                        // SizedBox(width: 10),
-                                                                                        // Icon(
-                                                                                        //   Icons.check_circle,
-                                                                                        //   color: Colors.green,
-                                                                                        //   size: 18,
-                                                                                        // ),
                                                                                         Icon(
                                                                                           Icons.keyboard_arrow_right_rounded,
                                                                                           size: 32,
@@ -446,40 +419,40 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                                                       child: Wrap(
                                                                                           spacing: 8,
                                                                                           children: courseOverview?.topicLevel?[i].categories
-                                                                                              ?.map((e) => GestureDetector(
-                                                                                            onTap: () {
-                                                                                              nextScreen(context, SubTopic(courseOverview!.topicLevel![i].categories!, filteredCourses[index]));
-                                                                                            },
-                                                                                            child: Container(
-                                                                                              decoration: BoxDecoration(
-                                                                                                borderRadius: BorderRadius.circular(20),
-                                                                                                color: getColorFromHexString(e.categoryId?.colorCode),
-                                                                                              ),
-                                                                                              child: Row(
-                                                                                                mainAxisSize: MainAxisSize.min,
-                                                                                                children: [
-                                                                                                  Container(
-                                                                                                    decoration: const BoxDecoration(
-                                                                                                      shape: BoxShape.circle,
-                                                                                                    ),
-                                                                                                    height: 35,
-                                                                                                    padding: const EdgeInsets.all(3),
-                                                                                                    child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId!.logo ?? ''))),
-                                                                                                  ),
-                                                                                                  const SizedBox(width: 4),
-                                                                                                  Flexible(
-                                                                                                    child: Text(
-                                                                                                      '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.courseAliasPlural : e.categoryId!.courseAliasSingular}',
-                                                                                                      style: setTextStyle(13, FontWeight.w500),
-                                                                                                      overflow: TextOverflow.ellipsis,
-                                                                                                    ),
-                                                                                                  ),
-                                                                                                  const SizedBox(width: 8),
-                                                                                                ],
-                                                                                              ),
-                                                                                            ),
-                                                                                          ))
-                                                                                              .toList() ??
+                                                                                                  ?.map((e) => GestureDetector(
+                                                                                                        onTap: () {
+                                                                                                          nextScreen(context, SubTopic(courseOverview!.topicLevel![i].categories!, filteredCourses[index]));
+                                                                                                        },
+                                                                                                        child: Container(
+                                                                                                          decoration: BoxDecoration(
+                                                                                                            borderRadius: BorderRadius.circular(20),
+                                                                                                            color: getColorFromHexString(e.categoryId?.colorCode),
+                                                                                                          ),
+                                                                                                          child: Row(
+                                                                                                            mainAxisSize: MainAxisSize.min,
+                                                                                                            children: [
+                                                                                                              Container(
+                                                                                                                decoration: const BoxDecoration(
+                                                                                                                  shape: BoxShape.circle,
+                                                                                                                ),
+                                                                                                                height: 35,
+                                                                                                                padding: const EdgeInsets.all(3),
+                                                                                                                child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId!.logo ?? ''))),
+                                                                                                              ),
+                                                                                                              const SizedBox(width: 4),
+                                                                                                              Flexible(
+                                                                                                                child: Text(
+                                                                                                                  '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.courseAliasPlural : e.categoryId!.courseAliasSingular}',
+                                                                                                                  style: setTextStyle(13, FontWeight.w500),
+                                                                                                                  overflow: TextOverflow.ellipsis,
+                                                                                                                ),
+                                                                                                              ),
+                                                                                                              const SizedBox(width: 8),
+                                                                                                            ],
+                                                                                                          ),
+                                                                                                        ),
+                                                                                                      ))
+                                                                                                  .toList() ??
                                                                                               []),
                                                                                     ),
                                                                               ],

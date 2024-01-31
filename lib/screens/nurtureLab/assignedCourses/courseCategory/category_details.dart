@@ -43,7 +43,9 @@ class _CategoryDetailsState extends State<CategoryDetails> {
   List<String> subjectList = ['Subject'];
   List<CourseProgressModel> courseProgressList = [];
   List<Map<String, List>> overallCourseProgress = [];
+  List<CourseModel> filteredCourses = [];
   late CourseProgressDetailsProvider courseProgressDetailsModel;
+
   @override
   void initState() {
     super.initState();
@@ -57,7 +59,14 @@ class _CategoryDetailsState extends State<CategoryDetails> {
       if (!gradeList.contains(courses[i].gradeId.name)) {
         gradeList.add(courses[i].gradeId.name);
       }
+      if (!subjectList.contains(courses[i].subjectId.name)) {
+        subjectList.add(courses[i].subjectId.name);
+      }
     }
+    selectedGrade = (gradeList.length!=1)? gradeList[1] : 'Class';
+    selectedSubject = (subjectList.length!=1)? subjectList[1] : 'Subject';
+    filterCourses();
+    setState(() {});
   }
 
   getCategoryWidget(String id) {
@@ -129,33 +138,47 @@ class _CategoryDetailsState extends State<CategoryDetails> {
     }
   }
 
+  filterCourses() {
+    filteredCourses = [];
+    for (int i = 0; i < courses.length; i++) {
+      if (selectedGrade == 'Class' ||
+          courses[i].gradeId.name == selectedGrade) {
+        if (selectedSubject == 'Subject' ||
+            courses[i].subjectId.name == selectedSubject) {
+          filteredCourses.add(courses[i]);
+        }
+      }
+    }
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
-    final List<CourseModel> filteredCourses = [...courses];
-    subjectList = ['Subject'];
-    if (selectedGrade != 'Class') {
-      filteredCourses.removeWhere((element) {
-        return element.gradeId.name != selectedGrade;
-      });
-      for (int i = 0; i < filteredCourses.length; i++) {
-        if (!subjectList.contains(filteredCourses[i].subjectId.name) &&
-            filteredCourses[i].gradeId.name == selectedGrade) {
-          subjectList.add(filteredCourses[i].subjectId.name);
-        }
-      }
-    }
-    else {
-      for (int i = 0; i < filteredCourses.length; i++) {
-        if (!subjectList.contains(filteredCourses[i].subjectId.name)) {
-          subjectList.add(filteredCourses[i].subjectId.name);
-        }
-      }
-    }
-    if (selectedSubject != 'Subject') {
-      filteredCourses.removeWhere((element) {
-        return element.subjectId.name != selectedSubject;
-      });
-    }
+    // final List<CourseModel> filteredCourses = [...courses];
+    // subjectList = ['Subject'];
+    // if (selectedGrade != 'Class') {
+    //   filteredCourses.removeWhere((element) {
+    //     return element.gradeId.name != selectedGrade;
+    //   });
+    //   for (int i = 0; i < filteredCourses.length; i++) {
+    //     if (!subjectList.contains(filteredCourses[i].subjectId.name) &&
+    //         filteredCourses[i].gradeId.name == selectedGrade) {
+    //       subjectList.add(filteredCourses[i].subjectId.name);
+    //     }
+    //   }
+    // }
+    // else {
+    //   for (int i = 0; i < filteredCourses.length; i++) {
+    //     if (!subjectList.contains(filteredCourses[i].subjectId.name)) {
+    //       subjectList.add(filteredCourses[i].subjectId.name);
+    //     }
+    //   }
+    // }
+    // if (selectedSubject != 'Subject') {
+    //   filteredCourses.removeWhere((element) {
+    //     return element.subjectId.name != selectedSubject;
+    //   });
+    // }
 
     courseProgressList = context.watch<CourseProgressDetailsProvider>().courseProgressListGetter;
     for(CourseProgressModel courseProgress in courseProgressList) {
@@ -203,12 +226,10 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                   ));
                             }).toList(),
                             onChanged: (String? grade) {
-                              setState(() {
-                                selectedGrade = grade!;
-                                selectedSubject = 'Subject';
-                              });
+                              selectedGrade = grade!;
+                              filterCourses();
                             },
-                            decoration: textInputDecoration.copyWith(),
+                            decoration: filterDropDownDecoration.copyWith(),
                           ),
                         ),
                         const Expanded(flex: 1, child: SizedBox()),
@@ -232,16 +253,20 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                   ));
                             }).toList(),
                             onChanged: (String? subject) {
-                              setState(() {
-                                selectedSubject = subject!;
-                              });
+                              selectedSubject = subject!;
+                              filterCourses();
                             },
-                            decoration: textInputDecoration.copyWith(),
+                            decoration: filterDropDownDecoration.copyWith(),
                           ),
                         )
                       ],
                     ),
                   ),
+                  filteredCourses.isEmpty?
+                  SliverToBoxAdapter(child: Center(child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text('No courses available!', style: setTextStyle(18, FontWeight.w500),),
+                  ))):
                   SliverToBoxAdapter(
                     child: Column(
                       children: [
