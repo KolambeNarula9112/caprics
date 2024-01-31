@@ -481,18 +481,21 @@ class _LessonPlanState extends State<LessonPlan> {
                 child: const Icon(Icons.question_mark_rounded, size: 25, color: Colors.white,),
               ),
               const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  "\"${jsonDecode(page.content)['textContent']}\"",
-                  style: setTextStyle(
-                    12,
-                    FontWeight.w400,
-                  ),
-                  softWrap: true,
-                  textAlign: TextAlign.justify,
-                  // maxLines: 4,
-                ),
+              HtmlWidget(
+                HtmlUnescape().convert(jsonDecode(page.content)['textContent']),
               ),
+              // Flexible(
+              //   child: Text(
+              //     "\"${jsonDecode(page.content)['textContent']}\"",
+              //     style: setTextStyle(
+              //       12,
+              //       FontWeight.w400,
+              //     ),
+              //     softWrap: true,
+              //     textAlign: TextAlign.justify,
+              //     // maxLines: 4,
+              //   ),
+              // ),
             ],
           );
           break;
@@ -511,18 +514,21 @@ class _LessonPlanState extends State<LessonPlan> {
                 child: const Icon(Icons.lightbulb, size: 25, color: Colors.white,),
               ),
               const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  "\"${jsonDecode(page.content)['textContent']}\"",
-                  style: setTextStyle(
-                    12,
-                    FontWeight.w400,
-                  ),
-                  softWrap: true,
-                  textAlign: TextAlign.justify,
-                  // maxLines: 4,
-                ),
+              HtmlWidget(
+                HtmlUnescape().convert(jsonDecode(page.content)['textContent']),
               ),
+              // Flexible(
+              //   child: Text(
+              //     "\"${jsonDecode(page.content)['textContent']}\"",
+              //     style: setTextStyle(
+              //       12,
+              //       FontWeight.w400,
+              //     ),
+              //     softWrap: true,
+              //     textAlign: TextAlign.justify,
+              //     // maxLines: 4,
+              //   ),
+              // ),
             ],
           );
           break;
@@ -541,18 +547,21 @@ class _LessonPlanState extends State<LessonPlan> {
                 child: const Icon(Icons.check_rounded, size: 25, color: Colors.white,),
               ),
               const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  "\"${jsonDecode(page.content)['textContent']}\"",
-                  style: setTextStyle(
-                    12,
-                    FontWeight.w400,
-                  ),
-                  softWrap: true,
-                  textAlign: TextAlign.justify,
-                  // maxLines: 4,
-                ),
+              HtmlWidget(
+                HtmlUnescape().convert(jsonDecode(page.content)['textContent']),
               ),
+              // Flexible(
+              //   child: Text(
+              //     "\"${jsonDecode(page.content)['textContent']}\"",
+              //     style: setTextStyle(
+              //       12,
+              //       FontWeight.w400,
+              //     ),
+              //     softWrap: true,
+              //     textAlign: TextAlign.justify,
+              //     // maxLines: 4,
+              //   ),
+              // ),
             ],
           );
           break;
