@@ -1,8 +1,8 @@
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_content.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/content/create_get_delete_tab.dart';
-import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
+import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -154,7 +154,7 @@ class _AddTabsState extends State<AddTabs> {
           )
         ],
       ):
-      circularProgressIndicator,
+      getCircularProgressIndicator(),
     );
   }
 

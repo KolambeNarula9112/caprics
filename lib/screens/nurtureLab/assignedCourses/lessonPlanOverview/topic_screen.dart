@@ -54,6 +54,7 @@ class _TopicScreenState extends State<TopicScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 children: [
+                  if(topic.learningObjective.isNotEmpty)
                   Html(
                     data: topic.learningObjective,
                   ),

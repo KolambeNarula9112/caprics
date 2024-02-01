@@ -12,6 +12,7 @@ import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_s
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
+import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';
@@ -131,7 +132,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
       }
     }
     setState(() {});
-    // debugPrint('HERE: $completionStatus');
+    debugPrint('HERE: $completionStatus');
   }
 
   filterCourses() {
@@ -148,6 +149,23 @@ class _UpdateProgressState extends State<UpdateProgress> {
       }
     }
     setState(() {});
+  }
+
+  getCourseCompletionStatus(courseIndex) {
+    var sum =0, totalSubtopic=0;
+    for(int i=0; i< completionStatus[courseIndex].length; i++) {
+      for(int j=0; j<completionStatus[courseIndex][i].length; j++) {
+        totalSubtopic++;
+        sum = (sum + completionStatus[courseIndex][i][j]) as int;
+      }
+    }
+    if(sum == (totalSubtopic*2)) {
+      return Colors.green;
+    } else if (sum == 0) {
+      return Colors.grey;
+    } else {
+      return Colors.orange;
+    }
   }
 
   @override
@@ -262,8 +280,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                   color: appColorCream,
                                 ),
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 15, vertical: 10),
+                                  padding: const EdgeInsets.only(left: 15, right: 20, top: 10, bottom: 10),
                                   child: Row(
                                     crossAxisAlignment:
                                     CrossAxisAlignment.start,
@@ -297,17 +314,64 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                           ],
                                         ),
                                       ),
-                                      Row(
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
                                         children: [
-                                          const Icon(
-                                            Icons.access_time_rounded,
-                                            size: 18,
+                                          Row(
+                                            children: [
+                                              const Icon(
+                                                Icons.access_time_rounded,
+                                                size: 18,
+                                              ),
+                                              const SizedBox(width: 5),
+                                              Text(
+                                                '${filteredCourses[i].durationValue} ${filteredCourses[i].durationUnit}',
+                                                style: setTextStyle(14, FontWeight.w400),
+                                              ),
+                                            ],
                                           ),
-                                          const SizedBox(width: 5),
-                                          Text(
-                                            '${filteredCourses[i].durationValue} ${filteredCourses[i].durationUnit}',
-                                            style: setTextStyle(14, FontWeight.w400),
-                                          ),
+                                          const SizedBox(height: 4),
+                                          if(filteredCourseDetailsList[i].topics.isNotEmpty)
+                                            GestureDetector(
+                                              onTap: () async{
+                                                showModalBottomSheet(
+                                                    context: context,
+                                                    builder: (context) => SizedBox(
+                                                      width: double.maxFinite,
+                                                      child: Column(
+                                                        mainAxisSize: MainAxisSize.min,
+                                                        children: [
+                                                          Padding(
+                                                            padding: const EdgeInsets.symmetric(vertical: 20),
+                                                            child: getCircularProgressIndicator(),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    )
+                                                );
+                                                List subtopicIdList = [];
+                                                for(int j=0; j<filteredCourseDetailsList[i].topics.length; j++) {
+                                                  for(int subtopicIndex =0; subtopicIndex < filteredCourseDetailsList[i].topics[j].subTopics.length; subtopicIndex++) {
+                                                    subtopicIdList.add(filteredCourseDetailsList[i].topics[j].subTopics[subtopicIndex].id);
+                                                  }
+                                                }
+                                                List filteredList = [];
+                                                await getGradesAndStaffProgressData();
+                                                filteredList = await getGradesAndProgress(
+                                                    subtopicIdList,
+                                                    filteredCourseDetailsList[i].classId
+                                                );
+                                                // debugPrint('getting topic list ${completionStatus[i][j]}');
+                                                // debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
+                                                Navigator.pop(context);
+                                                showMarkCompleteBottomSheet(context, filteredList, subtopicIdList);
+                                              },
+                                              child: Icon(
+                                                Icons.check_circle,
+                                                color: getCourseCompletionStatus(i),
+                                                size: 18,
+                                              ),
+                                          )
                                         ],
                                       )
                                     ],
@@ -381,7 +445,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                       children: [
                                                                         Padding(
                                                                           padding: const EdgeInsets.symmetric(vertical: 20),
-                                                                          child: CircularProgressIndicator(color: appColorYellow,),
+                                                                          child: getCircularProgressIndicator(),
                                                                         ),
                                                                       ],
                                                                     ),

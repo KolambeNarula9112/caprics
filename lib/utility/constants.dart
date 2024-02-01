@@ -25,6 +25,4 @@ class Constants {
   }
 }
 
-Widget circularProgressIndicator = CircularProgressIndicator(color: appColorYellow, strokeWidth: 3);
-
 enum CompleteStatus { None, Skip, Complete }
