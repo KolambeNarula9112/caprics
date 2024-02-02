@@ -1,8 +1,11 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/profile/certification.dart';
 import 'package:caprics/screens/profile/contactDetails/contact_details.dart';
 import 'package:caprics/screens/profile/edit_about.dart';
 import 'package:caprics/screens/profile/employment_details.dart';
 import 'package:caprics/screens/profile/personalDetails/personal_details.dart';
+import 'package:caprics/screens/profile/qualificationExperience/qualification_details.dart';
+import 'package:caprics/screens/profile/skills.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
@@ -42,10 +45,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(
                 children: [
                   Container(
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.all(Radius.circular(10)),
-                      color:appColorYellow.withOpacity(.30)
-                    ),
+                    decoration: containerWithYellowBg(),
                     child:  Padding(
                       padding: const EdgeInsets.only(left: 15,right: 15,top: 20,bottom: 10),
                       child: Column(
@@ -58,7 +58,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 backgroundColor: appColorYellow,
                                 child: CircleAvatar(
                                   radius: 33,
-                                  backgroundImage: AssetImage('assets/images/course.png'),
+                                  backgroundImage: const AssetImage('assets/images/course.png'),
                                   child:Container(
                                     padding: const EdgeInsets.all(2),
                                     decoration:BoxDecoration(
@@ -110,7 +110,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                   onTap: () {
                                                     Navigator.pop(context);
                                                   },
-                                                  child: Icon(Icons.close, size: 35, color: Colors.white,)),
+                                                  child: const Icon(Icons.close, size: 35, color: Colors.white,)),
                                             ),
                                             Container(
                                               decoration: const BoxDecoration(
@@ -195,7 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           children: [
                             profileCircleItem(image: 'assets/profileIcons/appUpdate.png'),
                             const SizedBox(width: 10,),
-                            Text('App Update Avaliable',style: setTextStyle(12, FontWeight.w500),),
+                            Text('App Update Available',style: setTextStyle(12, FontWeight.w500),),
                             const Spacer(),
                             Text('v 2.0.290.12',style: setTextStyle(10, FontWeight.w500,appColorDarkRed),),
                           ],
@@ -241,6 +241,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             InkWell(
                               onTap: (){
+                              nextScreen(context, const QualificationExperience());
                               },
                               child: detailsItems(
                                   'assets/profileIcons/qualifications.png',
@@ -264,7 +265,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             indicatorWithTitle(title: 'Recognition'),
                             InkWell(
                               onTap: (){
-
+                                nextScreen(context, const Skills());
                               },
                               child: detailsItems(
                                   'assets/profileIcons/skills.png',
@@ -273,7 +274,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             InkWell(
                               onTap: (){
-
+                                nextScreen(context, const Certification());
                               },
                               child: detailsItems(
                                   'assets/profileIcons/certificate.png',
@@ -292,9 +293,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               onTap: (){
                               },
                               child: detailsItems(
-                                'assets/profileIcons/publication.png',
-                                  'My Publication',
-                              ),
+                                'assets/profileIcons/publication.png', 'My Publication',),
                             ),
                             InkWell(
                               onTap: (){

@@ -33,7 +33,7 @@ class _ContactDetailsState extends State<ContactDetails> {
                 Row(
                   children: [
                     const Icon(Icons.mail),
-                    SizedBox(width: 15,),
+                    const SizedBox(width: 15,),
                     Text('abc@gmail.com',style: setTextStyle(15, FontWeight.w400),)
                   ],
                 ),
@@ -42,7 +42,7 @@ class _ContactDetailsState extends State<ContactDetails> {
                   child: Row(
                     children: [
                       const Icon(Icons.call),
-                      SizedBox(width: 15,),
+                      const SizedBox(width: 15,),
                       Text('+91123456789',style: setTextStyle(15, FontWeight.w400),)
                     ],
                   ),
@@ -62,7 +62,7 @@ class _ContactDetailsState extends State<ContactDetails> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 20),
                   child: Container(
-                    padding: EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(12),
                     // width: double.infinity,
                     decoration: BoxDecoration(
                         borderRadius: const BorderRadius.all(Radius.circular(10)),

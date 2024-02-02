@@ -8,6 +8,13 @@ containerWithBgBoader(context,{fontColor = Colors.orange}){
   color: fontColor
   );
 }
+containerWithYellowBg(){
+  return BoxDecoration(
+      borderRadius: const BorderRadius.all(Radius.circular(10)),
+      color:appColorYellow.withOpacity(.30)
+  );
+}
+
 containerBoader({radius = 10.0}){
   return  BoxDecoration(
       borderRadius: BorderRadius.all(Radius.circular(radius)),

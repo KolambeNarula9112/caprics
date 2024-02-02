@@ -77,7 +77,7 @@ class _EmergencyContactState extends State<EmergencyContact> {
                   const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     crossAxisSpacing: 5,
-                    childAspectRatio: 10/11,
+                    childAspectRatio: 10/12,
                     mainAxisSpacing: 8,
                   ),
                   itemBuilder: (context, index) {

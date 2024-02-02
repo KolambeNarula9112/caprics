@@ -41,7 +41,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
   final _identityFormKey = GlobalKey<FormState>();
   late TextEditingController idNumberController,issueDateController,expireDateController;
   final List<String> idTypeItems = [
-    'Aadhar Card',
+    'Aadhaar Card',
     'PAN Card',
   ];
   String? countryName,idTypeStateValue;
@@ -149,7 +149,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                                         children: [
                                                           Text(countryName != null ? countryName.toString() :'Select Nationality' ,
                                                             style: setTextStyle(14, FontWeight.w500),),
-                                                          Icon(Icons.keyboard_arrow_down)
+                                                          const Icon(Icons.keyboard_arrow_down)
                                                         ],
                                                       ),
                                                     ),
@@ -387,12 +387,12 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                               IconButton(
                                   visualDensity: const VisualDensity(horizontal: -4,vertical: -4),
                                   onPressed: (){},
-                                  icon: Icon(Icons.edit_outlined)
+                                  icon: const Icon(Icons.edit_outlined)
                               ),
                               IconButton(
-                                  visualDensity: VisualDensity(horizontal: -4,vertical: -4),
+                                  visualDensity: const VisualDensity(horizontal: -4,vertical: -4),
                                   onPressed: (){},
-                                  icon: Icon(Icons.delete)
+                                  icon: const Icon(Icons.delete)
                               ),
                             ],
                           ),
