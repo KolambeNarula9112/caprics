@@ -27,7 +27,7 @@ dependencies:
   http_parser:
   shared_preferences:
   flutter_html: 
-  flutter_widget_from_html: ^0.14.9
+  flutter_widget_from_html: ^0.14.11
   html_unescape:
   flutter_highlighter: ^0.1.1
   just_audio: 

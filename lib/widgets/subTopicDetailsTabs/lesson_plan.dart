@@ -10,8 +10,10 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_highlighter/flutter_highlighter.dart';
 import 'package:flutter_highlighter/themes/github.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:html/parser.dart' as htmlParser;
 import 'package:html_unescape/html_unescape.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:caprics/models/lessonPlanModel/content_model.dart';
@@ -190,6 +192,36 @@ class _LessonPlanState extends State<LessonPlan> {
     }
   }
 
+  Widget getFileIcon(type) {
+    switch(type) {
+      case 'xlsx':
+        return Image.asset(
+          'assets/icons/excelIcon.png',
+          width: 22,
+        );
+      case 'docx':
+      case 'doc':
+      case 'docm':
+      return Image.asset(
+        'assets/icons/docIcon.png',
+        width: 22,
+      );
+      case 'ppt':
+      case 'pptx':
+        return Image.asset(
+          'assets/icons/powerPointIcon.png',
+          width: 22,
+        );
+      case 'pdf':
+        return Image.asset(
+          'assets/icons/pdfIcon.png',
+          width: 22,
+        );
+      default:
+        return const Icon(Icons.download_for_offline_rounded, size: 20);
+    }
+  }
+
   Widget getParagraph(PageModel page) {
     TaxanomyModel? tax;
     Map<String, dynamic>? map = jsonDecode(page.content);
@@ -207,8 +239,11 @@ class _LessonPlanState extends State<LessonPlan> {
       case "html":
         {
           contentWidget = HtmlWidget(
-            HtmlUnescape().convert(jsonDecode(page.content)['html']),
+          htmlParser.parse(
+          jsonDecode(page.content)['html']).outerHtml,
+            // HtmlUnescape().convert(jsonDecode(page.content)['html']),
           );
+          contentWidget = Html(data: jsonDecode(page.content)['html']);
           break;
         }
       case "paragraph":
@@ -403,14 +438,25 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       case "file":
         {
+          List parts = jsonDecode(page.content)['file'].toString().split('-');
+          var fileName = parts.sublist(1).join();
           contentWidget = InkWell(
             onTap: () {
-              launchUrl(Uri.parse(jsonDecode(page.content)['file']),
+              launchUrl(Uri.parse(Constants.capricsUploadsAPI + fileName),
                   mode: LaunchMode.externalApplication);
             },
-            child: Text(
-              jsonDecode(page.content)['file'],
-              style: const TextStyle(decoration: TextDecoration.underline),
+            child: Row(
+              children: [
+                getFileIcon(fileName.split('.').last),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    fileName,
+                    // jsonDecode(page.content)['file'],
+                    style: const TextStyle(decoration: TextDecoration.underline),
+                  ),
+                ),
+              ],
             ),
           );
           break;
@@ -451,16 +497,27 @@ class _LessonPlanState extends State<LessonPlan> {
               ),
             );
           } else {
+            List parts = jsonDecode(page.content)['file'].toString().split('-');
+            var fileName = parts.sublist(1).join();
             contentWidget = InkWell(
               onTap: () {
                 launchUrl(
                     Uri.parse(Constants.capricsUploadsAPI +
-                        jsonDecode(page.content)['file']),
+                        fileName),
                     mode: LaunchMode.externalApplication);
               },
-              child: Text(
-                jsonDecode(page.content)['file'],
-                style: const TextStyle(decoration: TextDecoration.underline),
+              child: Row(
+                children: [
+                  getFileIcon(fileName.split('.').last),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      fileName,
+                      // jsonDecode(page.content)['file'],
+                      style: const TextStyle(decoration: TextDecoration.underline),
+                    ),
+                  ),
+                ],
               ),
             );
           }
@@ -481,21 +538,11 @@ class _LessonPlanState extends State<LessonPlan> {
                 child: const Icon(Icons.question_mark_rounded, size: 25, color: Colors.white,),
               ),
               const SizedBox(width: 10),
-              HtmlWidget(
-                HtmlUnescape().convert(jsonDecode(page.content)['textContent']),
+              Flexible(
+                child: HtmlWidget(
+                  HtmlUnescape().convert(jsonDecode(page.content)['textContent']),
+                ),
               ),
-              // Flexible(
-              //   child: Text(
-              //     "\"${jsonDecode(page.content)['textContent']}\"",
-              //     style: setTextStyle(
-              //       12,
-              //       FontWeight.w400,
-              //     ),
-              //     softWrap: true,
-              //     textAlign: TextAlign.justify,
-              //     // maxLines: 4,
-              //   ),
-              // ),
             ],
           );
           break;
@@ -514,21 +561,11 @@ class _LessonPlanState extends State<LessonPlan> {
                 child: const Icon(Icons.lightbulb, size: 25, color: Colors.white,),
               ),
               const SizedBox(width: 10),
-              HtmlWidget(
-                HtmlUnescape().convert(jsonDecode(page.content)['textContent']),
+              Flexible(
+                child: HtmlWidget(
+                  HtmlUnescape().convert(jsonDecode(page.content)['textContent']),
+                ),
               ),
-              // Flexible(
-              //   child: Text(
-              //     "\"${jsonDecode(page.content)['textContent']}\"",
-              //     style: setTextStyle(
-              //       12,
-              //       FontWeight.w400,
-              //     ),
-              //     softWrap: true,
-              //     textAlign: TextAlign.justify,
-              //     // maxLines: 4,
-              //   ),
-              // ),
             ],
           );
           break;
@@ -547,21 +584,11 @@ class _LessonPlanState extends State<LessonPlan> {
                 child: const Icon(Icons.check_rounded, size: 25, color: Colors.white,),
               ),
               const SizedBox(width: 10),
-              HtmlWidget(
-                HtmlUnescape().convert(jsonDecode(page.content)['textContent']),
+              Flexible(
+                child: HtmlWidget(
+                  HtmlUnescape().convert(jsonDecode(page.content)['textContent']),
+                ),
               ),
-              // Flexible(
-              //   child: Text(
-              //     "\"${jsonDecode(page.content)['textContent']}\"",
-              //     style: setTextStyle(
-              //       12,
-              //       FontWeight.w400,
-              //     ),
-              //     softWrap: true,
-              //     textAlign: TextAlign.justify,
-              //     // maxLines: 4,
-              //   ),
-              // ),
             ],
           );
           break;
@@ -591,9 +618,6 @@ class _LessonPlanState extends State<LessonPlan> {
                   Flexible(
                     child: Container(
                       decoration: BoxDecoration(
-                          // borderRadius: const BorderRadius.only(
-                          //     topLeft: Radius.circular(100),
-                          //     bottomLeft: Radius.circular(100)),
                           border: Border(left: BorderSide(
                               color: tax == null
                                   ? appColorYellow

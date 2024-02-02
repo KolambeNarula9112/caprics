@@ -139,9 +139,15 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                       // if(selectedGrade)
                       return GestureDetector(
                         onTap: () {
+                          List<CourseCategoryModel> assignedCategories = [];
+                          for(var category in widget.uniqueCategories) {
+                            if(category.isAssignedToStudents){
+                              assignedCategories.add(category);
+                            }
+                          }
                           nextScreen(
                               context,
-                              GradeDetails(grade, widget.uniqueCategories, widget.courses));
+                              GradeDetails(grade, uniqueCategories: assignedCategories, courses: widget.courses,));
                         },
                         child: Container(
                           decoration: BoxDecoration(

@@ -109,6 +109,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                 ));
                           },
                           child: Container(
+                            alignment: AlignmentDirectional.center,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
                               color: appColorCream,
@@ -120,23 +121,21 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                     offset: const Offset(0, 2))
                               ],
                             ),
-                            padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 5),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 SizedBox(
-                                    // width: 32,
-                                    height: 40,
+                                    height: 28,
                                     child: Image.asset(
                                       'assets/icons/LPO.png',
                                       fit: BoxFit.fill,
                                     ),
                                 ),
-                                // const SizedBox(width: 4),
+                                const SizedBox(width: 6),
                                 Flexible(
                                     child: Text(
-                                      'Lesson Plan Overview',
+                                      'Course Overview',
                                       maxLines: 2,
                                       style: setTextStyle(12, FontWeight.w600),
                                       overflow: TextOverflow.ellipsis,
@@ -160,7 +159,6 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                 ));
                           },
                           child: Container(
-                            // width: double.maxFinite,
                             alignment: AlignmentDirectional.center,
                             decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(10),
@@ -172,20 +170,18 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                       spreadRadius: 2,
                                       offset: const Offset(0, 2))
                                 ]),
-                            padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 5),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 SizedBox(
-                                  // color: Colors.cyan,
-                                    // width: 32,
-                                    height: 40,
+                                    height: 28,
                                     child: Image.asset(
                                       'assets/icons/UP.png',
                                       fit: BoxFit.fill,
-                                    )),
-                                // const SizedBox(width: 4),
+                                    )
+                                ),
+                                const SizedBox(width: 6),
                                 Flexible(
                                   child: Text(
                                     'Update Progress',
