@@ -26,6 +26,7 @@ class _AddQualificationsState extends State<AddQualifications> {
   ];
   late TextEditingController studyController,startDateController,endDateController,scoreController;
   String? selectedStateValue,degreeSelectedValue;
+  bool value = false;
 
   @override
   void initState() {
@@ -224,7 +225,7 @@ class _AddQualificationsState extends State<AddQualifications> {
                       ],
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 25),
+                      padding: const EdgeInsets.only(top: 25,bottom: 10),
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
@@ -263,26 +264,46 @@ class _AddQualificationsState extends State<AddQualifications> {
                         ],
                       ),
                     ),
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Container(
-                          decoration: containerBoader(),
-                          child: TextFormField(
-                            controller: scoreController,
-                            cursorColor: Colors.black,
-                            style: setTextStyle(14, FontWeight.w500),
-                            decoration: editInputDecoration,
-                            validator: (value) {
-                              if (value!.isEmpty) {
-                                return 'Please enter Score';
-                              }
-                              return null;
-                            },
-                          ),
+                    Row(
+                      children: <Widget>[
+                        Checkbox(
+                          visualDensity: const VisualDensity(horizontal: -4,vertical: -4),
+                          value: value,
+                          checkColor: Colors.black,
+                          activeColor: Colors.grey,
+                          side: const BorderSide(color: Colors.grey),
+                          onChanged: (bool? value) {
+                            setState(() {
+                              this.value = value!;
+                            });
+                          },
                         ),
-                        textFieldTitle(title:'Score')
-                      ],
+                        Text('Currently Pursuing', style: setTextStyle(13, FontWeight.w500)), //Text
+                      ], //<Widget>[]
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 25),
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            decoration: containerBoader(),
+                            child: TextFormField(
+                              controller: scoreController,
+                              cursorColor: Colors.black,
+                              style: setTextStyle(14, FontWeight.w500),
+                              decoration: editInputDecoration,
+                              validator: (value) {
+                                if (value!.isEmpty) {
+                                  return 'Please enter Score';
+                                }
+                                return null;
+                              },
+                            ),
+                          ),
+                          textFieldTitle(title:'Score')
+                        ],
+                      ),
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 30,vertical: 20),

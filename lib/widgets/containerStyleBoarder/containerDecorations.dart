@@ -2,9 +2,9 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 // const Color color = Color.fromRGBO(255, 195, 39, 1);
-containerWithBgBoader(context,{fontColor = Colors.orange}){
+containerWithBgBoader(context,{fontColor = Colors.orange,radius = 50.0}){
   return  BoxDecoration(
-  borderRadius: const BorderRadius.all(Radius.circular(50)),
+  borderRadius:  BorderRadius.all(Radius.circular(radius)),
   color: fontColor
   );
 }
@@ -52,5 +52,36 @@ indicatorWithTitle({title}){
       const SizedBox(width: 10,),
       Text(title,style: setTextStyle(10, FontWeight.w600),),
     ],
+  );
+}
+
+addButtonWithCenter({context}){
+  return Container(
+    padding: const EdgeInsets.only(left: 5,right: 5,top: 8,bottom: 8),
+    width: MediaQuery.of(context).size.width*.45,
+    decoration:containerWithBgBoader(context,fontColor: appColorYellow),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text('+',style: setTextStyle(20, FontWeight.w500),),
+        Text(' Add New',style: setTextStyle(15, FontWeight.w600),)
+      ],
+    ),
+
+  );
+}
+addButtonWithCenterRight(context){
+  return Container(
+    padding: const EdgeInsets.only(left: 5,right: 5),
+    width: MediaQuery.of(context).size.width*.20,
+    decoration:containerWithBgBoader(context,fontColor: appColorYellow),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        Text('+',style: setTextStyle(20, FontWeight.w500),),
+        Text('Add',style: setTextStyle(15, FontWeight.w500),)
+      ],
+    ),
+
   );
 }

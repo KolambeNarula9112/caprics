@@ -113,7 +113,6 @@ class _EditQualificationState extends State<EditQualification> {
                               Text('Add',style: setTextStyle(15, FontWeight.w500),)
                             ],
                           ),
-
                         ),
                       ),
                     ],
@@ -166,19 +165,7 @@ class _EditQualificationState extends State<EditQualification> {
                         onTap: (){
                           nextScreen(context, const AddExperience());
                         },
-                        child: Container(
-                          padding: const EdgeInsets.only(left: 5,right: 5),
-                          width: MediaQuery.of(context).size.width*.20,
-                          decoration:containerWithBgBoader(context,fontColor: appColorYellow),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              Text('+',style: setTextStyle(20, FontWeight.w500),),
-                              Text('Add',style: setTextStyle(15, FontWeight.w500),)
-                            ],
-                          ),
-
-                        ),
+                        child: addButtonWithCenterRight(context)
                       ),
                     ],
                   ),

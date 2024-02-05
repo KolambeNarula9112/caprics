@@ -3,9 +3,12 @@ import 'package:caprics/screens/profile/certification.dart';
 import 'package:caprics/screens/profile/contactDetails/contact_details.dart';
 import 'package:caprics/screens/profile/edit_about.dart';
 import 'package:caprics/screens/profile/employment_details.dart';
+import 'package:caprics/screens/profile/honours_awards.dart';
+import 'package:caprics/screens/profile/my_publication.dart';
 import 'package:caprics/screens/profile/personalDetails/personal_details.dart';
 import 'package:caprics/screens/profile/qualificationExperience/qualification_details.dart';
 import 'package:caprics/screens/profile/skills.dart';
+import 'package:caprics/screens/profile/volunteer_experience.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
@@ -283,6 +286,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             InkWell(
                               onTap: (){
+                                nextScreen(context, const VolunteerExperience());
                               },
                               child: detailsItems(
                                   'assets/profileIcons/volunteer.png',
@@ -291,12 +295,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             InkWell(
                               onTap: (){
+                              nextScreen(context, const MyPublication());
                               },
                               child: detailsItems(
                                 'assets/profileIcons/publication.png', 'My Publication',),
                             ),
                             InkWell(
                               onTap: (){
+                                nextScreen(context, const HonoursAwards());
                               },
                               child: detailsItems(
                                 'assets/profileIcons/honour.png',
@@ -305,6 +311,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             InkWell(
                               onTap: (){
+
                               },
                               child: detailsItems(
                                   'assets/profileIcons/salary.png',
