@@ -4,7 +4,6 @@ import 'package:caprics/screens/nurtureLab/qrScan/qr_scanner.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';
 import 'package:caprics/widgets/nurtureLab/my_courses.dart';
-import 'package:caprics/widgets/nurtureLab/purchased_courses.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';

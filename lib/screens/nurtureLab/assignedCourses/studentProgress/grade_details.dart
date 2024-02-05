@@ -80,7 +80,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
           floatHeaderSlivers: true,
           headerSliverBuilder: (context, innerBoxIsScrolled) =>
           [
-            getBackButtonSliverAppBar(context, widget.grade.sectionName, search: true)
+            getBackButtonSliverAppBar(context, widget.grade.sectionName, search: false)
           ],
           body: SingleChildScrollView(
             child: Padding(

@@ -124,7 +124,8 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
 
     return Consumer2<CourseProgressDetailsProvider, RecentCoursesProvider>(
         builder: (context, courseProgress, recentCourses, child) {
-          return Column(
+          return courses.isNotEmpty?
+            Column(
             children: recentCoursesFetched?
             [
               Row(
@@ -250,7 +251,8 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
                 ),
               )
             ]:[],
-          );
+          ):
+            const SizedBox.shrink();
         },
     );
   }

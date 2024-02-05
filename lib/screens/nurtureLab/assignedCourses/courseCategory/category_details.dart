@@ -197,8 +197,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
             body: SafeArea(
               child: CustomScrollView(
                 slivers: [
-                  getBackButtonSliverAppBar(context, widget.currentCategory.name,
-                      search: true),
+                  getBackButtonSliverAppBar(context, widget.currentCategory.name),
                   SliverAppBar(
                     pinned: true,
                     surfaceTintColor: Colors.white,

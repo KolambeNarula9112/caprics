@@ -97,8 +97,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
             ? SafeArea(
                 child: CustomScrollView(
                   slivers: [
-                    getBackButtonSliverAppBar(context, 'Lesson Plan Overview',
-                        search: true, more: true),
+                    getBackButtonSliverAppBar(context, 'Lesson Plan Overview'),
                     SliverAppBar(
                       pinned: true,
                       surfaceTintColor: Colors.white,

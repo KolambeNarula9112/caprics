@@ -3,11 +3,14 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/lessonPlanModel/domain_model.dart';
 import 'package:caprics/models/lessonPlanModel/taxanomy_model.dart';
 import 'package:caprics/screens/landing_screen.dart';
+import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
+import 'package:http/http.dart' as http;
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:dio/dio.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -16,10 +19,10 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class AddContent extends StatefulWidget {
-  final String tabName, tabId;
+  final String tabName, tabId, subTopicName, subtopicId;
   const AddContent({
     super.key,
-    required this.tabName, required this.tabId
+    required this.tabName, required this.tabId, required this.subTopicName, required this.subtopicId
   });
 
   @override
@@ -62,6 +65,7 @@ class _AddContentState extends State<AddContent> {
   File? file;
   String? proofTitle = 'select a file';
   List listTextControllers = [TextEditingController()];
+  TextEditingController textEditingController = TextEditingController();
   final QuillController quillController = QuillController.basic();
 
 
@@ -287,7 +291,7 @@ class _AddContentState extends State<AddContent> {
                         child: SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Text(
-                            'Subtopic Name > ${widget.tabName}',
+                            '${widget.subTopicName} > ${widget.tabName}',
                             style: setTextStyle(19.0, FontWeight.w600),
                           ),
                         ),
@@ -349,6 +353,7 @@ class _AddContentState extends State<AddContent> {
               return PopupMenuItem(
                 height: 40,
                 onTap: () {
+                  HapticFeedback.vibrate();
                   showWidgetDialogue(e);
                 },
                 child: Text(
@@ -361,7 +366,7 @@ class _AddContentState extends State<AddContent> {
         ));
   }
 
-  showWidgetDialogue(widgetTitle) {
+  showWidgetDialogue(widgetName) {
     file = null;
     proofTitle = 'select a file';
     listTextControllers = [TextEditingController()];
@@ -371,8 +376,8 @@ class _AddContentState extends State<AddContent> {
         builder: (context) => StatefulBuilder(builder: (context, setStateFunc) {
           return AlertDialog(
             scrollable: true,
-            title: Text('Add ${widgetTitle.toString().toLowerCase()}'),
-            content: getContentWidget(widgetTitle, setStateFunc),
+            title: Text('Add ${widgetName.toString().toLowerCase()}'),
+            content: getContentWidget(widgetName, setStateFunc),
             actions: [
               bottomSheetsButton(
                   context, 'Save',
@@ -380,12 +385,18 @@ class _AddContentState extends State<AddContent> {
                     for(var e in listTextControllers) {
                       debugPrint('list ${e.text}');
                     }
-                    Navigator.pop(context);
+                    addContent(widgetName, widget.subtopicId, widget.tabId, 4);
+
                   })
             ],
           );
         })
-    );
+    ).whenComplete(() {
+      quillController.clear();
+      textEditingController.clear();
+      selectedDomain = null;
+      selectedTaxonomy = null;
+    });
   }
 
   getContentWidget(widgetName, setStateFunc) {
@@ -393,6 +404,7 @@ class _AddContentState extends State<AddContent> {
     switch(widgetName) {
       case 'Heading 1':
         widget = TextFormField(
+          controller: textEditingController,
           decoration: textInputDecoration.copyWith(
               hintText: 'Enter Heading 1',
               hintStyle: setTextStyle(18, FontWeight.w400, Colors.grey),
@@ -403,6 +415,7 @@ class _AddContentState extends State<AddContent> {
         break;
       case 'Heading 2':
         widget = TextFormField(
+          controller: textEditingController,
           decoration: textInputDecoration.copyWith(
               hintText: 'Enter Heading 2',
               hintStyle: setTextStyle(16, FontWeight.w400, Colors.grey),
@@ -413,6 +426,7 @@ class _AddContentState extends State<AddContent> {
         break;
       case 'Heading 3':
         widget = TextFormField(
+          controller: textEditingController,
           decoration: textInputDecoration.copyWith(
               hintText: 'Enter Heading 3',
               hintStyle: setTextStyle(14, FontWeight.w400, Colors.grey),
@@ -466,10 +480,6 @@ class _AddContentState extends State<AddContent> {
           },
         );
         break;
-      case 'Paragraph':
-      case 'Ask a question':
-      case 'To do':
-      case 'Tip':
       case 'Quote':
       case 'Code':
         widget = SizedBox(
@@ -590,7 +600,9 @@ class _AddContentState extends State<AddContent> {
                 }).toList(),
                 onChanged: (val) {
                   setStateFunc(() {
+                    debugPrint('val ${val?.name}');
                     selectedTaxonomy = val;
+                    debugPrint('val ${selectedTaxonomy?.name}');
                   });
                 },
               ),
@@ -618,6 +630,7 @@ class _AddContentState extends State<AddContent> {
               ),
               const SizedBox(height: 15),
               TextFormField(
+                controller: textEditingController,
                 decoration: bottomSheetTextInputDecoration.copyWith(
                   hintText: 'Enter caption',
                   hintStyle: setTextStyle(14, FontWeight.w400, (widgetName == 'Code')? Colors.white: Colors.grey),
@@ -645,6 +658,50 @@ class _AddContentState extends State<AddContent> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                DropdownButton2(
+                  isExpanded: true,
+                  underline: Container(),
+                  value: selectedTaxonomy,
+                  buttonStyleData: ButtonStyleData(
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                            color: const Color.fromRGBO(26, 35, 47, 0.1),
+                            width: 1),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      padding: const EdgeInsets.only(right: 10)
+                  ),
+                  iconStyleData: const IconStyleData(
+                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                  hint: Text(
+                    'Taxanomy',
+                    style: setTextStyle(14, FontWeight.w400, Colors.grey),
+                  ),
+                  dropdownStyleData: const DropdownStyleData(
+                      maxHeight: 150
+                  ),
+                  items: allTaxanomy.map((taxanomy) {
+                    return DropdownMenuItem(
+                        value: taxanomy,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Row(
+                            children: [
+                              Image.network(Constants.capricsUploadsAPI+ taxanomy.fileName, scale: 0.5,),
+                              const SizedBox(width: 10),
+                              Text(taxanomy.name, style: setTextStyle(14.0, FontWeight.w400))
+                            ],
+                          ),
+                        )
+                    );
+                  }).toList(),
+                  onChanged: (val) {
+                    setStateFunc(() {
+                      selectedTaxonomy = val;
+                    });
+                  },
+                ),
+                const SizedBox(height: 15,),
                 Column(
                     mainAxisSize: MainAxisSize.min,
                     children: listTextControllers.map((e) {
@@ -666,6 +723,7 @@ class _AddContentState extends State<AddContent> {
                                   style: setTextStyle(14, FontWeight.w400, Colors.black),
                                 ),
                               ),
+                              const SizedBox(width: 5),
                               GestureDetector(
                                 onTap: () {
                                   listTextControllers.removeAt(listTextControllers.indexOf(e));
@@ -845,6 +903,10 @@ class _AddContentState extends State<AddContent> {
           ),
         );
         break;
+      case 'Paragraph':
+      case 'Ask a question':
+      case 'To do':
+      case 'Tip':
       case 'HTML':
         widget = SizedBox(
           width: double.maxFinite,
@@ -995,5 +1057,63 @@ class _AddContentState extends State<AddContent> {
 
 
     return widget;
+  }
+
+  addContent(widgetName, subtopicId, tabId, priorityOrder) async{
+    Map content = {};
+    FormData? contentForm;
+    String type = widgetName.toString().toLowerCase().replaceAll(" ", "") ;
+    switch(widgetName) {
+      case 'Heading 1':
+      case 'Heading 2':
+      case 'Heading 3':
+        // type = (widgetName == 'Heading 1'? 'heading1': (widgetName == 'Heading 2'? 'heading2': 'heading3'));
+        content = {
+          'text': textEditingController.text.toString()
+        };
+        break;
+      case 'Image':
+      case 'Audio':
+      case 'Video':
+        // type = widgetName.toString().toLowerCase();
+        debugPrint('here 1');
+
+        var request = http.MultipartRequest('POST', Uri.parse(Constants.capricsBaseAPI + APIPath.createContent));
+        request.fields.addAll({
+          "subTopicId": subtopicId,
+          "tabId": tabId,
+          "type": type,
+          "priorityOrder": priorityOrder.toString(),
+          "caption":textEditingController.text,
+          "taxonomyId": selectedTaxonomy!.id,
+        });
+        request.files.add(
+          http.MultipartFile(
+            'file',
+            file!.readAsBytes().asStream(),
+            file!.lengthSync(),
+            filename: file!.path,
+          )
+        );
+        request.headers.addAll({
+          "Authorization": "Bearer ${Constants.accessTokenValue}",
+          "Content-type": "multipart/form-data"
+        });
+
+        var stream = await request.send();
+        var response = await http.Response.fromStream(stream);
+        debugPrint('response of create content: ${response.body}');
+        debugPrint('here 2');
+        break;
+      case 'Domain':
+        // type = 'domain';
+        content = {
+          'domainId': selectedDomain?.id
+        };
+        break;
+      case 'Paragraph':
+        break;
+    }
+    // createContentByTab(context, subtopicId, tabId, type, priorityOrder, contentForm);
   }
 }

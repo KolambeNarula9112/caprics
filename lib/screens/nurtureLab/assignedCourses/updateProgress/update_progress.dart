@@ -71,7 +71,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
       courseDetailsList = value;
       filteredCourseDetailsList = value;
       courseDetailsFetched = true;
-      getCompletionStatusForAllCourses();
+
       // debugPrint('### ${widget.courseList.length}');
       for (int i = 0; i < widget.courseList.length; i++) {
         expandableControllerList.add(ExpandableController());
@@ -87,10 +87,12 @@ class _UpdateProgressState extends State<UpdateProgress> {
         }
       }
       filteredCourses = widget.courseList;
-      getGradesAndStaffProgressData();
+      // getGradesAndStaffProgressData();
       selectedGrade = (gradeList.length!=1)? gradeList[1] : 'Class';
       selectedSubject = (subjectList.length!=1)? subjectList[1] : 'Subject';
       filteredCourses = widget.courseList;
+      // getCompletionStatusForAllCourses();
+      getGradesAndProgressCallback();
       filterCourses();
       setState(() {});
     });
@@ -113,21 +115,26 @@ class _UpdateProgressState extends State<UpdateProgress> {
           // debugPrint('HERE in subtopics');
           List filteredList = [];
           int count = 0, stat= -1;
-          filteredList = await getGradesAndProgress([filteredCourseDetailsList[i].topics[j].subTopics[k].id], filteredCourseDetailsList[i].classId);
-          // debugPrint('HERE is filteredList $filteredList');
-          for(var grade in filteredList){
-            if(grade[1]) {
-              count++;
+          /*filteredList =*/ await getGradesAndProgress(
+              [filteredCourseDetailsList[i].topics[j].subTopics[k].id],
+              filteredCourseDetailsList[i].classId).then((value) {
+                filteredList = value;
+            // debugPrint('HERE is filteredList $filteredList');
+            for(var grade in filteredList){
+              if(grade[1]) {
+                count++;
+              }
             }
-          }
-          if(count == filteredList.length && filteredList.isNotEmpty) {
-            stat = 2;
-          } else if(count > 0) {
-            stat = 1;
-          } else {
-            stat = 0;
-          }
-          completionStatus[i][j].add(stat);
+            if(count == filteredList.length && filteredList.isNotEmpty) {
+              stat = 2;
+            } else if(count > 0) {
+              stat = 1;
+            } else {
+              stat = 0;
+            }
+            completionStatus[i][j].add(stat);
+          });
+
         }
       }
     }
@@ -176,8 +183,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
       SafeArea(
         child: CustomScrollView(
           slivers: [
-            getBackButtonSliverAppBar(context, 'Update Progress',
-                search: true, more: true),
+            getBackButtonSliverAppBar(context, 'Update Progress'),
             SliverAppBar(
               pinned: true,
               surfaceTintColor: Colors.white,
@@ -368,7 +374,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                               },
                                               child: Icon(
                                                 Icons.check_circle,
-                                                color: getCourseCompletionStatus(i),
+                                                color: completionStatus.isNotEmpty? getCourseCompletionStatus(i): Colors.grey,
                                                 size: 18,
                                               ),
                                           )
@@ -469,7 +475,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                             visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
                                                             icon: Icon(
                                                               Icons.check_circle,
-                                                              color: (completionStatus[i][j].isEmpty)? Colors.grey:  ((completionStatus[i][j].reduce((sum, e) => sum+e)) == (completionStatus[i][j].length)*2)? Colors.green: ((completionStatus[i][j].reduce((sum, e) => sum+e))==0? Colors.grey: Colors.orange),
+                                                              color: (completionStatus.isEmpty || completionStatus[i][j].isEmpty)? Colors.grey:  ((completionStatus[i][j].reduce((sum, e) => sum+e)) == (completionStatus[i][j].length)*2)? Colors.green: ((completionStatus[i][j].reduce((sum, e) => sum+e))==0? Colors.grey: Colors.orange),
                                                               size: 18,
                                                             ),
                                                           ),
@@ -558,7 +564,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                       visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
                                                                       icon: Icon(
                                                                         Icons.check_circle,
-                                                                        color: completionStatus[i][j][k] == 2? Colors.green: (completionStatus[i][j][k] == 1 ? Colors.orange: Colors.grey), // Colors.green,
+                                                                        color: completionStatus.isEmpty? Colors.grey: completionStatus[i][j][k] == 2? Colors.green: (completionStatus[i][j][k] == 1 ? Colors.orange: Colors.grey), // Colors.green,
                                                                         size: 18,
                                                                       ),
                                                                     ),

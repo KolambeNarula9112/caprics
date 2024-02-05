@@ -128,7 +128,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                         crossAxisCount: 2,
                         crossAxisSpacing: 10,
                         mainAxisSpacing: 10,
-                        childAspectRatio: 2.0
+                        childAspectRatio: 1.9
                     ),
                     itemBuilder: (context, index) {
                       if (!gradeFilterList.contains(gradesList[index].gradeName)) {
@@ -159,32 +159,36 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       grade.gradeName,
                                       style: setTextStyle(16, FontWeight.w600),
                                     ),
-                                    Container(
-                                        decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: getColorDark(index),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                  color: Colors.grey
-                                                      .withOpacity(0.4),
-                                                  offset: const Offset(0, 1),
-                                                  blurRadius: 20,
-                                                  spreadRadius: 1)
-                                            ]),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(6.0),
-                                          child: Text(
-                                            grade.sectionName.toString(),
-                                            style: setTextStyle(
-                                                14, FontWeight.w600),
-                                          ),
-                                        )),
+                                    Flexible(
+                                      child: Container(
+                                          decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: getColorDark(index),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                    color: Colors.grey
+                                                        .withOpacity(0.4),
+                                                    offset: const Offset(0, 1),
+                                                    blurRadius: 20,
+                                                    spreadRadius: 1)
+                                              ]),
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(6.0),
+                                            child: Text(
+                                              grade.sectionName.toString(),
+                                              textAlign: TextAlign.center,
+                                              style: setTextStyle(
+                                                  14, FontWeight.w600),
+                                            ),
+                                          )),
+                                    ),
                                   ],
                                 ),
                                 Text(

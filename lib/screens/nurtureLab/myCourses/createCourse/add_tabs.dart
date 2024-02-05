@@ -117,8 +117,16 @@ class _AddTabsState extends State<AddTabs> {
                               padding: const EdgeInsets.symmetric(horizontal: 20),
                               child: GestureDetector(
                                 onTap: () {
-                                  nextScreen(context, AddContent(tabName: tabs[index]['name'], tabId: tabs[index]['_id']));
-                                },
+                                nextScreen(
+                                    context,
+                                    AddContent(
+                                        tabName: tabs[index]['name'],
+                                        tabId: tabs[index]['_id'],
+                                        subTopicName: 'subtopic 1.1',
+                                        subtopicId: '65ab74298175e99e186e7b03'
+                                    )
+                                );
+                              },
                                 child: Container(
                                   decoration: BoxDecoration(
                                     color: Colors.white,
