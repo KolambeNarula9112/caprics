@@ -285,7 +285,7 @@ class _HonoursAwardsState extends State<HonoursAwards> {
                                                                   borderRadius: BorderRadius.all(Radius.circular(5)),
                                                               ),
                                                               child: Padding(
-                                                                padding: EdgeInsets.only(top: 10,bottom: 10,left: 8,right: 8),
+                                                                padding: const EdgeInsets.only(top: 10,bottom: 10,left: 8,right: 8),
                                                                 child: Image.asset('assets/images/course.png',fit: BoxFit.cover,),
                                                               ),
                                                             ),

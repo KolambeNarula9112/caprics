@@ -213,7 +213,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                     child: Container(
                                       decoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(10),
-                                          color: Colors.white,
+                                          color: Colors.red,
                                           boxShadow: [
                                             BoxShadow(
                                                 color:
@@ -244,7 +244,7 @@ class _LessonPlanOverviewState extends State<LessonPlanOverview> {
                                                   topRight:
                                                   Radius.circular(10))
                                                   : BorderRadius.circular(10),
-                                              color: appColorCream,
+                                              color: Colors.red,
                                             ),
                                             child: Padding(
                                               padding: const EdgeInsets.symmetric(
