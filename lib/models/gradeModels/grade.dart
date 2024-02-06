@@ -1,8 +1,9 @@
 import 'package:caprics/models/gradeModels/section.dart';
+import 'package:flutter/material.dart';
 
 class GradeModel{
   late final String id;
-  late final String branchId;
+  late final List<String> branchId;
   late final String gradeId;
   late final String sectionName;
   late final String classTeacherId;
@@ -27,7 +28,7 @@ class GradeModel{
 
   GradeModel.fromJson(Map<String, dynamic> json){
     id = json['_id'];
-    branchId = json['branchId'][0];
+    branchId = json['branchId'].cast<String>();
     gradeId = json['classId'];
     sectionName = json['sectionName'];
     classTeacherId = json['classTeacherId'];

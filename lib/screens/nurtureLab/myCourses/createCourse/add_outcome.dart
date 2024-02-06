@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/delta_json_to_list.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_knowledge.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
@@ -176,16 +177,5 @@ class _AddOutcomeState extends State<AddOutcome> {
         ),
       ),
     );
-  }
-
-
-
-  toList(data) {
-    List<Map<String, dynamic>> outcome = [];
-    data = convert.jsonDecode(data);
-    for(var dat in data) {
-      outcome.add(dat);
-    }
-    return outcome;
   }
 }

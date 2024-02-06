@@ -1,11 +1,14 @@
 import 'dart:io';
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/delta_json_to_list.dart';
 import 'package:caprics/models/lessonPlanModel/domain_model.dart';
 import 'package:caprics/models/lessonPlanModel/taxanomy_model.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
+import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/content/create_content.dart';
 import 'package:http/http.dart' as http;
+import 'dart:convert' as convert;
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -17,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
 
 class AddContent extends StatefulWidget {
   final String tabName, tabId, subTopicName, subtopicId;
@@ -385,8 +389,8 @@ class _AddContentState extends State<AddContent> {
                     for(var e in listTextControllers) {
                       debugPrint('list ${e.text}');
                     }
-                    addContent(widgetName, widget.subtopicId, widget.tabId, 4);
-
+                    addContent(widgetName, widget.subtopicId, widget.tabId, 7);
+                    popScreen(context);
                   })
             ],
           );
@@ -1061,45 +1065,52 @@ class _AddContentState extends State<AddContent> {
 
   addContent(widgetName, subtopicId, tabId, priorityOrder) async{
     Map content = {};
-    FormData? contentForm;
     String type = widgetName.toString().toLowerCase().replaceAll(" ", "") ;
+    var request = http.MultipartRequest('POST', Uri.parse(Constants.capricsBaseAPI + APIPath.createContent));
+    request.headers.addAll({
+      "Authorization": "Bearer ${Constants.accessTokenValue}",
+      "Content-type": "multipart/form-data"
+    });
+    request.fields.addAll({
+      "subTopicId": subtopicId,
+      "tabId": tabId,
+      "type": type,
+      "priorityOrder": priorityOrder.toString(),
+    });
+
     switch(widgetName) {
       case 'Heading 1':
       case 'Heading 2':
       case 'Heading 3':
-        // type = (widgetName == 'Heading 1'? 'heading1': (widgetName == 'Heading 2'? 'heading2': 'heading3'));
         content = {
           'text': textEditingController.text.toString()
         };
+        createCall(subtopicId, tabId, type, priorityOrder, content);
         break;
       case 'Image':
       case 'Audio':
       case 'Video':
-        // type = widgetName.toString().toLowerCase();
         debugPrint('here 1');
-
-        var request = http.MultipartRequest('POST', Uri.parse(Constants.capricsBaseAPI + APIPath.createContent));
-        request.fields.addAll({
-          "subTopicId": subtopicId,
-          "tabId": tabId,
-          "type": type,
-          "priorityOrder": priorityOrder.toString(),
-          "caption":textEditingController.text,
-          "taxonomyId": selectedTaxonomy!.id,
-        });
-        request.files.add(
-          http.MultipartFile(
-            'file',
-            file!.readAsBytes().asStream(),
-            file!.lengthSync(),
-            filename: file!.path,
-          )
-        );
-        request.headers.addAll({
-          "Authorization": "Bearer ${Constants.accessTokenValue}",
-          "Content-type": "multipart/form-data"
-        });
-
+        if(file != null) {
+          request.files.add(
+              http.MultipartFile(
+                'file',
+                file!.readAsBytes().asStream(),
+                file!.lengthSync(),
+                filename: file!.path,
+              )
+          );
+        }
+        if(textEditingController.text.isNotEmpty) {
+          request.fields.addAll({
+            "caption": textEditingController.text,
+          });
+        }
+        if(selectedTaxonomy != null) {
+          request.fields.addAll({
+            "taxonomyId": selectedTaxonomy!.id
+          });
+        }
         var stream = await request.send();
         var response = await http.Response.fromStream(stream);
         debugPrint('response of create content: ${response.body}');
@@ -1110,10 +1121,27 @@ class _AddContentState extends State<AddContent> {
         content = {
           'domainId': selectedDomain?.id
         };
+        createCall(subtopicId, tabId, type, priorityOrder, content);
         break;
       case 'Paragraph':
+        content = {
+          'textContent': QuillDeltaToHtmlConverter(toList(convert.jsonEncode(quillController.document.toDelta()))).convert()
+        };
+        String? taxanomyId;
+        if(selectedTaxonomy != null){
+          taxanomyId = selectedTaxonomy?.id;
+        }
+        createCall(subtopicId, tabId, type, priorityOrder, content, taxanomyId: selectedTaxonomy?.id);
         break;
     }
+
+
+
+
     // createContentByTab(context, subtopicId, tabId, type, priorityOrder, contentForm);
+  }
+
+  createCall(subtopicId, tabId, type, priorityOrder, content, {taxanomyId}) {
+    createContentByTab(context, subtopicId, tabId, type, priorityOrder, content, taxanomyId: taxanomyId);
   }
 }

@@ -4,23 +4,26 @@ import 'package:caprics/utility/constants.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
-createContentByTab(context, subTopicId, tabId, type, priorityOrder, content) async{
+createContentByTab(context, subTopicId, tabId, type, priorityOrder, content, {taxanomyId}) async{
 
-  debugPrint('here 3 ${content.toString()}');
-
-
-
-  // var jsonCreateBody = {
-  //   "subTopicId": subTopicId,
-  //   "tabId": tabId,
-  //   "type": type,
-  //   "content": content,
-  //   "priorityOrder": priorityOrder,
-  // };
+  debugPrint('here 3 ${taxanomyId}');
 
 
+  var jsonCreateBody = {
+    "subTopicId": subTopicId,
+    "tabId": tabId,
+    "type": type,
+    "content": content,
+    "priorityOrder": priorityOrder,
+  };
 
-  // APICalls apiCalls = APICalls(path: APIPath.createContent, body: jsonCreateBody);
-  // dynamic response = await apiCalls.postData(withHeader: true);
-  // debugPrint('response of create content: $response');
+  if(taxanomyId != null) {
+    jsonCreateBody.addAll({"taxonomyId": taxanomyId});
+    // jsonCreateBody["taxonomyId"] = taxanomyId;
+  }
+  debugPrint('here 3 ${jsonCreateBody}');
+
+  APICalls apiCalls = APICalls(path: APIPath.createContent, body: jsonCreateBody);
+  dynamic response = await apiCalls.postData(withHeader: true);
+  debugPrint('response of create content: $response');
 }

@@ -609,6 +609,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: courseDetails.topics.length,
                       itemBuilder: (context, i) {
+                        int topicDuration = courseDetails.topics[i].duration == -1? courseDetails.topics[i].subTopics.length: courseDetails.topics[i].duration;
                         return Padding(
                           padding: const EdgeInsets.only(top: 20, bottom: 10, left: 20, right: 20),
                           child: Container(
@@ -670,7 +671,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                               MainAxisAlignment.end,
                                           children: [
                                             Text(
-                                              '${courseDetails.topics[i].duration == -1? courseDetails.topics[i].subTopics.length: courseDetails.topics[i].duration} ${courseDetails.topics[i].subTopics.length > 1 ? widget.currentCategory.subTopicAliasPlural : widget.currentCategory.subTopicAliasSingular}',
+                                              '$topicDuration ${topicDuration > 1 ? widget.currentCategory.subTopicAliasPlural : widget.currentCategory.subTopicAliasSingular}',
                                               style: setTextStyle(
                                                   14, FontWeight.w400),
                                             ),
@@ -713,80 +714,85 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                   ),
                                               if (courseDetails.topics[i].learningObjective.isNotEmpty)
                                                 Padding(
-                                                  padding: const EdgeInsets.symmetric(
-                                                      vertical: 5),
-                                                  child: Html(
-                                                    data: courseDetails.topics[i].learningObjective,
-                                                    style: {
-                                                      "body": Style(
-                                                          fontSize: FontSize(12),
-                                                          fontWeight: FontWeight.w100,
-                                                          fontFamily: 'Poppins'),
-                                                    },
-                                                  ),
-                                                ),
-                                              const SizedBox(height: 12),
-                                              if (courseDetails.topics[i].skills.isNotEmpty)
-                                                Row(
-                                                  children: [
-                                                    Text(
-                                                      'Skills',
-                                                      style: setTextStyle(14, FontWeight.w600),
+                                                  padding: const EdgeInsets.symmetric(vertical: 5),
+                                                  child: HtmlWidget(
+                                                    HtmlUnescape().convert(courseDetails.topics[i].learningObjective),
+                                                    textStyle: const TextStyle(
+                                                      fontFamily: 'Poppins'
                                                     ),
-                                                    const SizedBox(width: 8),
-                                                    Expanded(
-                                                      child: SingleChildScrollView(
-                                                        scrollDirection: Axis.horizontal,
-                                                        child: Wrap(
-                                                          spacing: 0,
-                                                          children: courseDetails.topics[i].skills.map((skill) {
-                                                            return Tooltip(
-                                                              message: skill.name,
-                                                              triggerMode: TooltipTriggerMode.tap,
-                                                              child: Container(
-                                                                height: 40,
-                                                                padding: const EdgeInsets.all(5),
-                                                                child: Image.network(
-                                                                    Constants.capricsUploadsAPI + skill.fileName,
-                                                                    fit: BoxFit.fill
-                                                                ),
-                                                              ),
-                                                            );
-                                                          }).toList(),
+                                                  )
+                                                ),
+                                              if (courseDetails.topics[i].skills.isNotEmpty)
+                                                Column(
+                                                  children: [
+                                                    const SizedBox(height: 12),
+                                                    Row(
+                                                      children: [
+                                                        Text(
+                                                          'Skills',
+                                                          style: setTextStyle(14, FontWeight.w600),
                                                         ),
-                                                      ),
+                                                        const SizedBox(width: 8),
+                                                        Expanded(
+                                                          child: SingleChildScrollView(
+                                                            scrollDirection: Axis.horizontal,
+                                                            child: Wrap(
+                                                              spacing: 0,
+                                                              children: courseDetails.topics[i].skills.map((skill) {
+                                                                return Tooltip(
+                                                                  message: skill.name,
+                                                                  triggerMode: TooltipTriggerMode.tap,
+                                                                  child: Container(
+                                                                    height: 40,
+                                                                    padding: const EdgeInsets.all(5),
+                                                                    child: Image.network(
+                                                                        Constants.capricsUploadsAPI + skill.fileName,
+                                                                        fit: BoxFit.fill
+                                                                    ),
+                                                                  ),
+                                                                );
+                                                              }).toList(),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
                                                     ),
                                                   ],
                                                 ),
-                                              const SizedBox(height: 10),
+
                                               if (courseDetails.topics[i].methodologies.isNotEmpty)
-                                                Row(
+                                                Column(
                                                   children: [
-                                                    Text(
-                                                        'Methodology',
-                                                        style: setTextStyle(14, FontWeight.w600)
-                                                    ),
-                                                    const SizedBox(width: 8),
-                                                    Expanded(
-                                                      child: SingleChildScrollView(
-                                                        scrollDirection:
-                                                        Axis.horizontal,
-                                                        child: Wrap(
-                                                          children: courseDetails.topics[i].methodologies.map((method) {
-                                                            return Tooltip(
-                                                              message: method.name,
-                                                              triggerMode: TooltipTriggerMode.tap,
-                                                              child: Container(
-                                                                height: 40,
-                                                                padding: const EdgeInsets.all(5),
-                                                                child: Image.network(
-                                                                  Constants.capricsUploadsAPI + method.fileName,
-                                                                ),
-                                                              ),
-                                                            );
-                                                          }).toList(),
+                                                    const SizedBox(height: 10),
+                                                    Row(
+                                                      children: [
+                                                        Text(
+                                                            'Methodology',
+                                                            style: setTextStyle(14, FontWeight.w600)
                                                         ),
-                                                      ),
+                                                        const SizedBox(width: 8),
+                                                        Expanded(
+                                                          child: SingleChildScrollView(
+                                                            scrollDirection:
+                                                            Axis.horizontal,
+                                                            child: Wrap(
+                                                              children: courseDetails.topics[i].methodologies.map((method) {
+                                                                return Tooltip(
+                                                                  message: method.name,
+                                                                  triggerMode: TooltipTriggerMode.tap,
+                                                                  child: Container(
+                                                                    height: 40,
+                                                                    padding: const EdgeInsets.all(5),
+                                                                    child: Image.network(
+                                                                      Constants.capricsUploadsAPI + method.fileName,
+                                                                    ),
+                                                                  ),
+                                                                );
+                                                              }).toList(),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
                                                     ),
                                                   ],
                                                 ),
@@ -872,8 +878,6 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                 }).toList()
                                               )
 
-                                              // for (int j = 0; j < courseDetails.topics[i].subTopics.length; j++)
-                                              //   ,
                                             ],
                                           );
                                         }
