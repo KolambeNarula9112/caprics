@@ -152,34 +152,37 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Container(
-                    decoration: BoxDecoration(
-                        color: appColorYellow.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(100)),
-                    child: TabBar(
-                        controller: tabController,
-                        isScrollable: true,
-                        splashFactory: NoSplash.splashFactory,
-                        dividerColor: Colors.transparent,
-                        indicatorColor: Colors.transparent,
-                        indicatorWeight: 0.1,
-                        padding: const EdgeInsets.all(5),
-                        labelPadding: const EdgeInsets.symmetric(vertical: 0),
-                        labelColor: Colors.black,
-                        labelStyle: setTextStyle(12, FontWeight.w600),
-                        unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
-                        indicator: BoxDecoration(
-                            color: appColorYellow,
-                            borderRadius: BorderRadius.circular(100)),
-                        onTap: (index) {
-                          setState(() {
-                            currentCategory = widget.uniqueCategories[tabController.index];
-                          });
-                        },
-                        tabs: [
-                          for (int i = 0; (i < widget.uniqueCategories.length && widget.uniqueCategories[i].isAssignedToStudents); i++)
-                            tabBarText(widget.uniqueCategories[i].name, i, tabController.index)
-                        ]),
+                  Center(
+                    child: Container(
+                      // alignment: AlignmentDirectional.center,
+                      decoration: BoxDecoration(
+                          color: appColorYellow.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(100)),
+                      child: TabBar(
+                          controller: tabController,
+                          isScrollable: true,
+                          splashFactory: NoSplash.splashFactory,
+                          dividerColor: Colors.transparent,
+                          indicatorColor: Colors.transparent,
+                          indicatorWeight: 0.1,
+                          padding: const EdgeInsets.all(5),
+                          labelPadding: const EdgeInsets.symmetric(vertical: 0),
+                          labelColor: Colors.black,
+                          labelStyle: setTextStyle(12, FontWeight.w600),
+                          unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
+                          indicator: BoxDecoration(
+                              color: appColorYellow,
+                              borderRadius: BorderRadius.circular(100)),
+                          onTap: (index) {
+                            setState(() {
+                              currentCategory = widget.uniqueCategories[tabController.index];
+                            });
+                          },
+                          tabs: [
+                            for (int i = 0; (i < widget.uniqueCategories.length && widget.uniqueCategories[i].isAssignedToStudents); i++)
+                              tabBarText(widget.uniqueCategories[i].name, i, tabController.index)
+                          ]),
+                    ),
                   ),
                   // Category1(courses: widget.courses, currentCategory: widget.uniqueCategories[tabController.index])
                   filteredCourseList.isEmpty?

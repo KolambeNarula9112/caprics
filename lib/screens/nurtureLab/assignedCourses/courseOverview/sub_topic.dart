@@ -15,7 +15,8 @@ import 'package:caprics/widgets/bottomSheets/assign_to_class.dart';
 class SubTopic extends StatefulWidget {
   final List<Categories> categories;
   final CourseModel course;
-  const SubTopic(this.categories, this.course, {super.key});
+  final int initialIndex;
+  const SubTopic(this.categories, this.course, this.initialIndex, {super.key});
 
   @override
   State<SubTopic> createState() => _SubTopicState();
@@ -29,7 +30,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    tabController = TabController(length: widget.categories.length, vsync: this);
+    tabController = TabController(length: widget.categories.length, vsync: this, initialIndex: widget.initialIndex);
   }
 
   getCategoryWidget() {

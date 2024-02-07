@@ -13,6 +13,7 @@ import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -45,6 +46,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
   List<Map<String, List>> overallCourseProgress = [];
   List<CourseModel> filteredCourses = [];
   late CourseProgressDetailsProvider courseProgressDetailsModel;
+  List<PodPlayerController> podControllers =[];
 
   @override
   void initState() {
@@ -122,8 +124,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
   getCourseContentPreviewWidget(dataType, fileName) {
     switch(dataType) {
       case 'png':
-      case 'peg':
-      // short form used for jpeg image
+      case 'jpeg':
       case 'jpg':
       case 'gif':
         return Image.network(
@@ -154,31 +155,6 @@ class _CategoryDetailsState extends State<CategoryDetails> {
 
   @override
   Widget build(BuildContext context) {
-    // final List<CourseModel> filteredCourses = [...courses];
-    // subjectList = ['Subject'];
-    // if (selectedGrade != 'Class') {
-    //   filteredCourses.removeWhere((element) {
-    //     return element.gradeId.name != selectedGrade;
-    //   });
-    //   for (int i = 0; i < filteredCourses.length; i++) {
-    //     if (!subjectList.contains(filteredCourses[i].subjectId.name) &&
-    //         filteredCourses[i].gradeId.name == selectedGrade) {
-    //       subjectList.add(filteredCourses[i].subjectId.name);
-    //     }
-    //   }
-    // }
-    // else {
-    //   for (int i = 0; i < filteredCourses.length; i++) {
-    //     if (!subjectList.contains(filteredCourses[i].subjectId.name)) {
-    //       subjectList.add(filteredCourses[i].subjectId.name);
-    //     }
-    //   }
-    // }
-    // if (selectedSubject != 'Subject') {
-    //   filteredCourses.removeWhere((element) {
-    //     return element.subjectId.name != selectedSubject;
-    //   });
-    // }
 
     courseProgressList = context.watch<CourseProgressDetailsProvider>().courseProgressListGetter;
     for(CourseProgressModel courseProgress in courseProgressList) {
@@ -206,56 +182,92 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                     title: Row(
                       children: [
                         Expanded(
-                          flex: 9,
-                          child: DropdownButtonFormField(
+                          flex: 12,
+                          child: DropdownButton2(
                             isExpanded: true,
+                            underline: Container(),
                             value: selectedGrade,
-                            hint: Text(
-                              'Class',
-                              style: setTextStyle(
-                                  12.0, FontWeight.w700, Colors.grey),
+                            buttonStyleData: ButtonStyleData(
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                      color: appColorYellow,
+                                      width: 1),
+                                  borderRadius: BorderRadius.circular(50),
+                                ),
+                                padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
                             ),
-                            icon: const Icon(Icons.keyboard_arrow_down),
-                            items: gradeList.map((String item) {
+                            iconStyleData: const IconStyleData(
+                                icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                            dropdownStyleData: DropdownStyleData(
+                                maxHeight: 200,
+                                scrollbarTheme: ScrollbarThemeData(
+                                    thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
+                                )
+                            ),
+                            menuItemStyleData: const MenuItemStyleData(
+                                height: 40
+                            ),
+                            hint: Text(
+                              '-- select --',
+                              style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
+                            ),
+                            items: gradeList.map((grade) {
                               return DropdownMenuItem(
-                                  value: item,
+                                  value: grade,
                                   child: Text(
-                                    item,
+                                    grade,
                                     style: setTextStyle(14.0, FontWeight.w400),
                                   ));
                             }).toList(),
-                            onChanged: (String? grade) {
-                              selectedGrade = grade!;
+                            onChanged: (changedGrade) {
+                              selectedGrade = changedGrade as String;
                               filterCourses();
                             },
-                            decoration: filterDropDownDecoration.copyWith(),
                           ),
                         ),
                         const Expanded(flex: 1, child: SizedBox()),
                         Expanded(
-                          flex: 9,
-                          child: DropdownButtonFormField(
+                          flex: 12,
+                          child: DropdownButton2(
                             isExpanded: true,
+                            underline: Container(),
                             value: selectedSubject,
-                            hint: Text(
-                              'Subject',
-                              style: setTextStyle(
-                                  12.0, FontWeight.w700, Colors.grey),
+                            buttonStyleData: ButtonStyleData(
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                      color: appColorYellow,
+                                      width: 1),
+                                  borderRadius: BorderRadius.circular(50),
+                                ),
+                                padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
                             ),
-                            icon: const Icon(Icons.keyboard_arrow_down),
-                            items: subjectList.map((String item) {
+                            iconStyleData: const IconStyleData(
+                                icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                            dropdownStyleData: DropdownStyleData(
+                                maxHeight: 200,
+                                scrollbarTheme: ScrollbarThemeData(
+                                    thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
+                                )
+                            ),
+                            menuItemStyleData: const MenuItemStyleData(
+                                height: 40
+                            ),
+                            hint: Text(
+                              '-- select --',
+                              style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
+                            ),
+                            items: subjectList.map((subject) {
                               return DropdownMenuItem(
-                                  value: item,
+                                  value: subject,
                                   child: Text(
-                                    item,
+                                    subject,
                                     style: setTextStyle(14.0, FontWeight.w400),
                                   ));
                             }).toList(),
-                            onChanged: (String? subject) {
-                              selectedSubject = subject!;
+                            onChanged: (changedSubject) {
+                              selectedSubject = changedSubject as String;
                               filterCourses();
                             },
-                            decoration: filterDropDownDecoration.copyWith(),
                           ),
                         )
                       ],
@@ -313,7 +325,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                               child: ClipRRect(
                                                 borderRadius: BorderRadius.circular(8),
                                                 child: getCourseContentPreviewWidget(
-                                                  filteredCourses[index].fileName.substring(filteredCourses[index].fileName.length-3), filteredCourses[index].fileName)
+                                                  filteredCourses[index].fileName.split('.').last, filteredCourses[index].fileName)
                                                 // Image.network(
                                                 //   Constants.capricsUploadsAPI + filteredCourses[index].fileName,
                                                 //   fit: BoxFit.cover,

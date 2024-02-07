@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/landing_screen.dart';
+import 'package:caprics/screens/my_search_delegate.dart';
 import 'package:caprics/screens/nurtureLab/qrScan/qr_scanner.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';
@@ -7,6 +8,7 @@ import 'package:caprics/widgets/nurtureLab/my_courses.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -101,72 +103,84 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
               ),
               actions: [
                 if (branchesFetched)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: PopupMenuButton(
-                      surfaceTintColor: Colors.white,
-                      position: PopupMenuPosition.under,
-                      child: DecoratedBox(
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                  color: const Color.fromRGBO(26, 35, 47, 0.2),
-                                  width: 1)
-                              // shape: BoxShape.circle
-                              ),
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                                left: 10, right: 5, top: 5, bottom: 5),
-                            child: Row(
-                              children: [
-                                Text(
-                                  selectedBranch,
-                                  style: setTextStyle(12, FontWeight.w400,
-                                      const Color.fromRGBO(21, 22, 23, 0.7)),
+                  Row(
+                    children: [
+                      IconButton(
+                          visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+                          padding: const EdgeInsets.all(0),
+                          onPressed: () {
+                            showSearch(
+                                context: context, delegate: MySearchDelegate());
+                          }, 
+                          icon: const Icon(CupertinoIcons.search)),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: PopupMenuButton(
+                          surfaceTintColor: Colors.white,
+                          position: PopupMenuPosition.under,
+                          child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                      color: const Color.fromRGBO(26, 35, 47, 0.2),
+                                      width: 1)
+                                  // shape: BoxShape.circle
+                                  ),
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                    left: 10, right: 5, top: 5, bottom: 5),
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      selectedBranch,
+                                      style: setTextStyle(12, FontWeight.w400,
+                                          const Color.fromRGBO(21, 22, 23, 0.7)),
+                                    ),
+                                    const SizedBox(
+                                      width: 5,
+                                    ),
+                                    const Icon(
+                                      Icons.keyboard_arrow_down_rounded,
+                                      size: 20,
+                                    )
+                                  ],
                                 ),
-                                const SizedBox(
-                                  width: 5,
+                              )),
+                          onSelected: (val) {
+                            setState(() {
+                              selectedBranch = val;
+                              Constants.currentBranchId = branchList[currentBranch].id;
+                            });
+                          },
+                          itemBuilder: (context) {
+                            return branchList.map((branch) {
+                              return PopupMenuItem(
+                                height: 40,
+                                value: branch.name,
+                                child: Text(
+                                  branch.name,
+                                  style: setTextStyle(14.0, FontWeight.w400),
                                 ),
-                                const Icon(
-                                  Icons.keyboard_arrow_down_rounded,
-                                  size: 20,
-                                )
-                              ],
-                            ),
-                          )),
-                      onSelected: (val) {
-                        setState(() {
-                          selectedBranch = val;
-                          Constants.currentBranchId = branchList[currentBranch].id;
-                        });
-                      },
-                      itemBuilder: (context) {
-                        return branchList.map((branch) {
-                          return PopupMenuItem(
-                            height: 40,
-                            value: branch.name,
-                            child: Text(
-                              branch.name,
-                              style: setTextStyle(14.0, FontWeight.w400),
-                            ),
-                            onTap: () {
-                              setState(() {
-                                currentBranch = branchList.indexOf(branch);
-                              });
-                              // debugPrint('current branch: $currentBranch');
-                            },
-                          );
-                        }).toList();
-                      },
-                    ),
+                                onTap: () {
+                                  setState(() {
+                                    currentBranch = branchList.indexOf(branch);
+                                  });
+                                  // debugPrint('current branch: $currentBranch');
+                                },
+                              );
+                            }).toList();
+                          },
+                        ),
+                      ),
+                      GestureDetector(
+                          onTap: () {
+                            nextScreen(context, const QRScanner());
+                          },
+                          child: Image.asset('assets/icons/QR.png', height: 40,)),
+                      const SizedBox(width: 10)
+                    ],
                   ),
 
-                GestureDetector(
-                    onTap: () {
-                      nextScreen(context, const QRScanner());
-                    },
-                    child: Image.asset('assets/icons/QR.png', height: 40,)),
-                const SizedBox(width: 10,)
               ],
             )
           ],

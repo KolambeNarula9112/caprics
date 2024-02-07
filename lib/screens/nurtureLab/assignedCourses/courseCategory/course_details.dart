@@ -5,7 +5,7 @@ import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
-import 'package:caprics/screens/nurtureLab/assignedCourses/lessonPlanOverview/sub_topic.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/sub_topic.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';
@@ -19,7 +19,6 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
@@ -29,6 +28,7 @@ import 'package:caprics/utility/constants.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:pod_player/pod_player.dart';
+import 'package:html/parser.dart' as html_parser;
 
 class CourseDetails extends StatefulWidget {
   final CourseCategoryModel currentCategory;
@@ -67,7 +67,7 @@ class _CourseDetailsState extends State<CourseDetails> {
       }
       getGradesByCourse();
     });
-    podPlayerController = widget.course.fileName.substring(widget.course.fileName.length-3) == 'mp4'?
+    podPlayerController = widget.course.fileName.split('.').last == 'mp4'?
         initializePodPlayer('Network', widget.course.fileName, false):
         initializePodPlayer('Youtube', 'https://youtu.be/FU4zMv1i4mg?si=hlAwCRcPKe98EkY0', false);
     courseOutcome = (widget.course.outcome.isNotEmpty && widget.course.outcome.length>150)? widget.course.outcome.substring(0, 150): widget.course.outcome;
@@ -166,13 +166,12 @@ class _CourseDetailsState extends State<CourseDetails> {
   getCourseContentPreviewWidget(dataType) {
     switch(dataType) {
       case 'png':
-      case 'peg':
-        // short form used for jpeg image
+      case 'jpeg':
       case 'jpg':
       case 'gif':
         return Image.network(
           Constants.capricsUploadsAPI + widget.course.fileName,
-          fit: BoxFit.fill,
+          fit: BoxFit.cover,
         );
       case 'mp4':
         return PodVideoPlayerWidget(
@@ -502,7 +501,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                     children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 5),
-                        child: getCourseContentPreviewWidget(widget.course.fileName.substring(widget.course.fileName.length-3)),
+                        child: getCourseContentPreviewWidget(widget.course.fileName.split('.').last),
                       ),
                       Positioned(
                         top: 10,
@@ -573,32 +572,35 @@ class _CourseDetailsState extends State<CourseDetails> {
                       ),
                       if(widget.course.outcome.isNotEmpty)
                         Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child:
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            HtmlWidget(
-                              HtmlUnescape().convert(courseOutcome),
-                            ),
-                            GestureDetector(
-                              onTap: () {
-                                isExpanded = !isExpanded;
-                                courseOutcome =  isExpanded? widget.course.outcome:
-                                            ((widget.course.outcome.isNotEmpty && widget.course.outcome.length>150)? widget.course.outcome.substring(0, 150): widget.course.outcome);
-                                setState(() {});
-                              },
-                              child: Text(
-                                isExpanded ? 'Read Less' : 'Read More',
-                                style: TextStyle(
-                                  color: appColorYellow,
-                                  fontWeight: FontWeight.bold,
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                HtmlWidget(
+                                  html_parser.parse(courseOutcome).outerHtml,
+                                  textStyle: const TextStyle(
+                                      fontFamily: 'Poppins'
+                                  ),
                                 ),
-                              ),
-                            ),
-                          ],
+                                GestureDetector(
+                                  onTap: () {
+                                    isExpanded = !isExpanded;
+                                    courseOutcome =  isExpanded?
+                                    widget.course.outcome:
+                                    ((widget.course.outcome.isNotEmpty && widget.course.outcome.length>150)? widget.course.outcome.substring(0, 150): widget.course.outcome);
+                                    setState(() {});
+                                    },
+                                  child: Text(
+                                    isExpanded ? 'Read Less' : 'Read More',
+                                    style: TextStyle(
+                                      color: appColorYellow,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
                         )
-                      )
                     ],
                   ),
                 ),
@@ -705,7 +707,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                 if ((courseOverview?.topicLevel?[k].topicId?.id == courseDetails.topics[i].id) && courseOverview!.topicLevel![k].categories!.isNotEmpty)
                                                   GestureDetector(
                                                     onTap: (){
-                                                      nextScreen(context, SubTopic(courseOverview!.topicLevel![k].categories!, widget.course));
+                                                      nextScreen(context, SubTopic(courseOverview!.topicLevel![k].categories!, widget.course, 0));
                                                     },
                                                     child: const ImageIcon(
                                                       AssetImage('assets/icons/link.png'),
@@ -846,7 +848,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                                         if (courseOverview?.subtopicLevel?[l].subTopicId?.id == courseDetails.topics[i].subTopics[j].id)
                                                                           GestureDetector(
                                                                             onTap: () {
-                                                                              nextScreen(context, SubTopic(courseOverview!.subtopicLevel![l].categories!, widget.course));
+                                                                              nextScreen(context, SubTopic(courseOverview!.subtopicLevel![l].categories!, widget.course, 0));
                                                                             },
                                                                             child: const ImageIcon(
                                                                               AssetImage('assets/icons/link.png'),

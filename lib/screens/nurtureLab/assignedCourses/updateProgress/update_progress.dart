@@ -2,8 +2,8 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
-import 'package:caprics/screens/nurtureLab/assignedCourses/lessonPlanOverview/sub_topic.dart';
-import 'package:caprics/screens/nurtureLab/assignedCourses/lessonPlanOverview/topic_screen.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/sub_topic.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/topic_screen.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';
@@ -15,6 +15,7 @@ import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -192,57 +193,92 @@ class _UpdateProgressState extends State<UpdateProgress> {
               title: Row(
                 children: [
                   Expanded(
-                    flex: 9,
-                    child: DropdownButtonFormField(
+                    flex: 12,
+                    child: DropdownButton2(
                       isExpanded: true,
+                      underline: Container(),
                       value: selectedGrade,
+                      buttonStyleData: ButtonStyleData(
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                                color: appColorYellow,
+                                width: 1),
+                            borderRadius: BorderRadius.circular(50),
+                          ),
+                          padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
+                      ),
+                      iconStyleData: const IconStyleData(
+                          icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                      dropdownStyleData: DropdownStyleData(
+                          maxHeight: 200,
+                          scrollbarTheme: ScrollbarThemeData(
+                              thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
+                          )
+                      ),
+                      menuItemStyleData: const MenuItemStyleData(
+                          height: 40
+                      ),
                       hint: Text(
-                        'Class',
+                        '-- select --',
                         style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
                       ),
-                      icon: const Icon(Icons.keyboard_arrow_down),
-                      items: gradeList.map((String item) {
+                      items: gradeList.map((grade) {
                         return DropdownMenuItem(
-                            value: item,
+                            value: grade,
                             child: Text(
-                              item,
+                              grade,
                               style: setTextStyle(14.0, FontWeight.w400),
                             ));
                       }).toList(),
-                      onChanged: (String? grade) async{
-                        selectedGrade = grade!;
+                      onChanged: (changedGrade) {
+                        selectedGrade = changedGrade as String;
                         filterCourses();
-                        await getCompletionStatusForAllCourses();
                       },
-                      decoration: filterDropDownDecoration.copyWith(),
                     ),
                   ),
                   const Expanded(flex: 1, child: SizedBox()),
                   Expanded(
-                    flex: 9,
-                    child: DropdownButtonFormField(
+                    flex: 12,
+                    child: DropdownButton2(
                       isExpanded: true,
+                      underline: Container(),
                       value: selectedSubject,
-                      hint: Text(
-                        'Subject',
-                        style: setTextStyle(
-                            12.0, FontWeight.w700, Colors.grey),
+                      buttonStyleData: ButtonStyleData(
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                                color: appColorYellow,
+                                width: 1),
+                            borderRadius: BorderRadius.circular(50),
+                          ),
+                          padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
                       ),
-                      icon: const Icon(Icons.keyboard_arrow_down),
-                      items: subjectList.map((String item) {
+                      iconStyleData: const IconStyleData(
+                          icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                      dropdownStyleData: DropdownStyleData(
+                          maxHeight: 200,
+                          scrollbarTheme: ScrollbarThemeData(
+                              thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
+                          )
+                      ),
+                      menuItemStyleData: const MenuItemStyleData(
+                          height: 40
+                      ),
+                      hint: Text(
+                        '-- select --',
+                        style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
+                      ),
+                      items: subjectList.map((subject) {
                         return DropdownMenuItem(
-                            value: item,
+                            value: subject,
                             child: Text(
-                              item,
+                              subject,
                               style: setTextStyle(14.0, FontWeight.w400),
                             ));
                       }).toList(),
-                      onChanged: (String? lang) async{
-                        selectedSubject = lang!;
+                      onChanged: (changedSubject) {
+                        selectedSubject = changedSubject as String;
                         filterCourses();
-                        await getCompletionStatusForAllCourses();
                       },
-                      decoration: filterDropDownDecoration.copyWith(),
                     ),
                   )
                 ],
@@ -423,7 +459,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                             if ((courseOverview?.topicLevel?[k].topicId?.id == filteredCourseDetailsList[i].topics[j].id) && courseOverview!.topicLevel![k].categories!.isNotEmpty)
                                                               GestureDetector(
                                                                 onTap: (){
-                                                                  nextScreen(context, SubTopic(courseOverview!.topicLevel![k].categories!, filteredCourses[i]));
+                                                                  nextScreen(context, SubTopic(courseOverview!.topicLevel![k].categories!, filteredCourses[i], 0));
                                                                 },
                                                                 child: const ImageIcon(
                                                                   AssetImage('assets/icons/link.png'),
@@ -527,7 +563,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                       if (courseOverview?.subtopicLevel?[l].subTopicId?.id == filteredCourseDetailsList[i].topics[j].subTopics[k].id)
                                                                         GestureDetector(
                                                                           onTap: () {
-                                                                            nextScreen(context, SubTopic(courseOverview!.subtopicLevel![l].categories!, filteredCourses[i]));
+                                                                            nextScreen(context, SubTopic(courseOverview!.subtopicLevel![l].categories!, filteredCourses[i], 0));
                                                                           },
                                                                           child: const ImageIcon(
                                                                             AssetImage('assets/icons/link.png'),

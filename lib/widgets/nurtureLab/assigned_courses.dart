@@ -3,7 +3,7 @@ import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/category_details.dart';
-import 'package:caprics/screens/nurtureLab/assignedCourses/lessonPlanOverview/lesson_plan_overview.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/course_overview.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/updateProgress/update_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/utility/constants.dart';
@@ -102,7 +102,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                             List<CourseModel> listCourses = getCategoryCourses(lessonPlanCategory!.id, courses);
                             nextScreen(
                                 context,
-                                LessonPlanOverview(
+                                CourseOverview(
                                   courseList: listCourses,
                                   lessonPlanCategory: lessonPlanCategory!,
                                   currentBranchId: widget.currentBranchId,

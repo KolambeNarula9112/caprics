@@ -3,13 +3,15 @@ import 'package:caprics/helperFunctions/topic_screen_functions.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/sub_topic.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_html/flutter_html.dart';
 import 'package:caprics/models/categoryModels/course.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:html/parser.dart' as html_parser;
 
 class TopicScreen extends StatefulWidget {
   final CourseOverviewModel? courseOverview;
@@ -55,9 +57,16 @@ class _TopicScreenState extends State<TopicScreen> {
               child: Column(
                 children: [
                   if(topic.learningObjective.isNotEmpty)
-                  Html(
-                    data: topic.learningObjective,
-                  ),
+                    HtmlWidget(
+                      html_parser.parse(
+                          topic.learningObjective).outerHtml,
+                      textStyle: const TextStyle(
+                          fontFamily: 'Poppins'
+                      ),
+                    ),
+                  // Html(
+                  //   data: topic.learningObjective,
+                  // ),
                   if (topic.skills.isNotEmpty)
                     Column(
                       children: [
@@ -77,7 +86,7 @@ class _TopicScreenState extends State<TopicScreen> {
                                       return Container(
                                         decoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(20),
-                                          color: getSkillsBgColor(index),
+                                          color: skill.colorCode != null? getColorFromHexString(skill.colorCode): Colors.red,
                                         ),
                                         padding: const EdgeInsets.all(2),
                                         child: Row(
@@ -135,7 +144,7 @@ class _TopicScreenState extends State<TopicScreen> {
                                     return Container(
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(20),
-                                        color: getMethodologyBgColor(index),
+                                        color: method.colorCode != null? getColorFromHexString(method.colorCode): Colors.red,
                                       ),
                                       padding: const EdgeInsets.all(2),
                                       child: Row(
@@ -144,7 +153,6 @@ class _TopicScreenState extends State<TopicScreen> {
                                           Container(
                                             decoration: const BoxDecoration(
                                               shape: BoxShape.circle,
-                                              // color: getSkillsIconBgColor(index),
                                             ),
                                             height: 35,
                                             padding: const EdgeInsets.all(3),
@@ -209,7 +217,7 @@ class _TopicScreenState extends State<TopicScreen> {
                                                     const SizedBox(width: 4),
                                                     Flexible(
                                                       child: Text(
-                                                        '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.courseAliasPlural : e.categoryId!.courseAliasSingular}',
+                                                        '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.topicAliasPlural : e.categoryId!.topicAliasSingular}',
                                                         style: setTextStyle(13, FontWeight.w500),
                                                         overflow: TextOverflow.ellipsis,
                                                       ),
@@ -280,36 +288,40 @@ class _TopicScreenState extends State<TopicScreen> {
                                               child: Wrap(
                                                   spacing: 8,
                                                   children: courseOverview?.subtopicLevel?[i].categories?.map((e) =>
-                                                                      Container(
-                                                                        decoration: BoxDecoration(
-                                                                          borderRadius: BorderRadius.circular(20),
-                                                                          color: getColorFromHexString(e.categoryId?.colorCode),
-                                                                        ),
-                                                                        child: Row(
-                                                                          mainAxisSize: MainAxisSize.min,
-                                                                          children: [
-                                                                            Container(
-                                                                              decoration: const BoxDecoration(
-                                                                                shape: BoxShape.circle,
-                                                                              ),
-                                                                              height: 35,
-                                                                              padding: const EdgeInsets.all(3),
-                                                                              child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId!.logo ?? ''))),
-                                                                            ),
-                                                                            const SizedBox(width: 4),
-                                                                            Flexible(
-                                                                              child: Text(
-                                                                                '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.courseAliasPlural : e.categoryId!.courseAliasSingular}',
-                                                                                style: setTextStyle(13, FontWeight.w500),
-                                                                                overflow: TextOverflow.ellipsis,
-                                                                              ),
-                                                                            ),
-                                                                            const SizedBox(width: 8),
-                                                                          ],
-                                                                        ),
-                                                                      ))
-                                                              .toList() ??
-                                                          []),
+                                                      GestureDetector(
+                                                        onTap: () {
+                                                          int index = courseOverview?.subtopicLevel?[i].categories?.indexOf(e) ?? 0;
+                                                          nextScreen(context, SubTopic(courseOverview!.subtopicLevel![i].categories!, widget.course, index));
+                                                        },
+                                                        child: Container(
+                                                          decoration: BoxDecoration(
+                                                            borderRadius: BorderRadius.circular(20),
+                                                            color: getColorFromHexString(e.categoryId?.colorCode),
+                                                          ),
+                                                          child: Row(
+                                                            mainAxisSize: MainAxisSize.min,
+                                                            children: [
+                                                              Container(
+                                                                decoration: const BoxDecoration(
+                                                                  shape: BoxShape.circle,
+                                                                ),
+                                                                height: 35,
+                                                                padding: const EdgeInsets.all(3),
+                                                                child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId!.logo ?? ''))),
+                                                              ),
+                                                              const SizedBox(width: 4),
+                                                              Flexible(
+                                                                child: Text(
+                                                                  '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.subTopicAliasPlural : e.categoryId!.subTopicAliasSingular}',
+                                                                  style: setTextStyle(13, FontWeight.w500),
+                                                                  overflow: TextOverflow.ellipsis,
+                                                                ),
+                                                              ),
+                                                              const SizedBox(width: 8),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      )).toList() ?? []),
                                             ),
                                         // Row(
                                         //   mainAxisAlignment:

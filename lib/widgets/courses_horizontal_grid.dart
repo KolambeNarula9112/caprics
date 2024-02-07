@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
@@ -8,10 +9,12 @@ import 'package:caprics/stateManagementProviders/course_progress_details_provide
 import 'package:caprics/stateManagementProviders/recent_courses_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
+import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:pod_player/pod_player.dart';
 import 'package:provider/provider.dart';
 
 class CoursesHorizontalGrid extends StatefulWidget {
@@ -108,6 +111,36 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
     return const SizedBox.shrink();
   }
 
+
+  getCourseContentPreviewWidget(dataType, fileName) {
+    switch(dataType) {
+      case 'png':
+      case 'jpeg':
+      case 'jpg':
+      case 'gif':
+        return Image.network(
+          Constants.capricsUploadsAPI + fileName,
+          fit: BoxFit.cover,
+        );
+      case 'mp4':
+        PodPlayerController podPlayerController = initializePodPlayer('Network', fileName, false);
+        PodPlayerController podPlayerController2 = PodPlayerController(
+            playVideoFrom: PlayVideoFrom.network(
+                Constants.capricsUploadsAPI + fileName
+            ),
+            podPlayerConfig: PodPlayerConfig(
+                autoPlay: false,
+                forcedVideoFocus: true,
+                videoQualityPriority: [1080, 720, 360]
+            )
+        )..initialise();
+
+        return PodVideoPlayerWidget(
+            podPlayerController: podPlayerController
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     courseIds = context.watch<RecentCoursesProvider>().courseIdsGetter;
@@ -175,10 +208,8 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
                                       padding: const EdgeInsets.all(5.0),
                                       child: ClipRRect(
                                         borderRadius: BorderRadius.circular(10),
-                                        child: Image.network(
-                                          Constants.capricsUploadsAPI + courses[index].fileName,
-                                          fit: BoxFit.cover,
-                                        ),
+                                        child: getCourseContentPreviewWidget(courses[index].fileName.split('.').last, courses[index].fileName)
+
                                       ),
                                     ),
                                     Positioned(
