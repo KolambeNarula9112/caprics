@@ -4,8 +4,8 @@ import 'package:caprics/screens/nurtureLab/qrScan/qr_scanner.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';
 import 'package:caprics/widgets/nurtureLab/my_courses.dart';
-import 'package:caprics/widgets/nurtureLab/purchased_courses.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -44,7 +44,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
     });
     super.initState();
     tabController = TabController(
-      length: 3,
+      length: 2,
       vsync: this,
     );
   }
@@ -92,7 +92,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                   Expanded(
                     flex: 3,
                     child: Text(
-                      'Courses',
+                      '',
                       style: setTextStyle(19.0, FontWeight.w600),
                     ),
                   ),
@@ -194,34 +194,28 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                             labelColor: Colors.black,
                             labelStyle: setTextStyle(12, FontWeight.w600),
                             unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
-                            indicatorSize: TabBarIndicatorSize.label,
+                            indicatorSize: TabBarIndicatorSize.tab,
                             indicator: BoxDecoration(
                                 color: appColorYellow,
                                 borderRadius: BorderRadius.circular(100)),
                             onTap: (index) {
                               setState(() {});
                             },
-                            tabs: const [
-                              Tab(
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                  child: Text('Assigned Courses', textAlign: TextAlign.center,),
-                                ),
-                              ),
-                              Tab(
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                  child: Text('My Courses', textAlign: TextAlign.center,),
-                                ),
-                              ),
-                              Tab(
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                  child: Text('Purchased Courses', textAlign: TextAlign.center,),
-                                ),
-                              ),
-                              // tabBarText('Assigned Courses', 0, tabController.index),
-                              // tabBarText('My Courses', 1, tabController.index),
+                            tabs: [
+                              // Tab(
+                              //   child: Padding(
+                              //     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              //     child: Text('Assigned Courses', textAlign: TextAlign.center,),
+                              //   ),
+                              // ),
+                              // Tab(
+                              //   child: Padding(
+                              //     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              //     child: Text('My Courses', textAlign: TextAlign.center,),
+                              //   ),
+                              // ),
+                              tabBarText('Assigned Courses', 0, tabController.index),
+                              tabBarText('My Courses', 1, tabController.index),
                               // tabBarText('Purchased Courses', 2, tabController.index),
                             ]),
                       ),
@@ -233,7 +227,6 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                         children: [
                           AssignedCourses(branchList[currentBranch].id),
                           const MyCourses(),
-                          const PurchasedCourses()
                         ],
                       ),
                     )

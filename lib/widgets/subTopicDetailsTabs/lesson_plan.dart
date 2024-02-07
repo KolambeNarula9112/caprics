@@ -12,7 +12,7 @@ import 'package:flutter_highlighter/flutter_highlighter.dart';
 import 'package:flutter_highlighter/themes/github.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
-import 'package:html_unescape/html_unescape.dart';
+import 'package:html/parser.dart' as html_parser;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:caprics/models/lessonPlanModel/content_model.dart';
 import 'package:caprics/models/course_details_model.dart';
@@ -45,6 +45,7 @@ class _LessonPlanState extends State<LessonPlan> {
   Map<String, ContentModel> gotContents = {};
   bool domainFetched = false, taxanomyFetched = false, gradesFetched = false;
   List<Map<GradeModel, CompleteStatus>> gradesList = [];
+  int complete = 0, skip =0;
 
   @override
   void initState() {
@@ -96,7 +97,20 @@ class _LessonPlanState extends State<LessonPlan> {
     if(mounted) {
       setState(() { gradesFetched = true; });
     }
-    // debugPrint('here in get staff: $gradesList');
+    debugPrint('here in get staff: $gradesList');
+    getButtonsColor();
+  }
+
+  getButtonsColor() {
+    complete = 0; skip =0;
+    for(var grade in gradesList) {
+      if(grade.values.first == CompleteStatus.Complete){
+        complete++;
+      } else if(grade.values.first == CompleteStatus.Skip){
+        skip++;
+      }
+    }
+    debugPrint('### in $complete // $skip');
   }
 
   getContents() async {
@@ -190,6 +204,36 @@ class _LessonPlanState extends State<LessonPlan> {
     }
   }
 
+  Widget getFileIcon(type) {
+    switch(type) {
+      case 'xlsx':
+        return Image.asset(
+          'assets/icons/excelIcon.png',
+          width: 22,
+        );
+      case 'docx':
+      case 'doc':
+      case 'docm':
+      return Image.asset(
+        'assets/icons/docIcon.png',
+        width: 22,
+      );
+      case 'ppt':
+      case 'pptx':
+        return Image.asset(
+          'assets/icons/powerPointIcon.png',
+          width: 22,
+        );
+      case 'pdf':
+        return Image.asset(
+          'assets/icons/pdfIcon.png',
+          width: 22,
+        );
+      default:
+        return const Icon(Icons.download_for_offline_rounded, size: 20);
+    }
+  }
+
   Widget getParagraph(PageModel page) {
     TaxanomyModel? tax;
     Map<String, dynamic>? map = jsonDecode(page.content);
@@ -207,7 +251,12 @@ class _LessonPlanState extends State<LessonPlan> {
       case "html":
         {
           contentWidget = HtmlWidget(
-            HtmlUnescape().convert(jsonDecode(page.content)['html']),
+            html_parser.parse(
+                jsonDecode(page.content)['html']).outerHtml,
+            textStyle: const TextStyle(
+              fontFamily: 'Poppins'
+            ),
+            // HtmlUnescape().convert(jsonDecode(page.content)['html']),
           );
           break;
         }
@@ -403,14 +452,25 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       case "file":
         {
+          List parts = jsonDecode(page.content)['file'].toString().split('-');
+          var fileName = parts.sublist(1).join();
           contentWidget = InkWell(
             onTap: () {
-              launchUrl(Uri.parse(jsonDecode(page.content)['file']),
+              launchUrl(Uri.parse(Constants.capricsUploadsAPI + fileName),
                   mode: LaunchMode.externalApplication);
             },
-            child: Text(
-              jsonDecode(page.content)['file'],
-              style: const TextStyle(decoration: TextDecoration.underline),
+            child: Row(
+              children: [
+                getFileIcon(fileName.split('.').last),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    fileName,
+                    // jsonDecode(page.content)['file'],
+                    style: const TextStyle(decoration: TextDecoration.underline),
+                  ),
+                ),
+              ],
             ),
           );
           break;
@@ -451,16 +511,27 @@ class _LessonPlanState extends State<LessonPlan> {
               ),
             );
           } else {
+            List parts = jsonDecode(page.content)['file'].toString().split('-');
+            var fileName = parts.sublist(1).join();
             contentWidget = InkWell(
               onTap: () {
                 launchUrl(
                     Uri.parse(Constants.capricsUploadsAPI +
-                        jsonDecode(page.content)['file']),
+                        fileName),
                     mode: LaunchMode.externalApplication);
               },
-              child: Text(
-                jsonDecode(page.content)['file'],
-                style: const TextStyle(decoration: TextDecoration.underline),
+              child: Row(
+                children: [
+                  getFileIcon(fileName.split('.').last),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      fileName,
+                      // jsonDecode(page.content)['file'],
+                      style: const TextStyle(decoration: TextDecoration.underline),
+                    ),
+                  ),
+                ],
               ),
             );
           }
@@ -468,6 +539,8 @@ class _LessonPlanState extends State<LessonPlan> {
           break;
         }
       case "ask a question":
+      case "tip":
+      case "todo":
         {
           contentWidget = Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -478,79 +551,19 @@ class _LessonPlanState extends State<LessonPlan> {
                   color: (tax == null)? appColorYellow: getColorFromHexString(tax.colorCode)
                 ),
                 padding: const EdgeInsets.all(5),
-                child: const Icon(Icons.question_mark_rounded, size: 25, color: Colors.white,),
+                child: Icon(
+                  (page.type == "ask a question"?
+                  Icons.question_mark_rounded :
+                  (page.type == 'tip'? Icons.lightbulb: Icons.check_rounded)),
+                  size: 25, color: Colors.white,),
               ),
               const SizedBox(width: 10),
               Flexible(
-                child: Text(
-                  "\"${jsonDecode(page.content)['textContent']}\"",
-                  style: setTextStyle(
-                    12,
-                    FontWeight.w400,
-                  ),
-                  softWrap: true,
-                  textAlign: TextAlign.justify,
-                  // maxLines: 4,
-                ),
-              ),
-            ],
-          );
-          break;
-        }
-      case "tip":
-        {
-          contentWidget = Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: (tax == null)? appColorYellow: getColorFromHexString(tax.colorCode)
-                ),
-                padding: const EdgeInsets.all(5),
-                child: const Icon(Icons.lightbulb, size: 25, color: Colors.white,),
-              ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  "\"${jsonDecode(page.content)['textContent']}\"",
-                  style: setTextStyle(
-                    12,
-                    FontWeight.w400,
-                  ),
-                  softWrap: true,
-                  textAlign: TextAlign.justify,
-                  // maxLines: 4,
-                ),
-              ),
-            ],
-          );
-          break;
-        }
-      case "todo":
-        {
-          contentWidget = Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: (tax == null)? appColorYellow: getColorFromHexString(tax.colorCode)
-                ),
-                padding: const EdgeInsets.all(5),
-                child: const Icon(Icons.check_rounded, size: 25, color: Colors.white,),
-              ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  "\"${jsonDecode(page.content)['textContent']}\"",
-                  style: setTextStyle(
-                    12,
-                    FontWeight.w400,
-                  ),
-                  softWrap: true,
-                  textAlign: TextAlign.justify,
-                  // maxLines: 4,
+                child: HtmlWidget(
+                  html_parser.parse(jsonDecode(page.content)['textContent']).outerHtml,
+                    textStyle: const TextStyle(
+                      fontFamily: 'Poppins',
+                    ),
                 ),
               ),
             ],
@@ -582,9 +595,6 @@ class _LessonPlanState extends State<LessonPlan> {
                   Flexible(
                     child: Container(
                       decoration: BoxDecoration(
-                          // borderRadius: const BorderRadius.only(
-                          //     topLeft: Radius.circular(100),
-                          //     bottomLeft: Radius.circular(100)),
                           border: Border(left: BorderSide(
                               color: tax == null
                                   ? appColorYellow
@@ -740,9 +750,11 @@ class _LessonPlanState extends State<LessonPlan> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
                     surfaceTintColor: Colors.white,
-                    side: BorderSide(color: appColorYellow),
-                    // minimumSize: Size(
-                    //     (MediaQuery.of(context).size.width - 55) / 2, 50)
+                    side: BorderSide(
+                        color: (skip == 0)?
+                        Colors.grey:
+                        (skip == gradesList.length? Colors.green: Colors.orange)
+                    ),
                   ),
                   onPressed: () async{
                     List filteredList = [];
@@ -763,14 +775,22 @@ class _LessonPlanState extends State<LessonPlan> {
                   },
                   child: Text(
                     'Skip',
-                    style: setTextStyle(15, FontWeight.w600, appColorYellow),
+                    style: setTextStyle(
+                        15,
+                        FontWeight.w600,
+                        (skip == 0)?
+                        Colors.grey:
+                        (skip == gradesList.length? Colors.green: Colors.orange)
+                    ),
                   ),
                 ),
               ),
               const SizedBox(width: 15),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: appColorYellow,
+                  backgroundColor: (complete == 0)?
+                  Colors.grey:
+                  (complete == gradesList.length? Colors.green: Colors.orange),
                 ),
                 onPressed: () {
                   List filteredList = [];
@@ -907,7 +927,6 @@ class _LessonPlanState extends State<LessonPlan> {
                               setState(() {
                                 isSaving = false;
                               });
-                              widget.getStaffProgressByCourseCallback;
                               Navigator.of(context).pop();
                             }),
                           ],

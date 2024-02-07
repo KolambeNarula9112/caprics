@@ -1,5 +1,7 @@
+import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/auth/login_screen.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Constants {

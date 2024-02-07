@@ -18,11 +18,11 @@ import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 
 class GradeDetails extends StatefulWidget {
-  GradeModel grade;
-  List<CourseCategoryModel> uniqueCategories = [];
-  List<CourseModel> courses = [];
+  final GradeModel grade;
+  final List<CourseCategoryModel> uniqueCategories;// = [];
+  final List<CourseModel> courses;// = [];
 
-  GradeDetails(this.grade, this.uniqueCategories, this.courses, {super.key});
+  const GradeDetails(this.grade, {this.uniqueCategories = const [], this.courses = const[], super.key});
 
   @override
   State<GradeDetails> createState() => _GradeDetailsState();
@@ -30,7 +30,7 @@ class GradeDetails extends StatefulWidget {
 
 class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMixin {
   late TabController tabController;
-  final List subjectList = ['Subject']; //, 'English', 'Physics', 'Maths'];
+  final List subjectList = ['Subject'];
   String selectedSubject = 'Subject';
   List<CourseProgressModel> courseProgressList = [];
   List<Map<String, List>> overallCourseProgress = [];
@@ -80,7 +80,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
           floatHeaderSlivers: true,
           headerSliverBuilder: (context, innerBoxIsScrolled) =>
           [
-            getBackButtonSliverAppBar(context, widget.grade.sectionName, search: true)
+            getBackButtonSliverAppBar(context, widget.grade.sectionName, search: false)
           ],
           body: SingleChildScrollView(
             child: Padding(
@@ -99,7 +99,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                           buttonStyleData: ButtonStyleData(
                             decoration: BoxDecoration(
                               border: Border.all(
-                                  color: const Color.fromRGBO(26, 35, 47, 0.1),
+                                  color: appColorYellow,
                                   width: 1),
                               borderRadius: BorderRadius.circular(50),
                             ),
@@ -124,15 +124,6 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                               selectedSubject = changedSubject as String;
                             });
                           },
-                          // dropdownStyleData: DropdownStyleData(
-                          //   maxHeight: 150,
-                          //   scrollbarTheme: ScrollbarThemeData(
-                          //     radius: const Radius.circular(40),
-                          //     thickness: MaterialStateProperty.all<double>(6),
-                          //     thumbVisibility:
-                          //     MaterialStateProperty.all<bool>(true),
-                          //   ),
-                          // ),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -186,16 +177,21 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                           });
                         },
                         tabs: [
-                          for (int i = 0; i < widget.uniqueCategories.length; i++)
+                          for (int i = 0; (i < widget.uniqueCategories.length && widget.uniqueCategories[i].isAssignedToStudents); i++)
                             tabBarText(widget.uniqueCategories[i].name, i, tabController.index)
                         ]),
                   ),
                   // Category1(courses: widget.courses, currentCategory: widget.uniqueCategories[tabController.index])
+                  filteredCourseList.isEmpty?
+                  Center(child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text('No courses available!', style: setTextStyle(18, FontWeight.w500),),
+                  )):
                   ListView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: filteredCourseList.length,
-                    itemExtent: 200,
+                    // itemExtent: 200,
                     itemBuilder: (context, index) {
                       List progress = [0,1];
                       for(Map<String, List> element in overallCourseProgress) {
@@ -211,68 +207,69 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Flexible(
-                              flex: 5,
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.all(5.0),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(10),
-                                      child:
-                                      Image.network(
-                                          Constants.capricsUploadsAPI + filteredCourseList[index].fileName,
-                                          fit: BoxFit.fill,
-                                      )
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: 10,
-                                    left: 10,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(40),
-                                          color: appColorYellow
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                        child: Text(filteredCourseList[index].gradeId.name, style: setTextStyle(10, FontWeight.w500),),
+                              child: IntrinsicHeight(
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.all(5.0),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(10),
+                                        child:
+                                        Image.network(
+                                            Constants.capricsUploadsAPI + filteredCourseList[index].fileName,
+                                            fit: BoxFit.fill,
+                                        )
                                       ),
                                     ),
-                                  ),
-                                  Positioned(
-                                    bottom: 10,
-                                    left: 10,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(40),
-                                          color: getColorFromHexString(currentCategory.colorCode)
+                                    Positioned(
+                                      top: 10,
+                                      left: 10,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(40),
+                                            color: appColorYellow
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                          child: Text(filteredCourseList[index].gradeId.name, style: setTextStyle(10, FontWeight.w500),),
+                                        ),
                                       ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Padding(
-                                            padding: const EdgeInsets.all(2),
-                                            child: ClipRRect(
-                                              borderRadius: BorderRadius.circular(100),
-                                              child: Image.network(
-                                                Constants.capricsUploadsAPI + currentCategory.logo,
-                                                fit: BoxFit.cover,
-                                                height: 15,
+                                    ),
+                                    Positioned(
+                                      bottom: 10,
+                                      left: 10,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(40),
+                                            color: getColorFromHexString(currentCategory.colorCode)
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Padding(
+                                              padding: const EdgeInsets.all(2),
+                                              child: ClipRRect(
+                                                borderRadius: BorderRadius.circular(100),
+                                                child: Image.network(
+                                                  Constants.capricsUploadsAPI + currentCategory.logo,
+                                                  fit: BoxFit.cover,
+                                                  height: 15,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                          Text(currentCategory.name, style: setTextStyle(10, FontWeight.w500)),
-                                          const SizedBox(width: 5,)
-                                        ],
+                                            Text(currentCategory.name, style: setTextStyle(10, FontWeight.w500)),
+                                            const SizedBox(width: 5,)
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                             Flexible(
-                              flex: 6,
+                              // flex: 6,
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
                                 child: Column(
@@ -370,7 +367,8 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                       ],
                                     ),
                                     const SizedBox(height: 5,),
-                                    Row(
+                                    if(currentCategory.isAssignedToStudents)
+                                      Row(
                                       // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         InkWell(

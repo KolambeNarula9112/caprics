@@ -27,7 +27,7 @@ dependencies:
   http_parser:
   shared_preferences:
   flutter_html: 
-  flutter_widget_from_html: ^0.14.9
+  flutter_widget_from_html: ^0.14.11
   html_unescape:
   flutter_highlighter: ^0.1.1
   just_audio: 
@@ -50,7 +50,8 @@ dependencies:
   file_picker: ^6.1.1
   pluto_grid: ^7.0.2
   country_picker: ^2.0.23
-
+  readmore: ^2.2.0
+  dio: ^5.4.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

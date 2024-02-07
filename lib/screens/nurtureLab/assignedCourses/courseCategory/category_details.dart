@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
@@ -9,11 +10,13 @@ import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/assign_to_class.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
+import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:pod_player/pod_player.dart';
 import 'package:provider/provider.dart';
 
 class CategoryDetails extends StatefulWidget {
@@ -40,7 +43,9 @@ class _CategoryDetailsState extends State<CategoryDetails> {
   List<String> subjectList = ['Subject'];
   List<CourseProgressModel> courseProgressList = [];
   List<Map<String, List>> overallCourseProgress = [];
+  List<CourseModel> filteredCourses = [];
   late CourseProgressDetailsProvider courseProgressDetailsModel;
+
   @override
   void initState() {
     super.initState();
@@ -54,7 +59,14 @@ class _CategoryDetailsState extends State<CategoryDetails> {
       if (!gradeList.contains(courses[i].gradeId.name)) {
         gradeList.add(courses[i].gradeId.name);
       }
+      if (!subjectList.contains(courses[i].subjectId.name)) {
+        subjectList.add(courses[i].subjectId.name);
+      }
     }
+    selectedGrade = (gradeList.length!=1)? gradeList[1] : 'Class';
+    selectedSubject = (subjectList.length!=1)? subjectList[1] : 'Subject';
+    filterCourses();
+    setState(() {});
   }
 
   getCategoryWidget(String id) {
@@ -107,33 +119,66 @@ class _CategoryDetailsState extends State<CategoryDetails> {
     return const SizedBox.shrink();
   }
 
+  getCourseContentPreviewWidget(dataType, fileName) {
+    switch(dataType) {
+      case 'png':
+      case 'peg':
+      // short form used for jpeg image
+      case 'jpg':
+      case 'gif':
+        return Image.network(
+          Constants.capricsUploadsAPI + fileName,
+          fit: BoxFit.cover,
+        );
+      case 'mp4':
+        PodPlayerController podPlayerController = initializePodPlayer('Network', fileName, false);
+        return PodVideoPlayerWidget(
+            podPlayerController: podPlayerController
+        );
+    }
+  }
+
+  filterCourses() {
+    filteredCourses = [];
+    for (int i = 0; i < courses.length; i++) {
+      if (selectedGrade == 'Class' ||
+          courses[i].gradeId.name == selectedGrade) {
+        if (selectedSubject == 'Subject' ||
+            courses[i].subjectId.name == selectedSubject) {
+          filteredCourses.add(courses[i]);
+        }
+      }
+    }
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
-    final List<CourseModel> filteredCourses = [...courses];
-    subjectList = ['Subject'];
-    if (selectedGrade != 'Class') {
-      filteredCourses.removeWhere((element) {
-        return element.gradeId.name != selectedGrade;
-      });
-      for (int i = 0; i < filteredCourses.length; i++) {
-        if (!subjectList.contains(filteredCourses[i].subjectId.name) &&
-            filteredCourses[i].gradeId.name == selectedGrade) {
-          subjectList.add(filteredCourses[i].subjectId.name);
-        }
-      }
-    }
-    else {
-      for (int i = 0; i < filteredCourses.length; i++) {
-        if (!subjectList.contains(filteredCourses[i].subjectId.name)) {
-          subjectList.add(filteredCourses[i].subjectId.name);
-        }
-      }
-    }
-    if (selectedSubject != 'Subject') {
-      filteredCourses.removeWhere((element) {
-        return element.subjectId.name != selectedSubject;
-      });
-    }
+    // final List<CourseModel> filteredCourses = [...courses];
+    // subjectList = ['Subject'];
+    // if (selectedGrade != 'Class') {
+    //   filteredCourses.removeWhere((element) {
+    //     return element.gradeId.name != selectedGrade;
+    //   });
+    //   for (int i = 0; i < filteredCourses.length; i++) {
+    //     if (!subjectList.contains(filteredCourses[i].subjectId.name) &&
+    //         filteredCourses[i].gradeId.name == selectedGrade) {
+    //       subjectList.add(filteredCourses[i].subjectId.name);
+    //     }
+    //   }
+    // }
+    // else {
+    //   for (int i = 0; i < filteredCourses.length; i++) {
+    //     if (!subjectList.contains(filteredCourses[i].subjectId.name)) {
+    //       subjectList.add(filteredCourses[i].subjectId.name);
+    //     }
+    //   }
+    // }
+    // if (selectedSubject != 'Subject') {
+    //   filteredCourses.removeWhere((element) {
+    //     return element.subjectId.name != selectedSubject;
+    //   });
+    // }
 
     courseProgressList = context.watch<CourseProgressDetailsProvider>().courseProgressListGetter;
     for(CourseProgressModel courseProgress in courseProgressList) {
@@ -152,8 +197,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
             body: SafeArea(
               child: CustomScrollView(
                 slivers: [
-                  getBackButtonSliverAppBar(context, widget.currentCategory.name,
-                      search: true),
+                  getBackButtonSliverAppBar(context, widget.currentCategory.name),
                   SliverAppBar(
                     pinned: true,
                     surfaceTintColor: Colors.white,
@@ -181,12 +225,10 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                   ));
                             }).toList(),
                             onChanged: (String? grade) {
-                              setState(() {
-                                selectedGrade = grade!;
-                                selectedSubject = 'Subject';
-                              });
+                              selectedGrade = grade!;
+                              filterCourses();
                             },
-                            decoration: textInputDecoration.copyWith(),
+                            decoration: filterDropDownDecoration.copyWith(),
                           ),
                         ),
                         const Expanded(flex: 1, child: SizedBox()),
@@ -210,16 +252,20 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                   ));
                             }).toList(),
                             onChanged: (String? subject) {
-                              setState(() {
-                                selectedSubject = subject!;
-                              });
+                              selectedSubject = subject!;
+                              filterCourses();
                             },
-                            decoration: textInputDecoration.copyWith(),
+                            decoration: filterDropDownDecoration.copyWith(),
                           ),
                         )
                       ],
                     ),
                   ),
+                  filteredCourses.isEmpty?
+                  SliverToBoxAdapter(child: Center(child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text('No courses available!', style: setTextStyle(18, FontWeight.w500),),
+                  ))):
                   SliverToBoxAdapter(
                     child: Column(
                       children: [
@@ -266,10 +312,12 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                               padding: const EdgeInsets.all(5.0),
                                               child: ClipRRect(
                                                 borderRadius: BorderRadius.circular(8),
-                                                child: Image.network(
-                                                  Constants.capricsUploadsAPI + filteredCourses[index].fileName,
-                                                  fit: BoxFit.cover,
-                                                ),
+                                                child: getCourseContentPreviewWidget(
+                                                  filteredCourses[index].fileName.substring(filteredCourses[index].fileName.length-3), filteredCourses[index].fileName)
+                                                // Image.network(
+                                                //   Constants.capricsUploadsAPI + filteredCourses[index].fileName,
+                                                //   fit: BoxFit.cover,
+                                                // ),
                                               ),
                                             ),
                                             Positioned(

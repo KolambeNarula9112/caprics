@@ -1,4 +1,5 @@
 import 'package:caprics/dummyData/dummy_data.dart';
+import 'package:caprics/helperFunctions/delta_json_to_list.dart';
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/create_topic.dart';
@@ -289,14 +290,5 @@ class _AddOrUpdateTopicState extends State<AddOrUpdateTopic> {
         ),
       )
     );
-  }
-
-  toList(data) {
-    List<Map<String, dynamic>> outcome = [];
-    data = convert.jsonDecode(data);
-    for(var dat in data) {
-      outcome.add(dat);
-    }
-    return outcome;
   }
 }

@@ -68,6 +68,7 @@ class TopicModel {
     required this.skills,
     required this.methodologies,
     required this.id,
+    required this.duration
   });
   late final String topicName;
   late final String learningObjective;
@@ -75,6 +76,7 @@ class TopicModel {
   late final List<MethodologyModel> methodologies;
   late final List<SubTopicModel> subTopics;
   late final String id;
+  late final int duration;
 
   TopicModel.fromJson(Map<String, dynamic> json) {
     topicName = json['topicName'];
@@ -88,6 +90,7 @@ class TopicModel {
         .map((e) => SubTopicModel.fromJson(e))
         .toList();
     id = json['_id'];
+    duration = json['duration'] ?? -1;
   }
 
   Map<String, dynamic> toJson() {
@@ -95,6 +98,7 @@ class TopicModel {
     data['topicName'] = topicName;
     data['learningObjective'] = learningObjective;
     data['_id'] = id;
+    data['duration'] = duration;
     return data;
   }
 }

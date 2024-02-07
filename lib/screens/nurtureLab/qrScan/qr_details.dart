@@ -37,6 +37,7 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
   List uniqueCategories = [];
   List<GradeModel> gradeList = [];
   List<SubjectModel> subjects = [];
+  List<String> courseIds = [];
 
   @override
   void initState() {
@@ -52,6 +53,11 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
           if (!uniqueCategories.contains(assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j].id)) {
             categories.add(assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j]);
             uniqueCategories.add(assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j].id);
+          }
+        }
+        for(var course in assignedCoursesAllCategoriesModel[i].bundle.courses) {
+          if(!courseIds.contains(course.id)) {
+            courseIds.add(course.id);
           }
         }
       }
@@ -219,341 +225,6 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                           },
                         ),
                       ),
-                      // Padding(
-                      //   padding: const EdgeInsets.symmetric(horizontal: 20),
-                      //   child: Column(
-                      //     children: [
-                      //       Card(
-                      //         surfaceTintColor: Colors.white,
-                      //         color: Colors.white,
-                      //         elevation: 4,
-                      //         child: Padding(
-                      //           padding: const EdgeInsets.all(10),
-                      //           child: Row(
-                      //             crossAxisAlignment: CrossAxisAlignment.start,
-                      //             children: [
-                      //               Expanded(
-                      //                   flex: 4,
-                      //                   child: Image.asset('assets/qrImages/courseName.png', fit: BoxFit.cover,)
-                      //               ),
-                      //               Expanded(
-                      //                 flex: 7,
-                      //                 child: Padding(
-                      //                   padding: const EdgeInsets.only(left: 8),
-                      //                   child: Column(
-                      //                     crossAxisAlignment: CrossAxisAlignment.start,
-                      //                     children: [
-                      //                       Row(
-                      //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      //                           children: [
-                      //                             Text(
-                      //                               'Course Name',
-                      //                               style: setTextStyle(16, FontWeight.w500),
-                      //                             ),
-                      //                             Row(
-                      //                               children: [
-                      //                                 SvgPicture.asset('assets/icons/duration.svg', height: 15,),
-                      //                                 const SizedBox(width: 4,),
-                      //                                 Text('20 min', style: setTextStyle(11, FontWeight.w400)),
-                      //                               ],
-                      //                             ),
-                      //                           ]
-                      //                       ),
-                      //                       Container(
-                      //                         decoration: BoxDecoration(
-                      //                             borderRadius: BorderRadius.circular(40),
-                      //                             color: const Color.fromRGBO(255, 231, 247, 1)
-                      //                         ),
-                      //                         child: Row(
-                      //                           mainAxisSize: MainAxisSize.min,
-                      //                           children: [
-                      //                             Padding(
-                      //                               padding: const EdgeInsets.all(3),
-                      //                               child: ClipRRect(
-                      //                                 borderRadius: BorderRadius.circular(100),
-                      //                                 child: Image.asset(
-                      //                                   'assets/icons/category1.png',
-                      //                                   fit: BoxFit.fill,
-                      //                                   height: 18,
-                      //                                 ),
-                      //                               ),
-                      //                             ),
-                      //                             Text('Category 1', style: setTextStyle(10, FontWeight.w500)),
-                      //                             const SizedBox(width: 10,)
-                      //                           ],
-                      //                         ),
-                      //                       ),
-                      //                       const SizedBox(height: 10,),
-                      //                       Row(
-                      //                         children: [
-                      //                           Container(
-                      //                             decoration: BoxDecoration(
-                      //                               borderRadius: BorderRadius.circular(26),
-                      //                               color: appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
-                      //                             ),
-                      //                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      //                             child: Text('Grade 1', style: setTextStyle(10, FontWeight.w500),),
-                      //                           ),
-                      //                           const SizedBox(width: 10),
-                      //
-                      //                           Container(
-                      //                             decoration: BoxDecoration(
-                      //                               borderRadius: BorderRadius.circular(26),
-                      //                               color: const Color.fromRGBO(141, 205, 251, 1), //const Color.fromRGBO(141, 205, 251, 1)
-                      //                             ),
-                      //                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      //                             child: Text('English', style: setTextStyle(10, FontWeight.w500),),
-                      //                           ),
-                      //                         ],
-                      //                       )
-                      //                     ],
-                      //                   ),
-                      //                 ),
-                      //               )
-                      //             ],
-                      //           ),
-                      //         ),
-                      //       ),
-                      //       const SizedBox(height: 10,),
-                      //       Card(
-                      //         surfaceTintColor: Colors.white,
-                      //         color: Colors.white,
-                      //         elevation: 4,
-                      //         child: Padding(
-                      //           padding: const EdgeInsets.all(10),
-                      //           child: Row(
-                      //             crossAxisAlignment: CrossAxisAlignment.start,
-                      //             children: [
-                      //               Flexible(
-                      //                   flex: 4,
-                      //                   child: Image.asset('assets/qrImages/contentName.png')),
-                      //               Expanded(
-                      //                 flex: 7,
-                      //                 child: Padding(
-                      //                   padding: const EdgeInsets.only(left: 8),
-                      //                   child: Column(
-                      //                     crossAxisAlignment: CrossAxisAlignment.start,
-                      //                     children: [
-                      //                       Text(
-                      //                         'Content Name',
-                      //                         style: setTextStyle(16, FontWeight.w500),
-                      //                       ),
-                      //                       Text(
-                      //                         'Video',
-                      //                         style: setTextStyle(12, FontWeight.w400),
-                      //                       ),
-                      //                       const SizedBox(height: 10,),
-                      //                       Row(
-                      //                         children: [
-                      //                           Container(
-                      //                             decoration: BoxDecoration(
-                      //                               borderRadius: BorderRadius.circular(26),
-                      //                               color: appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
-                      //                             ),
-                      //                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      //                             child: Text('Grade 1', style: setTextStyle(10, FontWeight.w500),),
-                      //                           ),
-                      //                           const SizedBox(width: 10),
-                      //
-                      //                           Container(
-                      //                             decoration: BoxDecoration(
-                      //                               borderRadius: BorderRadius.circular(26),
-                      //                               color: const Color.fromRGBO(141, 205, 251, 1), //const Color.fromRGBO(141, 205, 251, 1)
-                      //                             ),
-                      //                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      //                             child: Text('English', style: setTextStyle(10, FontWeight.w500),),
-                      //                           ),
-                      //                         ],
-                      //                       )
-                      //                     ],
-                      //                   ),
-                      //                 ),
-                      //               )
-                      //             ],
-                      //           ),
-                      //         ),
-                      //       ),
-                      //       const SizedBox(height: 10,),
-                      //       Card(
-                      //         surfaceTintColor: Colors.white,
-                      //         color: Colors.white,
-                      //         elevation: 4,
-                      //         child: Padding(
-                      //           padding: const EdgeInsets.all(10),
-                      //           child: Row(
-                      //             crossAxisAlignment: CrossAxisAlignment.start,
-                      //             children: [
-                      //               Flexible(
-                      //                   flex: 4,
-                      //                   child: Image.asset('assets/qrImages/viewLink.png')),
-                      //               Expanded(
-                      //                 flex: 7,
-                      //                 child: Padding(
-                      //                   padding: const EdgeInsets.only(left: 8),
-                      //                   child: Column(
-                      //                     crossAxisAlignment: CrossAxisAlignment.start,
-                      //                     children: [
-                      //                       Text(
-                      //                         'View Link',
-                      //                         style: setTextStyle(16, FontWeight.w500),
-                      //                       ),
-                      //                       const SizedBox(height: 20,),
-                      //                       Row(
-                      //                         children: [
-                      //                           Container(
-                      //                             decoration: BoxDecoration(
-                      //                               borderRadius: BorderRadius.circular(26),
-                      //                               color: appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
-                      //                             ),
-                      //                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      //                             child: Text('Grade 1', style: setTextStyle(10, FontWeight.w500),),
-                      //                           ),
-                      //                           const SizedBox(width: 10),
-                      //
-                      //                           Container(
-                      //                             decoration: BoxDecoration(
-                      //                               borderRadius: BorderRadius.circular(26),
-                      //                               color: const Color.fromRGBO(141, 205, 251, 1), //const Color.fromRGBO(141, 205, 251, 1)
-                      //                             ),
-                      //                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      //                             child: Text('English', style: setTextStyle(10, FontWeight.w500),),
-                      //                           ),
-                      //                         ],
-                      //                       )
-                      //                     ],
-                      //                   ),
-                      //                 ),
-                      //               )
-                      //             ],
-                      //           ),
-                      //         ),
-                      //       ),
-                      //       const SizedBox(height: 10,),
-                      //       Card(
-                      //         surfaceTintColor: Colors.white,
-                      //         color: Colors.white,
-                      //         elevation: 4,
-                      //         child: Padding(
-                      //           padding: const EdgeInsets.all(10),
-                      //           child: Row(
-                      //             crossAxisAlignment: CrossAxisAlignment.start,
-                      //             children: [
-                      //               Flexible(
-                      //                   flex: 4,
-                      //                   child: Image.asset('assets/qrImages/assessment.png')),
-                      //               Expanded(
-                      //                 flex: 7,
-                      //                 child: Padding(
-                      //                   padding: const EdgeInsets.only(left: 8),
-                      //                   child: Column(
-                      //                     crossAxisAlignment: CrossAxisAlignment.start,
-                      //                     children: [
-                      //                       Row(
-                      //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      //                           children: [
-                      //                             Text(
-                      //                               'Assessment',
-                      //                               style: setTextStyle(16, FontWeight.w500),
-                      //                             ),
-                      //                             Row(
-                      //                               children: [
-                      //                                 SvgPicture.asset('assets/icons/duration.svg', height: 15,),
-                      //                                 const SizedBox(width: 4,),
-                      //                                 Text('20 min', style: setTextStyle(11, FontWeight.w400)),
-                      //                               ],
-                      //                             ),
-                      //                           ]
-                      //                       ),
-                      //                       const SizedBox(height: 20,),
-                      //                       Row(
-                      //                         children: [
-                      //                           Container(
-                      //                             decoration: BoxDecoration(
-                      //                               borderRadius: BorderRadius.circular(26),
-                      //                               color: appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
-                      //                             ),
-                      //                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      //                             child: Text('Grade 1', style: setTextStyle(10, FontWeight.w500),),
-                      //                           ),
-                      //                           const SizedBox(width: 10),
-                      //
-                      //                           Container(
-                      //                             decoration: BoxDecoration(
-                      //                               borderRadius: BorderRadius.circular(26),
-                      //                               color: const Color.fromRGBO(141, 205, 251, 1), //const Color.fromRGBO(141, 205, 251, 1)
-                      //                             ),
-                      //                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      //                             child: Text('English', style: setTextStyle(10, FontWeight.w500),),
-                      //                           ),
-                      //                         ],
-                      //                       )
-                      //                     ],
-                      //                   ),
-                      //                 ),
-                      //               )
-                      //             ],
-                      //           ),
-                      //         ),
-                      //       ),
-                      //       const SizedBox(height: 10,),
-                      //       Card(
-                      //         surfaceTintColor: Colors.white,
-                      //         color: Colors.white,
-                      //         elevation: 4,
-                      //         child: Padding(
-                      //           padding: const EdgeInsets.all(10),
-                      //           child: Row(
-                      //             crossAxisAlignment: CrossAxisAlignment.start,
-                      //             children: [
-                      //               Flexible(
-                      //                   flex: 4,
-                      //                   child: Image.asset('assets/qrImages/formFill.png')),
-                      //               Expanded(
-                      //                 flex: 7,
-                      //                 child: Padding(
-                      //                   padding: const EdgeInsets.only(left: 8),
-                      //                   child: Column(
-                      //                     crossAxisAlignment: CrossAxisAlignment.start,
-                      //                     children: [
-                      //                       Text(
-                      //                         'Form Fill',
-                      //                         style: setTextStyle(16, FontWeight.w500),
-                      //                       ),
-                      //                       Text('Fill this form', style: setTextStyle(12, FontWeight.w400),),
-                      //                       const SizedBox(height: 10,),
-                      //                       Row(
-                      //                         children: [
-                      //                           Container(
-                      //                             decoration: BoxDecoration(
-                      //                               borderRadius: BorderRadius.circular(26),
-                      //                               color: appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
-                      //                             ),
-                      //                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      //                             child: Text('Grade 1', style: setTextStyle(10, FontWeight.w500),),
-                      //                           ),
-                      //                           const SizedBox(width: 10),
-                      //
-                      //                           Container(
-                      //                             decoration: BoxDecoration(
-                      //                               borderRadius: BorderRadius.circular(26),
-                      //                               color: const Color.fromRGBO(141, 205, 251, 1), //const Color.fromRGBO(141, 205, 251, 1)
-                      //                             ),
-                      //                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      //                             child: Text('English', style: setTextStyle(10, FontWeight.w500),),
-                      //                           ),
-                      //                         ],
-                      //                       )
-                      //                     ],
-                      //                   ),
-                      //                 ),
-                      //               )
-                      //             ],
-                      //           ),
-                      //         ),
-                      //       ),
-                      //     ],
-                      //   ),
-                      // ),
                     ],
                   ),
                 )
@@ -570,11 +241,12 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
     switch(contentItem['type']) {
       case 'Course':
         Widget courseWidget;
-        if(contentItem['courseId'] == null) {
+        if(contentItem['courseId'] == null || getGradeName(contentItem['courseId']['classId']) == 'Class Name') {
           courseWidget = const SizedBox.shrink();
         } else {
           courseWidget = GestureDetector(
-            onTap: () {
+            onTap: courseIds.contains(contentItem['courseId']['_id'])?
+                () {
               // debugPrint('on tap// ${contentItem['courseId']}');
               contentItem['courseId']['classId'] = {
                 "_id": contentItem['courseId']['classId'],
@@ -599,6 +271,9 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
               contentItem['courseId']['classId'] = contentItem['courseId']['classId']['_id'];
               contentItem['courseId']['subjectId'] = contentItem['courseId']['subjectId']['_id'];
               // debugPrint('on tap// ${contentItem['courseId']}');
+            }:
+            (){
+              showSnackbar(context, 'You do not have access to this course!');
             },
             child: Card(
               surfaceTintColor: Colors.white,
@@ -901,37 +576,37 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                             const SizedBox(
                               height: 20,
                             ),
-                            Row(
-                              children: [
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(26),
-                                    color:
-                                    appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 2),
-                                  child: Text(
-                                    'Grade 1',
-                                    style: setTextStyle(10, FontWeight.w500),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(26),
-                                    color: const Color.fromRGBO(141, 205, 251,
-                                        1), //const Color.fromRGBO(141, 205, 251, 1)
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 2),
-                                  child: Text(
-                                    'English',
-                                    style: setTextStyle(10, FontWeight.w500),
-                                  ),
-                                ),
-                              ],
-                            )
+                            // Row(
+                            //   children: [
+                            //     Container(
+                            //       decoration: BoxDecoration(
+                            //         borderRadius: BorderRadius.circular(26),
+                            //         color:
+                            //         appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
+                            //       ),
+                            //       padding: const EdgeInsets.symmetric(
+                            //           horizontal: 8, vertical: 2),
+                            //       child: Text(
+                            //         'Grade 1',
+                            //         style: setTextStyle(10, FontWeight.w500),
+                            //       ),
+                            //     ),
+                            //     const SizedBox(width: 10),
+                            //     Container(
+                            //       decoration: BoxDecoration(
+                            //         borderRadius: BorderRadius.circular(26),
+                            //         color: const Color.fromRGBO(141, 205, 251,
+                            //             1), //const Color.fromRGBO(141, 205, 251, 1)
+                            //       ),
+                            //       padding: const EdgeInsets.symmetric(
+                            //           horizontal: 8, vertical: 2),
+                            //       child: Text(
+                            //         'English',
+                            //         style: setTextStyle(10, FontWeight.w500),
+                            //       ),
+                            //     ),
+                            //   ],
+                            // )
                           ],
                         ),
                       ),

@@ -37,4 +37,8 @@ class APIPath {
   static String getSubtopicDetails = 'subtopic/read/by-id';
   static String updateSubtopic = 'subtopic/update';
   static String deleteSubtopic = 'subtopic/delete';
+  static String createTabForSubtopic = 'sub-topic-tab';
+  static String getTabBySubtopicId = 'sub-topic-tab/all';
+  static String deleteTab = 'sub-topic-tab/delete';
+  static String createContent = 'course-content';
 }

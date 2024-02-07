@@ -1,29 +1,63 @@
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_content.dart';
+import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/content/create_get_delete_tab.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
+import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
 class AddTabs extends StatefulWidget {
-  const AddTabs({super.key});
+  final String subtopicId;
+  const AddTabs({super.key, required this.subtopicId});
 
   @override
   State<AddTabs> createState() => _AddTabsState();
 }
 
 class _AddTabsState extends State<AddTabs> {
-  List tabs = ['New Tab'];
+  List tabs = [];
+  late final String subtopicId;
   TextEditingController tabNameController = TextEditingController();
+  bool isTabsFetched = false;
 
+  @override
+  void initState() {
+    super.initState();
+    subtopicId = widget.subtopicId;
+    getAllTab(context);
+
+  }
+
+  getAllTab(context) {
+    // debugPrint('in get:');
+    getTabs(context, subtopicId).then((val) {
+      if(val == 'failed') {
+        Navigator.pop(context);
+      }
+      tabs = val['tabs'];
+      isTabsFetched = true;
+      if(mounted) {
+        showSnackbar(context, 'Slide tabs to edit or delete.', duration: 2);
+        setState(() {});
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
 
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: CustomScrollView(
+      body: isTabsFetched?
+      CustomScrollView(
         slivers: [
           getBackButtonSliverAppBar(context, 'Subtopic name',
               addYellowActionableButton: true,
@@ -43,7 +77,7 @@ class _AddTabsState extends State<AddTabs> {
                               children: [
                                 SlidableAction(
                                   onPressed: (context) {
-                                    tabNameController = TextEditingController(text: tabs[index]);
+                                    tabNameController = TextEditingController(text: tabs[index]['name']);
                                     openTabNameBottomSheet(newTab: false, tabIndex: index);
                                   },
                                   spacing: 0,
@@ -61,8 +95,14 @@ class _AddTabsState extends State<AddTabs> {
                               children: [
                                 SlidableAction(
                                   onPressed: (context) {
-                                    tabs.removeAt(index);
-                                    setState(() {});
+                                    // setState(() {
+                                    //   isTabsFetched = false;
+                                    // });
+                                    deleteTab(context, tabs[index]['_id']).then((val) {
+                                      if(val != 'failed') {
+                                        getAllTab(context);
+                                      }
+                                    });
                                   },
                                   spacing: 0,
                                   backgroundColor: Colors.red,
@@ -77,8 +117,16 @@ class _AddTabsState extends State<AddTabs> {
                               padding: const EdgeInsets.symmetric(horizontal: 20),
                               child: GestureDetector(
                                 onTap: () {
-                                  nextScreen(context, AddContent(tabName: tabs[index],));
-                                },
+                                nextScreen(
+                                    context,
+                                    AddContent(
+                                        tabName: tabs[index]['name'],
+                                        tabId: tabs[index]['_id'],
+                                        subTopicName: 'subtopic 1.1',
+                                        subtopicId: '65ab74298175e99e186e7b03'
+                                    )
+                                );
+                              },
                                 child: Container(
                                   decoration: BoxDecoration(
                                     color: Colors.white,
@@ -97,7 +145,7 @@ class _AddTabsState extends State<AddTabs> {
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(tabs[index], style: setTextStyle(18, FontWeight.w500),),
+                                      Text(tabs[index]['name'], style: setTextStyle(18, FontWeight.w500),),
                                       const Icon(Icons.arrow_forward_ios_rounded)
                                     ],
                                   ),
@@ -113,7 +161,8 @@ class _AddTabsState extends State<AddTabs> {
               )
           )
         ],
-      ),
+      ):
+      getCircularProgressIndicator(),
     );
   }
 
@@ -153,9 +202,18 @@ class _AddTabsState extends State<AddTabs> {
                   const SizedBox(height: 20),
                   bottomSheetsButton(context, 'Save', () {
                     if(newTab) {
-                      tabs.add(tabNameController.text);
+                      createOrUpdateTab(context, subtopicId, tabNameController.text).then((val) {
+                        if(val!='failed') {
+                          getAllTab(context);
+                        }
+                      });
                     } else {
-                      tabs[tabIndex] = tabNameController.text;
+                      createOrUpdateTab(context, tabs[tabIndex]['_id'], tabNameController.text, isUpdate: true).then((val) {
+                        if(val!='failed') {
+                          getAllTab(context);
+                        }
+                      });
+                      // tabs[tabIndex] = tabNameController.text;
                     }
                     tabNameController.clear();
                     setState(() {});

@@ -7,13 +7,13 @@ import 'package:flutter/material.dart';
 Future getQRContent(qrCodeId) async{
   APICalls apiCalls = APICalls(path: '${APIPath.getQrContent}/$qrCodeId');
   dynamic response = await apiCalls.getData(withHeader: true);
-  debugPrint('response of get qr content: $response');
+  // debugPrint('response of get qr content: $response');
   if(response["status"]== "success") {
     final SplayTreeMap<int, dynamic> orderedContentMap = SplayTreeMap<int, dynamic>();
     for(int i=0; i<response["data"].length; i++) {
       orderedContentMap[response["data"][i]['priorityOrder']] = response["data"][i];
     }
-    debugPrint('response of get qr content: $orderedContentMap');
+    // debugPrint('response of get qr content in ordered manner: $orderedContentMap');
     return orderedContentMap;
   } else {
     return 'error';
