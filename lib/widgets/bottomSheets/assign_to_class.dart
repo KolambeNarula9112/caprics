@@ -59,7 +59,7 @@ showAssignToClassBottomSheet(context, courseId, currentBranchId, courseName) asy
         ),
       )
   );
-  grades = await getGrades(context, currentBranchId);
+  grades = await getGrades(context);
   await getStudentsByCourse(courseId).then((value) {
     for(var student in value){
       if(!uniqueSectionIds.contains(student.studentSectionId)) {
@@ -298,7 +298,7 @@ showAssignToClassBottomSheet(context, courseId, currentBranchId, courseName) asy
                                     },
                                   ),
                                   const SizedBox(height: 15,),
-                                  bottomSheetsButton(context, 'Assign', () {
+                                  bottomSheetsButton(context, 'Assign',sectionCards.isEmpty? null:  () {
                                     List finalSelectedList = [...selectedStudentList];
                                     bool atLeastOneCardSelected =false;
                                     for(var sectionCard in sectionCards) {

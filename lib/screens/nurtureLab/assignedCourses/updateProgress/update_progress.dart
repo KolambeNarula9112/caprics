@@ -28,11 +28,14 @@ class UpdateProgress extends StatefulWidget {
   final List<CourseModel> courseList;
   final CourseCategoryModel lessonPlanCategory;
   final String currentBranchId;
-  const UpdateProgress(
-      {required this.courseList,
-      required this.lessonPlanCategory,
-      required this.currentBranchId,
-      super.key});
+  final List<GradeModel> grades;
+  const UpdateProgress({
+    required this.courseList,
+    required this.lessonPlanCategory,
+    required this.currentBranchId,
+    required this.grades,
+    super.key
+  });
 
   @override
   State<UpdateProgress> createState() => _UpdateProgressState();
@@ -40,8 +43,10 @@ class UpdateProgress extends StatefulWidget {
 
 class _UpdateProgressState extends State<UpdateProgress> {
   List<ExpandableController> expandableControllerList = [];
-  String selectedGrade = 'Class', selectedSubject = 'Subject';
-  List<String> gradeList = ['Class'];
+  List<String> selectedGrade = ['Class', 'Class'];
+  String selectedSubject = 'Subject';
+  List<String> uniqueGradeIds = [];
+  List<List<String>> gradeList = [['Class', 'Class']];
   List<String> subjectList = ['Subject'];
   List<CourseModel> filteredCourses = [];
   List<CourseDetailsModel> courseDetailsList = [];
@@ -80,8 +85,14 @@ class _UpdateProgressState extends State<UpdateProgress> {
       }
 
       for (int i = 0; i < widget.courseList.length; i++) {
-        if (!gradeList.contains(widget.courseList[i].gradeId.name)) {
-          gradeList.add(widget.courseList[i].gradeId.name);
+
+        for(var grade in widget.grades) {
+          if(grade.gradeId == widget.courseList[i].gradeId.id && !uniqueGradeIds.contains(grade.gradeId)) {
+            // debugPrint('### 3');
+            gradeList.add([grade.gradeName, grade.gradeId]);
+            uniqueGradeIds.add(grade.gradeId);
+          }
+          break;
         }
         if (!subjectList.contains(widget.courseList[i].subjectId.name)) {
           subjectList.add(widget.courseList[i].subjectId.name);
@@ -89,7 +100,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
       }
       filteredCourses = widget.courseList;
       // getGradesAndStaffProgressData();
-      selectedGrade = (gradeList.length!=1)? gradeList[1] : 'Class';
+      selectedGrade = (gradeList.length>1)? gradeList[1] : selectedGrade;
       selectedSubject = (subjectList.length!=1)? subjectList[1] : 'Subject';
       filteredCourses = widget.courseList;
       // getCompletionStatusForAllCourses();
@@ -100,7 +111,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
   }
 
   getGradesAndStaffProgressData() async {
-    allGrades =  await getGrades(context, widget.currentBranchId);
+    allGrades =  await getGrades(context);
     staffProgressResponse = await getStaffProgress();
   }
 
@@ -147,8 +158,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
     filteredCourses = [];
     filteredCourseDetailsList = [];
     for (int i = 0; i < widget.courseList.length; i++) {
-      if (selectedGrade == 'Class' ||
-          widget.courseList[i].gradeId.name == selectedGrade) {
+      if (selectedGrade[0] == 'Class' ||
+          widget.courseList[i].gradeId.id == selectedGrade[1]) {
         if (selectedSubject == 'Subject' ||
             widget.courseList[i].subjectId.name == selectedSubject) {
           filteredCourses.add(widget.courseList[i]);
@@ -226,12 +237,12 @@ class _UpdateProgressState extends State<UpdateProgress> {
                         return DropdownMenuItem(
                             value: grade,
                             child: Text(
-                              grade,
+                              grade[0],
                               style: setTextStyle(14.0, FontWeight.w400),
                             ));
                       }).toList(),
                       onChanged: (changedGrade) {
-                        selectedGrade = changedGrade as String;
+                        selectedGrade = changedGrade as List<String>;
                         filterCourses();
                       },
                     ),

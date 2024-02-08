@@ -70,7 +70,7 @@ class _LessonPlanState extends State<LessonPlan> {
   }
 
   getGradesAndProgress() async {
-    await getGrades(context, widget.currentBranchId).then((value) async {
+    await getGrades(context).then((value) async {
       // gradesList = value;
       gradesList = [];
       await getStaffProgress().then((val) {

@@ -75,7 +75,7 @@ class _CourseDetailsState extends State<CourseDetails> {
   }
 
   getGradesByCourse() async{
-    await getGrades(context, widget.currentBranchId).then((value) async {
+    await getGrades(context).then((value) async {
       grades = [];
       for(GradeModel grade in value) {
         if(grade.gradeId == widget.course.gradeId.id) {

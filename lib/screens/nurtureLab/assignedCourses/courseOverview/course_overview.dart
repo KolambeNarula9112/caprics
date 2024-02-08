@@ -4,6 +4,7 @@ import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/course_details_model.dart';
+import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/sub_topic.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/topic_screen.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/lessonPlanOverview/lesson_plan_overview.dart';
@@ -20,11 +21,13 @@ class CourseOverview extends StatefulWidget {
   final List<CourseModel> courseList;
   final CourseCategoryModel lessonPlanCategory;
   final String currentBranchId;
+  final List<GradeModel> grades;
 
   const CourseOverview({
     required this.courseList,
     required this.lessonPlanCategory,
     required this.currentBranchId,
+    required this.grades,
     super.key
   });
 
@@ -34,17 +37,21 @@ class CourseOverview extends StatefulWidget {
 
 class _CourseOverviewState extends State<CourseOverview> {
   List<ExpandableController> expandableControllerList = [];
-  String selectedGrade = 'Class', selectedSubject = 'Subject';
-  List<String> gradeList = ['Class'];
+  List<String> selectedGrade = ['Class', 'Class'];
+  String selectedSubject = 'Subject';
+  List<String> uniqueGradeIds = [];
+  List<List<String>> gradeList = [['Class', 'Class']];
   List<String> subjectList = ['Subject'];
   List<CourseModel> filteredCourses = [];
   List<CourseDetailsModel> courseDetailsList = [];
   List<CourseDetailsModel> filteredCourseDetailsList = [];
   bool courseDetailsFetched = false;
+  late final List<GradeModel> grades;
 
   @override
   void initState() {
     super.initState();
+    grades = widget.grades;
     Future.wait(widget.courseList
             .map<Future<CourseDetailsModel>>(
                 (e) => getCourseDetails(context, e.id))
@@ -59,14 +66,19 @@ class _CourseOverviewState extends State<CourseOverview> {
       }
 
       for (int i = 0; i < widget.courseList.length; i++) {
-        if (!gradeList.contains(widget.courseList[i].gradeId.name)) {
-          gradeList.add(widget.courseList[i].gradeId.name);
+        for(var grade in grades) {
+          if(grade.gradeId == widget.courseList[i].gradeId.id && !uniqueGradeIds.contains(grade.gradeId)) {
+            // debugPrint('### 3');
+            gradeList.add([grade.gradeName, grade.gradeId]);
+            uniqueGradeIds.add(grade.gradeId);
+          }
+          break;
         }
         if (!subjectList.contains(widget.courseList[i].subjectId.name)) {
           subjectList.add(widget.courseList[i].subjectId.name);
         }
       }
-      selectedGrade = (gradeList.length!=1)? gradeList[1] : 'Class';
+      selectedGrade = (gradeList.length>1)? gradeList[1] : selectedGrade;
       selectedSubject = (subjectList.length!=1)? subjectList[1] : 'Subject';
       filteredCourses = widget.courseList;
       filterCourses();
@@ -78,8 +90,8 @@ class _CourseOverviewState extends State<CourseOverview> {
     filteredCourses = [];
     filteredCourseDetailsList = [];
     for (int i = 0; i < widget.courseList.length; i++) {
-      if (selectedGrade == 'Class' ||
-          widget.courseList[i].gradeId.name == selectedGrade) {
+      if (selectedGrade[0] == 'Class' ||
+          widget.courseList[i].gradeId.id == selectedGrade[1]) {
         if (selectedSubject == 'Subject' ||
             widget.courseList[i].subjectId.name == selectedSubject) {
           filteredCourses.add(widget.courseList[i]);
@@ -140,12 +152,12 @@ class _CourseOverviewState extends State<CourseOverview> {
                                 return DropdownMenuItem(
                                     value: grade,
                                     child: Text(
-                                      grade,
+                                      grade[0],
                                       style: setTextStyle(14.0, FontWeight.w400),
                                     ));
                               }).toList(),
                               onChanged: (changedGrade) {
-                                selectedGrade = changedGrade as String;
+                                selectedGrade = changedGrade as List<String>;
                                 filterCourses();
                               },
                             ),

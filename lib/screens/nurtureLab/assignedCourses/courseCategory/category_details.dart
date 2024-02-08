@@ -1,16 +1,18 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/course_thumbnail_widget.dart';
+import 'package:caprics/helperFunctions/get_category_widget.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
-import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
+import 'package:caprics/models/gradeModels/grade.dart';
+import 'package:caprics/screens/my_search_delegate.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/stateManagementProviders/course_progress_details_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/assign_to_class.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
-import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
@@ -24,12 +26,12 @@ class CategoryDetails extends StatefulWidget {
   final List<CourseModel> courses;
   final CourseCategoryModel currentCategory;
   final List<CourseCategoryModel> categories;
-  final String currentBranchId;
+  final List<GradeModel> grades;
   const CategoryDetails({
     required this.courses,
     required this.currentCategory,
     required this.categories,
-    required this.currentBranchId,
+    required this.grades,
     super.key});
 
   @override
@@ -39,14 +41,15 @@ class CategoryDetails extends StatefulWidget {
 class _CategoryDetailsState extends State<CategoryDetails> {
   late final List<CourseModel> courses;
   ExpandableController expandableController = ExpandableController();
-  String selectedGrade = 'Class', selectedSubject = 'Subject';
-  List<String> gradeList = ['Class'];
+  List<String> selectedGrade = ['Class', 'ClassId'];
+  String selectedSubject = 'Subject';
+  List<String> uniqueGradeIds = [];
+  List<List<String>> gradeList = [['Class', 'ClassId']];
   List<String> subjectList = ['Subject'];
   List<CourseProgressModel> courseProgressList = [];
   List<Map<String, List>> overallCourseProgress = [];
   List<CourseModel> filteredCourses = [];
   late CourseProgressDetailsProvider courseProgressDetailsModel;
-  List<PodPlayerController> podControllers =[];
 
   @override
   void initState() {
@@ -58,98 +61,36 @@ class _CategoryDetailsState extends State<CategoryDetails> {
 
 
     for (int i = 0; i < courses.length; i++) {
-      if (!gradeList.contains(courses[i].gradeId.name)) {
-        gradeList.add(courses[i].gradeId.name);
+      for(var grade in widget.grades) {
+        if(grade.gradeId == courses[i].gradeId.id && !uniqueGradeIds.contains(grade.gradeId)) {
+          // debugPrint('### 3');
+          gradeList.add([grade.gradeName, grade.gradeId]);
+          uniqueGradeIds.add(grade.gradeId);
+        }
+        break;
       }
       if (!subjectList.contains(courses[i].subjectId.name)) {
         subjectList.add(courses[i].subjectId.name);
       }
     }
-    selectedGrade = (gradeList.length!=1)? gradeList[1] : 'Class';
+    selectedGrade = (gradeList.length>1)? gradeList[1] : selectedGrade;
     selectedSubject = (subjectList.length!=1)? subjectList[1] : 'Subject';
     filterCourses();
     setState(() {});
   }
 
-  getCategoryWidget(String id) {
-    for (int i = 0; i < widget.categories.length; i++) {
-      if (widget.categories[i].id == id) {
-        return Container(
-          decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(40),
-              color: getColorFromHexString(widget.categories[i].colorCode)),
-          child: Row(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(2),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(100),
-                  child: Image.network(
-                    Constants.capricsUploadsAPI + widget.categories[i].logo,
-                    fit: BoxFit.cover,
-                    height: 15,
-                  ),
-                ),
-              ),
-              // Container(
-              //   decoration: BoxDecoration(
-              //       shape: BoxShape.circle,
-              //       color:
-              //           getColorFromHexString(widget.categories[i].colorCode)),
-              //   height: 25,
-              //   padding: const EdgeInsets.all(5),
-              //   child: Image.network(
-              //     Constants.capricsUploadsAPI + widget.categories[i].logo,
-              //     fit: BoxFit.cover,
-              //   ),
-              // ),
-              const SizedBox(
-                width: 3,
-              ),
-              Text(
-                widget.categories[i].name,
-                style: setTextStyle(10, FontWeight.w500),
-              ),
-              const SizedBox(
-                width: 5,
-              )
-            ],
-          ),
-        );
-      }
-    }
-    return const SizedBox.shrink();
-  }
-
-  getCourseContentPreviewWidget(dataType, fileName) {
-    switch(dataType) {
-      case 'png':
-      case 'jpeg':
-      case 'jpg':
-      case 'gif':
-        return Image.network(
-          Constants.capricsUploadsAPI + fileName,
-          fit: BoxFit.cover,
-        );
-      case 'mp4':
-        PodPlayerController podPlayerController = initializePodPlayer('Network', fileName, false);
-        return PodVideoPlayerWidget(
-            podPlayerController: podPlayerController
-        );
-    }
-  }
-
   filterCourses() {
     filteredCourses = [];
     for (int i = 0; i < courses.length; i++) {
-      if (selectedGrade == 'Class' ||
-          courses[i].gradeId.name == selectedGrade) {
+      if (selectedGrade[0] == 'Class' ||
+          courses[i].gradeId.id == selectedGrade[1]) {
         if (selectedSubject == 'Subject' ||
             courses[i].subjectId.name == selectedSubject) {
           filteredCourses.add(courses[i]);
         }
       }
     }
+    debugPrint('##### $selectedGrade $gradeList // len ${gradeList.length}');
     setState(() {});
   }
 
@@ -164,6 +105,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
         progress[1] += courseProgress.courseProgress?[i].progress?[1];
       }
       overallCourseProgress.add({courseProgress.courseId!: progress});
+      setState(() {});
     }
 
     return Consumer<CourseProgressDetailsProvider>(
@@ -173,7 +115,11 @@ class _CategoryDetailsState extends State<CategoryDetails> {
             body: SafeArea(
               child: CustomScrollView(
                 slivers: [
-                  getBackButtonSliverAppBar(context, widget.currentCategory.name),
+                  getBackButtonSliverAppBar(context, widget.currentCategory.name, search: true, searchFunction: (){
+                    // List ;
+                    // nextScreen(context, CategoryDetails(courses: courses, currentCategory: widget.currentCategory, categories: widget.categories));
+                    // showSearch(context: context, delegate: MySearchDelegate(widget.courses, widget.categories));
+                  }),
                   SliverAppBar(
                     pinned: true,
                     surfaceTintColor: Colors.white,
@@ -215,12 +161,12 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                               return DropdownMenuItem(
                                   value: grade,
                                   child: Text(
-                                    grade,
+                                    grade[0],
                                     style: setTextStyle(14.0, FontWeight.w400),
                                   ));
                             }).toList(),
                             onChanged: (changedGrade) {
-                              selectedGrade = changedGrade as String;
+                              selectedGrade = changedGrade as List<String>;
                               filterCourses();
                             },
                           ),
@@ -305,9 +251,9 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                     context,
                                     CourseDetails(
                                         filteredCourses[index],
-                                        getCategoryWidget(filteredCourses[index].courseCategoryId),
+                                        getCategoryWidget(filteredCourses[index].courseCategoryId, widget.categories),
                                         widget.currentCategory,
-                                        widget.currentBranchId),
+                                        Constants.currentBranchId),
                                   );
                                 },
                                 child: Card(
@@ -324,12 +270,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                               padding: const EdgeInsets.all(5.0),
                                               child: ClipRRect(
                                                 borderRadius: BorderRadius.circular(8),
-                                                child: getCourseContentPreviewWidget(
-                                                  filteredCourses[index].fileName.split('.').last, filteredCourses[index].fileName)
-                                                // Image.network(
-                                                //   Constants.capricsUploadsAPI + filteredCourses[index].fileName,
-                                                //   fit: BoxFit.cover,
-                                                // ),
+                                                child: courseThumbnailWidget(
+                                                    filteredCourses[index].fileName.split('.').last, filteredCourses[index].fileName, 1.4)
                                               ),
                                             ),
                                             Positioned(
@@ -353,7 +295,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                             Positioned(
                                               bottom: 10,
                                               left: 10,
-                                              child: getCategoryWidget(filteredCourses[index].courseCategoryId),
+                                              child: getCategoryWidget(filteredCourses[index].courseCategoryId, widget.categories),
                                             ),
                                           ],
                                         ),
@@ -434,7 +376,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                   children: [
                                                     InkWell(
                                                       onTap: () {
-                                                        showAssignToClassBottomSheet(context, filteredCourses[index].id, widget.currentBranchId, filteredCourses[index].name);
+                                                        showAssignToClassBottomSheet(context, filteredCourses[index].id, Constants.currentBranchId, filteredCourses[index].name);
                                                       },
                                                       child: Container(
                                                         decoration: BoxDecoration(

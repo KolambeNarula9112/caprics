@@ -1,0 +1,19 @@
+import 'package:caprics/utility/constants.dart';
+import 'package:caprics/widgets/video_player_view.dart';
+import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
+
+courseThumbnailWidget(dataType, fileName, aspectRatio) {
+  switch(dataType) {
+    case 'png':
+    case 'jpeg':
+    case 'jpg':
+    case 'gif':
+      return Image.network(
+        Constants.capricsUploadsAPI + fileName,
+        fit: BoxFit.cover,
+      );
+    case 'mp4':
+      return VideoPlayerView(url: Constants.capricsUploadsAPI + fileName, dataSourceType: DataSourceType.network, aspectRatio: aspectRatio);
+  }
+}

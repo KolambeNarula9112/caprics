@@ -4,7 +4,7 @@ import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:flutter/material.dart';
 
-Future<List<GradeModel>> getGrades(context, currentBranchId) async {
+Future<List<GradeModel>> getGrades(context) async {
   APICalls apiCalls =
       APICalls(path: '${APIPath.getGrades}/${Constants.userIdValue}');
   dynamic response = await apiCalls.getData(withHeader: true);
@@ -15,7 +15,7 @@ Future<List<GradeModel>> getGrades(context, currentBranchId) async {
   // debugPrint('get grades: $gradesList');
   gradesList.removeWhere((element) {
     for(var id in element.branchId) {
-      if(id == currentBranchId) {
+      if(id == Constants.currentBranchId) {
         return false;
       }
     }

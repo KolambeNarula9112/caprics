@@ -1,10 +1,12 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/course_thumbnail_widget.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/recent_courses_view_all.dart';
 import 'package:caprics/stateManagementProviders/course_progress_details_provider.dart';
 import 'package:caprics/stateManagementProviders/recent_courses_provider.dart';
 import 'package:caprics/utility/constants.dart';
@@ -12,28 +14,28 @@ import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:caprics/widgets/video_player_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:pod_player/pod_player.dart';
 import 'package:provider/provider.dart';
 
-class CoursesHorizontalGrid extends StatefulWidget {
-  final dynamic title, onTap;
+class RecentCoursesHorizontalGrid extends StatefulWidget {
+  final dynamic title;
   final List<CourseCategoryModel> categories;
   final List<CourseModel> courses;
 
-  const CoursesHorizontalGrid({
+  const RecentCoursesHorizontalGrid({
     required this.title,
-    required this.onTap,
     required this.categories,
     required this.courses,
     super.key});
 
   @override
-  State<CoursesHorizontalGrid> createState() => _CoursesHorizontalGridState();
+  State<RecentCoursesHorizontalGrid> createState() => _RecentCoursesHorizontalGridState();
 }
 
-class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
+class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGrid> {
   List<CourseModel> courses = [];
   List<String> courseIds = [];
   List<CourseProgressModel> courseProgressList = [];
@@ -111,36 +113,6 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
     return const SizedBox.shrink();
   }
 
-
-  getCourseContentPreviewWidget(dataType, fileName) {
-    switch(dataType) {
-      case 'png':
-      case 'jpeg':
-      case 'jpg':
-      case 'gif':
-        return Image.network(
-          Constants.capricsUploadsAPI + fileName,
-          fit: BoxFit.cover,
-        );
-      case 'mp4':
-        PodPlayerController podPlayerController = initializePodPlayer('Network', fileName, false);
-        PodPlayerController podPlayerController2 = PodPlayerController(
-            playVideoFrom: PlayVideoFrom.network(
-                Constants.capricsUploadsAPI + fileName
-            ),
-            podPlayerConfig: PodPlayerConfig(
-                autoPlay: false,
-                forcedVideoFocus: true,
-                videoQualityPriority: [1080, 720, 360]
-            )
-        )..initialise();
-
-        return PodVideoPlayerWidget(
-            podPlayerController: podPlayerController
-        );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     courseIds = context.watch<RecentCoursesProvider>().courseIdsGetter;
@@ -165,9 +137,11 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(widget.title, style: setTextStyle(20, FontWeight.w600),),
-                  // GestureDetector(
-                  //     onTap: widget.onTap,
-                  //     child: Text('View all', style: setTextStyle(12, FontWeight.w400),)),
+                  GestureDetector(
+                      onTap: () {
+                        nextScreen(context, RecentCoursesViewAll(categories: widget.categories, courses: widget.courses));
+                      },
+                      child: Text('View all', style: setTextStyle(12, FontWeight.w400),)),
                 ],
               ),
               const SizedBox(height: 10),
@@ -176,7 +150,7 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
                 child: GridView.builder(
                     shrinkWrap: true,
                     scrollDirection: Axis.horizontal,
-                    itemCount: courses.length,
+                    itemCount: courses.length > 5? 5: courses.length,
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 1,
                         crossAxisSpacing: 4,
@@ -208,7 +182,7 @@ class _CoursesHorizontalGridState extends State<CoursesHorizontalGrid> {
                                       padding: const EdgeInsets.all(5.0),
                                       child: ClipRRect(
                                         borderRadius: BorderRadius.circular(10),
-                                        child: getCourseContentPreviewWidget(courses[index].fileName.split('.').last, courses[index].fileName)
+                                        child: courseThumbnailWidget(courses[index].fileName.split('.').last, courses[index].fileName, 16/9)
 
                                       ),
                                     ),

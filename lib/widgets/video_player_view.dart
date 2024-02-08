@@ -5,8 +5,9 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 class VideoPlayerView extends StatefulWidget {
   final String url;
+  final double aspectRatio;
   final DataSourceType dataSourceType;
-  const VideoPlayerView({super.key, required this.url, required this.dataSourceType});
+  const VideoPlayerView({super.key, required this.url, required this.aspectRatio, required this.dataSourceType});
 
   @override
   State<VideoPlayerView> createState() => _VideoPlayerViewState();
@@ -24,6 +25,8 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
       Uri.parse(widget.url),
     );
     chewieController = ChewieController(
+        showControlsOnInitialize: false,
+        showControls: false,
         autoPlay: false,
         autoInitialize: true,
         allowedScreenSleep: false,
@@ -31,7 +34,7 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
         zoomAndPan: true,
         customControls: const CupertinoControls(backgroundColor: Colors.transparent, iconColor: Colors.white,),
         videoPlayerController: videoPlayerController,
-        aspectRatio: 16/9
+        aspectRatio: widget.aspectRatio
     );
     WakelockPlus.enable();
   }
@@ -39,10 +42,9 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 16/9,
-      child: Chewie(controller: chewieController,),
-    );
+    return Container(
+        color: Colors.grey[200],
+        child: Chewie(controller: chewieController,));
   }
   @override
   void dispose() {

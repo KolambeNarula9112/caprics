@@ -11,10 +11,10 @@ import '../models/categoryModels/course_category.dart';
 
 class StudentGradesCardGrid extends StatefulWidget {
   final dynamic title, currentBranchId;
-  List<CourseCategoryModel> uniqueCategories = [];
-  List<CourseModel> courses = [];
+  final List<CourseCategoryModel> uniqueCategories;
+  final List<CourseModel> courses;
 
-  StudentGradesCardGrid({
+  const StudentGradesCardGrid({
     required this.title,
     required this.currentBranchId,
     required this.uniqueCategories,
@@ -34,7 +34,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
   @override
   void initState() {
     super.initState();
-    getGradesApiCall = getGrades(context, widget.currentBranchId);
+    getGradesApiCall = getGrades(context);
   }
 
   @override
@@ -152,7 +152,8 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                         child: Container(
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
-                              color: getColorLight(index)),
+                              color: getColorLight(index)
+                          ),
                           child: Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: Column(

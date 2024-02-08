@@ -1,5 +1,4 @@
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
-import 'package:caprics/helperFunctions/topic_screen_functions.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
@@ -48,8 +47,7 @@ class _TopicScreenState extends State<TopicScreen> {
         child: NestedScrollView(
           floatHeaderSlivers: true,
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
-            getBackButtonSliverAppBar(context, topic.topicName,
-                search: true, more: false)
+            getBackButtonSliverAppBar(context, topic.topicName)
           ],
           body: SingleChildScrollView(
             child: Padding(
@@ -64,9 +62,6 @@ class _TopicScreenState extends State<TopicScreen> {
                           fontFamily: 'Poppins'
                       ),
                     ),
-                  // Html(
-                  //   data: topic.learningObjective,
-                  // ),
                   if (topic.skills.isNotEmpty)
                     Column(
                       children: [
@@ -82,7 +77,6 @@ class _TopicScreenState extends State<TopicScreen> {
                                 child: Wrap(
                                     spacing: 8,
                                     children: topic.skills.map((skill) {
-                                      final index = topic.skills.indexOf(skill);
                                       return Container(
                                         decoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(20),
@@ -139,8 +133,6 @@ class _TopicScreenState extends State<TopicScreen> {
                                 child: Wrap(
                                   spacing: 8,
                                   children: topic.methodologies.map((method) {
-                                    final index =
-                                        topic.methodologies.indexOf(method);
                                     return Container(
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(20),

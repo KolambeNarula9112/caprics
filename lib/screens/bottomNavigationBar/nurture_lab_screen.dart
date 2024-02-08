@@ -1,7 +1,9 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/screens/my_search_delegate.dart';
 import 'package:caprics/screens/nurtureLab/qrScan/qr_scanner.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';
 import 'package:caprics/widgets/nurtureLab/my_courses.dart';
@@ -15,6 +17,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
 import 'package:caprics/models/branchModels/branch.dart';
 import 'package:caprics/services/nurtureLab/get_branches.dart';
+import 'package:caprics/models/categoryModels/course.dart';
 
 class NurtureLabScreen extends StatefulWidget {
   const NurtureLabScreen({super.key});
@@ -33,15 +36,35 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
   List<Branch> branchList = [];
   bool branchesFetched = false;
   int currentBranch = 0;
+  List<CourseModel> courses = [];
+  List<CourseCategoryModel> categories = [];
 
   @override
   void initState() {
+    courses = [];
+    categories = [];
+    List<String> uniqueCategories = [];
     getBranches(context).then((list) {
       branchList = list;
       branchesFetched = true;
       selectedBranch = branchList[currentBranch].name;
       Constants.currentBranchId = branchList[currentBranch].id;
       // debugPrint("BRANCHES: $branchList $branchesFetched");
+      getCategories().then((value) {
+        for(var assignedCourse in value) {
+          for (var category in assignedCourse.bundle.courseCategoryIds) {
+            if (!uniqueCategories.contains(category.id)) {
+              categories.add(category);
+              uniqueCategories.add(category.id);
+            }
+          }
+          for(var course in assignedCourse.bundle.courses) {
+            if(!courses.contains(course)) {
+              courses.add(course);
+            }
+          }
+        }
+      });
       setState(() {});
     });
     super.initState();
@@ -110,7 +133,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                           padding: const EdgeInsets.all(0),
                           onPressed: () {
                             showSearch(
-                                context: context, delegate: MySearchDelegate());
+                                context: context, delegate: MySearchDelegate(courses, categories));
                           }, 
                           icon: const Icon(CupertinoIcons.search)),
                       Padding(

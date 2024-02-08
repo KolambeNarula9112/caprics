@@ -47,7 +47,7 @@ class _AddOrUpdateTopicState extends State<AddOrUpdateTopic> {
   void initState() {
     super.initState();
     newCourse = widget.newCourse;
-    getGrades(context, Constants.currentBranchId).then((value) {
+    getGrades(context).then((value) {
       for(GradeModel grade in value) {
         if(grade.gradeId == newCourse.classId){
           gradeName = grade.gradeName;

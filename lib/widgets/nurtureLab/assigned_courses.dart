@@ -2,12 +2,14 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
+import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/category_details.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/course_overview.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/updateProgress/update_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
-import 'package:caprics/widgets/courses_horizontal_grid.dart';
+import 'package:caprics/widgets/recent_courses_horizontal_grid.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/student_grades_card_grid.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -25,16 +27,16 @@ class AssignedCourses extends StatefulWidget {
 
 class _AssignedCoursesState extends State<AssignedCourses> {
   late Future getCategoriesApiCall;
-  bool categoriesFetched = false;
-  // List<CourseModel> lessonPlanCategoryCoursesList = [];
   CourseCategoryModel? lessonPlanCategory;
   List<CourseCategoryModel> categories = [];
   List<CourseModel> courses = [];
+  late final List<GradeModel> grades;
 
   @override
   void initState() {
     super.initState();
     getCategoriesApiCall = getCategories();
+    getGrades(context).then((value) => grades = value);
   }
 
   @override
@@ -106,6 +108,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                   courseList: listCourses,
                                   lessonPlanCategory: lessonPlanCategory!,
                                   currentBranchId: widget.currentBranchId,
+                                  grades: grades,
                                 ));
                           },
                           child: Container(
@@ -156,6 +159,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                   courseList: listCourses,
                                   lessonPlanCategory: lessonPlanCategory!,
                                   currentBranchId: widget.currentBranchId,
+                                  grades: grades,
                                 ));
                           },
                           child: Container(
@@ -224,7 +228,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                               courses: listCourses,
                               currentCategory: categories[index],
                               categories: categories,
-                              currentBranchId: widget.currentBranchId,
+                              grades: grades,
                             ),
                           );
                         },
@@ -273,7 +277,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                     },
                   ),
                   const SizedBox(height: 20),
-                  CoursesHorizontalGrid(title: 'Recent Courses', onTap: () {}, categories: categories, courses: courses),
+                  RecentCoursesHorizontalGrid(title: 'Recent Courses', categories: categories, courses: courses),
                   const SizedBox(height: 20),
                   StudentGradesCardGrid(
                     title: 'Student Progress',

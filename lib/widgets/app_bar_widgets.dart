@@ -118,7 +118,7 @@ getBackButtonSliverAppBar(
               visualDensity: const VisualDensity(
                 horizontal: -4.0,
               ),
-              onPressed: () {},
+              onPressed: searchFunction,
               icon: Image.asset(
                 'assets/icons/search.png',
                 height: 22,
