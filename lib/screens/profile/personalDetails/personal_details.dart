@@ -1,5 +1,7 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
 import 'package:caprics/screens/profile/personalDetails/edit_personaldetails.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -7,8 +9,13 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 class PersonalDetails extends StatefulWidget {
-  const PersonalDetails({super.key});
+  final EmployeeDetailsModels  employeeDetailsModels;
+  const PersonalDetails({
+    required this.employeeDetailsModels,
+    super.key
+  });
 
   @override
   State<PersonalDetails> createState() => _PersonalDetailsState();
@@ -69,6 +76,14 @@ class _PersonalDetailsState extends State<PersonalDetails> {
   personalDetailEdit(){
     nextScreen(context, const EditPersonalDetails());
   }
+
+  late EmployeeDetailsModels  data;
+  @override
+  void initState() {
+    super.initState();
+    data = widget.employeeDetailsModels;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -86,15 +101,15 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                   backgroundColor: appColorYellow,
                   child: CircleAvatar(
                       radius: 57,
-                      backgroundImage: AssetImage('assets/images/course.png'),
-                      child:Container(
-                      padding: EdgeInsets.all(2),
-                  decoration:BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.black.withOpacity(.60)
-                  ),
-                  child:const Image(image: AssetImage('assets/icons/camera.png'),height: 35,) ,
-                )
+                    backgroundImage: NetworkImage(Constants.capricsUploadsAPI+ (data.staff?.userId!.profilePic ?? '')),
+                //       child:Container(
+                //       padding: EdgeInsets.all(2),
+                //   decoration:BoxDecoration(
+                //       shape: BoxShape.circle,
+                //       color: Colors.black.withOpacity(.60)
+                //   ),
+                //   child:const Image(image: AssetImage('assets/icons/camera.png'),height: 35,) ,
+                // )
                   ),
                 ),
               ),
@@ -102,23 +117,23 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                 alignment: Alignment.center,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text('Alex Marshall',style: setTextStyle(16, FontWeight.w600,),),
+                  child: Text('${data.staff?.userId?.fName} ${data.staff?.userId?.lName}',style: setTextStyle(16, FontWeight.w600),),
                 ),
               ),
               Padding(
                   padding: const EdgeInsets.only(top: 5,),
-                  child: employDetailsRacks('assets/profileIcons/dob.png','Date of Birth', '30 Jan 2024')),
+                  child: employDetailsRacks('assets/profileIcons/dob.png','Date of Birth', DateFormat('dd-MMM-yyyy').format(DateTime.parse('${data.staff?.dob}')))),
               Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: employDetailsRacks('assets/profileIcons/gender.png','Gender', 'male')),
-              employDetailsRacks('assets/profileIcons/blood.png','Blood Group', 'O+'),
+                  child: employDetailsRacks('assets/profileIcons/gender.png','Gender', '${data.staff?.gender?.code}')),
+                  employDetailsRacks('assets/profileIcons/blood.png','Blood Group', '${data.staff?.bloodGroup?.code}'),
               Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: employDetailsRacks('assets/profileIcons/flag.png','Nationality', 'Indian')),
-              employDetailsRacks('assets/profileIcons/marital.png','Marital Status', 'Married'),
+                  child: employDetailsRacks('assets/profileIcons/flag.png','Nationality', '${data.staff?.nationality?.code}')),
+                  employDetailsRacks('assets/profileIcons/marital.png','Marital Status', '${data.staff?.maritalStatus}'),
                Padding(
             padding: const EdgeInsets.only(top: 10,),
-              child:  employDetailsRacks('assets/profileIcons/childreen.png','No. of Children', '1',false),
+              child:  employDetailsRacks('assets/profileIcons/childreen.png','No. of Children', '${data.staff?.noOfChildren}',false),
           ),
 
               Padding(
@@ -128,9 +143,9 @@ class _PersonalDetailsState extends State<PersonalDetails> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 0),
                 child: CarouselSlider.builder(
-                  itemCount: identifierSlides.length,
+                  itemCount: data.staff?.nationalIdentifiers?.length,
                   itemBuilder: (context, index, currentIndex) {
-                    final itemIdentifier = identifierSlides[index];
+                    final itemIdentifier = data.staff?.nationalIdentifiers?[index];
                     return Padding(
                       padding: const EdgeInsets.only(right: 20,left: 20,bottom: 10),
                       child: Container(
@@ -142,23 +157,30 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(itemIdentifier['name'], style: setTextStyle(13, FontWeight.w500),),
+                              Text('null', style: setTextStyle(13, FontWeight.w500),),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(itemIdentifier['number'], style: setTextStyle(13, FontWeight.w500),),
-                                  Container(
-                                    width: MediaQuery.of(context).size.width*.2,
-                                    decoration: containerWithBgBoader(context,fontColor: appColorYellow),
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(top: 5,bottom: 5),
-                                      child: Text(itemIdentifier['identity'],style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
-                                    ),
+                                  Text(itemIdentifier!.idNumber.toString(), style: setTextStyle(13, FontWeight.w500),),
+                                  itemIdentifier.idType == null
+                                     ? Container(
+                                        width: MediaQuery.of(context).size.width*.2,
+                                        decoration: containerWithBgBoader(context,fontColor: appColorYellow),
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(top: 5,bottom: 5),
+                                          child: Text(itemIdentifier.idType.toString(),style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
+                                        ),
                                   )
+                                      : Container()
                                 ],
                               ),
-                              Text(itemIdentifier['country'], style: setTextStyle(13, FontWeight.w500),),
-                              Text(itemIdentifier['start']+itemIdentifier['end'], style: setTextStyle(13, FontWeight.w500),),
+                              Text(itemIdentifier.country.toString(), style: setTextStyle(13, FontWeight.w500),),
+                              itemIdentifier.issueDate != null
+                                  ? Text(
+                                  '${DateFormat('dd-MM-yyyy').format(DateTime.parse('${itemIdentifier.issueDate}'))}'
+                                  ' - ${DateFormat('dd-MM-yyyy').format(DateTime.parse('${itemIdentifier.expiryDate}'))}'
+                                  ,style: setTextStyle(13, FontWeight.w500),)
+                                  : const Text('')
                             ],
                           ),
                         ),
@@ -198,7 +220,8 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                       ),
                       spacing: const EdgeInsets.symmetric(horizontal: 3)
                   ),
-                  dotsCount: identifierSlides.length,
+                  dotsCount: int.parse('${data.staff?.nationalIdentifiers!.length}'),
+                //  data.staff?.nationalIdentifiers!.length,
                   position: currentIndex,
                 ),
               ),
@@ -208,12 +231,15 @@ class _PersonalDetailsState extends State<PersonalDetails> {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
-                child: GridView.builder(
+                child: data.staff?.emergencyContacts!.length != null
+                    ? Align(
+                    alignment: Alignment.center,
+                    child: Text('No Emergency Contact',style: setTextStyle(15, FontWeight.w500,),))
+                    : GridView.builder(
                     scrollDirection: Axis.vertical,
                     physics: const NeverScrollableScrollPhysics(),
                     shrinkWrap: true,
-                    itemCount: emergencyContactList.length,
-                    // The length Of the array
+                    itemCount: data.staff?.emergencyContacts!.length,
                     gridDelegate:
                     const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,
@@ -221,10 +247,8 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                       childAspectRatio: 17/19,
                       mainAxisSpacing: 8,
                     ),
-                    // The size of the grid box
                     itemBuilder: (context, index) {
-                      final emergencyItem = emergencyContactList[index];
-
+                      final emergencyItem = data.staff?.emergencyContacts![index];
                       return Container(
                         decoration: BoxDecoration(
                             border: Border.all(color: appColorYellow),
@@ -238,7 +262,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  emergencyItem['primary']  ?
+                                  emergencyItem?.makePrimary == true  ?
                                   Container(
                                     width: MediaQuery.of(context).size.width*.1,
                                     decoration: containerWithBgBoader(context,fontColor: appColorGreen),
@@ -258,11 +282,14 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                                   ),
                                 ],
                               ),
-                              CircleAvatar(radius: 25, backgroundImage: AssetImage(emergencyItem['image']),),
+                              CircleAvatar(
+                                radius: 25,
+                                backgroundImage: NetworkImage(Constants.capricsUploadsAPI+ (emergencyItem?.profilePic ?? '')),
+                              ),
                               const SizedBox(height: 5,),
-                              Text(emergencyItem['name'],style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
-                              Text(emergencyItem['mobile'],style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),),
-                              Text(emergencyItem['email'],style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),),
+                              Text('${emergencyItem?.fName} ${emergencyItem?.lName}',style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
+                              Text('${emergencyItem!.mobileNo}',style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),),
+                              Text('${emergencyItem.email}',style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),),
                             ],
                           ),
                         ),
@@ -283,9 +310,9 @@ class _PersonalDetailsState extends State<PersonalDetails> {
           child: Row(
             children: [
               Image.asset(titleImage,height: 20,),
-              SizedBox(width: 10,),
+              const SizedBox(width: 10,),
               Text(title,style: setTextStyle(15, FontWeight.w500),),
-              Spacer(),
+              const Spacer(),
               Text(desc,style: setTextStyle(12, FontWeight.w500,fontColor.withOpacity(.70)),)
             ],
           ),

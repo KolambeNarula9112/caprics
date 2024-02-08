@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/services.dart';
+import 'package:path/path.dart' as Path;
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
@@ -5,6 +9,7 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 class BasicDetails extends StatefulWidget {
   const BasicDetails({super.key});
@@ -35,6 +40,34 @@ class _BasicDetailsState extends State<BasicDetails> {
     'Married',
   ];
   String? genderSelectedStateValue,bloodSelectedStateValue,countryName,maitalStatusStateValue;
+
+
+  // ImageUpload
+  String? base64Image;
+  String proofTitle = 'Upload your Certificate';
+  File? image;
+  List imageFileList = [];
+  Future pickImage(source, setState) async {
+    try {
+      var image1 = await ImagePicker().pickImage(source: source);
+      if(image1 == null) return;
+      final imageTemp = File(image1.path);
+      List<int> imageBytes = imageTemp.readAsBytesSync();
+      base64Image = base64Encode(imageBytes);
+      List? path;
+
+      setState(() {
+        image = imageTemp;
+        path = image!.path.split('/');
+        proofTitle = path![path!.length-1].toString();
+        imageFileList.add(File(image!.path));
+      });
+    } on PlatformException catch(e) {
+      debugPrint('Failed to pick image: $e');
+    }
+  }
+
+
   @override
   void initState() {
     super.initState();
@@ -47,20 +80,70 @@ class _BasicDetailsState extends State<BasicDetails> {
       child: Column(
         children: [
           const SizedBox(height: 20,),
-          CircleAvatar(
-            radius: 50,
-            backgroundColor: appColorYellow,
-            child: CircleAvatar(
-                radius: 48,
-                backgroundColor: Colors.white,
-                child:Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration:const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.grey
+          GestureDetector(
+            onTap: (){
+              showDialog(context: context, builder: (context){
+                return AlertDialog(
+                  title: const Text("Select a Image"),
+                  titleTextStyle: setTextStyle(15, FontWeight.w500),
+                  actionsOverflowButtonSpacing: 20,
+                  actions: [
+                    InkWell(
+                      onTap: (){
+                        Navigator.pop(context);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Text("Cancel", style: setTextStyle(15, FontWeight.w500),),),
+                    )
+                  ],
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment:CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      InkWell(
+                          onTap: (){
+                            pickImage(ImageSource.camera,setState);
+                            Navigator.pop(context);
+                          },
+                          child: const Text("Take Photo...",)
+                      ),
+                      const SizedBox(height: 20,),
+                      InkWell(
+                        onTap: (){
+                          pickImage(ImageSource.gallery,setState);
+                          Navigator.pop(context);
+                        },
+                        child: Text("Choose Image From Gallery",
+                          style: setTextStyle(15, FontWeight.w500),),
+                      )
+                    ],
                   ),
-                  child:const Image(image: AssetImage('assets/profileIcons/upload.png'),height: 22,) ,
-                )
+                );
+              });
+            },
+            child: CircleAvatar(
+              radius: 55,
+              backgroundColor: appColorYellow,
+              child: image == null?
+              CircleAvatar(
+                  radius: 52,
+                  backgroundColor: Colors.white,
+                  child: Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration:const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.grey
+                      ),
+                      child: const Image(image: AssetImage('assets/profileIcons/upload.png'),height: 25,)
+                  )
+              ):
+              CircleAvatar(
+                  radius: 52,
+                  backgroundColor: appColorYellow,
+                  foregroundImage: FileImage(File(image!.path))
+              ),
             ),
           ),
           Padding(
@@ -259,7 +342,7 @@ class _BasicDetailsState extends State<BasicDetails> {
                                   children: [
                                     Text(countryName != null ? countryName.toString() :'Select Nationality' ,
                                       style: setTextStyle(14, FontWeight.w500),),
-                                    Icon(Icons.keyboard_arrow_down)
+                                    const Icon(Icons.keyboard_arrow_down)
                                   ],
                                 ),
                               ),

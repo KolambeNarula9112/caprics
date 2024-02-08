@@ -384,16 +384,11 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                   child: Text('Aadhaar Card',style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
                                 ),
                               ),
-                              IconButton(
-                                  visualDensity: const VisualDensity(horizontal: -4,vertical: -4),
-                                  onPressed: (){},
-                                  icon: const Icon(Icons.edit_outlined)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                child: Image.asset('assets/profileIcons/edit.png'),
                               ),
-                              IconButton(
-                                  visualDensity: const VisualDensity(horizontal: -4,vertical: -4),
-                                  onPressed: (){},
-                                  icon: const Icon(Icons.delete)
-                              ),
+                              Image.asset('assets/profileIcons/delete.png',color: appColorBlack,height: 15,),
                             ],
                           ),
                           Text(identificationsItem['id_number'], style: setTextStyle(13, FontWeight.w500),),

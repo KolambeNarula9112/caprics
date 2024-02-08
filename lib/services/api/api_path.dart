@@ -41,4 +41,5 @@ class APIPath {
   static String getTabBySubtopicId = 'sub-topic-tab/all';
   static String deleteTab = 'sub-topic-tab/delete';
   static String createContent = 'course-content';
+  static String getEmployeeDetails = 'staff/readByUserId';
 }

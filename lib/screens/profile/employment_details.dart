@@ -1,53 +1,68 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
-import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
-import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
-
-import 'edit_about.dart';
+import 'package:intl/intl.dart';
 
 class EmploymentDetails extends StatefulWidget {
-  const EmploymentDetails({super.key});
+ final EmployeeDetailsModels  employeeDetailsModels;
+  const EmploymentDetails({
+    required this.employeeDetailsModels,
+    super.key,
+  });
+
+
 
   @override
   State<EmploymentDetails> createState() => _EmploymentDetailsState();
 }
 
 class _EmploymentDetailsState extends State<EmploymentDetails> {
-  List managerList = [
-    {
-      'name': "Jacob Jones",
-      'image': 'assets/images/course.png',
-      'role': "Supervisor",
-    },
-    {
-      'name': "Jacob Jones",
-      'image': 'assets/images/course.png',
-      'role': "Supervisor",
-    },
-    {
-      'name': "Jacob Jones",
-      'image': 'assets/images/course.png',
-      'role': "Supervisor",
-    },
-    {
-      'name': "Jacob Jones",
-      'image': 'assets/images/course.png',
-      'role': "Supervisor",
-    },
-    {
-      'name': "Jacob Jones",
-      'image': 'assets/images/course.png',
-      'role': "Supervisor",
-    },
-    {
-      'name': "Jacob Jones",
-      'image': 'assets/images/course.png',
-      'role': "Supervisor",
-    },
 
-  ];
+  late EmployeeDetailsModels  data;
+  @override
+  void initState() {
+    super.initState();
+    data = widget.employeeDetailsModels;
+    
+    // print('employeeee@@@${data.staff?.gender?.createdAt}');
+  }
+
+  // List managerList = [
+  //   {
+  //     'name': "Jacob Jones",
+  //     'image': 'assets/images/course.png',
+  //     'role': "Supervisor",
+  //   },
+  //   {
+  //     'name': "Jacob Jones",
+  //     'image': 'assets/images/course.png',
+  //     'role': "Supervisor",
+  //   },
+  //   {
+  //     'name': "Jacob Jones",
+  //     'image': 'assets/images/course.png',
+  //     'role': "Supervisor",
+  //   },
+  //   {
+  //     'name': "Jacob Jones",
+  //     'image': 'assets/images/course.png',
+  //     'role': "Supervisor",
+  //   },
+  //   {
+  //     'name': "Jacob Jones",
+  //     'image': 'assets/images/course.png',
+  //     'role': "Supervisor",
+  //   },
+  //   {
+  //     'name': "Jacob Jones",
+  //     'image': 'assets/images/course.png',
+  //     'role': "Supervisor",
+  //   },
+  //
+  // ];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -75,7 +90,7 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
                             backgroundColor: appColorYellow,
                             child: CircleAvatar(
                                 radius: 33,
-                                backgroundImage: AssetImage('assets/images/course.png'),
+                              backgroundImage: NetworkImage(Constants.capricsUploadsAPI+ (data.staff?.userId!.profilePic ?? '')),
                             ),
                           ),
                           Padding(
@@ -83,10 +98,10 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Jacob Jones',style: setTextStyle(16, FontWeight.w600),),
-                                Text('Senior Coordinator',style: setTextStyle(12, FontWeight.w400),),
-                                Text('Designation , Department',style: setTextStyle(10, FontWeight.w400,)),
-                                Text('Branch Name',style: setTextStyle(10, FontWeight.w400,)),
+                                Text('${data.staff?.userId?.fName} ${data.staff?.userId?.lName}',style: setTextStyle(16, FontWeight.w600),),
+                                Text('${data.staff?.designationId?.name}',style: setTextStyle(12, FontWeight.w400),),
+                                Text('${data.staff?.departmentId?.departmentName}',style: setTextStyle(10, FontWeight.w400,)),
+                                Text('${data.staff?.branchId?.name}',style: setTextStyle(10, FontWeight.w400,)),
                               ],
                             ),
                           ),
@@ -98,26 +113,38 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
               ),
               Padding(
                   padding: const EdgeInsets.only(top: 15, bottom: 20),
-                  child: employDetailsRacks('Date of Joinings', '30 Jan 2024')),
+                  child: employDetailsRacks('Date of Joinings', DateFormat('dd-MMM-yyyy').format(DateTime.parse('${data.staff?.doj}')))
+              ),
               Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: employDetailsRacks('Staff No.', '123456789')),
+                  child: employDetailsRacks('Staff No.', 'null')),
               Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: employDetailsRacks('Employment Grade', 'Grade')),
+                  child: employDetailsRacks('Employment Grade', 'null')),
               Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: employDetailsRacks('Employment Type', 'Full-Time')),
+                  child: employDetailsRacks('Employment Type', '${data.staff?.employmentType?.code}')),
               Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: employDetailsRacks('Status', 'Active',true,appColorGreen)),
+                  child: employDetailsRacks('Status', '${data.staff?.status}',true,appColorGreen)),
               Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: employDetailsRacks('Contract Start Date', '30 Jan 2024')),
+                  child: employDetailsRacks('Contract Start Date',
+                      data.staff?.contractStartDate != null
+                      ? DateFormat('dd-MMM-yyyy').format(DateTime.parse('${data.staff?.contractStartDate}'))
+                      : 'null'
+                  )
+              ),
               Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: employDetailsRacks('Contract End Date', '30 Jan 2024')),
-              employDetailsRacks('Probation Period', '6 Months',false),
+                  child: employDetailsRacks('Contract End Date',
+                      data.staff?.contractLastDate != null
+                          ? DateFormat('dd-MMM-yyyy').format(DateTime.parse('${data.staff?.contractLastDate}'))
+                          : 'null'
+                  )
+
+              ),
+              employDetailsRacks('Probation Period', '${data.staff?.probationPeriod}',false),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Text('Managers',style: setTextStyle(16, FontWeight.w700),),
@@ -128,10 +155,10 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
                     scrollDirection: Axis.vertical,
                     physics: const NeverScrollableScrollPhysics(),
                     shrinkWrap: true,
-                    itemCount: managerList.length,
+                    itemCount: data.staff?.manager?.length,
                     // The length Of the array
                     gridDelegate:
-                    SliverGridDelegateWithFixedCrossAxisCount(
+                    const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,
                       crossAxisSpacing: 15,
                       childAspectRatio: 1,
@@ -139,7 +166,7 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
                     ),
                     // The size of the grid box
                     itemBuilder: (context, index) {
-                      final item = managerList[index];
+                      final item = data.staff?.manager?[index];
 
                       return Container(
                         decoration: BoxDecoration(
@@ -151,17 +178,17 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
                           children: [
                             CircleAvatar(
                               radius: 25,
-                              backgroundImage: AssetImage(item['image']),
+                              backgroundColor: Colors.grey,
+                              //backgroundImage: NetworkImage(Constants.capricsUploadsAPI+ (data.staff?.userId!.profilePic ?? '')),
                             ),
-                            SizedBox(height: 5,),
-                            Text(item['name'],style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
-                            Text(item['role'],style: setTextStyle(10, FontWeight.w500,Colors.black.withOpacity(.50)),),
+                            const SizedBox(height: 5,),
+                            Text(item!.manager.toString(),style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
+                            Text(item.manager.toString(),style: setTextStyle(10, FontWeight.w500,Colors.black.withOpacity(.50)),),
                           ],
                         ),
                       );
                     }),
               ),
-
             ],
           ),
         ),

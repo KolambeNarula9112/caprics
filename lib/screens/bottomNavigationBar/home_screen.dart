@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -42,6 +43,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
+              ElevatedButton(
+                  onPressed: () {
+                    Constants.singOut(context);
+                  },
+                  child: Text('Sign Out')
+              )
             ],
           ),
         ),

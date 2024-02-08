@@ -94,71 +94,69 @@ class _EditAboutState extends State<EditAbout> {
                   GestureDetector(
                     onTap: (){
                     showDialog(context: context, builder: (context){
-                              return AlertDialog(
-                                title: const Text("Select a Image"),
-                                titleTextStyle: setTextStyle(15, FontWeight.w500),
-                                actionsOverflowButtonSpacing: 20,
-                                actions: [
-                                  InkWell(
-                                    onTap: (){
-                                      Navigator.pop(context);
-                                    },
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(8.0),
-                                      child: Text("Cancel", style: setTextStyle(15, FontWeight.w500),),),
-                                  )
-                                ],
-                                content: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment:CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  children: [
-                                    InkWell(
-                                        onTap: (){
-                                          pickImage(ImageSource.camera,setState);
-
-                                          Navigator.pop(context);
-                                        },
-                                        child: const Text("Take Photo...",)
-                                    ),
-                                    const SizedBox(height: 20,),
-                                    InkWell(
-                                      onTap: (){
-                                        pickImage(ImageSource.gallery,setState);
-                                        Navigator.pop(context);
-                                      },
-                                      child: Text("Choose Image From Gallery",
-                                        style: setTextStyle(15, FontWeight.w500),),
-                                    )
-                                  ],
-                                ),
-                              );
-                            });
+                      return AlertDialog(
+                        title: const Text("Select a Image"),
+                        titleTextStyle: setTextStyle(15, FontWeight.w500),
+                        actionsOverflowButtonSpacing: 20,
+                        actions: [
+                          InkWell(
+                            onTap: (){
+                              Navigator.pop(context);
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text("Cancel", style: setTextStyle(15, FontWeight.w500),),),
+                          )
+                        ],
+                        content: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment:CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            InkWell(
+                                onTap: (){
+                                  pickImage(ImageSource.camera,setState);
+                                  Navigator.pop(context);
+                                },
+                                child: const Text("Take Photo...",)
+                            ),
+                            const SizedBox(height: 20,),
+                            InkWell(
+                              onTap: (){
+                                pickImage(ImageSource.gallery,setState);
+                                Navigator.pop(context);
+                              },
+                              child: Text("Choose Image From Gallery",
+                                style: setTextStyle(15, FontWeight.w500),),
+                            )
+                          ],
+                        ),
+                      );
+                    });
                     },
                     child: CircleAvatar(
-                      radius: 65,
+                      radius: 55,
                       backgroundColor: appColorYellow,
                       child: image == null?
                           CircleAvatar(
-                            radius: 60,
-                            backgroundColor: Colors.white,
+                            radius: 52,
+                             backgroundColor: Colors.white,
                             child: Container(
-                                      padding: const EdgeInsets.all(2),
+                                      padding: const EdgeInsets.all(3),
                                       decoration:const BoxDecoration(
                                           shape: BoxShape.circle,
                                           color: Colors.grey
                                       ),
-                                      child: const Image(image: AssetImage('assets/profileIcons/upload.png'),height: 30,)
+                                      child: const Image(image: AssetImage('assets/profileIcons/upload.png'),height: 25,)
                                     )
                           ):
                       CircleAvatar(
-                        radius: 60,
+                        radius: 52,
                         backgroundColor: appColorYellow,
                         foregroundImage: FileImage(File(image!.path))
                       ),
                     ),
                   ),
-
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text('Upload File',style: setTextStyle(16, FontWeight.w500,appColorBlack.withOpacity(.50)),),
@@ -358,17 +356,21 @@ class _EditAboutState extends State<EditAbout> {
                           ],
                         )),
                   ),
+                  Padding(
+                    padding: const EdgeInsets.only(top:10,bottom: 20,left: 20,right: 20),
+                    child:  yellowRoundedButton(updateAdd, 'Add'),
+                  ),
                 ],
               ),
             ),
           ),
         ),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(top:10,bottom: 20,left: 50,right: 50),
-        child:  yellowRoundedButton(updateAdd, 'Add'),
-      ),
+      // floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      // floatingActionButton: Padding(
+      //   padding: const EdgeInsets.only(top:10,bottom: 20,left: 50,right: 50),
+      //   child:  yellowRoundedButton(updateAdd, 'Add'),
+      // ),
 
     );
   }

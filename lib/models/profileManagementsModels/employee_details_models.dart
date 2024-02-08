@@ -1,0 +1,826 @@
+class EmployeeDetailsModels {
+  EmployeeDetailsModels({
+    this.status,
+    this.message,
+    this.staff,
+  });
+  String? status;
+  String? message;
+  Staff? staff;
+
+  EmployeeDetailsModels.fromJson(Map<String, dynamic> json){
+    status = json['status'];
+    message = json['message'];
+    staff = json['staff'] != null ? Staff.fromJson(json['staff']) : null;
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['status'] = status;
+    _data['message'] = message;
+    if (this.staff != null) {
+      _data['staff'] = staff!.toJson();
+    }
+    return _data;
+  }
+}
+
+class Staff {
+  Staff({
+    this.probationPeriod,
+    this.id,
+    this.userId,
+    this.branchId,
+    this.doj,
+    this.status,
+    this.departmentId,
+    this.designationId,
+    this.title,
+    this.employmentGradeId,
+    this.yearsOfExperience,
+    this.employmentType,
+    this.employeeStatus,
+    this.manager,
+    this.dob,
+    this.contractStartDate,
+    this.contractLastDate,
+    this.gender,
+    this.bloodGroup,
+    this.nationality,
+    this.maritalStatus,
+    this.noOfChildren,
+    this.nationalIdentifiers,
+    this.homePhone,
+    this.address,
+    this.createdBy,
+    this.emergencyContacts,
+    this.qualification,
+    this.experience,
+    this.documents,
+    this.createdAt,
+    this.updatedAt,
+    this.V,
+  });
+  String? probationPeriod;
+  String? id;
+  UserId? userId;
+  BranchId? branchId;
+  String? doj;
+  String? status;
+  DepartmentId? departmentId;
+  DesignationId? designationId;
+  String? title;
+  String? employmentGradeId;
+  String? yearsOfExperience;
+  EmploymentType? employmentType;
+  EmployeeStatus? employeeStatus;
+  List<Manager>? manager;
+  String? dob;
+  String? contractStartDate;
+  String? contractLastDate;
+  Gender? gender;
+  BloodGroup? bloodGroup;
+  Nationality? nationality;
+  String? maritalStatus;
+  int? noOfChildren;
+  List<NationalIdentifiers>? nationalIdentifiers;
+  String? homePhone;
+  List<Address>? address;
+  String? createdBy;
+  List<EmergencyContacts>? emergencyContacts;
+  List<Qualification>? qualification;
+  List<Experience>? experience;
+  List<Documents>? documents;
+  String? createdAt;
+  String? updatedAt;
+  int? V;
+
+  Staff.fromJson(Map<String, dynamic> json){
+    probationPeriod = json['probationPeriod'];
+    id = json['_id'];
+    userId = json['userId'] != null ? UserId.fromJson(json['userId']) : null;
+    branchId = json['branchId'] != null ? BranchId.fromJson(json['branchId']) : null;
+    doj = json['doj'];
+    status = json['status'];
+    departmentId = json['departmentId'] != null ? DepartmentId.fromJson(json['departmentId']) : null;
+    designationId = json['designationId'] != null ? DesignationId.fromJson(json['designationId']) : null;
+    title = json['title'];
+    employmentGradeId = json['employmentGradeId'];
+    yearsOfExperience = json['yearsOfExperience'];
+    employmentType = json['employmentType'] != null ? EmploymentType.fromJson(json['employmentType']) : null;
+    employeeStatus = json['employeeStatus'] != null ? EmployeeStatus.fromJson(json['employeeStatus']) : null;
+    if (json['manager'] != null) {
+      manager = <Manager>[];
+      json['manager'].forEach((v) {
+        manager!.add(Manager.fromJson(v));
+      });
+    }
+    dob = json['dob'];
+    contractStartDate = json['contractStartDate'];
+    contractLastDate = json['contractLastDate'];
+    gender = json['gender'] != null ? Gender.fromJson(json['gender']) : null;
+    bloodGroup = json['bloodGroup'] != null ? BloodGroup.fromJson(json['bloodGroup']) : null;
+    nationality = json['nationality'] != null ? Nationality.fromJson(json['nationality']) : null;
+    maritalStatus = json['maritalStatus'];
+    noOfChildren = json['noOfChildren'];
+    if (json['nationalIdentifiers'] != null) {
+      nationalIdentifiers = <NationalIdentifiers>[];
+      json['nationalIdentifiers'].forEach((v) {
+        nationalIdentifiers!.add(NationalIdentifiers.fromJson(v));
+      });
+    }
+    homePhone = json['homePhone'];
+    if (json['address'] != null) {
+      address = <Address>[];
+      json['address'].forEach((v) {
+        address!.add(Address.fromJson(v));
+      });
+    }
+    createdBy = json['createdBy'];
+    if (json['emergencyContacts'] != null) {
+      emergencyContacts = <EmergencyContacts>[];
+      json['emergencyContacts'].forEach((v) {
+        emergencyContacts!.add(EmergencyContacts.fromJson(v));
+      });
+    }
+    if (json['qualification'] != null) {
+      qualification = <Qualification>[];
+      json['qualification'].forEach((v) {
+        qualification!.add(Qualification.fromJson(v));
+      });
+    }
+    if (json['experience'] != null) {
+      experience = <Experience>[];
+      json['experience'].forEach((v) {
+        experience!.add(Experience.fromJson(v));
+      });
+    }
+    if (json['documents'] != null) {
+      documents = <Documents>[];
+      json['documents'].forEach((v) {
+        documents!.add(Documents.fromJson(v));
+      });
+    }
+    createdAt = json['createdAt'];
+    updatedAt = json['updatedAt'];
+    V = json['__v'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['probationPeriod'] = probationPeriod;
+    _data['_id'] = id;
+    _data['userId'] = userId!.toJson();
+    _data['branchId'] = branchId!.toJson();
+    _data['doj'] = doj;
+    _data['status'] = status;
+    _data['departmentId'] = departmentId!.toJson();
+    _data['designationId'] = designationId!.toJson();
+    _data['title'] = title;
+    _data['employmentGradeId'] = employmentGradeId;
+    _data['yearsOfExperience'] = yearsOfExperience;
+    _data['employmentType'] = employmentType!.toJson();
+    _data['employeeStatus'] = employeeStatus!.toJson();
+    _data['manager'] = manager!.map((e)=>e.toJson()).toList();
+    _data['dob'] = dob;
+    _data['contractStartDate'] = contractStartDate;
+    _data['contractLastDate'] = contractLastDate;
+    _data['gender'] = gender!.toJson();
+    _data['bloodGroup'] = bloodGroup!.toJson();
+    _data['nationality'] = nationality!.toJson();
+    _data['maritalStatus'] = maritalStatus;
+    _data['noOfChildren'] = noOfChildren;
+    _data['nationalIdentifiers'] = nationalIdentifiers!.map((e)=>e.toJson()).toList();
+    _data['homePhone'] = homePhone;
+    _data['address'] = address!.map((e)=>e.toJson()).toList();
+    _data['createdBy'] = createdBy;
+    _data['emergencyContacts'] = emergencyContacts;
+    _data['qualification'] = qualification;
+    _data['experience'] = experience;
+    _data['documents'] = documents;
+    _data['createdAt'] = createdAt;
+    _data['updatedAt'] = updatedAt;
+    _data['__v'] = V;
+    return _data;
+  }
+}
+
+class UserId {
+  UserId({
+    this.id,
+    this.email,
+    this.status,
+    this.fName,
+    this.lName,
+    this.profilePic,
+    this.mobileNumber,
+    this.usertype,
+
+  });
+  String? id;
+  String? email;
+  String? status;
+  String? fName;
+  String? lName;
+  String? profilePic;
+  int? mobileNumber;
+  String? usertype;
+
+
+  UserId.fromJson(Map<String, dynamic> json){
+    id = json['_id'];
+    email = json['email'];
+    status = json['status'];
+    fName = json['fName'];
+    lName = json['lName'];
+    profilePic = json['profilePic'];
+    mobileNumber = json['mobileNumber'];
+    usertype = json['usertype'];
+
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['_id'] = id;
+    _data['email'] = email;
+    _data['status'] = status;
+    _data['fName'] = fName;
+    _data['lName'] = lName;
+    _data['profilePic'] = profilePic;
+    _data['mobileNumber'] = mobileNumber;
+    _data['usertype'] = usertype;
+    return _data;
+  }
+}
+
+class BranchId {
+  BranchId({
+    this.branchAddress,
+    this.id,
+    this.name,
+    this.status,
+    this.isPrimary,
+
+  });
+  BranchAddress? branchAddress;
+  String? id;
+  String? name;
+  String? status;
+  bool? isPrimary;
+
+
+  BranchId.fromJson(Map<String, dynamic> json){
+    branchAddress = json['address'] != null ? BranchAddress.fromJson(json['address']) : null;
+    id = json['_id'];
+    name = json['name'];
+    status = json['status'];
+    isPrimary = json['isPrimary'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['address'] = branchAddress!.toJson();
+    _data['_id'] = id;
+    _data['name'] = name;
+    _data['status'] = status;
+    _data['isPrimary'] = isPrimary;
+    return _data;
+  }
+}
+
+class BranchAddress {
+  BranchAddress({
+    this.location,
+    this.pinCode,
+    this.city,
+    this.state,
+
+  });
+  String? location;
+  int? pinCode;
+  String? city;
+  String? state;
+
+
+  BranchAddress.fromJson(Map<String, dynamic> json){
+    location = json['location'];
+    pinCode = json['pinCode'];
+    city = json['city'];
+    state = json['state'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['location'] = location;
+    _data['pinCode'] = pinCode;
+    _data['city'] = city;
+    _data['state'] = state;
+    return _data;
+  }
+}
+
+class DepartmentId {
+  DepartmentId({
+    this.id,
+    this.departmentName,
+    this.branch,
+    this.status,
+    this.departmentHead,
+    this.departmentType,
+    this.workEndTime,
+    this.workStartTime,
+  });
+  String? id;
+  String? departmentName;
+  List<String>? branch;
+  String? status;
+  String? departmentHead;
+  String? departmentType;
+  String? workEndTime;
+  String? workStartTime;
+
+  DepartmentId.fromJson(Map<String, dynamic> json){
+    id = json['_id'];
+    departmentName = json['departmentName'];
+    branch = json['branch'].cast<String>();
+    status = json['status'];
+    departmentHead = json['departmentHead'];
+    departmentType = json['departmentType'];
+    workEndTime = json['workEndTime'];
+    workStartTime = json['workStartTime'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['_id'] = id;
+    _data['departmentName'] = departmentName;
+    _data['branch'] = branch;
+    _data['status'] = status;
+    _data['departmentHead'] = departmentHead;
+    _data['departmentType'] = departmentType;
+    _data['workEndTime'] = workEndTime;
+    _data['workStartTime'] = workStartTime;
+    return _data;
+  }
+}
+
+class DesignationId {
+  DesignationId({
+    this.id,
+    this.name,
+    this.status,
+    this.customJobTitle,
+    this.departmentId,
+    this.legislativeInfo,
+  });
+  String? id;
+  String? name;
+  String? status;
+  String? customJobTitle;
+  List<String>? departmentId;
+  List<LegislativeInfo>? legislativeInfo;
+
+  DesignationId.fromJson(Map<String, dynamic> json){
+    id = json['_id'];
+    name = json['name'];
+    status = json['status'];
+    customJobTitle = json['customJobTitle'];
+    departmentId = json['departmentId'].cast<String>();
+    if (json['legislativeInfo'] != null) {
+      legislativeInfo = <LegislativeInfo>[];
+      json['legislativeInfo'].forEach((v) {
+        legislativeInfo!.add(LegislativeInfo.fromJson(v));
+      });
+    }
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['_id'] = id;
+    _data['name'] = name;
+    _data['status'] = status;
+    _data['customJobTitle'] = customJobTitle;
+    _data['departmentId'] = departmentId;
+    if (legislativeInfo != null) {
+      _data['legislativeInfo'] =
+          this.legislativeInfo!.map((v) => v.toJson()).toList();
+    }
+    return _data;
+  }
+}
+
+class LegislativeInfo {
+  LegislativeInfo({
+    this.fieldId,
+    this.fieldValue,
+    this.id,
+  });
+  int? fieldId;
+  String? fieldValue;
+  String? id;
+
+  LegislativeInfo.fromJson(Map<String, dynamic> json){
+    fieldId = json['fieldId'];
+    fieldValue = json['fieldValue'];
+    id = json['_id'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['fieldId'] = fieldId;
+    _data['fieldValue'] = fieldValue;
+    _data['_id'] = id;
+    return _data;
+  }
+}
+
+class EmploymentType {
+  EmploymentType({
+   this.id,
+   this.code,
+   this.status,
+  });
+  String? id;
+  String? code;
+  String? status;
+
+  EmploymentType.fromJson(Map<String, dynamic> json){
+    id = json['_id'];
+    code = json['code'];
+    status = json['status'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['_id'] = id;
+    _data['code'] = code;
+    _data['status'] = status;
+    return _data;
+  }
+}
+
+class EmployeeStatus {
+  EmployeeStatus({
+    this.id,
+    this.code,
+    this.status,
+  });
+  String? id;
+  String? code;
+  String? status;
+
+  EmployeeStatus.fromJson(Map<String, dynamic> json){
+    id = json['_id'];
+    code = json['code'];
+    status = json['status'];
+
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['_id'] = id;
+    _data['code'] = code;
+    _data['status'] = status;
+    return _data;
+  }
+}
+
+class Manager {
+  Manager({
+    this.manager,
+    this.id,
+  });
+  String? manager;
+  String? id;
+
+  Manager.fromJson(Map<String, dynamic> json){
+    manager = json['manager'];
+    id = json['_id'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['manager'] = manager;
+    _data['_id'] = id;
+    return _data;
+  }
+}
+
+class Gender {
+  Gender({
+    this.code,
+  });
+  String? code;
+
+  Gender.fromJson(Map<String, dynamic> json){
+    code = json['code'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['code'] = code;
+    return _data;
+  }
+}
+
+class BloodGroup {
+  BloodGroup({
+    this.code,
+  });
+  String? code;
+
+  BloodGroup.fromJson(Map<String, dynamic> json){
+    code = json['code'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['code'] = code;
+    return _data;
+  }
+}
+
+class Nationality {
+  Nationality({
+    this.code,
+  });
+  String? code;
+
+  Nationality.fromJson(Map<String, dynamic> json){
+    code = json['code'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['code'] = code;
+    return _data;
+  }
+}
+
+class NationalIdentifiers {
+  NationalIdentifiers({
+    this.country,
+    this.idType,
+    this.idNumber,
+    this.issueDate,
+    this.expiryDate,
+  });
+  String? country;
+  String? idType;
+  String? idNumber;
+  String? issueDate;
+  String? expiryDate;
+
+  NationalIdentifiers.fromJson(Map<String, dynamic> json){
+    country = json['country'];
+    idType = json['idType'];
+    idNumber = json['idNumber'];
+    issueDate = json['issueDate'];
+    expiryDate = json['expiryDate'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['country'] = country;
+    _data['idType'] = idType;
+    _data['idNumber'] = idNumber;
+    _data['issueDate'] = issueDate;
+    _data['expiryDate'] = expiryDate;
+    return _data;
+  }
+}
+
+class EmergencyContacts {
+  EmergencyContacts({
+    this.salutation,
+    this.fName,
+    this.lName,
+    this.occupation,
+    this.countryCode,
+    this.mobileNo,
+    this.profilePic,
+    this.email,
+    this.makePrimary,
+  });
+  String? salutation;
+  String? fName;
+  String? lName;
+  String? occupation;
+  String? countryCode;
+  String? mobileNo;
+  String? profilePic;
+  String? email;
+  String? makePrimary;
+
+  EmergencyContacts.fromJson(Map<String, dynamic> json){
+    salutation = json['salutation'];
+    fName = json['fName'];
+    lName = json['lName'];
+    occupation = json['occupation'];
+    countryCode = json['countryCode'];
+    mobileNo = json['mobileNo'];
+    profilePic = json['profilePic'];
+    email = json['email'];
+    makePrimary = json['makePrimary'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['salutation'] = salutation;
+    _data['fName'] = fName;
+    _data['lName'] = lName;
+    _data['occupation'] = occupation;
+    _data['countryCode'] = countryCode;
+    _data['mobileNo'] = mobileNo;
+    _data['profilePic'] = profilePic;
+    _data['email'] = email;
+    _data['makePrimary'] = makePrimary;
+    return _data;
+  }
+}
+
+class Qualification {
+  Qualification({
+    this.school,
+    this.degree,
+    this.fieldOfStudy,
+    this.startDate,
+    this.endDate,
+    this.score,
+    this.isCurrent,
+
+  });
+  String? school;
+  String? degree;
+  String? fieldOfStudy;
+  String? startDate;
+  String? endDate;
+  String? score;
+  bool? isCurrent;
+
+  Qualification.fromJson(Map<String, dynamic> json){
+    school = json['school'];
+    degree = json['degree'];
+    fieldOfStudy = json['fieldOfStudy'];
+    startDate = json['startDate'];
+    endDate = json['endDate'];
+    score = json['score'];
+    isCurrent = json['isCurrent'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['school'] = school;
+    _data['degree'] = degree;
+    _data['fieldOfStudy'] = fieldOfStudy;
+    _data['startDate'] = startDate;
+    _data['endDate'] = endDate;
+    _data['score'] = score;
+    _data['isCurrent'] = isCurrent;
+    return _data;
+  }
+}
+
+class Experience {
+  Experience({
+    this.title,
+    this.employmentType,
+    this.employerName,
+    this.location,
+    this.startDate,
+    this.endDate,
+
+  });
+  String? title;
+  String? employmentType;
+  String? employerName;
+  String? location;
+  String? startDate;
+  String? endDate;
+
+  Experience.fromJson(Map<String, dynamic> json){
+    title = json['title'];
+    employmentType = json['employmentType'];
+    employerName = json['employerName'];
+    location = json['location'];
+    startDate = json['startDate'];
+    endDate = json['endDate'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['title'] = title;
+    _data['employmentType'] = employmentType;
+    _data['employerName'] = employerName;
+    _data['location'] = location;
+    _data['startDate'] = startDate;
+    _data['endDate'] = endDate;
+    return _data;
+  }
+}
+
+class Documents {
+  Documents({
+    this.type,
+    this.documentName,
+    this.fromDate,
+    this.toDate,
+    this.issuedDate,
+    this.documentNumber,
+    this.issueCountry,
+    this.issueLocation,
+    this.issueAuthority,
+    this.issueComments,
+
+  });
+  String? type;
+  String? documentName;
+  String? fromDate;
+  String? toDate;
+  String? issuedDate;
+  String? documentNumber;
+  String? issueCountry;
+  String? issueLocation;
+  String? issueAuthority;
+  String? issueComments;
+
+
+  Documents.fromJson(Map<String, dynamic> json){
+    type = json['type'];
+    documentName = json['documentName'];
+    fromDate = json['fromDate'];
+    toDate = json['toDate'];
+    issuedDate = json['issuedDate'];
+    documentNumber = json['documentNumber'];
+    issueCountry = json['issueCountry'];
+    issueLocation = json['issueLocation'];
+    issueAuthority = json['issueAuthority'];
+    issueComments = json['issueComments'];
+
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['type'] = type;
+    _data['documentName'] = documentName;
+    _data['fromDate'] = fromDate;
+    _data['toDate'] = toDate;
+    _data['issuedDate'] = issuedDate;
+    _data['documentNumber'] = documentNumber;
+    _data['issueCountry'] = issueCountry;
+    _data['issueLocation'] = issueLocation;
+    _data['issueAuthority'] = issueAuthority;
+    _data['issueComments'] = issueComments;
+
+    return _data;
+  }
+}
+
+class Address {
+  Address({
+    this.addressType,
+    this.country,
+    this.zipCode,
+    this.state,
+    this.city,
+    this.area,
+    this.street1,
+    this.street2,
+    this.id,
+  });
+  String? addressType;
+  String? country;
+  String? zipCode;
+  String? state;
+  String? city;
+  String? area;
+  String? street1;
+  String? street2;
+  String? id;
+
+  Address.fromJson(Map<String, dynamic> json){
+    addressType = json['addressType'];
+    country = json['country'];
+    zipCode = json['zipCode'];
+    state = json['state'];
+    city = json['city'];
+    area = json['area'];
+    street1 = json['street1'];
+    street2 = json['street2'];
+    id = json['_id'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['addressType'] = addressType;
+    _data['country'] = country;
+    _data['zipCode'] = zipCode;
+    _data['state'] = state;
+    _data['city'] = city;
+    _data['area'] = area;
+    _data['street1'] = street1;
+    _data['street2'] = street2;
+    _data['_id'] = id;
+    return _data;
+  }
+}
