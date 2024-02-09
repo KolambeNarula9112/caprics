@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
 import 'package:caprics/screens/profile/personalDetails/base_details.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -7,7 +8,11 @@ import 'emergency_contact.dart';
 import 'national_identifications.dart';
 
 class EditPersonalDetails extends StatefulWidget {
-  const EditPersonalDetails({super.key});
+  final EmployeeDetailsModels  employeeDetailsModels;
+  const EditPersonalDetails({
+    required this.employeeDetailsModels,
+    super.key
+  });
 
   @override
   State<EditPersonalDetails> createState() => _EditPersonalDetailsState();
@@ -15,6 +20,9 @@ class EditPersonalDetails extends StatefulWidget {
 
 class _EditPersonalDetailsState extends State<EditPersonalDetails> with TickerProviderStateMixin {
   late TabController tabController;
+
+  late EmployeeDetailsModels  employeeData;
+
   @override
   void initState() {
     // TODO: implement initState
@@ -23,6 +31,7 @@ class _EditPersonalDetailsState extends State<EditPersonalDetails> with TickerPr
       length: 3,
       vsync: this,
     );
+    employeeData = widget.employeeDetailsModels;
   }
   @override
   Widget build(BuildContext context) {
@@ -86,10 +95,10 @@ class _EditPersonalDetailsState extends State<EditPersonalDetails> with TickerPr
               child: TabBarView(
                 controller: tabController,
                 physics: const NeverScrollableScrollPhysics(),
-                children: const [
-                  BasicDetails(),
-                  NationalIdentifications(),
-                  EmergencyContact()
+                children: [
+                  BasicDetails(employeeDetailsModels: employeeData),
+                  NationalIdentifications(employeeDetailsModels: employeeData),
+                  EmergencyContact(employeeDetailsModels: employeeData)
                 ],
               ),
             )

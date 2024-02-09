@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -8,7 +9,10 @@ import 'package:flutter/material.dart';
 import 'add_address.dart';
 
 class EditContactDetails extends StatefulWidget {
-  const EditContactDetails({super.key});
+  final EmployeeDetailsModels  employeeDetailsModels;
+  const EditContactDetails({
+    required this.employeeDetailsModels,
+    super.key});
 
   @override
   State<EditContactDetails> createState() => _EditContactDetailsState();
@@ -17,11 +21,15 @@ class EditContactDetails extends StatefulWidget {
 class _EditContactDetailsState extends State<EditContactDetails> {
   final _editFormKey = GlobalKey<FormState>();
   late TextEditingController emailController,phoneNumberController,homeNumberController;
+  late EmployeeDetailsModels  employeeData;
+
+  @override
   void initState() {
     super.initState();
     emailController = TextEditingController();
     phoneNumberController = TextEditingController();
     homeNumberController = TextEditingController();
+    employeeData = widget.employeeDetailsModels;
   }
   @override
   Widget build(BuildContext context) {
@@ -133,69 +141,53 @@ class _EditContactDetailsState extends State<EditContactDetails> {
                         ),
                         const SizedBox(height: 10,),
                         Text('Address',style: setTextStyle(18, FontWeight.w600),),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 20),
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                                borderRadius: const BorderRadius.all(Radius.circular(10)),
-                                color:appColorYellow.withOpacity(.30)
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: employeeData.staff?.address?.length,
+                          itemBuilder: (context, index){
+                            final addressItem = employeeData.staff?.address?[index];
+                            return  Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                    borderRadius: const BorderRadius.all(Radius.circular(10)),
+                                    color:appColorYellow.withOpacity(.30)
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Container(
-                                      width: MediaQuery.of(context).size.width*.3,
-                                      decoration: containerWithBgBoader(context,fontColor: appColorYellow),
-                                      child: Padding(
-                                        padding: const EdgeInsets.only(top: 8,bottom: 8,right: 10,left: 10),
-                                        child: Text('Permanent Address ',style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
-                                      ),
+                                    Row(
+                                      children: [
+                                        Container(
+                                          width: MediaQuery.of(context).size.width*.3,
+                                          decoration: containerWithBgBoader(context,fontColor: appColorYellow),
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(top: 8,bottom: 8,right: 10,left: 10),
+                                            child: Text('${addressItem?.addressType}',style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
+                                          ),
+                                        ),
+                                        const Spacer(),
+                                        Image.asset('assets/profileIcons/edit.png'),
+                                        const SizedBox(width: 15,),
+                                        Image.asset('assets/profileIcons/delete.png',color: appColorBlack,height: 15,),
+                                      ],
                                     ),
-                                    const Spacer(),
-                                    Image.asset('assets/profileIcons/edit.png'),
-                                    const SizedBox(width: 15,),
-                                    Image.asset('assets/profileIcons/delete.png',color: appColorBlack,height: 15,),
+                                    const SizedBox(height: 10,),
+                                    Text(
+                                      '${addressItem?.street1}'
+                                          ' ${addressItem?.street2}'
+                                          ' ${addressItem?.area}'
+                                          ' ${addressItem?.city}'
+                                          ' ${addressItem?.state}'
+                                          ' ${addressItem?.zipCode}'
+                                      ,style: setTextStyle(15, FontWeight.w500),)
                                   ],
                                 ),
-                                const SizedBox(height: 10,),
-                                Text('E1,First Floor ,Sector 3, Noida Uttar Pradesh,201301'
-                                    '',style: setTextStyle(15, FontWeight.w500),)
-                              ],
-                            ),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                              borderRadius: const BorderRadius.all(Radius.circular(10)),
-                              color:appColorYellow.withOpacity(.30)
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    decoration: containerWithBgBoader(context,fontColor: appColorYellow),
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(top: 8,bottom: 8,right: 10,left: 10),
-                                      child: Text('correspondence Address ',style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
-                                    ),
-                                  ),
-                                  const Spacer(),
-                                  Image.asset('assets/profileIcons/edit.png'),
-                                  const SizedBox(width: 15,),
-                                  Image.asset('assets/profileIcons/delete.png',color: appColorBlack,height: 15,),
-                                ],
                               ),
-                              const SizedBox(height: 10,),
-                              Text('E1,First Floor ,Sector 3, Noida Uttar Pradesh,201301'
-                                  '',style: setTextStyle(15, FontWeight.w500),)
-                            ],
-                          ),
+                            );
+                          },
                         ),
                       ],
                     )),

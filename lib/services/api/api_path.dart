@@ -42,4 +42,8 @@ class APIPath {
   static String deleteTab = 'sub-topic-tab/delete';
   static String createContent = 'course-content';
   static String getEmployeeDetails = 'staff/readByUserId';
+  static String getGenderDetails = 'school-admin/lookupType/read?typeName=Gender';
+  static String getBloodDetails = 'school-admin/lookupType/read?typeName=Blood Group';
+  static String getMaritalDetails = 'school-admin/lookupType/read?typeName=Marital Status';
+  static String getNationalityDetails = 'school-admin/lookupType/read?typeName=Nationality';
 }

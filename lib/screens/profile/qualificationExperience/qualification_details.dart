@@ -78,7 +78,7 @@ class _QualificationExperienceState extends State<QualificationExperience> {
                   Text('Qualification',style: setTextStyle(17, FontWeight.w600),),
                   Padding(
                     padding: const EdgeInsets.only(top: 15),
-                    child: data.staff?.qualification?.length == null
+                    child: data.staff?.qualification?.length != null
                        ? ListView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
@@ -97,7 +97,7 @@ class _QualificationExperienceState extends State<QualificationExperience> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text('${identificationsItem?.school}',style: setTextStyle(12, FontWeight.w600),),
-                                    Text('${identificationsItem?.degree}',style: setTextStyle(12, FontWeight.w400),),
+                                    Text('${identificationsItem?.degree?.code}',style: setTextStyle(12, FontWeight.w400),),
                                     Text(
                                         '${DateFormat('yyyy').format(DateTime.parse('${identificationsItem?.startDate}'))}'
                                         '- ${DateFormat('yyyy').format(DateTime.parse('${identificationsItem?.endDate}'))}',
@@ -116,7 +116,7 @@ class _QualificationExperienceState extends State<QualificationExperience> {
                   Text('Experience',style: setTextStyle(17, FontWeight.w600),),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 15),
-                    child: data.staff?.experience!.length == null
+                    child: data.staff?.experience!.length != null
                         ?  ListView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),

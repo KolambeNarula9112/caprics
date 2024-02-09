@@ -10,7 +10,7 @@ import 'package:caprics/screens/profile/personalDetails/personal_details.dart';
 import 'package:caprics/screens/profile/qualificationExperience/qualification_details.dart';
 import 'package:caprics/screens/profile/skills.dart';
 import 'package:caprics/screens/profile/volunteer_experience.dart';
-import 'package:caprics/services/profileManagement/get_employee_details.dart';
+import 'package:caprics/services/profileManagement/get_employee_details_service.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
@@ -40,7 +40,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     descriptionController = TextEditingController();
     expandableControllerList = ExpandableController();
-    getEmployeeDetails('65c3210026ad4f1d5c7a7504').then((value){
+    getEmployeeDetails('65bcd198e119be8f5ac5c47b').then((value){
       employeeDetails = value;
       if(mounted) {
         setState(() {
@@ -433,7 +433,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   ),
                                   InkWell(
                                     onTap: (){
-                                      nextScreen(context, const ContactDetails());
+                                      nextScreen(context, ContactDetails(employeeDetailsModels: employeeDetails,));
                                     },
                                     child: detailsItems(
                                         'assets/profileIcons/contactDetails.png',

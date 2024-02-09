@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -8,36 +9,17 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class NationalIdentifications extends StatefulWidget {
-  const NationalIdentifications({super.key});
+  final EmployeeDetailsModels  employeeDetailsModels;
+  const NationalIdentifications({
+    required this.employeeDetailsModels,
+    super.key});
 
   @override
   State<NationalIdentifications> createState() => _NationalIdentificationsState();
 }
 
 class _NationalIdentificationsState extends State<NationalIdentifications> {
-  List identificationsList = [
-    {
-      'name': 'Jacob Jones',
-      'id_number': '123456789',
-      'country': 'india',
-      'issueDate': '12-jan-2024',
-      'expireDate': '12-Feb-2024',
-    },
-    {
-      'name': 'Jacob Jones',
-      'id_number': '6666666',
-      'country': 'india',
-      'issueDate': '12-jan-2024',
-      'expireDate': '12-Feb-2024',
-    },
-    {
-      'name': 'Jacob Jones',
-      'id_number': '5555555555',
-      'country': 'india',
-      'issueDate': '12-jan-2024',
-      'expireDate': '12-Feb-2024',
-    },
-  ];
+
   final _identityFormKey = GlobalKey<FormState>();
   late TextEditingController idNumberController,issueDateController,expireDateController;
   final List<String> idTypeItems = [
@@ -45,12 +27,16 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
     'PAN Card',
   ];
   String? countryName,idTypeStateValue;
+  late EmployeeDetailsModels  employeeData;
+
+
   @override
   void initState() {
     super.initState();
     idNumberController = TextEditingController();
     issueDateController = TextEditingController();
     expireDateController = TextEditingController();
+    employeeData = widget.employeeDetailsModels;
   }
   @override
   Widget build(BuildContext context) {
@@ -357,9 +343,9 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
             ListView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount:identificationsList.length ,
+              itemCount: employeeData.staff?.nationalIdentifiers?.length,
               itemBuilder: (context, index){
-                final identificationsItem = identificationsList[index];
+                final identificationsItem = employeeData.staff?.nationalIdentifiers?[index];
                 return  Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Container(
@@ -374,14 +360,16 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Flexible(child: Text(identificationsItem['name'], style: setTextStyle(13, FontWeight.w500),overflow: TextOverflow.ellipsis,)),
+                              Flexible(
+                                  child: Text('${employeeData.staff?.userId?.fName} ${employeeData.staff?.userId?.lName}',
+                                          style: setTextStyle(13, FontWeight.w500),overflow: TextOverflow.ellipsis,)),
                               const Spacer(),
                               Container(
                                 width: MediaQuery.of(context).size.width*.2,
                                 decoration: containerWithBgBoader(context,fontColor: appColorYellow),
                                 child: Padding(
                                   padding: const EdgeInsets.only(top: 5,bottom: 5),
-                                  child: Text('Aadhaar Card',style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
+                                  child: Text(identificationsItem!.idType.toString(),style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
                                 ),
                               ),
                               Padding(
@@ -391,19 +379,19 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                               Image.asset('assets/profileIcons/delete.png',color: appColorBlack,height: 15,),
                             ],
                           ),
-                          Text(identificationsItem['id_number'], style: setTextStyle(13, FontWeight.w500),),
+                          Text(identificationsItem.idNumber.toString(), style: setTextStyle(13, FontWeight.w500),),
                           Text('India', style: setTextStyle(13, FontWeight.w500),),
                           Row(
                             children: [
                               Text('Start Date:', style: setTextStyle(11, FontWeight.w500),),
                               Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                                child: Text(identificationsItem['issueDate'], style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
+                                child: Text(DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.issueDate}')), style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
                               ),
                               Text('Expiry Date:', style: setTextStyle(11, FontWeight.w500),),
                               Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                                child: Text(identificationsItem['expireDate'], style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
+                                child: Text(DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.expiryDate}')), style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
                               ),
                             ],
                           ),

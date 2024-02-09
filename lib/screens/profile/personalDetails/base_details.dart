@@ -1,6 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:caprics/models/profileManagementsModels/blood_details_models.dart';
+import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
+import 'package:caprics/models/profileManagementsModels/gender_details_models.dart';
+import 'package:caprics/models/profileManagementsModels/marital_details_models.dart';
+import 'package:caprics/models/profileManagementsModels/nationality_details_models.dart';
+import 'package:caprics/services/profileManagement/get_employee_details_service.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:path/path.dart' as Path;
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
@@ -12,7 +19,11 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 class BasicDetails extends StatefulWidget {
-  const BasicDetails({super.key});
+  final EmployeeDetailsModels  employeeDetailsModels;
+  const BasicDetails({
+    required this.employeeDetailsModels,
+    super.key
+  });
 
   @override
   State<BasicDetails> createState() => _BasicDetailsState();
@@ -21,11 +32,6 @@ class BasicDetails extends StatefulWidget {
 class _BasicDetailsState extends State<BasicDetails> {
   final _editFormKey = GlobalKey<FormState>();
   late TextEditingController dobController,childreenController;
-  final List<String> genderItems = [
-    'Male',
-    'female',
-    'Other',
-  ];
   final List<String> bloodItems = [
     'O+',
     'O-',
@@ -39,7 +45,9 @@ class _BasicDetailsState extends State<BasicDetails> {
     'Unmarried ',
     'Married',
   ];
-  String? genderSelectedStateValue,bloodSelectedStateValue,countryName,maitalStatusStateValue;
+
+
+  String? bloodSelectedStateValue,countryName,maitalStatusStateValue;
 
 
   // ImageUpload
@@ -68,11 +76,102 @@ class _BasicDetailsState extends State<BasicDetails> {
   }
 
 
+  late EmployeeDetailsModels  employeeData;
+  // gender
+  List? selectedGender = [];
+  final List<List<String>> genderList = [];
+  late final GenderDetailsModels genderDetails;
+
+  // bloodGroup
+  List? selectedBloodGroup = [];
+  final List<List<String>> bloodGroupList = [];
+  late final BloodGroupDetailsModels bloodGroupDetails;
+
+  // maritalGroup
+  List? selectedMarital = [];
+  final List<List<String>> maritalList = [];
+  late final MaritalDetailsModels maritalDetails;
+
+  // nationality
+  // maritalGroup
+  List? selectedNationality = [];
+  final List<List<String>> nationalityList = [];
+  late final NationalityDetailsModels nationalityDetails;
+
   @override
   void initState() {
     super.initState();
-    dobController = TextEditingController();
-    childreenController = TextEditingController();
+    employeeData = widget.employeeDetailsModels;
+    getGenderDetails().then((value){
+      genderDetails = value;
+      for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+        genderList.add([val.code, val.sId]);
+      }
+      for(var gender in genderList) {
+        if(gender[1] == employeeData.staff?.gender?.id) {
+          selectedGender = gender;
+          break;
+        }
+      }
+      if(mounted) {
+        setState(() {
+        });
+      }
+    });
+
+    getBloodGroupDetails().then((value){
+      bloodGroupDetails = value;
+      for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+        bloodGroupList.add([val.code, val.sId]);
+      }
+      for(var bloodGroup in bloodGroupList) {
+        if(bloodGroup[1] == employeeData.staff?.bloodGroup?.id) {
+          selectedBloodGroup = bloodGroup;
+          break;
+        }
+      }
+      if(mounted) {
+        setState(() {
+        });
+      }
+    });
+
+    getMaritalDetails().then((value){
+      maritalDetails = value;
+      for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+        maritalList.add([val.code, val.sId]);
+      }
+      for(var maritalGroup in maritalList) {
+        if(maritalGroup[1] == employeeData.staff?.maritalStatus?.id) {
+          selectedMarital = maritalGroup;
+          break;
+        }
+      }
+      if(mounted) {
+        setState(() {
+        });
+      }
+    });
+
+    getNationalityDetails().then((value){
+      nationalityDetails = value;
+      for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+        nationalityList.add([val.code, val.sId]);
+      }
+      for(var nationalityGroup in nationalityList) {
+        if(nationalityGroup[1] == employeeData.staff?.nationality?.id) {
+          selectedNationality = nationalityGroup;
+          break;
+        }
+      }
+      if(mounted) {
+        setState(() {
+        });
+      }
+    });
+
+    dobController = TextEditingController(text:DateFormat('dd-MMM-yyyy').format(DateTime.parse('${employeeData.staff?.dob}')));
+    childreenController = TextEditingController(text:employeeData.staff!.noOfChildren.toString());
   }
   @override
   Widget build(BuildContext context) {
@@ -164,20 +263,60 @@ class _BasicDetailsState extends State<BasicDetails> {
                           decoration: containerBoader(),
                           child: TextFormField(
                             controller: dobController,
-                            cursorColor: Colors.black,
-                            style: setTextStyle(14, FontWeight.w500),
-                            decoration: editInputDecoration,
-                            validator: (value) {
-                              if (value!.isEmpty) {
-                                return 'Please enter Name';
+                            style: TextStyle(color: appColorBlack,),
+                            decoration:
+                            withIconInputDecoration(
+                              const ImageIcon(
+                                AssetImage("assets/profileIcons/calender.png"),
+                                color: Colors.grey,
+                              ),),
+                            readOnly: true,
+                            onTap: () async {
+                              DateTime? pickedDate = await showDatePicker(
+                                  context: context,
+                                  initialDate: DateTime.now(),
+                                  firstDate: DateTime(1900),
+                                  lastDate: DateTime.now());
+
+                              if (pickedDate != null) {
+                                String formattedDate =
+                                DateFormat('dd-MMM-yyyy').format(pickedDate);
+                                setState(() {
+                                  dobController.text = formattedDate; //set output date to TextField value.
+                                });
+                              } else {
+                                print("Date is not selected");
                               }
-                              return null;
                             },
                           ),
                         ),
                         textFieldTitle(title:'DOB')
                       ],
                     ),
+                    // Stack(
+                    //   clipBehavior: Clip.none,
+                    //   children: [
+                    //     Container(
+                    //       decoration: containerBoader(),
+                    //       child:
+                    //
+                    //       TextFormField(
+                    //         controller: dobController,
+                    //         cursorColor: Colors.black,
+                    //         style: setTextStyle(14, FontWeight.w500),
+                    //         decoration: editInputDecoration,
+                    //         validator: (value) {
+                    //           if (value!.isEmpty) {
+                    //             return 'Please enter Name';
+                    //           }
+                    //           return null;
+                    //         },
+                    //       ),
+                    //     ),
+                    //     textFieldTitle(title:'DOB')
+                    //   ],
+                    // ),
+
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 25),
                       child: Stack(
@@ -187,22 +326,22 @@ class _BasicDetailsState extends State<BasicDetails> {
                               decoration: containerBoader(),
                               child: Padding(
                                 padding: const EdgeInsets.all(5),
-                                child: DropdownButton2<String>(
+                                child: DropdownButton2(
                                   underline: Container(),
                                   isExpanded: true,
-                                  items: genderItems.map((String item) =>
-                                      DropdownMenuItem<String>(
+                                  items: genderList.map(( item) =>
+                                      DropdownMenuItem(
                                         value: item,
                                         child: Text(
-                                          item, style: setTextStyle(14, FontWeight.w500),
-                                          // overflow: TextOverflow.ellipsis,
+                                          item[0], style: setTextStyle(14, FontWeight.w500),
                                         ),
                                       ))
                                       .toList(),
-                                  value: genderSelectedStateValue,
-                                  onChanged: (String? value) {
+                                  hint: const Text('----'),
+                                  value: selectedGender,
+                                  onChanged: (value) {
                                     setState(() {
-                                      genderSelectedStateValue = value;
+                                      selectedGender = value as List<String>;
                                     });
                                   },
                                   buttonStyleData: const ButtonStyleData(
@@ -242,22 +381,22 @@ class _BasicDetailsState extends State<BasicDetails> {
                             decoration: containerBoader(),
                             child: Padding(
                               padding: const EdgeInsets.all(5),
-                              child: DropdownButton2<String>(
+                              child: DropdownButton2(
                                 underline: Container(),
                                 isExpanded: true,
-                                items: bloodItems.map((String item) =>
-                                    DropdownMenuItem<String>(
+                                items: bloodGroupList.map(( item) =>
+                                    DropdownMenuItem(
                                       value: item,
                                       child: Text(
-                                        item, style: setTextStyle(14, FontWeight.w500),
-                                        // overflow: TextOverflow.ellipsis,
+                                        item[0], style: setTextStyle(14, FontWeight.w500),
                                       ),
                                     ))
                                     .toList(),
-                                value: bloodSelectedStateValue,
-                                onChanged: (String? value) {
+                                hint: const Text('----'),
+                                value: selectedBloodGroup,
+                                onChanged: (value) {
                                   setState(() {
-                                    bloodSelectedStateValue = value;
+                                    selectedBloodGroup = value as List<String>;
                                   });
                                 },
                                 buttonStyleData: const ButtonStyleData(
@@ -295,58 +434,52 @@ class _BasicDetailsState extends State<BasicDetails> {
                         clipBehavior: Clip.none,
                         children: [
                           Container(
-                            width: double.infinity,
                               decoration: containerBoader(),
-                            child: InkWell(
-                              onTap: (){
-                                showCountryPicker(
-                                    context: context,
-                                    showPhoneCode: false,
-                                    onSelect: (Country country){
-                                      setState(() {
-                                        countryName = (country.displayNameNoCountryCode);
-                                      });
-
-                                      // print('Select_country@@@: $countryName');
-                                    },
-                                  countryListTheme: CountryListThemeData(
-                                    bottomSheetHeight: 500,
-                                    // Optional. Sets the border radius for the bottomsheet.
-                                    borderRadius: const BorderRadius.only(
-                                      topLeft: Radius.circular(20),
-                                      topRight: Radius.circular(20),
-                                    ),
-                                    // Optional. Styles the search field.
-                                    inputDecoration: InputDecoration(
-                                      labelText: 'Search',
-                                      hintText: 'Start typing to search',
-                                      prefixIcon: const Icon(Icons.search),
-                                      border: OutlineInputBorder(
-                                        borderSide: BorderSide(
-                                          color: const Color(0xFF8C98A8).withOpacity(0.2),
+                              child: Padding(
+                                padding: const EdgeInsets.all(5),
+                                child: DropdownButton2(
+                                  underline: Container(),
+                                  isExpanded: true,
+                                  items: nationalityList.map(( item) =>
+                                      DropdownMenuItem(
+                                        value: item,
+                                        child: Text(
+                                          item[0], style: setTextStyle(14, FontWeight.w500),
                                         ),
-                                      ),
-                                    ),
-                                    // Optional. Styles the text in the search field
-                                    searchTextStyle: const TextStyle(
-                                      color: Colors.black,
-                                      fontSize: 18,
+                                      ))
+                                      .toList(),
+                                  hint: const Text('----'),
+                                  value: selectedNationality,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      selectedNationality = value as List<String>;
+                                    });
+                                  },
+                                  buttonStyleData: const ButtonStyleData(
+                                    padding: EdgeInsets.only(left: 0, right: 0),
+                                    elevation: 2,
+                                  ),
+                                  iconStyleData: const IconStyleData(
+                                    icon: Icon(Icons.keyboard_arrow_down,),
+                                    iconSize: 25,
+                                    iconEnabledColor: Colors.black,
+                                    iconDisabledColor: Colors.grey,
+                                  ),
+                                  dropdownStyleData: DropdownStyleData(
+                                    padding: const EdgeInsets.only(left: 0, right: 0,),
+                                    maxHeight: 200,
+                                    decoration: const BoxDecoration(color: Colors.grey,),
+                                    scrollbarTheme: ScrollbarThemeData(
+                                      radius: const Radius.circular(40),
+                                      thickness: MaterialStateProperty.all<double>(6),
+                                      thumbVisibility: MaterialStateProperty.all<bool>(true),
                                     ),
                                   ),
-                                );
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.only(top: 15,bottom: 15,left: 20,right: 5),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(countryName != null ? countryName.toString() :'Select Nationality' ,
-                                      style: setTextStyle(14, FontWeight.w500),),
-                                    const Icon(Icons.keyboard_arrow_down)
-                                  ],
+                                  menuItemStyleData:
+                                  const MenuItemStyleData(height: 40, padding: EdgeInsets.only(left: 14, right: 14),
+                                  ),
                                 ),
-                              ),
-                            )
+                              )
                           ),
                           textFieldTitle(title:'Nationality')
                         ],
@@ -359,22 +492,22 @@ class _BasicDetailsState extends State<BasicDetails> {
                             decoration: containerBoader(),
                             child: Padding(
                               padding: const EdgeInsets.all(5),
-                              child: DropdownButton2<String>(
+                              child:   DropdownButton2(
                                 underline: Container(),
                                 isExpanded: true,
-                                items: maitalStatusItems.map((String item) =>
-                                    DropdownMenuItem<String>(
+                                items: maritalList.map(( item) =>
+                                    DropdownMenuItem(
                                       value: item,
                                       child: Text(
-                                        item, style: setTextStyle(14, FontWeight.w500),
-                                        // overflow: TextOverflow.ellipsis,
+                                        item[0], style: setTextStyle(14, FontWeight.w500),
                                       ),
                                     ))
                                     .toList(),
-                                value: maitalStatusStateValue,
-                                onChanged: (String? value) {
+                                hint: const Text('----'),
+                                value: selectedMarital,
+                                onChanged: (value) {
                                   setState(() {
-                                    maitalStatusStateValue = value;
+                                    selectedMarital = value as List<String>;
                                   });
                                 },
                                 buttonStyleData: const ButtonStyleData(
@@ -416,6 +549,7 @@ class _BasicDetailsState extends State<BasicDetails> {
                             child: TextFormField(
                               controller: childreenController,
                               cursorColor: Colors.black,
+                              keyboardType: TextInputType.number,
                               style: setTextStyle(14, FontWeight.w500),
                               decoration: editInputDecoration,
                               validator: (value) {

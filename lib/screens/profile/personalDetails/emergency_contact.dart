@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
 import 'package:caprics/screens/profile/personalDetails/add_emergency_contacts.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -6,36 +7,23 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
 class EmergencyContact extends StatefulWidget {
-  const EmergencyContact({super.key});
+  final EmployeeDetailsModels  employeeDetailsModels;
+  const EmergencyContact({
+    required this.employeeDetailsModels,
+    super.key});
 
   @override
   State<EmergencyContact> createState() => _EmergencyContactState();
 }
 
 class _EmergencyContactState extends State<EmergencyContact> {
-  List emergencyContactList = [
-    {
-      'name': "Jacob Jones",
-      'image': 'assets/images/course.png',
-      'mobile': "+91123456789",
-      'email': "abc123@gmail.com",
-      'primary': true,
-    },
-    {
-      'name': "Jacob Jones",
-      'image': 'assets/images/course.png',
-      'mobile': "+91123456789",
-      'email': "abc123@gmail.com",
-      'primary': false,
-    },
-    {
-      'name': "Jacob Jones",
-      'image': 'assets/images/course.png',
-      'mobile': "+91123456789",
-      'email': "abc123@gmail.com",
-      'primary': false,
-    },
-  ];
+  late EmployeeDetailsModels  employeeData;
+
+  @override
+  void initState() {
+    super.initState();
+    employeeData = widget.employeeDetailsModels;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +60,7 @@ class _EmergencyContactState extends State<EmergencyContact> {
                   scrollDirection: Axis.vertical,
                   physics: const NeverScrollableScrollPhysics(),
                   shrinkWrap: true,
-                  itemCount: emergencyContactList.length,
+                  itemCount: employeeData.staff?.emergencyContacts!.length,
                   gridDelegate:
                   const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
@@ -81,7 +69,7 @@ class _EmergencyContactState extends State<EmergencyContact> {
                     mainAxisSpacing: 8,
                   ),
                   itemBuilder: (context, index) {
-                    final emergencyItem = emergencyContactList[index];
+                    final emergencyItem = employeeData.staff?.emergencyContacts![index];
                     return Container(
                       decoration: BoxDecoration(
                           border: Border.all(color: appColorYellow),
@@ -95,7 +83,7 @@ class _EmergencyContactState extends State<EmergencyContact> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                emergencyItem['primary']  ?
+                                emergencyItem?.makePrimary == "true"  ?
                                 Container(
                                   width: MediaQuery.of(context).size.width*.1,
                                   decoration: containerWithBgBoader(context,fontColor: appColorGreen),
@@ -116,11 +104,14 @@ class _EmergencyContactState extends State<EmergencyContact> {
                               ],
                             ),
                           ),
-                          CircleAvatar(radius: 25, backgroundImage: AssetImage(emergencyItem['image']),),
+                          CircleAvatar(
+                            radius: 25,
+                          //  backgroundImage: AssetImage(emergencyItem['image']),
+                          ),
                           const SizedBox(height: 5,),
-                          Text(emergencyItem['name'],style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
-                          Text(emergencyItem['mobile'],style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),),
-                          Text(emergencyItem['email'],style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),),
+                          Text('${emergencyItem?.fName} ${emergencyItem?.lName}',style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
+                          Text('${emergencyItem!.mobileNo}',style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),),
+                          Text('${emergencyItem.email}',style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),textAlign: TextAlign.center,),
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 10),
                             child: Divider(color: Colors.grey, thickness: 1, height: 2,),

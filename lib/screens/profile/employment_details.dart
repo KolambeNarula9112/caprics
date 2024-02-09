@@ -26,43 +26,8 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
   void initState() {
     super.initState();
     data = widget.employeeDetailsModels;
-    
-    // print('employeeee@@@${data.staff?.gender?.createdAt}');
   }
 
-  // List managerList = [
-  //   {
-  //     'name': "Jacob Jones",
-  //     'image': 'assets/images/course.png',
-  //     'role': "Supervisor",
-  //   },
-  //   {
-  //     'name': "Jacob Jones",
-  //     'image': 'assets/images/course.png',
-  //     'role': "Supervisor",
-  //   },
-  //   {
-  //     'name': "Jacob Jones",
-  //     'image': 'assets/images/course.png',
-  //     'role': "Supervisor",
-  //   },
-  //   {
-  //     'name': "Jacob Jones",
-  //     'image': 'assets/images/course.png',
-  //     'role': "Supervisor",
-  //   },
-  //   {
-  //     'name': "Jacob Jones",
-  //     'image': 'assets/images/course.png',
-  //     'role': "Supervisor",
-  //   },
-  //   {
-  //     'name': "Jacob Jones",
-  //     'image': 'assets/images/course.png',
-  //     'role': "Supervisor",
-  //   },
-  //
-  // ];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -113,36 +78,38 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
               ),
               Padding(
                   padding: const EdgeInsets.only(top: 15, bottom: 20),
-                  child: employDetailsRacks('Date of Joinings', DateFormat('dd-MMM-yyyy').format(DateTime.parse('${data.staff?.doj}')))
+                  child: employDetailsRacks('Date of Joining', DateFormat('dd-MMM-yyyy').format(DateTime.parse('${data.staff?.doj}')))
               ),
               Padding(
                   padding: const EdgeInsets.only(bottom: 20),
                   child: employDetailsRacks('Staff No.', 'null')),
               Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: employDetailsRacks('Employment Grade', 'null')),
+                  child: employDetailsRacks('Employment Grade', '${data.staff?.employmentGradeId?.code}')),
               Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: employDetailsRacks('Employment Type', '${data.staff?.employmentType?.code}')),
+                  child: employDetailsRacks('Employment Type','${data.staff?.employmentType?.code}')),
               Padding(
                   padding: const EdgeInsets.only(bottom: 20),
                   child: employDetailsRacks('Status', '${data.staff?.status}',true,appColorGreen)),
-              Padding(
-                  padding: const EdgeInsets.only(bottom: 20),
-                  child: employDetailsRacks('Contract Start Date',
-                      data.staff?.contractStartDate != null
-                      ? DateFormat('dd-MMM-yyyy').format(DateTime.parse('${data.staff?.contractStartDate}'))
-                      : 'null'
-                  )
-              ),
-              Padding(
-                  padding: const EdgeInsets.only(bottom: 20),
-                  child: employDetailsRacks('Contract End Date',
-                      data.staff?.contractLastDate != null
-                          ? DateFormat('dd-MMM-yyyy').format(DateTime.parse('${data.staff?.contractLastDate}'))
-                          : 'null'
-                  )
 
+              if(data.staff?.employmentType?.code == 'Contract')
+                Column(
+                children: [
+                  Padding(
+                      padding: const EdgeInsets.only(bottom: 20),
+                      child: employDetailsRacks('Contract Start Date',
+                          DateFormat('dd-MMM-yyyy').format(DateTime.parse('${data.staff?.contractStartDate}'))
+                      )
+                  ),
+                  Padding(
+                      padding: const EdgeInsets.only(bottom: 20),
+                      child: employDetailsRacks('Contract End Date',
+                          DateFormat('dd-MMM-yyyy').format(DateTime.parse('${data.staff?.contractLastDate}'))
+                      )
+
+                  ),
+                ],
               ),
               employDetailsRacks('Probation Period', '${data.staff?.probationPeriod}',false),
               Padding(
@@ -182,8 +149,8 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
                               //backgroundImage: NetworkImage(Constants.capricsUploadsAPI+ (data.staff?.userId!.profilePic ?? '')),
                             ),
                             const SizedBox(height: 5,),
-                            Text(item!.manager.toString(),style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
-                            Text(item.manager.toString(),style: setTextStyle(10, FontWeight.w500,Colors.black.withOpacity(.50)),),
+                            Text('${item!.manager}',style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
+                            Text('${item.managerType?.code}',style: setTextStyle(10, FontWeight.w500,Colors.black.withOpacity(.50)),),
                           ],
                         ),
                       );
