@@ -6,7 +6,6 @@ import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/screens/my_search_delegate.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/stateManagementProviders/course_progress_details_provider.dart';
 import 'package:caprics/utility/constants.dart';
@@ -19,7 +18,6 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:pod_player/pod_player.dart';
 import 'package:provider/provider.dart';
 
 class CategoryDetails extends StatefulWidget {
@@ -41,6 +39,7 @@ class CategoryDetails extends StatefulWidget {
 class _CategoryDetailsState extends State<CategoryDetails> {
   late final List<CourseModel> courses;
   ExpandableController expandableController = ExpandableController();
+  TextEditingController searchController = TextEditingController();
   List<String> selectedGrade = ['Class', 'ClassId'];
   String selectedSubject = 'Subject';
   List<String> uniqueGradeIds = [];
@@ -59,16 +58,14 @@ class _CategoryDetailsState extends State<CategoryDetails> {
     courseProgressDetailsModel.addCourses(widget.courses);
     courseProgressDetailsModel.getProgressOfCourse();
 
+    for(var grade in widget.grades) {
+      if(!uniqueGradeIds.contains(grade.gradeId)) {
+        gradeList.add([grade.gradeName, grade.gradeId]);
+        uniqueGradeIds.add(grade.gradeId);
+      }
+    }
 
     for (int i = 0; i < courses.length; i++) {
-      for(var grade in widget.grades) {
-        if(grade.gradeId == courses[i].gradeId.id && !uniqueGradeIds.contains(grade.gradeId)) {
-          // debugPrint('### 3');
-          gradeList.add([grade.gradeName, grade.gradeId]);
-          uniqueGradeIds.add(grade.gradeId);
-        }
-        break;
-      }
       if (!subjectList.contains(courses[i].subjectId.name)) {
         subjectList.add(courses[i].subjectId.name);
       }
@@ -90,8 +87,21 @@ class _CategoryDetailsState extends State<CategoryDetails> {
         }
       }
     }
+    searchController.clear();
     debugPrint('##### $selectedGrade $gradeList // len ${gradeList.length}');
     setState(() {});
+  }
+
+  getGradeName(gradeId) {
+    for(var grade in gradeList) {
+      if(grade[1] == gradeId) {
+        return grade[0];
+      }
+    }
+    return 'Grade Name';
+  }
+
+  searchCourse(searchInput) {
   }
 
   @override
@@ -115,11 +125,31 @@ class _CategoryDetailsState extends State<CategoryDetails> {
             body: SafeArea(
               child: CustomScrollView(
                 slivers: [
-                  getBackButtonSliverAppBar(context, widget.currentCategory.name, search: true, searchFunction: (){
-                    // List ;
-                    // nextScreen(context, CategoryDetails(courses: courses, currentCategory: widget.currentCategory, categories: widget.categories));
-                    // showSearch(context: context, delegate: MySearchDelegate(widget.courses, widget.categories));
-                  }),
+                  getBackButtonSliverAppBar(context, widget.currentCategory.name),
+                  SliverToBoxAdapter(
+                    child:
+                        Padding(
+                          padding: const EdgeInsets.only(left: 15, right:15, bottom: 10),
+                          child: TextFormField(
+                            onChanged: (searchInput){
+                              filteredCourses = courses.where((course) => course.name.toLowerCase().contains(searchInput.toLowerCase())).toList();
+                              setState(() {});
+                            },
+                            controller: searchController,
+                            decoration: searchTextInputDecoration.copyWith(
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                              hintText: 'Search...',
+                              hintStyle: setTextStyle(14, FontWeight.w400),
+                              suffixIcon: const Padding(
+                                padding: EdgeInsets.only(
+                                    top: 12, bottom: 12, right: 20),
+                                child: ImageIcon(
+                                    AssetImage('assets/icons/search.png')),
+                              ),
+                            ),
+                          ),
+                        ),
+                  ),
                   SliverAppBar(
                     pinned: true,
                     surfaceTintColor: Colors.white,
@@ -286,7 +316,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                   padding: const EdgeInsets.symmetric(
                                                       horizontal: 5, vertical: 2),
                                                   child: Text(
-                                                    filteredCourses[index].gradeId.name,
+                                                    getGradeName(filteredCourses[index].gradeId.id),
                                                     style: setTextStyle(10, FontWeight.w500),
                                                   ),
                                                 ),

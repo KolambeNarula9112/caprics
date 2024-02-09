@@ -21,7 +21,7 @@ createContentByTab(context, subTopicId, tabId, type, priorityOrder, content, {ta
     jsonCreateBody.addAll({"taxonomyId": taxanomyId});
     // jsonCreateBody["taxonomyId"] = taxanomyId;
   }
-  debugPrint('here 3 ${jsonCreateBody}');
+  debugPrint('here 3 $jsonCreateBody');
 
   APICalls apiCalls = APICalls(path: APIPath.createContent, body: jsonCreateBody);
   dynamic response = await apiCalls.postData(withHeader: true);

@@ -1077,6 +1077,11 @@ class _AddContentState extends State<AddContent> {
       "type": type,
       "priorityOrder": priorityOrder.toString(),
     });
+    if(selectedTaxonomy != null) {
+      request.fields.addAll({
+        "taxonomyId": selectedTaxonomy!.id
+      });
+    }
 
     switch(widgetName) {
       case 'Heading 1':
@@ -1106,18 +1111,12 @@ class _AddContentState extends State<AddContent> {
             "caption": textEditingController.text,
           });
         }
-        if(selectedTaxonomy != null) {
-          request.fields.addAll({
-            "taxonomyId": selectedTaxonomy!.id
-          });
-        }
         var stream = await request.send();
         var response = await http.Response.fromStream(stream);
         debugPrint('response of create content: ${response.body}');
         debugPrint('here 2');
         break;
       case 'Domain':
-        // type = 'domain';
         content = {
           'domainId': selectedDomain?.id
         };
@@ -1125,7 +1124,8 @@ class _AddContentState extends State<AddContent> {
         break;
       case 'Paragraph':
         content = {
-          'textContent': QuillDeltaToHtmlConverter(toList(convert.jsonEncode(quillController.document.toDelta()))).convert()
+          'textContent': QuillDeltaToHtmlConverter(toList(convert.jsonEncode(quillController.document.toDelta()))).convert(),
+          "taxonomyId": selectedTaxonomy!.id
         };
         String? taxanomyId;
         if(selectedTaxonomy != null){

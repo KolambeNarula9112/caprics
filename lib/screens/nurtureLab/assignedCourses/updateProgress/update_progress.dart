@@ -42,6 +42,7 @@ class UpdateProgress extends StatefulWidget {
 }
 
 class _UpdateProgressState extends State<UpdateProgress> {
+  TextEditingController searchController = TextEditingController();
   List<ExpandableController> expandableControllerList = [];
   List<String> selectedGrade = ['Class', 'Class'];
   String selectedSubject = 'Subject';
@@ -84,16 +85,15 @@ class _UpdateProgressState extends State<UpdateProgress> {
         // debugPrint('###$i: ${widget.courseList[i].id}');
       }
 
+      for(var grade in widget.grades) {
+        if(!uniqueGradeIds.contains(grade.gradeId)) {
+          gradeList.add([grade.gradeName, grade.gradeId]);
+          uniqueGradeIds.add(grade.gradeId);
+        }
+      }
+
       for (int i = 0; i < widget.courseList.length; i++) {
 
-        for(var grade in widget.grades) {
-          if(grade.gradeId == widget.courseList[i].gradeId.id && !uniqueGradeIds.contains(grade.gradeId)) {
-            // debugPrint('### 3');
-            gradeList.add([grade.gradeName, grade.gradeId]);
-            uniqueGradeIds.add(grade.gradeId);
-          }
-          break;
-        }
         if (!subjectList.contains(widget.courseList[i].subjectId.name)) {
           subjectList.add(widget.courseList[i].subjectId.name);
         }
@@ -150,7 +150,9 @@ class _UpdateProgressState extends State<UpdateProgress> {
         }
       }
     }
-    setState(() {});
+    if(mounted) {
+      setState(() {});
+    }
     debugPrint('HERE: $completionStatus');
   }
 
@@ -167,6 +169,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
         }
       }
     }
+    searchController.clear();
+    getCompletionStatusForAllCourses();
     setState(() {});
   }
 
@@ -196,6 +200,35 @@ class _UpdateProgressState extends State<UpdateProgress> {
         child: CustomScrollView(
           slivers: [
             getBackButtonSliverAppBar(context, 'Update Progress'),
+            SliverToBoxAdapter(
+              child:
+              Padding(
+                padding: const EdgeInsets.only(left: 15, right:15, bottom: 10),
+                child: TextFormField(
+                  onChanged: (searchInput){
+                    filteredCourses = widget.courseList.where((course) => course.name.toLowerCase().contains(searchInput.toLowerCase())).toList();
+                    filteredCourseDetailsList = courseDetailsList.where((course) {
+                      int index = courseDetailsList.indexOf(course);
+                      return widget.courseList[index].name.toLowerCase().contains(searchInput.toLowerCase());
+                    }).toList();
+                    getCompletionStatusForAllCourses();
+                    setState(() {});
+                  },
+                  controller: searchController,
+                  decoration: searchTextInputDecoration.copyWith(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    hintText: 'Search...',
+                    hintStyle: setTextStyle(14, FontWeight.w400),
+                    suffixIcon: const Padding(
+                      padding: EdgeInsets.only(
+                          top: 12, bottom: 12, right: 20),
+                      child: ImageIcon(
+                          AssetImage('assets/icons/search.png')),
+                    ),
+                  ),
+                ),
+              ),
+            ),
             SliverAppBar(
               pinned: true,
               surfaceTintColor: Colors.white,

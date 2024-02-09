@@ -167,31 +167,39 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                                       grade.gradeName,
                                       style: setTextStyle(16, FontWeight.w600),
                                     ),
-                                    Flexible(
-                                      child: Container(
-                                          decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: getColorDark(index),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                    color: Colors.grey
-                                                        .withOpacity(0.4),
-                                                    offset: const Offset(0, 1),
-                                                    blurRadius: 20,
-                                                    spreadRadius: 1)
-                                              ]),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(6.0),
-                                            child: Text(
-                                              grade.sectionName.toString(),
-                                              textAlign: TextAlign.center,
-                                              style: setTextStyle(
-                                                  14, FontWeight.w600),
-                                            ),
-                                          )),
-                                    ),
+                                    // CircleAvatar(
+                                    //   // radius: 28,
+                                    //   child: Padding(
+                                    //     padding: const EdgeInsets.all(6),
+                                    //     child: Text(
+                                    //         grade.sectionName.toString(),
+                                    //         textAlign: TextAlign.center,
+                                    //         style: setTextStyle(14, FontWeight.w600),
+                                    //     ),
+                                    //   )
+                                    // ),
+
                                   ],
                                 ),
+                                Container(
+                                    decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        color: getColorDark(index),
+                                        boxShadow: [
+                                          BoxShadow(
+                                              color: Colors.grey.withOpacity(0.4),
+                                              offset: const Offset(0, 1),
+                                              blurRadius: 20,
+                                              spreadRadius: 1
+                                          )
+                                        ]
+                                    ),
+                                    padding: const EdgeInsets.all(6),
+                                    child: Text(
+                                      grade.sectionName.toString(),
+                                      textAlign: TextAlign.center,
+                                      style: setTextStyle(14, FontWeight.w600),
+                                    )),
                                 Text(
                                   '${grade.studentCount} Students',
                                   style: setTextStyle(16, FontWeight.w400),

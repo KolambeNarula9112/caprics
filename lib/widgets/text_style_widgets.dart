@@ -96,3 +96,31 @@ var textInputDecoration = InputDecoration(
       borderRadius: BorderRadius.circular(50.0)
   ),
 );
+
+var searchTextInputDecoration = InputDecoration(
+  contentPadding: const EdgeInsets.all(10),
+  errorStyle: const TextStyle(
+      fontSize: 12,
+      color: Color.fromRGBO(240, 41, 41, 1)
+  ),
+  focusedBorder: OutlineInputBorder(
+      borderSide: BorderSide(color: appColorYellow, width: 1),
+      borderRadius: BorderRadius.circular(50.0)
+  ),
+  errorBorder: OutlineInputBorder(
+      borderSide:  BorderSide(color: appColorYellow, width: 1),
+      borderRadius: BorderRadius.circular(50.0)
+  ),
+  focusedErrorBorder: OutlineInputBorder(
+      borderSide: BorderSide(color: appColorYellow, width: 1),
+      borderRadius: BorderRadius.circular(50.0)
+  ),
+  enabledBorder: OutlineInputBorder(
+      borderSide: BorderSide(color: appColorYellow, width: 1),
+      borderRadius: BorderRadius.circular(50.0)
+  ),
+  disabledBorder: OutlineInputBorder(
+      borderSide: BorderSide(color: appColorYellow, width: 1),
+      borderRadius: BorderRadius.circular(50.0)
+  ),
+);

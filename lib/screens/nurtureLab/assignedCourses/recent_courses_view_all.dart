@@ -4,6 +4,7 @@ import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
+import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/stateManagementProviders/course_progress_details_provider.dart';
 import 'package:caprics/stateManagementProviders/recent_courses_provider.dart';
@@ -19,10 +20,11 @@ import 'package:provider/provider.dart';
 
 class RecentCoursesViewAll extends StatefulWidget {
 
+  final List<GradeModel> grades;
   final List<CourseCategoryModel> categories;
   final List<CourseModel> courses;
 
-  const RecentCoursesViewAll({super.key, required this.categories, required this.courses});
+  const RecentCoursesViewAll({super.key, required this.grades, required this.categories, required this.courses});
 
   @override
   State<RecentCoursesViewAll> createState() => _RecentCoursesViewAllState();
@@ -51,7 +53,6 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
     await courseProgressDetailsModel.getProgressOfCourse();
     recentCoursesFetched = true;
     setState(() {});
-
   }
 
   getRecentCoursesDetails() {
@@ -72,7 +73,14 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
       }
     }
   }
-
+  getGradeName(gradeId) {
+    for(var grade in widget.grades) {
+      if(grade.gradeId == gradeId) {
+        return grade.gradeName;
+      }
+    }
+    return 'Grade Name';
+  }
   getCategoryWidget(String id) {
     for (int i = 0; i < widget.categories.length; i++) {
       if (widget.categories[i].id == id) {
@@ -180,7 +188,7 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
                                             ),
                                             child: Padding(
                                               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                              child: Text(courses[index].gradeId.name, style: setTextStyle(10, FontWeight.w500),),
+                                              child: Text(getGradeName(courses[index].gradeId.id), style: setTextStyle(10, FontWeight.w500),),
                                             ),
                                           ),
                                         ),
