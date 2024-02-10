@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/helperFunctions/get_file_icon.dart';
 import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/widgets/audio_player_view.dart';
+import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/utility/constants.dart';
@@ -200,37 +202,7 @@ class _LessonPlanState extends State<LessonPlan> {
       );
     } else {
       getContents();
-      return CircularProgressIndicator(color: appColorYellow,);
-    }
-  }
-
-  Widget getFileIcon(type) {
-    switch(type) {
-      case 'xlsx':
-        return Image.asset(
-          'assets/icons/excelIcon.png',
-          width: 22,
-        );
-      case 'docx':
-      case 'doc':
-      case 'docm':
-      return Image.asset(
-        'assets/icons/docIcon.png',
-        width: 22,
-      );
-      case 'ppt':
-      case 'pptx':
-        return Image.asset(
-          'assets/icons/powerPointIcon.png',
-          width: 22,
-        );
-      case 'pdf':
-        return Image.asset(
-          'assets/icons/pdfIcon.png',
-          width: 22,
-        );
-      default:
-        return const Icon(Icons.download_for_offline_rounded, size: 20);
+      return getCircularProgressIndicator();
     }
   }
 
@@ -357,38 +329,6 @@ class _LessonPlanState extends State<LessonPlan> {
           contentWidget = PodVideoPlayerWidget(
               podPlayerController: initializePodPlayer('source', jsonDecode(page.content)['file'], false),
           );
-          // if (page.contentId.isNotEmpty &&
-          //     gotContents[page.contentId] != null) {
-          //   // getContentValues(page.contentId).then((data) {
-          //   contentWidget = Align(
-          //     alignment: Alignment.center,
-          //     child: Stack(
-          //       children: [
-          //         Opacity(
-          //           opacity: 0.7,
-          //           child: Image.network(
-          //             Constants.capricsUploadsAPI +
-          //                 gotContents[page.contentId]!.thumbnail,
-          //           ),
-          //         ),
-          //         Center(
-          //           child: IconButton(
-          //             icon: const Icon(
-          //               Icons.play_arrow,
-          //               size: 32,
-          //             ),
-          //             onPressed: () {},
-          //           ),
-          //         )
-          //       ],
-          //     ),
-          //   );
-          //   // });
-          // }
-          // else {
-          //   getContents();
-          //   contentWidget = const CircularProgressIndicator();
-          // }
           break;
         }
       case "orderedlist":
@@ -576,7 +516,7 @@ class _LessonPlanState extends State<LessonPlan> {
       child: Container(
         decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(8),
             boxShadow: [
               BoxShadow(
                   color: Colors.grey.withOpacity(0.3),
@@ -589,7 +529,7 @@ class _LessonPlanState extends State<LessonPlan> {
           clipBehavior: Clip.none,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(8),
               child: Row(
                 children: [
                   Flexible(
@@ -607,7 +547,6 @@ class _LessonPlanState extends State<LessonPlan> {
                       ),
                     ),
                   ),
-
                 ],
               ),
             ),
@@ -729,34 +668,72 @@ class _LessonPlanState extends State<LessonPlan> {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       child: gradesFetched?
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (int i = 0; i < widget.page.length; i++)
-            Column(
+      Container(
+        margin: const EdgeInsets.symmetric(horizontal: 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (int i = 0; i < widget.page.length; i++)
+              Column(
+                children: [
+                  const SizedBox(
+                    height: 20,
+                  ),
+                  getPageWidget(widget.page[i])
+                ],
+              ),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const SizedBox(
-                  height: 20,
-                ),
-                getPageWidget(widget.page[i])
-              ],
-            ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    surfaceTintColor: Colors.white,
-                    side: BorderSide(
-                        color: (skip == 0)?
-                        Colors.grey:
-                        (skip == gradesList.length? Colors.green: Colors.orange)
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      surfaceTintColor: Colors.white,
+                      side: BorderSide(
+                          color: (skip == 0)?
+                          Colors.grey:
+                          (skip == gradesList.length? Colors.green: Colors.orange)
+                      ),
+                    ),
+                    onPressed: () async{
+                      List filteredList = [];
+                      for (int ind = 0; ind < gradesList.length; ind++) {
+                        if (gradesList[ind].keys.first.gradeId ==
+                            widget.course.gradeId.id) {
+                          filteredList.add([
+                            gradesList[ind].keys.first.sectionName,
+                            gradesList[ind][gradesList[ind].keys.first] ==
+                                CompleteStatus.Skip,
+                            gradesList[ind].keys.first.id,
+                            getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
+                          ]);
+                        }
+                      }
+                      // debugPrint('1. filteredList $filteredList');
+                      showSkipReasonBottomSheet(context, filteredList);
+                    },
+                    child: Text(
+                      'Skip',
+                      style: setTextStyle(
+                          15,
+                          FontWeight.w600,
+                          (skip == 0)?
+                          Colors.grey:
+                          (skip == gradesList.length? Colors.green: Colors.orange)
+                      ),
                     ),
                   ),
-                  onPressed: () async{
+                ),
+                const SizedBox(width: 15),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: (complete == 0)?
+                    Colors.grey:
+                    (complete == gradesList.length? Colors.green: Colors.orange),
+                  ),
+                  onPressed: () {
                     List filteredList = [];
                     for (int ind = 0; ind < gradesList.length; ind++) {
                       if (gradesList[ind].keys.first.gradeId ==
@@ -764,60 +741,25 @@ class _LessonPlanState extends State<LessonPlan> {
                         filteredList.add([
                           gradesList[ind].keys.first.sectionName,
                           gradesList[ind][gradesList[ind].keys.first] ==
-                              CompleteStatus.Skip,
+                              CompleteStatus.Complete,
                           gradesList[ind].keys.first.id,
                           getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
                         ]);
                       }
                     }
-                    // debugPrint('1. filteredList $filteredList');
-                    showSkipReasonBottomSheet(context, filteredList);
+                    // debugPrint('ffffilteredList $filteredList');
+                    showClassCompletionBottomSheet(context, filteredList);
                   },
                   child: Text(
-                    'Skip',
-                    style: setTextStyle(
-                        15,
-                        FontWeight.w600,
-                        (skip == 0)?
-                        Colors.grey:
-                        (skip == gradesList.length? Colors.green: Colors.orange)
-                    ),
+                    'Mark as complete ',
+                    style: setTextStyle(15, FontWeight.w600),
                   ),
                 ),
-              ),
-              const SizedBox(width: 15),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: (complete == 0)?
-                  Colors.grey:
-                  (complete == gradesList.length? Colors.green: Colors.orange),
-                ),
-                onPressed: () {
-                  List filteredList = [];
-                  for (int ind = 0; ind < gradesList.length; ind++) {
-                    if (gradesList[ind].keys.first.gradeId ==
-                        widget.course.gradeId.id) {
-                      filteredList.add([
-                        gradesList[ind].keys.first.sectionName,
-                        gradesList[ind][gradesList[ind].keys.first] ==
-                            CompleteStatus.Complete,
-                        gradesList[ind].keys.first.id,
-                        getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
-                      ]);
-                    }
-                  }
-                  // debugPrint('ffffilteredList $filteredList');
-                  showClassCompletionBottomSheet(context, filteredList);
-                },
-                child: Text(
-                  'Mark as complete ',
-                  style: setTextStyle(15, FontWeight.w600),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 30),
-        ],
+              ],
+            ),
+            const SizedBox(height: 30),
+          ],
+        ),
       ):
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),

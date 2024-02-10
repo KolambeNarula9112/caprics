@@ -1,19 +1,29 @@
 import 'dart:io';
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/delta_json_to_list.dart';
+import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/helperFunctions/get_file_icon.dart';
+import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/models/lessonPlanModel/domain_model.dart';
 import 'package:caprics/models/lessonPlanModel/taxanomy_model.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
-import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/content/create_content.dart';
+import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/content/create_get_content.dart';
+import 'package:caprics/widgets/audio_player_view.dart';
+import 'package:caprics/widgets/circular_progress_indicator.dart';
+import 'package:caprics/widgets/pod_video_player.dart';
+import 'package:caprics/widgets/snackbar.dart';
+import 'package:flutter_highlighter/flutter_highlighter.dart';
+import 'package:flutter_highlighter/themes/github.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:http/http.dart' as http;
+import 'package:html/parser.dart' as html_parser;
 import 'dart:convert' as convert;
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:dio/dio.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -36,7 +46,7 @@ class AddContent extends StatefulWidget {
 class _AddContentState extends State<AddContent> {
   final String dummyText = 'Lorem ipsum dolor sit amet consectetur. Vel et dui id orci vehi donec vehicula placerat tortor. Eu fames adipiscing praesent at. Nullam malesuada pellentesque enim malesuada scelerisque diam aliquam. Elementum id elementum odio venenatis sed amet.Lorem ipsum dolor sit amet consectetur lam malesuada pellentesque enim.';
   List<Widget> myWidgetItems = [];
-
+  List contents = [];
   List contentTypes = [
     'Heading 1',
     'Heading 2',
@@ -44,7 +54,7 @@ class _AddContentState extends State<AddContent> {
     'Domain',
     'Paragraph',
     'Ask a question',
-    'To do',
+    'Todo',
     'Tip',
     'Quote',
     'Code',
@@ -70,6 +80,7 @@ class _AddContentState extends State<AddContent> {
   String? proofTitle = 'select a file';
   List listTextControllers = [TextEditingController()];
   TextEditingController textEditingController = TextEditingController();
+  TextEditingController linkTextEditingController = TextEditingController();
   final QuillController quillController = QuillController.basic();
 
 
@@ -78,9 +89,25 @@ class _AddContentState extends State<AddContent> {
     super.initState();
     getDomains().then((data) {
       allDomains = data;
+      setState(() {});
     });
     getTaxanomies().then((data) {
       allTaxanomy = data;
+      setState(() {});
+    });
+    getContentsByTab(context, widget.tabId).then((value) {
+      if(value!='failed') {
+        for(int i=0 ; i<value.length; i++) {
+          contents.add(value[i]);
+        }
+        debugPrint('in init ${contents.length} // $contents');
+      } else {
+        popScreen(context);
+        showSnackbar(context, 'Failed to fetch tab content!');
+      }
+      if(mounted) {
+        setState(() {});
+      }
     });
     myWidgetItems = [
       Column(
@@ -223,9 +250,8 @@ class _AddContentState extends State<AddContent> {
       if(oldIndex < newIndex) {
         newIndex--;
       }
-      final item = myWidgetItems.removeAt(oldIndex);
-      myWidgetItems.insert(newIndex, item);
-      HapticFeedback.vibrate();
+      final item = contents.removeAt(oldIndex);
+      contents.insert(newIndex, item);
     });
   }
 
@@ -314,13 +340,472 @@ class _AddContentState extends State<AddContent> {
             ),
             SliverToBoxAdapter(
               child: Padding(
-                  padding: const EdgeInsets.only(right: 20, top: 20, left: 20),
+                  padding: const EdgeInsets.all(20),
                   child: ReorderableListView(
+                    physics: const NeverScrollableScrollPhysics(),
                     shrinkWrap: true,
-                    onReorder: (int oldIndex, int newIndex) =>
-                        updateMyList(oldIndex, newIndex),
-                    children: myWidgetItems.map((e) => e).toList(),
-                  )),
+                    onReorderStart: (index) {
+                      HapticFeedback.heavyImpact();
+                    },
+                    onReorder: (int oldIndex, int newIndex) {
+                      updateMyList(oldIndex, newIndex);
+                    },
+                    children: contents.map((content) {
+                      int index = contents.indexOf(content);
+                      debugPrint('in map');
+                      Widget contentWidget = const SizedBox.shrink();
+                      switch(content['type']) {
+                        case 'domain':
+                          debugPrint('in domain switch');
+                          DomainModel? dom;
+                          for(var domain in allDomains) {
+                            if(domain.id == content['content']['domainId']) {
+                              dom = domain;
+                              break;
+                            }
+                          }
+                          if(dom != null) {
+                            contentWidget = Column(
+                              key: ValueKey(index),
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      height: 40,
+                                      width: 40,
+                                      decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: getColorFromHexString(dom.colorCode),
+                                          image: DecorationImage(
+                                              image: NetworkImage(
+                                                  Constants.capricsUploadsAPI + dom.fileName),
+                                              fit: BoxFit.fitHeight)),
+                                      padding: const EdgeInsets.all(5),
+                                    ),
+                                    // const VerticalDivider(),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                        decoration: const BoxDecoration(
+                                          image: DecorationImage(
+                                            image: AssetImage('assets/images/domain_underline_black.png'),
+                                            alignment: AlignmentDirectional.bottomCenter,
+                                            fit: BoxFit.fitWidth,
+                                            // colorFilter: ColorFilter.mode(Colors.red, BlendMode.color)
+                                          ),
+                                        ),
+                                        child: Text(
+                                            dom.name,
+                                            style: const TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w400,
+                                                color: Colors.black,
+                                                fontFamily: 'Poppins',
+                                                height: 2.2
+                                            )
+                                        )
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 20)
+                              ],
+                            );
+                          } else {
+                            contentWidget = Column(
+                              key: ValueKey(index),
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                getCircularProgressIndicator(),
+                                const SizedBox(height: 20)
+                              ],
+                            );
+                          }
+                          break;
+                        case "heading1":
+                          contentWidget = Column(
+                            key: ValueKey(index),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                content['content']['text'],
+                                style: setTextStyle(18, FontWeight.bold),
+                              ),
+                              const SizedBox(height: 20)
+                            ],
+                          );
+                          break;
+                        case "heading2":
+                          contentWidget = Column(
+                            key: ValueKey(index),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                content['content']['text'],
+                                style: setTextStyle(16, FontWeight.w800),
+                              ),
+                              const SizedBox(height: 20)
+                            ],
+                          );
+                          break;
+                        case "heading3":
+                          contentWidget = Column(
+                            key: ValueKey(index),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                content['content']['text'],
+                                style: setTextStyle(14, FontWeight.w600),
+                              ),
+                              const SizedBox(height: 20)
+                            ],
+                          );
+                          break;
+                        case 'divider':
+                          contentWidget = Column(
+                            key: ValueKey(index),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: const [
+                              Divider(),
+                              SizedBox(height: 20)
+                            ],
+                          );
+                          break;
+                        default:
+                          TaxanomyModel? tax;
+                          Map<String, dynamic>? map = content['content'];
+                          if (map != null && map.containsKey('taxonomyId')) {
+                            for (var taxonomy in allTaxanomy) {
+                              if (taxonomy.id == content['content']['taxonomyId']) {
+                                tax = taxonomy;
+                              }
+                            }
+                          }
+                          Widget contentDataWidget = Text(content['type']);
+                          switch(content['type']) {
+                            case 'html':
+                              contentDataWidget = HtmlWidget(
+                                html_parser.parse(
+                                    content['content']['html']).outerHtml,
+                                textStyle: const TextStyle(
+                                    fontFamily: 'Poppins'
+                                ),
+                                // HtmlUnescape().convert(jsonDecode(page.content)['html']),
+                              );
+                              break;
+                            case "paragraph":
+                              {
+                                contentDataWidget = HtmlWidget(
+                                  html_parser.parse(
+                                      content['content']['textContent']).outerHtml,
+                                  textStyle: const TextStyle(
+                                      fontFamily: 'Poppins'
+                                  ),
+                                  // HtmlUnescape().convert(jsonDecode(page.content)['html']),
+                                );
+                                break;
+                              }
+                            case "quote":
+                              {
+                                contentDataWidget = Text(
+                                  "\"${content['content']['textContent']}\"",
+                                  style: setTextStyle(
+                                    12,
+                                    FontWeight.w600,
+                                  ).copyWith(fontStyle: FontStyle.italic),
+                                  softWrap: true,
+                                  textAlign: TextAlign.justify,
+                                  // maxLines: 4,
+                                );
+                                break;
+                              }
+                            case "code":
+                              {
+                                contentDataWidget = HighlightView(
+                                  content['content']['code'],
+                                  language: 'js',
+                                  theme: githubTheme,
+                                  padding: const EdgeInsets.all(12),
+                                  textStyle: const TextStyle(
+                                    fontFamily: 'My awesome monospace font',
+                                    fontSize: 16,
+                                  ),
+                                );
+                                break;
+                              }
+                            case "image":
+                              {
+                                contentDataWidget = Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Align(
+                                        alignment: Alignment.center,
+                                        child: Image.network(
+                                          Constants.capricsUploadsAPI +
+                                              content['content']['image'],
+                                          fit: BoxFit.fill,
+                                          height: 150,
+                                        )),
+                                    const SizedBox(
+                                      height: 20,
+                                    ),
+                                    Text(
+                                      content['content']['caption'] ?? '',
+                                      style: setTextStyle(15, FontWeight.w500),
+                                    )
+                                  ],
+                                );
+                                break;
+                              }
+                            case "audio":
+                              {
+                                contentDataWidget = Align(
+                                    alignment: Alignment.center,
+                                    child: Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                            color: Colors.grey.withOpacity(0.7),
+                                            borderRadius:
+                                            const BorderRadius.all(Radius.circular(16))),
+                                        child: Column(
+                                          children: [ControlButtons(sourceUrl: Constants.capricsUploadsAPI +
+                                              content['content']['file'])],
+                                        )));
+                                break;
+                              }
+                            case "video":
+                              {
+                                // debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
+                                contentDataWidget = PodVideoPlayerWidget(
+                                  podPlayerController: initializePodPlayer('source', content['content']['file'], false),
+                                );
+                                break;
+                              }
+                            case "orderedlist":
+                              {
+                                List list = content['content']['list'];
+                                contentDataWidget = Column(
+                                  children: [
+                                    for (int m = 0; m < list.length; m++)
+                                      Row(
+                                        children: [
+                                          Text(
+                                            "${m + 1}. ",
+                                            style: const TextStyle(
+                                                fontSize: 16, fontWeight: FontWeight.w600),
+                                          ),
+                                          const SizedBox(
+                                            width: 5,
+                                          ),
+                                          Flexible(child: Text(list[m]))
+                                        ],
+                                      )
+                                  ],
+                                );
+                                break;
+                              }
+                            case "unorderedlist":
+                              {
+                                List list = content['content']['list'];
+                                contentDataWidget = Column(
+                                  children: [
+                                    for (int m = 0; m < list.length; m++)
+                                      Row(
+                                        children: [
+                                          const Text(
+                                            "\u2022 ",
+                                            style:
+                                            TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                                          ),
+                                          const SizedBox(
+                                            width: 5,
+                                          ),
+                                          Flexible(child: Text(list[m]))
+                                        ],
+                                      )
+                                  ],
+                                );
+                                break;
+                              }
+                            case "link":
+                              {
+                                contentDataWidget = Text(
+                                  content['content']['label'],
+                                  style: const TextStyle(decoration: TextDecoration.underline),
+                                );
+                                break;
+                              }
+                            case "file":
+                              {
+                                List parts = content['content']['file'].toString().split('-');
+                                var fileName = parts.sublist(1).join();
+                                contentDataWidget = Row(
+                                  children: [
+                                    getFileIcon(fileName.split('.').last),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        fileName,
+                                        // jsonDecode(page.content)['file'],
+                                        style: const TextStyle(decoration: TextDecoration.underline),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                                break;
+                              }
+                            case "ask a question":
+                            case "tip":
+                            case "todo":
+                              {
+                                contentDataWidget = Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: (tax == null)? appColorYellow: getColorFromHexString(tax.colorCode)
+                                      ),
+                                      padding: const EdgeInsets.all(5),
+                                      child: Icon(
+                                        (content['type'] == "ask a question"?
+                                        Icons.question_mark_rounded :
+                                        (content['type'] == 'tip'? Icons.lightbulb: Icons.check_rounded)),
+                                        size: 25, color: Colors.white,),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Flexible(
+                                      child: HtmlWidget(
+                                        html_parser.parse(content['content']['textContent']).outerHtml,
+                                        textStyle: const TextStyle(
+                                          fontFamily: 'Poppins',
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                                break;
+                              }
+                          }
+                          contentWidget = Column(
+                            key: ValueKey(index),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(left: 8),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
+                                      boxShadow: [
+                                        BoxShadow(
+                                            color: Colors.grey.withOpacity(0.3),
+                                            offset: const Offset(1.0, 0),
+                                            blurRadius: 10,
+                                            spreadRadius: 1)
+                                      ]
+                                  ),
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Row(
+                                          children: [
+                                            Flexible(
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                    border: Border(left: BorderSide(
+                                                        color: tax == null
+                                                            ? appColorYellow
+                                                            : getColorFromHexString(tax.colorCode),
+                                                        width: 4))
+                                                ),
+                                                child: Padding(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
+                                                  child: contentDataWidget,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      if (tax != null)
+                                        Positioned(
+                                          top: -15,
+                                          right: 0,
+                                          child: Stack(
+                                            alignment: Alignment.centerRight,
+                                            clipBehavior: Clip.none,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  Container(
+                                                    decoration: BoxDecoration(
+                                                        color: getColorFromHexString(tax.colorCode),
+                                                        shape: BoxShape.circle),
+                                                    padding: const EdgeInsets.all(6),
+                                                    child: tax.fileName
+                                                        .substring(tax.fileName.length - 3)
+                                                        .toLowerCase() ==
+                                                        'svg'
+                                                        ? ImageIcon(
+                                                      NetworkImage(Constants.capricsUploadsAPI +
+                                                          tax.fileName),
+                                                      size: 22,
+                                                      // color: Colors.white,
+                                                    )
+                                                        : Image.network(
+                                                      Constants.capricsUploadsAPI + tax.fileName,
+                                                      height: 22,
+                                                      width: 22,
+                                                      // color: Colors.white,
+                                                    ),
+                                                  ),
+                                                  Container(
+                                                    decoration: BoxDecoration(
+                                                        color: getColorFromHexString(tax.colorCode),
+                                                        borderRadius: const BorderRadius.only(
+                                                            topRight: Radius.circular(6))),
+                                                    alignment: AlignmentDirectional.centerEnd,
+                                                    padding: const EdgeInsets.all(4),
+                                                    child: Text(
+                                                      tax.name,
+                                                      style: setTextStyle(
+                                                          11.5, FontWeight.w400, Colors.white),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              Container(
+                                                decoration: BoxDecoration(
+                                                    color: getColorFromHexString(tax.colorCode),
+                                                    borderRadius: const BorderRadius.only(
+                                                        topRight: Radius.circular(6))),
+                                                alignment: AlignmentDirectional.centerEnd,
+                                                padding: const EdgeInsets.only(
+                                                    top: 4, bottom: 4, right: 4, left: 9),
+                                                child: Text(
+                                                  tax.name,
+                                                  style:
+                                                  setTextStyle(11.5, FontWeight.w400, Colors.white),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 20)
+                            ],
+                          );
+                          break;
+                      }
+                      return contentWidget;
+                    }).toList(),
+                  ),
+              ),
             )
           ],
         ),
@@ -357,7 +842,6 @@ class _AddContentState extends State<AddContent> {
               return PopupMenuItem(
                 height: 40,
                 onTap: () {
-                  HapticFeedback.vibrate();
                   showWidgetDialogue(e);
                 },
                 child: Text(
@@ -384,12 +868,8 @@ class _AddContentState extends State<AddContent> {
             content: getContentWidget(widgetName, setStateFunc),
             actions: [
               bottomSheetsButton(
-                  context, 'Save',
-                      () {
-                    for(var e in listTextControllers) {
-                      debugPrint('list ${e.text}');
-                    }
-                    addContent(widgetName, widget.subtopicId, widget.tabId, 7);
+                  context, 'Save', () {
+                    addContent(widgetName, widget.subtopicId, widget.tabId, 19);
                     popScreen(context);
                   })
             ],
@@ -398,6 +878,7 @@ class _AddContentState extends State<AddContent> {
     ).whenComplete(() {
       quillController.clear();
       textEditingController.clear();
+      linkTextEditingController.clear();
       selectedDomain = null;
       selectedTaxonomy = null;
     });
@@ -507,7 +988,7 @@ class _AddContentState extends State<AddContent> {
                 iconStyleData: const IconStyleData(
                     icon: Icon(Icons.keyboard_arrow_down_rounded)),
                 hint: Text(
-                  'Taxanomy',
+                  'Taxonomy',
                   style: setTextStyle(14, FontWeight.w400, Colors.grey),
                 ),
                 dropdownStyleData: const DropdownStyleData(
@@ -536,6 +1017,7 @@ class _AddContentState extends State<AddContent> {
               ),
               const SizedBox(height: 15),
               TextFormField(
+                controller: textEditingController,
                 decoration: bottomSheetTextInputDecoration.copyWith(
                   hintText: 'Enter ${widgetName.toString().toLowerCase()}',
                   hintStyle: setTextStyle(14, FontWeight.w400, (widgetName == 'Code')? Colors.white: Colors.grey),
@@ -809,6 +1291,7 @@ class _AddContentState extends State<AddContent> {
               ),
               const SizedBox(height: 15,),
               TextFormField(
+                controller: textEditingController,
                 decoration: bottomSheetTextInputDecoration.copyWith(
                   hintText: 'Link Label',
                   hintStyle: setTextStyle(14, FontWeight.w400, Colors.grey),
@@ -819,6 +1302,7 @@ class _AddContentState extends State<AddContent> {
               ),
               const SizedBox(height: 15),
               TextFormField(
+                controller: linkTextEditingController,
                 decoration: bottomSheetTextInputDecoration.copyWith(
                   hintText: 'Link',
                   hintStyle: setTextStyle(14, FontWeight.w400, Colors.grey),
@@ -854,7 +1338,7 @@ class _AddContentState extends State<AddContent> {
                 iconStyleData: const IconStyleData(
                     icon: Icon(Icons.keyboard_arrow_down_rounded)),
                 hint: Text(
-                  'Taxanomy',
+                  'Taxonomy',
                   style: setTextStyle(14, FontWeight.w400, Colors.grey),
                 ),
                 dropdownStyleData: const DropdownStyleData(
@@ -909,7 +1393,7 @@ class _AddContentState extends State<AddContent> {
         break;
       case 'Paragraph':
       case 'Ask a question':
-      case 'To do':
+      case 'Todo':
       case 'Tip':
       case 'HTML':
         widget = SizedBox(
@@ -1066,7 +1550,7 @@ class _AddContentState extends State<AddContent> {
   addContent(widgetName, subtopicId, tabId, priorityOrder) async{
     Map content = {};
     String type = widgetName.toString().toLowerCase().replaceAll(" ", "") ;
-    var request = http.MultipartRequest('POST', Uri.parse(Constants.capricsBaseAPI + APIPath.createContent));
+    var request = http.MultipartRequest('POST', Uri.parse(Constants.capricsBaseAPI + APIPath.createOrGetContent));
     request.headers.addAll({
       "Authorization": "Bearer ${Constants.accessTokenValue}",
       "Content-type": "multipart/form-data"
@@ -1084,17 +1568,11 @@ class _AddContentState extends State<AddContent> {
     }
 
     switch(widgetName) {
-      case 'Heading 1':
-      case 'Heading 2':
-      case 'Heading 3':
-        content = {
-          'text': textEditingController.text.toString()
-        };
-        createCall(subtopicId, tabId, type, priorityOrder, content);
-        break;
       case 'Image':
       case 'Audio':
       case 'Video':
+      case 'File':
+      case 'PPT/PDF':
         debugPrint('here 1');
         if(file != null) {
           request.files.add(
@@ -1116,32 +1594,104 @@ class _AddContentState extends State<AddContent> {
         debugPrint('response of create content: ${response.body}');
         debugPrint('here 2');
         break;
+      case 'Heading 1':
+      case 'Heading 2':
+      case 'Heading 3':
+        content = {
+          'text': textEditingController.text.toString()
+        };
+        break;
       case 'Domain':
         content = {
           'domainId': selectedDomain?.id
         };
-        createCall(subtopicId, tabId, type, priorityOrder, content);
         break;
       case 'Paragraph':
+      case 'Ask a question':
+      case 'Todo':
+      case 'Tip':
         content = {
           'textContent': QuillDeltaToHtmlConverter(toList(convert.jsonEncode(quillController.document.toDelta()))).convert(),
-          "taxonomyId": selectedTaxonomy!.id
         };
-        String? taxanomyId;
         if(selectedTaxonomy != null){
-          taxanomyId = selectedTaxonomy?.id;
+          content.addAll({
+            "taxonomyId": selectedTaxonomy!.id
+          });
         }
-        createCall(subtopicId, tabId, type, priorityOrder, content, taxanomyId: selectedTaxonomy?.id);
+        if(widgetName == 'Ask a question') {
+          type = 'ask a question';
+        }
+        break;
+      case 'Quote':
+        content = {
+          "textContent": textEditingController.text
+        };
+        if(selectedTaxonomy != null){
+          content.addAll({
+            "taxonomyId": selectedTaxonomy!.id
+          });
+        }
+        break;
+      case 'Code':
+        content = {
+          "code": textEditingController.text
+        };
+        if(selectedTaxonomy != null){
+          content.addAll({
+            "taxonomyId": selectedTaxonomy!.id
+          });
+        }
+        break;
+      case 'Divider':
+        break;
+      case 'Ordered List':
+      case 'Unordered List':
+        List items = [];
+        for(var item in listTextControllers) {
+          if(item.text.isNotEmpty) {
+            items.add(item.text);
+          }
+        }
+        content = {
+          "list" : items
+        };
+        if(selectedTaxonomy != null){
+          content.addAll({
+            "taxonomyId": selectedTaxonomy!.id
+          });
+        }
+        break;
+      case 'Link':
+        content = {
+          "linkText": textEditingController.text,
+          "label": linkTextEditingController.text,
+        };
+        if(selectedTaxonomy != null){
+          content.addAll({
+            "taxonomyId": selectedTaxonomy!.id
+          });
+        }
+        break;
+      case 'HTML':
+        content = {
+          'html': QuillDeltaToHtmlConverter(toList(convert.jsonEncode(quillController.document.toDelta()))).convert(),
+        };
+        if(selectedTaxonomy != null){
+          content.addAll({
+            "taxonomyId": selectedTaxonomy!.id
+          });
+        }
+        if(widgetName == 'Ask a question') {
+          type = 'ask a question';
+        }
         break;
     }
-
-
-
-
-    // createContentByTab(context, subtopicId, tabId, type, priorityOrder, contentForm);
+    if(widgetName != 'Image' && widgetName != 'Audio' && widgetName != 'Video' && widgetName != 'File' && widgetName != 'PPT/PDF') {
+      createCall(subtopicId, tabId, type, priorityOrder, content);
+    }
   }
 
-  createCall(subtopicId, tabId, type, priorityOrder, content, {taxanomyId}) {
-    createContentByTab(context, subtopicId, tabId, type, priorityOrder, content, taxanomyId: taxanomyId);
+  createCall(subtopicId, tabId, type, priorityOrder, content) {
+    createContentByTab(context, subtopicId, tabId, type, priorityOrder, content);
   }
 }

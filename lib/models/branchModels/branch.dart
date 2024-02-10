@@ -10,7 +10,7 @@ class Branch {
 
   Branch.fromJson(Map<String, dynamic> json) {
     name = json['name'];
-    logo = json['logo'];
+    logo = json['logo'] ?? 'logo';
     id = json['_id'];
   }
 

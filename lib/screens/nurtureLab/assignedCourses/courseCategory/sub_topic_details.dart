@@ -99,15 +99,16 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
               ),
             )
           ],
-          body: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
+          body: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
                   decoration: BoxDecoration(
                       color: appColorYellow.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(100)),
+
                   child: TabBar(
                       // tabAlignment: TabAlignment.center,
                       controller: tabController,
@@ -133,20 +134,20 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
                               tabController.index),
                       ]),
                 ),
-                Flexible(
-                  child: widget.subtopic.tabs.isNotEmpty
-                      ? LessonPlan(
-                          widget.subjectColor,
-                          widget.course,
-                          widget.currentBranchId,
-                          widget.subtopic.id,
-                          widget.subtopic.tabs[tabController.index].page,
-                          widget.getStaffProgressByCourseCallback
-                      )
-                      : const SizedBox.shrink(),
-                )
-              ],
-            ),
+              ),
+              Flexible(
+                child: widget.subtopic.tabs.isNotEmpty
+                    ? LessonPlan(
+                        widget.subjectColor,
+                        widget.course,
+                        widget.currentBranchId,
+                        widget.subtopic.id,
+                        widget.subtopic.tabs[tabController.index].page,
+                        widget.getStaffProgressByCourseCallback
+                    )
+                    : const SizedBox.shrink(),
+              )
+            ],
           ),
         ),
       ),
