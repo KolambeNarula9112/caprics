@@ -46,4 +46,9 @@ class APIPath {
   static String getBloodDetails = 'school-admin/lookupType/read?typeName=Blood Group';
   static String getMaritalDetails = 'school-admin/lookupType/read?typeName=Marital Status';
   static String getNationalityDetails = 'school-admin/lookupType/read?typeName=Nationality';
+  static String getSalutationsDetails = 'school-admin/lookupType/read?typeName=Salutation';
+  static String getRelationsDetails = 'school-admin/lookupType/read?typeName=Relation';
+  static String getDegreeDetails = 'school-admin/lookupType/read?typeName=Degree';
+  static String getEmployeeTypeDetails = 'school-admin/lookupType/read?typeName=Employment Type';
+  static String getAddressTypeDetails = 'school-admin/lookupType/read?typeName=Address Type';
 }

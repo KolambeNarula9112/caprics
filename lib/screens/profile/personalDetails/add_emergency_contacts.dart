@@ -1,6 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/profileManagementsModels/emergency_details_models.dart';
+import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
+import 'package:caprics/models/profileManagementsModels/relatationship_details_models.dart';
+import 'package:caprics/services/profileManagement/get_employee_details_service.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
@@ -13,7 +17,13 @@ import 'package:intl_phone_field/countries.dart';
 import 'package:intl_phone_field/country_picker_dialog.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 class AddEmergencyContacts extends StatefulWidget {
-  const AddEmergencyContacts({super.key});
+  final EmployeeDetailsModels  employeeDetailsModels;
+ // final bool value;
+  const AddEmergencyContacts({
+    super.key,
+    required this.employeeDetailsModels,
+    //required this.value,
+  });
 
   @override
   State<AddEmergencyContacts> createState() => _AddEmergencyContactsState();
@@ -37,6 +47,8 @@ class _AddEmergencyContactsState extends State<AddEmergencyContacts> {
   String? selectedStateValue,relationsSelectedStateValue;
   Country country= countries.firstWhere((element) => element.code == 'IN');
   bool isSwitched = false;
+
+  late EmployeeDetailsModels  employeeData;
 
   // ImageUpload
   String? base64Image;
@@ -64,15 +76,90 @@ class _AddEmergencyContactsState extends State<AddEmergencyContacts> {
   }
 
 
+  // salutations
+  List? selectedSalutations;
+  final List<List<String>> salutationsList = [];
+  late final SalutationsDetailsModels salutationsDetails;
+  dynamic  salutationId;
+  dynamic  relationsId;
+
+
+  // relations
+  List? selectedRelations;
+  final List<List<String>> relationsList = [];
+  late final RelationShipsDetailsModels relationsDetails;
+
+
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     firstNameController = TextEditingController();
     lastNameController = TextEditingController();
     emailController = TextEditingController();
     occupationController = TextEditingController();
     mobileController = TextEditingController();
+
+    employeeData = widget.employeeDetailsModels;
+
+    getSalutationsDetails().then((value){
+      salutationsDetails = value;
+      for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+        salutationsList.add([val.code, val.sId]);
+      }
+      // for(var salutations in salutationsList) {
+      //   selectedSalutations = salutations;
+      //   // if(salutations[1] == salutationId) {
+      //   //   selectedSalutations = salutations;
+      //   //   break;
+      //   // }
+      //
+      //
+      //   // for(int i=0; i<1; i++)
+      //   // {
+      //   //   salutationId = employeeData.staff!.emergencyContacts?[i].salutation?.id;
+      //   //
+      //   // }
+      // }
+
+      if(mounted) {
+        setState(() {
+        });
+      }
+    });
+
+    getRelationsDetails().then((value){
+      relationsDetails = value;
+      for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+        relationsList.add([val.code, val.sId]);
+      }
+
+      // for(var relations in relationsList) {
+      //   selectedRelations = relations;
+      //
+      //
+      //
+      //   // if(relations[1] == relationsId) {
+      //   //   selectedRelations = relations;
+      //   //   break;
+      //   // }
+      //
+      //
+      //   // for(int i=0; i<1; i++)
+      //   // {
+      //   //   relationsId = employeeData.staff!.emergencyContacts?[i].relation?.id;
+      //   //   if(relations[1] == relationsId) {
+      //   //     selectedRelations = relations;
+      //   //     break;
+      //   //   }
+      //   // }
+      // }
+
+      if(mounted) {
+        setState(() {
+        });
+      }
+    });
+
   }
 
   @override
@@ -169,22 +256,22 @@ class _AddEmergencyContactsState extends State<AddEmergencyContacts> {
                             decoration: containerBoader(),
                             child: Padding(
                               padding: const EdgeInsets.all(5),
-                              child: DropdownButton2<String>(
+                              child: DropdownButton2(
                                 underline: Container(),
                                 isExpanded: true,
-                                items: salutationItems.map((String item) =>
-                                    DropdownMenuItem<String>(
+                                items: salutationsList.map(( item) =>
+                                    DropdownMenuItem(
                                       value: item,
                                       child: Text(
-                                        item, style: setTextStyle(14, FontWeight.w500),
-                                        // overflow: TextOverflow.ellipsis,
+                                        item[0], style: setTextStyle(14, FontWeight.w500),
                                       ),
                                     ))
                                     .toList(),
-                                value: selectedStateValue,
-                                onChanged: (String? value) {
+                                hint: const Text('----'),
+                                value: selectedSalutations,
+                                onChanged: (value) {
                                   setState(() {
-                                    selectedStateValue = value;
+                                    selectedSalutations = value as List<String>;
                                   });
                                 },
                                 buttonStyleData: const ButtonStyleData(
@@ -337,6 +424,8 @@ class _AddEmergencyContactsState extends State<AddEmergencyContacts> {
                       ],
                     ),
                   ),
+
+
                   Stack(
                     clipBehavior: Clip.none,
                     children: [
@@ -344,22 +433,22 @@ class _AddEmergencyContactsState extends State<AddEmergencyContacts> {
                           decoration: containerBoader(),
                           child: Padding(
                             padding: const EdgeInsets.all(5),
-                            child: DropdownButton2<String>(
+                            child: DropdownButton2(
                               underline: Container(),
                               isExpanded: true,
-                              items: relationsItems.map((String item) =>
-                                  DropdownMenuItem<String>(
+                              items: relationsList.map(( item) =>
+                                  DropdownMenuItem(
                                     value: item,
                                     child: Text(
-                                      item, style: setTextStyle(14, FontWeight.w500),
-                                      // overflow: TextOverflow.ellipsis,
+                                      item[0], style: setTextStyle(14, FontWeight.w500),
                                     ),
                                   ))
                                   .toList(),
-                              value: relationsSelectedStateValue,
-                              onChanged: (String? value) {
+                              hint: const Text('----'),
+                              value: selectedRelations,
+                              onChanged: (value) {
                                 setState(() {
-                                  relationsSelectedStateValue = value;
+                                  selectedRelations = value as List<String>;
                                 });
                               },
                               buttonStyleData: const ButtonStyleData(
@@ -391,6 +480,7 @@ class _AddEmergencyContactsState extends State<AddEmergencyContacts> {
                       textFieldTitle(title:'Relationship Type')
                     ],
                   ),
+
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 25),
                     child: Stack(

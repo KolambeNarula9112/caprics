@@ -91,7 +91,7 @@ class _ContactDetailsState extends State<ContactDetails> {
                               decoration: containerWithBgBoader(context,fontColor: appColorYellow),
                               child: Padding(
                                 padding: const EdgeInsets.only(top: 8,bottom: 8,right: 10,left: 10),
-                                child: Text('${addressItem?.addressType}',style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
+                                child: Text('${addressItem?.addressType?.code}',style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
                               ),
                             ),
                             const SizedBox(height: 10,),

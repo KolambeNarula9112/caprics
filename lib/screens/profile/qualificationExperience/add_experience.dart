@@ -1,4 +1,7 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
+import 'package:caprics/models/profileManagementsModels/employee_types_models.dart';
+import 'package:caprics/services/profileManagement/get_employee_details_service.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
@@ -8,7 +11,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class AddExperience extends StatefulWidget {
-  const AddExperience({super.key});
+  Experience?  experienceDetails;
+  AddExperience({
+    this.experienceDetails,
+    super.key
+  });
 
   @override
   State<AddExperience> createState() => _AddExperienceState();
@@ -26,23 +33,75 @@ class _AddExperienceState extends State<AddExperience> {
     'Bsc',
     'CSE',
   ];
-  late TextEditingController empNameController,startDateController,endDateController,scoreController;
+  late TextEditingController titleController,empNameController,startDateController,endDateController,locationsController;
   String? selectedStateValue,degreeSelectedValue;
+
+  late final EmployeeTypeModels employeeTypeDetails;
+  late Experience  experienceData;
+
+  // degree
+  List? selectedEmployeeType;
+  final List<List<String>> employeeTypeList = [];
+  // dynamic  salutationId;
+  // dynamic  relationsId;
 
   @override
   void initState() {
     super.initState();
-    empNameController = TextEditingController();
-    startDateController = TextEditingController();
-    endDateController = TextEditingController();
-    scoreController = TextEditingController();
+
+    if(widget.experienceDetails == null){
+      titleController = TextEditingController();
+      empNameController = TextEditingController();
+      startDateController = TextEditingController();
+      endDateController = TextEditingController();
+      locationsController = TextEditingController();
+
+      getEmployeeTypeDetails().then((value){
+        employeeTypeDetails = value;
+        for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+          employeeTypeList.add([val.code, val.sId]);
+        }
+        if(mounted) {
+          setState(() {
+          });
+        }
+      });
+    }
+    else{
+      experienceData = widget.experienceDetails!;
+      titleController = TextEditingController(text: '${experienceData.title}');
+      empNameController = TextEditingController(text: '${experienceData.employerName}');
+      startDateController = TextEditingController(text: DateFormat('yyyy').format(DateTime.parse('${experienceData.startDate}')));
+      endDateController = TextEditingController(text: DateFormat('yyyy').format(DateTime.parse('${experienceData.endDate}')));
+      locationsController = TextEditingController(text: '${experienceData.location}');
+
+
+      getEmployeeTypeDetails().then((value){
+        employeeTypeDetails = value;
+        for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+          employeeTypeList.add([val.code, val.sId]);
+        }
+        for(var degree in employeeTypeList) {
+          if(degree[1] == experienceData.employmentType) {
+            selectedEmployeeType = degree;
+            break;
+          }
+        }
+        if(mounted) {
+          setState(() {
+          });
+        }
+      });
+    }
+
+
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: Colors.white,
-        appBar: getBackButtonAppBar(context, 'Add Experience',),
+        appBar: getBackButtonAppBar(context, widget.experienceDetails != null ? 'Edit Experience' : 'Add Experience',),
         body: SafeArea(
             child: SingleChildScrollView(
               child: Padding(
@@ -59,52 +118,19 @@ class _AddExperienceState extends State<AddExperience> {
                           clipBehavior: Clip.none,
                           children: [
                             Container(
-                                decoration: containerBoader(),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(5),
-                                  child: DropdownButton2<String>(
-                                    underline: Container(),
-                                    isExpanded: true,
-                                    items: titleItems.map((String item) =>
-                                        DropdownMenuItem<String>(
-                                          value: item,
-                                          child: Text(
-                                            item, style: setTextStyle(14, FontWeight.w500),
-                                            // overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ))
-                                        .toList(),
-                                    value: selectedStateValue,
-                                    onChanged: (String? value) {
-                                      setState(() {
-                                        selectedStateValue = value;
-                                      });
-                                    },
-                                    buttonStyleData: const ButtonStyleData(
-                                      padding: EdgeInsets.only(left: 0, right: 0),
-                                      elevation: 2,
-                                    ),
-                                    iconStyleData: const IconStyleData(
-                                      icon: Icon(Icons.keyboard_arrow_down,),
-                                      iconSize: 25,
-                                      iconEnabledColor: Colors.black,
-                                      iconDisabledColor: Colors.grey,
-                                    ),
-                                    dropdownStyleData: DropdownStyleData(
-                                      padding: const EdgeInsets.only(left: 0, right: 0,),
-                                      maxHeight: 200,
-                                      decoration: const BoxDecoration(color: Colors.grey,),
-                                      scrollbarTheme: ScrollbarThemeData(
-                                        radius: const Radius.circular(40),
-                                        thickness: MaterialStateProperty.all<double>(6),
-                                        thumbVisibility: MaterialStateProperty.all<bool>(true),
-                                      ),
-                                    ),
-                                    menuItemStyleData:
-                                    const MenuItemStyleData(height: 40, padding: EdgeInsets.only(left: 14, right: 14),
-                                    ),
-                                  ),
-                                )
+                              decoration: containerBoader(),
+                              child: TextFormField(
+                                controller: titleController,
+                                cursorColor: Colors.black,
+                                style: setTextStyle(14, FontWeight.w500),
+                                decoration: editInputDecoration,
+                                validator: (value) {
+                                  if (value!.isEmpty) {
+                                    return 'Please enter Title';
+                                  }
+                                  return null;
+                                },
+                              ),
                             ),
                             textFieldTitle(title:'Title')
                           ],
@@ -117,22 +143,22 @@ class _AddExperienceState extends State<AddExperience> {
                               decoration: containerBoader(),
                               child: Padding(
                                 padding: const EdgeInsets.all(5),
-                                child: DropdownButton2<String>(
+                                child: DropdownButton2(
                                   underline: Container(),
                                   isExpanded: true,
-                                  items: employmentTypetems.map((String item) =>
-                                      DropdownMenuItem<String>(
+                                  items: employeeTypeList.map(( item) =>
+                                      DropdownMenuItem(
                                         value: item,
                                         child: Text(
-                                          item, style: setTextStyle(14, FontWeight.w500),
-                                          // overflow: TextOverflow.ellipsis,
+                                          item[0], style: setTextStyle(14, FontWeight.w500),
                                         ),
                                       ))
                                       .toList(),
-                                  value: degreeSelectedValue,
-                                  onChanged: (String? value) {
+                                  hint: const Text('----'),
+                                  value: selectedEmployeeType,
+                                  onChanged: (value) {
                                     setState(() {
-                                      degreeSelectedValue = value;
+                                      selectedEmployeeType = value as List<String>;
                                     });
                                   },
                                   buttonStyleData: const ButtonStyleData(
@@ -194,7 +220,7 @@ class _AddExperienceState extends State<AddExperience> {
                           Container(
                             decoration: containerBoader(),
                             child: TextFormField(
-                              controller: scoreController,
+                              controller: locationsController,
                               cursorColor: Colors.black,
                               style: setTextStyle(14, FontWeight.w500),
                               decoration: editInputDecoration,

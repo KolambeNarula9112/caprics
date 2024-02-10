@@ -43,7 +43,7 @@ class _QualificationExperienceState extends State<QualificationExperience> {
   ];
 
   qualificationDetailEdit(){
-   nextScreen(context, const EditQualification());
+   nextScreen(context, EditQualification(employeeDetailsModels: data,));
   }
 
   late EmployeeDetailsModels  data;

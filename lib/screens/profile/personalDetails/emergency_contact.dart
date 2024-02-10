@@ -1,6 +1,10 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/profileManagementsModels/emergency_details_models.dart';
 import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
+import 'package:caprics/models/profileManagementsModels/relatationship_details_models.dart';
 import 'package:caprics/screens/profile/personalDetails/add_emergency_contacts.dart';
+import 'package:caprics/screens/profile/personalDetails/edit_emergancy_contacts.dart';
+import 'package:caprics/services/profileManagement/get_employee_details_service.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -19,10 +23,13 @@ class EmergencyContact extends StatefulWidget {
 class _EmergencyContactState extends State<EmergencyContact> {
   late EmployeeDetailsModels  employeeData;
 
+
+
   @override
   void initState() {
     super.initState();
-    employeeData = widget.employeeDetailsModels;
+    employeeData = widget.employeeDetailsModels; // not done
+
   }
 
   @override
@@ -34,7 +41,8 @@ class _EmergencyContactState extends State<EmergencyContact> {
           children: [
             InkWell(
               onTap: (){
-                nextScreen(context, const AddEmergencyContacts());
+              //  nextScreen(context, AddEmergencyContacts(employeeDetailsModels: employeeData,));
+                nextScreen(context, EditEmergencyContacts());
               },
               child: Align(
                 alignment: Alignment.centerRight,
@@ -98,7 +106,7 @@ class _EmergencyContactState extends State<EmergencyContact> {
                                   decoration: containerWithBgBoader(context,fontColor: appColorYellow),
                                   child: Padding(
                                     padding: const EdgeInsets.only(top: 2,bottom: 2),
-                                    child: Text('Mother',style: setTextStyle(5, FontWeight.w600),textAlign: TextAlign.center,),
+                                    child: Text('${emergencyItem!.relation?.code}',style: setTextStyle(5, FontWeight.w600),textAlign: TextAlign.center,),
                                   ),
                                 ),
                               ],
@@ -109,8 +117,8 @@ class _EmergencyContactState extends State<EmergencyContact> {
                           //  backgroundImage: AssetImage(emergencyItem['image']),
                           ),
                           const SizedBox(height: 5,),
-                          Text('${emergencyItem?.fName} ${emergencyItem?.lName}',style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
-                          Text('${emergencyItem!.mobileNo}',style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),),
+                          Text('${emergencyItem.fName} ${emergencyItem.lName}',style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
+                          Text('${emergencyItem.mobileNo}',style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),),
                           Text('${emergencyItem.email}',style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),textAlign: TextAlign.center,),
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 10),
@@ -119,7 +127,11 @@ class _EmergencyContactState extends State<EmergencyContact> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Image.asset('assets/profileIcons/edit.png'),
+                              InkWell(
+                                  onTap: (){
+                                    nextScreen(context, EditEmergencyContacts(emergencyContactsDetails: emergencyItem,));
+                                  },
+                                  child: Image.asset('assets/profileIcons/edit.png')),
                               const SizedBox(width: 15,),
                               Image.asset('assets/profileIcons/delete.png',color: appColorBlack,height: 15,),
                             ],

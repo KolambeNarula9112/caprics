@@ -1,3 +1,4 @@
+import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
@@ -6,13 +7,18 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 
 class AddAddress extends StatefulWidget {
-  const AddAddress({super.key});
+  Address?  addressDetails;
+  AddAddress({
+    this.addressDetails,
+    super.key
+  });
 
   @override
   State<AddAddress> createState() => _AddAddressState();
 }
 
 class _AddAddressState extends State<AddAddress> {
+
   final _addressFormKey = GlobalKey<FormState>();
   final List<String> addressTypeItems = [
     'permanent address',

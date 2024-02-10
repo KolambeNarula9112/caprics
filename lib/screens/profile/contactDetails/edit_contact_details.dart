@@ -1,6 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -26,10 +27,11 @@ class _EditContactDetailsState extends State<EditContactDetails> {
   @override
   void initState() {
     super.initState();
-    emailController = TextEditingController();
-    phoneNumberController = TextEditingController();
-    homeNumberController = TextEditingController();
     employeeData = widget.employeeDetailsModels;
+    emailController = TextEditingController(text: '${employeeData.staff?.userId?.email}');
+    phoneNumberController = TextEditingController(text: '${employeeData.staff?.userId?.mobileNumber}');
+    homeNumberController = TextEditingController(text: '${employeeData.staff?.homePhone}');
+
   }
   @override
   Widget build(BuildContext context) {
@@ -120,7 +122,7 @@ class _EditContactDetailsState extends State<EditContactDetails> {
                         ),
                         InkWell(
                           onTap: (){
-                           nextScreen(context, const AddAddress());
+                           nextScreen(context, AddAddress());
                           },
                           child: Align(
                             alignment: Alignment.centerRight,
@@ -165,7 +167,7 @@ class _EditContactDetailsState extends State<EditContactDetails> {
                                           decoration: containerWithBgBoader(context,fontColor: appColorYellow),
                                           child: Padding(
                                             padding: const EdgeInsets.only(top: 8,bottom: 8,right: 10,left: 10),
-                                            child: Text('${addressItem?.addressType}',style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
+                                            child: Text('${addressItem?.addressType?.code}',style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
                                           ),
                                         ),
                                         const Spacer(),
@@ -196,6 +198,18 @@ class _EditContactDetailsState extends State<EditContactDetails> {
           ),
         ),
       ),
+
+
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(top:20,bottom: 20,left: 40,right: 40),
+        child:  yellowRoundedButton(saveData, 'Save'),
+      ),
     );
+
+
+  }
+  saveData() {
+
   }
 }

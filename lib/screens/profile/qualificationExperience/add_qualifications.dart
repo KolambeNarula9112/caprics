@@ -1,4 +1,7 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/profileManagementsModels/degree_details_models.dart';
+import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
+import 'package:caprics/services/profileManagement/get_employee_details_service.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
@@ -8,7 +11,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class AddQualifications extends StatefulWidget {
-  const AddQualifications({super.key});
+  Qualification?  qualificationDetails;
+   AddQualifications({
+    this.qualificationDetails,
+    super.key
+  });
 
   @override
   State<AddQualifications> createState() => _AddQualificationsState();
@@ -24,24 +31,80 @@ class _AddQualificationsState extends State<AddQualifications> {
     'Bsc',
     'CSE',
   ];
-  late TextEditingController studyController,startDateController,endDateController,scoreController;
+  late TextEditingController schoolController,studyController,startDateController,endDateController,scoreController;
   String? selectedStateValue,degreeSelectedValue;
-  bool value = false;
+
+  late bool isPursuingValue = false ;
+
+  late final DegreeDetailsModels degreeDetails;
+  late Qualification  qualificationData;
+
+  // degree
+  List? selectedDegree;
+  final List<List<String>> degreeList = [];
+  // dynamic  salutationId;
+  // dynamic  relationsId;
+
 
   @override
   void initState() {
     super.initState();
-    studyController = TextEditingController();
-    startDateController = TextEditingController();
-    endDateController = TextEditingController();
-    scoreController = TextEditingController();
+
+    if(widget.qualificationDetails == null){
+      schoolController = TextEditingController();
+      studyController = TextEditingController();
+      startDateController = TextEditingController();
+      endDateController = TextEditingController();
+      scoreController = TextEditingController();
+
+      getDegreeDetails().then((value){
+        degreeDetails = value;
+        for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+          degreeList.add([val.code, val.sId]);
+        }
+        if(mounted) {
+          setState(() {
+          });
+        }
+      });
+    }
+    else{
+      qualificationData = widget.qualificationDetails!;
+      schoolController = TextEditingController(text: '${qualificationData.school}');
+      studyController = TextEditingController(text: '${qualificationData.fieldOfStudy}');
+      startDateController = TextEditingController(text: DateFormat('yyyy').format(DateTime.parse('${qualificationData.startDate}')));
+      endDateController = TextEditingController(text: DateFormat('yyyy').format(DateTime.parse('${qualificationData.endDate}')));
+      scoreController = TextEditingController(text: '${qualificationData.score}');
+      if(qualificationData.isCurrent == true){
+        isPursuingValue = true;
+      }
+      else{
+        isPursuingValue = false;
+      }
+      getDegreeDetails().then((value){
+        degreeDetails = value;
+        for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+          degreeList.add([val.code, val.sId]);
+        }
+        for(var degree in degreeList) {
+          if(degree[1] == qualificationData.degree?.id) {
+            selectedDegree = degree;
+            break;
+          }
+        }
+        if(mounted) {
+          setState(() {
+          });
+        }
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: getBackButtonAppBar(context, 'Add Qualification',),
+      appBar: getBackButtonAppBar(context, widget.qualificationDetails != null ? 'Edit Qualification' : 'Add Qualification',),
       body: SafeArea(
           child: SingleChildScrollView(
             child: Padding(
@@ -58,52 +121,19 @@ class _AddQualificationsState extends State<AddQualifications> {
                         clipBehavior: Clip.none,
                         children: [
                           Container(
-                              decoration: containerBoader(),
-                              child: Padding(
-                                padding: const EdgeInsets.all(5),
-                                child: DropdownButton2<String>(
-                                  underline: Container(),
-                                  isExpanded: true,
-                                  items: universityItems.map((String item) =>
-                                      DropdownMenuItem<String>(
-                                        value: item,
-                                        child: Text(
-                                          item, style: setTextStyle(14, FontWeight.w500),
-                                          // overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ))
-                                      .toList(),
-                                  value: selectedStateValue,
-                                  onChanged: (String? value) {
-                                    setState(() {
-                                      selectedStateValue = value;
-                                    });
-                                  },
-                                  buttonStyleData: const ButtonStyleData(
-                                    padding: EdgeInsets.only(left: 0, right: 0),
-                                    elevation: 2,
-                                  ),
-                                  iconStyleData: const IconStyleData(
-                                    icon: Icon(Icons.keyboard_arrow_down,),
-                                    iconSize: 25,
-                                    iconEnabledColor: Colors.black,
-                                    iconDisabledColor: Colors.grey,
-                                  ),
-                                  dropdownStyleData: DropdownStyleData(
-                                    padding: const EdgeInsets.only(left: 0, right: 0,),
-                                    maxHeight: 200,
-                                    decoration: const BoxDecoration(color: Colors.grey,),
-                                    scrollbarTheme: ScrollbarThemeData(
-                                      radius: const Radius.circular(40),
-                                      thickness: MaterialStateProperty.all<double>(6),
-                                      thumbVisibility: MaterialStateProperty.all<bool>(true),
-                                    ),
-                                  ),
-                                  menuItemStyleData:
-                                  const MenuItemStyleData(height: 40, padding: EdgeInsets.only(left: 14, right: 14),
-                                  ),
-                                ),
-                              )
+                            decoration: containerBoader(),
+                            child: TextFormField(
+                              controller: schoolController,
+                              cursorColor: Colors.black,
+                              style: setTextStyle(14, FontWeight.w500),
+                              decoration: editInputDecoration,
+                              validator: (value) {
+                                if (value!.isEmpty) {
+                                  return 'Please enter Score';
+                                }
+                                return null;
+                              },
+                            ),
                           ),
                           textFieldTitle(title:'School/University')
                         ],
@@ -116,22 +146,22 @@ class _AddQualificationsState extends State<AddQualifications> {
                             decoration: containerBoader(),
                             child: Padding(
                               padding: const EdgeInsets.all(5),
-                              child: DropdownButton2<String>(
+                              child: DropdownButton2(
                                 underline: Container(),
                                 isExpanded: true,
-                                items: degreeItems.map((String item) =>
-                                    DropdownMenuItem<String>(
+                                items: degreeList.map(( item) =>
+                                    DropdownMenuItem(
                                       value: item,
                                       child: Text(
-                                        item, style: setTextStyle(14, FontWeight.w500),
-                                        // overflow: TextOverflow.ellipsis,
+                                        item[0], style: setTextStyle(14, FontWeight.w500),
                                       ),
                                     ))
                                     .toList(),
-                                value: degreeSelectedValue,
-                                onChanged: (String? value) {
+                                hint: const Text('----'),
+                                value: selectedDegree,
+                                onChanged: (value) {
                                   setState(() {
-                                    degreeSelectedValue = value;
+                                    selectedDegree = value as List<String>;
                                   });
                                 },
                                 buttonStyleData: const ButtonStyleData(
@@ -268,13 +298,13 @@ class _AddQualificationsState extends State<AddQualifications> {
                       children: <Widget>[
                         Checkbox(
                           visualDensity: const VisualDensity(horizontal: -4,vertical: -4),
-                          value: value,
+                          value: isPursuingValue,
                           checkColor: Colors.black,
                           activeColor: Colors.grey,
                           side: const BorderSide(color: Colors.grey),
                           onChanged: (bool? value) {
                             setState(() {
-                              this.value = value!;
+                              isPursuingValue = value!;
                             });
                           },
                         ),
@@ -290,6 +320,7 @@ class _AddQualificationsState extends State<AddQualifications> {
                             decoration: containerBoader(),
                             child: TextFormField(
                               controller: scoreController,
+                              keyboardType: TextInputType.number,
                               cursorColor: Colors.black,
                               style: setTextStyle(14, FontWeight.w500),
                               decoration: editInputDecoration,

@@ -672,7 +672,7 @@ class EmergencyContacts {
     this.makePrimary,
     this.relation,
   });
-  String? salutation;
+  Salutation? salutation;
   String? fName;
   String? lName;
   String? occupation;
@@ -684,7 +684,7 @@ class EmergencyContacts {
   Relation? relation;
 
   EmergencyContacts.fromJson(Map<String, dynamic> json){
-    salutation = json['salutation'];
+    salutation = json['salutation'] != null ? Salutation.fromJson(json['salutation']) : null;
     fName = json['fName'];
     lName = json['lName'];
     occupation = json['occupation'];
@@ -698,7 +698,7 @@ class EmergencyContacts {
 
   Map<String, dynamic> toJson() {
     final _data = <String, dynamic>{};
-    _data['salutation'] = salutation;
+    _data['salutation'] = salutation!.toJson();
     _data['fName'] = fName;
     _data['lName'] = lName;
     _data['occupation'] = occupation;
@@ -712,19 +712,45 @@ class EmergencyContacts {
   }
 }
 
-class Relation {
-  Relation({
+class Salutation {
+  Salutation({
     this.code,
+    this.id,
   });
   String? code;
+  String? id;
 
-  Relation.fromJson(Map<String, dynamic> json){
+
+  Salutation.fromJson(Map<String, dynamic> json){
     code = json['code'];
+    id = json['_id'];
   }
 
   Map<String, dynamic> toJson() {
     final _data = <String, dynamic>{};
     _data['code'] = code;
+    _data['_id'] = id;
+    return _data;
+  }
+}
+
+class Relation {
+  Relation({
+    this.code,
+    this.id,
+  });
+  String? code;
+  String? id;
+
+  Relation.fromJson(Map<String, dynamic> json){
+    code = json['code'];
+    id = json['_id'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['code'] = code;
+    _data['_id'] = id;
     return _data;
   }
 }
@@ -761,7 +787,7 @@ class Qualification {
   Map<String, dynamic> toJson() {
     final _data = <String, dynamic>{};
     _data['school'] = school;
-    _data['degree'] = degree;
+    _data['degree'] = degree!.toJson();
     _data['fieldOfStudy'] = fieldOfStudy;
     _data['startDate'] = startDate;
     _data['endDate'] = endDate;
@@ -773,16 +799,20 @@ class Qualification {
 class Degree {
   Degree({
     this.code,
+    this.id,
   });
   String? code;
+  String? id;
 
   Degree.fromJson(Map<String, dynamic> json){
     code = json['code'];
+    id = json['_id'];
   }
 
   Map<String, dynamic> toJson() {
     final _data = <String, dynamic>{};
     _data['code'] = code;
+    _data['_id'] = id;
     return _data;
   }
 }
@@ -894,7 +924,7 @@ class Address {
     this.street2,
     this.id,
   });
-  String? addressType;
+  AddressType? addressType;
   String? country;
   int? zipCode;
   String? state;
@@ -905,7 +935,7 @@ class Address {
   String? id;
 
   Address.fromJson(Map<String, dynamic> json){
-    addressType = json['addressType'];
+    addressType = json['addressType'] != null ? AddressType.fromJson(json['addressType']) : null;
     country = json['country'];
     zipCode = json['zipCode'];
     state = json['state'];
@@ -918,7 +948,7 @@ class Address {
 
   Map<String, dynamic> toJson() {
     final _data = <String, dynamic>{};
-    _data['addressType'] = addressType;
+    _data['addressType'] = addressType!.toJson();
     _data['country'] = country;
     _data['zipCode'] = zipCode;
     _data['state'] = state;
@@ -926,6 +956,26 @@ class Address {
     _data['area'] = area;
     _data['street1'] = street1;
     _data['street2'] = street2;
+    _data['_id'] = id;
+    return _data;
+  }
+}
+class AddressType {
+  AddressType({
+    this.code,
+    this.id,
+  });
+  String? code;
+  String? id;
+
+  AddressType.fromJson(Map<String, dynamic> json){
+    code = json['code'];
+    id = json['_id'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['code'] = code;
     _data['_id'] = id;
     return _data;
   }
