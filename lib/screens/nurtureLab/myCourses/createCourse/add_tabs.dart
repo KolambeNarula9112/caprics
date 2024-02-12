@@ -10,8 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
 class AddTabs extends StatefulWidget {
-  final String subtopicId;
-  const AddTabs({super.key, required this.subtopicId});
+  final String subtopicId, subtopicName;
+  const AddTabs({super.key, required this.subtopicId, required this.subtopicName});
 
   @override
   State<AddTabs> createState() => _AddTabsState();
@@ -27,11 +27,13 @@ class _AddTabsState extends State<AddTabs> {
   void initState() {
     super.initState();
     subtopicId = widget.subtopicId;
-    getAllTab(context);
+    getAllTab(context).then((val) {
+      showSnackbar(context, 'Slide tabs to edit or delete.', duration: 2);
+    });
 
   }
 
-  getAllTab(context) {
+  getAllTab(context) async{
     // debugPrint('in get:');
     getTabs(context, subtopicId).then((val) {
       if(val == 'failed') {
@@ -40,10 +42,10 @@ class _AddTabsState extends State<AddTabs> {
       tabs = val['tabs'];
       isTabsFetched = true;
       if(mounted) {
-        showSnackbar(context, 'Slide tabs to edit or delete.', duration: 2);
         setState(() {});
       }
     });
+    return true;
   }
 
   @override
@@ -59,7 +61,7 @@ class _AddTabsState extends State<AddTabs> {
       body: isTabsFetched?
       CustomScrollView(
         slivers: [
-          getBackButtonSliverAppBar(context, 'Subtopic name',
+          getBackButtonSliverAppBar(context, widget.subtopicName,
               addYellowActionableButton: true,
               addYellowButtonTitle: 'Tab',
               addYellowButtonOnTap: openTabNameBottomSheet
@@ -122,8 +124,8 @@ class _AddTabsState extends State<AddTabs> {
                                     AddContent(
                                         tabName: tabs[index]['name'],
                                         tabId: tabs[index]['_id'],
-                                        subTopicName: 'subtopic 1.1',
-                                        subtopicId: '65ab74298175e99e186e7b03'
+                                        subTopicName: widget.subtopicName,
+                                        subtopicId: subtopicId
                                     )
                                 );
                               },
@@ -205,19 +207,23 @@ class _AddTabsState extends State<AddTabs> {
                       createOrUpdateTab(context, subtopicId, tabNameController.text).then((val) {
                         if(val!='failed') {
                           getAllTab(context);
+                          tabNameController.clear();
+                          Navigator.pop(context);
                         }
                       });
                     } else {
                       createOrUpdateTab(context, tabs[tabIndex]['_id'], tabNameController.text, isUpdate: true).then((val) {
                         if(val!='failed') {
                           getAllTab(context);
+                          tabNameController.clear();
+                          Navigator.pop(context);
                         }
                       });
                       // tabs[tabIndex] = tabNameController.text;
                     }
-                    tabNameController.clear();
+
                     setState(() {});
-                    Navigator.pop(context);
+
                   })
                 ],
               ),

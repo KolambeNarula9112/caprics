@@ -10,6 +10,7 @@ import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/content/create_get_content.dart';
+import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/content/reorder_content_priority_order.dart';
 import 'package:caprics/widgets/audio_player_view.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/pod_video_player.dart';
@@ -44,8 +45,6 @@ class AddContent extends StatefulWidget {
 }
 
 class _AddContentState extends State<AddContent> {
-  final String dummyText = 'Lorem ipsum dolor sit amet consectetur. Vel et dui id orci vehi donec vehicula placerat tortor. Eu fames adipiscing praesent at. Nullam malesuada pellentesque enim malesuada scelerisque diam aliquam. Elementum id elementum odio venenatis sed amet.Lorem ipsum dolor sit amet consectetur lam malesuada pellentesque enim.';
-  List<Widget> myWidgetItems = [];
   List contents = [];
   List contentTypes = [
     'Heading 1',
@@ -82,6 +81,7 @@ class _AddContentState extends State<AddContent> {
   TextEditingController textEditingController = TextEditingController();
   TextEditingController linkTextEditingController = TextEditingController();
   final QuillController quillController = QuillController.basic();
+  bool saveClicked = false;
 
 
   @override
@@ -95,7 +95,12 @@ class _AddContentState extends State<AddContent> {
       allTaxanomy = data;
       setState(() {});
     });
-    getContentsByTab(context, widget.tabId).then((value) {
+    getContents();
+  }
+
+  getContents() async {
+    contents = [];
+    await getContentsByTab(context, widget.tabId).then((value) async {
       if(value!='failed') {
         for(int i=0 ; i<value.length; i++) {
           contents.add(value[i]);
@@ -109,140 +114,6 @@ class _AddContentState extends State<AddContent> {
         setState(() {});
       }
     });
-    myWidgetItems = [
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        key: const ValueKey(1),
-        children: [
-          IntrinsicHeight(
-            child: Row(
-              children: [
-                Container(
-                  decoration:
-                  BoxDecoration(shape: BoxShape.circle, color: appColorYellow),
-                  padding: const EdgeInsets.all(5),
-                  child: const ImageIcon(
-                    AssetImage('assets/icons/web.png'),
-                    color: Colors.white,
-                  ),
-                ),
-                const VerticalDivider(),
-                Text(
-                  'Domain Name',
-                  style: setTextStyle(15, FontWeight.w400,
-                      Colors.black.withOpacity(0.38)),
-                )
-              ],
-            ),
-          ),
-          const SizedBox(height: 15),
-        ],
-      ),
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        key: const ValueKey(2),
-        children: [
-          Flexible(
-            child: Container(
-              decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(4),
-                  boxShadow: [
-                    BoxShadow(
-                        color: Colors.grey.withOpacity(0.3),
-                        offset: const Offset(1.0, 0),
-                        blurRadius: 1,
-                        spreadRadius: 2)
-                  ]),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  IntrinsicHeight(
-                    child: Row(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                              borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(100),
-                                bottomLeft: Radius.circular(100),
-                              ),
-                              border: Border.all(color: appColorYellow, width: 2)),
-                        ),
-                        Flexible(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
-                            child: Text(
-                              dummyText,
-                              style: setTextStyle(12, FontWeight.w400),
-                              softWrap: true,
-                              textAlign: TextAlign.justify,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    top: -15,
-                    right: 0,
-                    child: Stack(
-                      alignment: Alignment.centerRight,
-                      clipBehavior: Clip.none,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                  color: appColorYellow,
-                                  shape: BoxShape.circle),
-                              padding: const EdgeInsets.all(6),
-                              child: Image.asset(
-                                'assets/icons/flashbulbOn.png',
-                                height: 22,
-                                width: 22,
-                                // color: Colors.white,
-                              ),
-                            ),
-                            Container(
-                              decoration: BoxDecoration(
-                                  color: appColorYellow,
-                                  borderRadius: const BorderRadius.only(
-                                      topRight: Radius.circular(6))),
-                              alignment: AlignmentDirectional.centerEnd,
-                              padding: const EdgeInsets.all(4),
-                              child: Text(
-                                'Knowledge',
-                                style: setTextStyle(
-                                    11.5, FontWeight.w400, Colors.white),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Container(
-                          decoration: BoxDecoration(
-                              color: appColorYellow,
-                              borderRadius: const BorderRadius.only(
-                                  topRight: Radius.circular(6))),
-                          alignment: AlignmentDirectional.centerEnd,
-                          padding: const EdgeInsets.only(
-                              top: 4, bottom: 4, right: 4, left: 9),
-                          child: Text(
-                            'Knowledge',
-                            style:
-                            setTextStyle(11.5, FontWeight.w400, Colors.white),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 15),
-        ],
-      )
-    ];
   }
 
   updateMyList(oldIndex, newIndex) {
@@ -253,6 +124,19 @@ class _AddContentState extends State<AddContent> {
       final item = contents.removeAt(oldIndex);
       contents.insert(newIndex, item);
     });
+    List list = [];
+    for(int i=0; i< contents.length; i++) {
+      list.add({
+        '_id': contents[i]['_id'],
+        'priorityOrder': (i+1)
+      });
+    }
+    debugPrint('##3 $contents');
+    debugPrint('##3 $list');
+    var orderBody = {
+      "coursePriority" :list
+    };
+    reorderContentPriorityOrder(context, orderBody);
   }
 
   Future pickFile(type, setStateFunc) async{
@@ -274,6 +158,12 @@ class _AddContentState extends State<AddContent> {
     path = file!.path.split('/');
     proofTitle = path[path.length-1].toString();
     setStateFunc(() {});
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
   }
 
   @override
@@ -341,7 +231,9 @@ class _AddContentState extends State<AddContent> {
             SliverToBoxAdapter(
               child: Padding(
                   padding: const EdgeInsets.all(20),
-                  child: ReorderableListView(
+                  child: contents.isEmpty?
+                  Text('No content is added yet!', style: setTextStyle(18, FontWeight.w500),):
+                  ReorderableListView(
                     physics: const NeverScrollableScrollPhysics(),
                     shrinkWrap: true,
                     onReorderStart: (index) {
@@ -352,11 +244,9 @@ class _AddContentState extends State<AddContent> {
                     },
                     children: contents.map((content) {
                       int index = contents.indexOf(content);
-                      debugPrint('in map');
                       Widget contentWidget = const SizedBox.shrink();
                       switch(content['type']) {
                         case 'domain':
-                          debugPrint('in domain switch');
                           DomainModel? dom;
                           for(var domain in allDomains) {
                             if(domain.id == content['content']['domainId']) {
@@ -365,50 +255,56 @@ class _AddContentState extends State<AddContent> {
                             }
                           }
                           if(dom != null) {
-                            contentWidget = Column(
+                            contentWidget = GestureDetector(
                               key: ValueKey(index),
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Container(
-                                      height: 40,
-                                      width: 40,
-                                      decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: getColorFromHexString(dom.colorCode),
-                                          image: DecorationImage(
-                                              image: NetworkImage(
-                                                  Constants.capricsUploadsAPI + dom.fileName),
-                                              fit: BoxFit.fitHeight)),
-                                      padding: const EdgeInsets.all(5),
-                                    ),
-                                    // const VerticalDivider(),
-                                    const SizedBox(width: 8),
-                                    Container(
-                                        decoration: const BoxDecoration(
-                                          image: DecorationImage(
-                                            image: AssetImage('assets/images/domain_underline_black.png'),
-                                            alignment: AlignmentDirectional.bottomCenter,
-                                            fit: BoxFit.fitWidth,
-                                            // colorFilter: ColorFilter.mode(Colors.red, BlendMode.color)
+                              onTap: () {
+                                selectedDomain = dom;
+                                showWidgetDialogue('Domain');
+                              },
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        height: 40,
+                                        width: 40,
+                                        decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: getColorFromHexString(dom.colorCode),
+                                            image: DecorationImage(
+                                                image: NetworkImage(
+                                                    Constants.capricsUploadsAPI + dom.fileName),
+                                                fit: BoxFit.fitHeight)),
+                                        padding: const EdgeInsets.all(5),
+                                      ),
+                                      // const VerticalDivider(),
+                                      const SizedBox(width: 8),
+                                      Container(
+                                          decoration: const BoxDecoration(
+                                            image: DecorationImage(
+                                              image: AssetImage('assets/images/domain_underline_black.png'),
+                                              alignment: AlignmentDirectional.bottomCenter,
+                                              fit: BoxFit.fitWidth,
+                                              // colorFilter: ColorFilter.mode(Colors.red, BlendMode.color)
+                                            ),
                                           ),
-                                        ),
-                                        child: Text(
-                                            dom.name,
-                                            style: const TextStyle(
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.w400,
-                                                color: Colors.black,
-                                                fontFamily: 'Poppins',
-                                                height: 2.2
-                                            )
-                                        )
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 20)
-                              ],
+                                          child: Text(
+                                              dom.name,
+                                              style: const TextStyle(
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.w400,
+                                                  color: Colors.black,
+                                                  fontFamily: 'Poppins',
+                                                  height: 2.2
+                                              )
+                                          )
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 20)
+                                ],
+                              ),
                             );
                           } else {
                             contentWidget = Column(
@@ -422,52 +318,77 @@ class _AddContentState extends State<AddContent> {
                           }
                           break;
                         case "heading1":
-                          contentWidget = Column(
+                          contentWidget = GestureDetector(
                             key: ValueKey(index),
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                content['content']['text'],
-                                style: setTextStyle(18, FontWeight.bold),
-                              ),
-                              const SizedBox(height: 20)
-                            ],
+                            onTap: () {
+                              textEditingController = TextEditingController(text: content['content']['text']);
+                              showWidgetDialogue('Heading 1');
+                            },
+                            child: Column(
+                              key: ValueKey(index),
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  content['content']['text'],
+                                  style: setTextStyle(18, FontWeight.bold),
+                                ),
+                                const SizedBox(height: 20)
+                              ],
+                            ),
                           );
                           break;
                         case "heading2":
-                          contentWidget = Column(
+                          contentWidget = GestureDetector(
                             key: ValueKey(index),
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                content['content']['text'],
-                                style: setTextStyle(16, FontWeight.w800),
-                              ),
-                              const SizedBox(height: 20)
-                            ],
+                            onTap: () {
+                              textEditingController = TextEditingController(text: content['content']['text']);
+                              showWidgetDialogue('Heading 2');
+                            },
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  content['content']['text'],
+                                  style: setTextStyle(16, FontWeight.w800),
+                                ),
+                                const SizedBox(height: 20)
+                              ],
+                            ),
                           );
                           break;
                         case "heading3":
-                          contentWidget = Column(
+                          contentWidget = GestureDetector(
                             key: ValueKey(index),
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                content['content']['text'],
-                                style: setTextStyle(14, FontWeight.w600),
-                              ),
-                              const SizedBox(height: 20)
-                            ],
+                            onTap: () {
+                              textEditingController = TextEditingController(text: content['content']['text']);
+                              showWidgetDialogue('Heading 3');
+                            },
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  content['content']['text'],
+                                  style: setTextStyle(14, FontWeight.w600),
+                                ),
+                                const SizedBox(height: 20)
+                              ],
+                            ),
                           );
                           break;
                         case 'divider':
-                          contentWidget = Column(
+                          contentWidget = GestureDetector(
                             key: ValueKey(index),
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
-                              Divider(),
-                              SizedBox(height: 20)
-                            ],
+                            onTap: () {
+                              showWidgetDialogue('Divider');
+                            },
+                            child: const Column(
+                              // key: ValueKey(index),
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Divider(),
+                                SizedBox(height: 20)
+                              ],
+                            ),
                           );
                           break;
                         default:
@@ -581,28 +502,6 @@ class _AddContentState extends State<AddContent> {
                                 break;
                               }
                             case "orderedlist":
-                              {
-                                List list = content['content']['list'];
-                                contentDataWidget = Column(
-                                  children: [
-                                    for (int m = 0; m < list.length; m++)
-                                      Row(
-                                        children: [
-                                          Text(
-                                            "${m + 1}. ",
-                                            style: const TextStyle(
-                                                fontSize: 16, fontWeight: FontWeight.w600),
-                                          ),
-                                          const SizedBox(
-                                            width: 5,
-                                          ),
-                                          Flexible(child: Text(list[m]))
-                                        ],
-                                      )
-                                  ],
-                                );
-                                break;
-                              }
                             case "unorderedlist":
                               {
                                 List list = content['content']['list'];
@@ -611,15 +510,12 @@ class _AddContentState extends State<AddContent> {
                                     for (int m = 0; m < list.length; m++)
                                       Row(
                                         children: [
-                                          const Text(
-                                            "\u2022 ",
-                                            style:
-                                            TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                                          Text(
+                                            content['type'] == 'orderedlist'? "${m + 1}.": "\u2022",
+                                            style: setTextStyle(15, FontWeight.w600),
                                           ),
-                                          const SizedBox(
-                                            width: 5,
-                                          ),
-                                          Flexible(child: Text(list[m]))
+                                          const SizedBox(width: 5),
+                                          Flexible(child: Text(list[m], style: setTextStyle(15, FontWeight.w500),))
                                         ],
                                       )
                                   ],
@@ -630,7 +526,9 @@ class _AddContentState extends State<AddContent> {
                               {
                                 contentDataWidget = Text(
                                   content['content']['label'],
-                                  style: const TextStyle(decoration: TextDecoration.underline),
+                                  style: setTextStyle(15, FontWeight.w500).copyWith(
+                                    decoration: TextDecoration.underline,
+                                  ),
                                 );
                                 break;
                               }
@@ -658,7 +556,6 @@ class _AddContentState extends State<AddContent> {
                             case "todo":
                               {
                                 contentDataWidget = Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Container(
                                       decoration: BoxDecoration(
@@ -686,119 +583,174 @@ class _AddContentState extends State<AddContent> {
                                 break;
                               }
                           }
-                          contentWidget = Column(
+                          contentWidget = GestureDetector(
                             key: ValueKey(index),
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(left: 8),
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(8),
-                                      boxShadow: [
-                                        BoxShadow(
-                                            color: Colors.grey.withOpacity(0.3),
-                                            offset: const Offset(1.0, 0),
-                                            blurRadius: 10,
-                                            spreadRadius: 1)
-                                      ]
-                                  ),
-                                  child: Stack(
-                                    clipBehavior: Clip.none,
-                                    children: [
-                                      ClipRRect(
+                            onTap: () {
+                              selectedTaxonomy = tax;
+                              switch(content['type']) {
+                                case 'html':
+                                  showWidgetDialogue('HTML');
+                                  break;
+                                case 'paragraph':
+                                  showWidgetDialogue('Paragraph');
+                                  break;
+                                case 'quote':
+                                  textEditingController = TextEditingController(text: content['content']['textContent']);
+                                  showWidgetDialogue('Quote');
+                                  break;
+                                case 'code':
+                                  textEditingController = TextEditingController(text: content['content']['code']);
+                                  showWidgetDialogue('Code');
+                                  break;
+                                case 'image':
+                                case 'video':
+                                case 'audio':
+                                  textEditingController = TextEditingController(text: content['content']['caption']);
+                                  showWidgetDialogue(
+                                      content['type']=='image'? 'Image': (content['type']=='video'? 'Video': 'Audio')
+                                  );
+                                  break;
+                                case "orderedlist":
+                                case "unorderedlist":
+                                  List list = content['content']['list'];
+                                  listTextControllers = [];
+                                  for(var item in list){
+                                    listTextControllers.add(TextEditingController(text: item));
+                                  }
+                                  showWidgetDialogue(content['type'] == 'orderedlist'? 'Ordered List': 'Unordered List');
+                                  break;
+                                case 'link':
+                                  textEditingController = TextEditingController(text: content['content']['label']);
+                                  linkTextEditingController = TextEditingController(text: content['content']['linkText']);
+                                  showWidgetDialogue('Link');
+                                  break;
+                                case 'file':
+                                  showWidgetDialogue('File');
+                                  break;
+                                case "ask a question":
+                                case "tip":
+                                case "todo":
+                                showWidgetDialogue(
+                                    content['type'] == "ask a question"
+                                        ? 'Ask a question'
+                                        : (content['type'] == "todo"? 'Todo': 'Tip')
+                                );
+                                break;
+                              }
+                            },
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 8),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                        color: Colors.white,
                                         borderRadius: BorderRadius.circular(8),
-                                        child: Row(
-                                          children: [
-                                            Flexible(
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                    border: Border(left: BorderSide(
-                                                        color: tax == null
-                                                            ? appColorYellow
-                                                            : getColorFromHexString(tax.colorCode),
-                                                        width: 4))
-                                                ),
-                                                child: Padding(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
-                                                  child: contentDataWidget,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      if (tax != null)
-                                        Positioned(
-                                          top: -15,
-                                          right: 0,
-                                          child: Stack(
-                                            alignment: Alignment.centerRight,
-                                            clipBehavior: Clip.none,
+                                        boxShadow: [
+                                          BoxShadow(
+                                              color: Colors.grey.withOpacity(0.3),
+                                              offset: const Offset(1.0, 0),
+                                              blurRadius: 10,
+                                              spreadRadius: 1)
+                                        ]
+                                    ),
+                                    child: Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        ClipRRect(
+                                          borderRadius: BorderRadius.circular(8),
+                                          child: Row(
                                             children: [
-                                              Row(
-                                                children: [
-                                                  Container(
-                                                    decoration: BoxDecoration(
-                                                        color: getColorFromHexString(tax.colorCode),
-                                                        shape: BoxShape.circle),
-                                                    padding: const EdgeInsets.all(6),
-                                                    child: tax.fileName
-                                                        .substring(tax.fileName.length - 3)
-                                                        .toLowerCase() ==
-                                                        'svg'
-                                                        ? ImageIcon(
-                                                      NetworkImage(Constants.capricsUploadsAPI +
-                                                          tax.fileName),
-                                                      size: 22,
-                                                      // color: Colors.white,
-                                                    )
-                                                        : Image.network(
-                                                      Constants.capricsUploadsAPI + tax.fileName,
-                                                      height: 22,
-                                                      width: 22,
-                                                      // color: Colors.white,
-                                                    ),
+                                              Flexible(
+                                                child: Container(
+                                                  decoration: BoxDecoration(
+                                                      border: Border(left: BorderSide(
+                                                          color: tax == null
+                                                              ? appColorYellow
+                                                              : getColorFromHexString(tax.colorCode),
+                                                          width: 4))
                                                   ),
-                                                  Container(
-                                                    decoration: BoxDecoration(
-                                                        color: getColorFromHexString(tax.colorCode),
-                                                        borderRadius: const BorderRadius.only(
-                                                            topRight: Radius.circular(6))),
-                                                    alignment: AlignmentDirectional.centerEnd,
-                                                    padding: const EdgeInsets.all(4),
-                                                    child: Text(
-                                                      tax.name,
-                                                      style: setTextStyle(
-                                                          11.5, FontWeight.w400, Colors.white),
-                                                    ),
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
+                                                    child: contentDataWidget,
                                                   ),
-                                                ],
-                                              ),
-                                              Container(
-                                                decoration: BoxDecoration(
-                                                    color: getColorFromHexString(tax.colorCode),
-                                                    borderRadius: const BorderRadius.only(
-                                                        topRight: Radius.circular(6))),
-                                                alignment: AlignmentDirectional.centerEnd,
-                                                padding: const EdgeInsets.only(
-                                                    top: 4, bottom: 4, right: 4, left: 9),
-                                                child: Text(
-                                                  tax.name,
-                                                  style:
-                                                  setTextStyle(11.5, FontWeight.w400, Colors.white),
                                                 ),
                                               ),
                                             ],
                                           ),
                                         ),
-                                    ],
+                                        if (tax != null)
+                                          Positioned(
+                                            top: -15,
+                                            right: 0,
+                                            child: Stack(
+                                              alignment: Alignment.centerRight,
+                                              clipBehavior: Clip.none,
+                                              children: [
+                                                Row(
+                                                  children: [
+                                                    Container(
+                                                      decoration: BoxDecoration(
+                                                          color: getColorFromHexString(tax.colorCode),
+                                                          shape: BoxShape.circle),
+                                                      padding: const EdgeInsets.all(6),
+                                                      child: tax.fileName
+                                                          .substring(tax.fileName.length - 3)
+                                                          .toLowerCase() ==
+                                                          'svg'
+                                                          ? ImageIcon(
+                                                        NetworkImage(Constants.capricsUploadsAPI +
+                                                            tax.fileName),
+                                                        size: 22,
+                                                        // color: Colors.white,
+                                                      )
+                                                          : Image.network(
+                                                        Constants.capricsUploadsAPI + tax.fileName,
+                                                        height: 22,
+                                                        width: 22,
+                                                        // color: Colors.white,
+                                                      ),
+                                                    ),
+                                                    Container(
+                                                      decoration: BoxDecoration(
+                                                          color: getColorFromHexString(tax.colorCode),
+                                                          borderRadius: const BorderRadius.only(
+                                                              topRight: Radius.circular(6))),
+                                                      alignment: AlignmentDirectional.centerEnd,
+                                                      padding: const EdgeInsets.all(4),
+                                                      child: Text(
+                                                        tax.name,
+                                                        style: setTextStyle(
+                                                            11.5, FontWeight.w400, Colors.white),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                Container(
+                                                  decoration: BoxDecoration(
+                                                      color: getColorFromHexString(tax.colorCode),
+                                                      borderRadius: const BorderRadius.only(
+                                                          topRight: Radius.circular(6))),
+                                                  alignment: AlignmentDirectional.centerEnd,
+                                                  padding: const EdgeInsets.only(
+                                                      top: 4, bottom: 4, right: 4, left: 9),
+                                                  child: Text(
+                                                    tax.name,
+                                                    style:
+                                                    setTextStyle(11.5, FontWeight.w400, Colors.white),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 20)
-                            ],
+                                const SizedBox(height: 20)
+                              ],
+                            ),
                           );
                           break;
                       }
@@ -857,7 +809,7 @@ class _AddContentState extends State<AddContent> {
   showWidgetDialogue(widgetName) {
     file = null;
     proofTitle = 'select a file';
-    listTextControllers = [TextEditingController()];
+    // listTextControllers = [TextEditingController()];
     setState(() {});
     showDialog(
         context: context,
@@ -868,10 +820,18 @@ class _AddContentState extends State<AddContent> {
             content: getContentWidget(widgetName, setStateFunc),
             actions: [
               bottomSheetsButton(
-                  context, 'Save', () {
-                    addContent(widgetName, widget.subtopicId, widget.tabId, 19);
+                  context, 'Save', () async{
+                  setStateFunc(() {
+                      saveClicked = true;
+                    });
+                    addContent(widgetName, widget.subtopicId, widget.tabId, contents.length+1);
+                    await Future.delayed(const Duration(seconds: 2));
+                    await getContents();
+                    setStateFunc(() {
+                      saveClicked = false;
+                    });
                     popScreen(context);
-                  })
+                  }, tapped: saveClicked)
             ],
           );
         })
@@ -879,6 +839,7 @@ class _AddContentState extends State<AddContent> {
       quillController.clear();
       textEditingController.clear();
       linkTextEditingController.clear();
+      listTextControllers = [TextEditingController()];
       selectedDomain = null;
       selectedTaxonomy = null;
     });

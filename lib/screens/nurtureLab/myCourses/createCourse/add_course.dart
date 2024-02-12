@@ -5,7 +5,6 @@ import 'package:caprics/models/subject_model.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_duration.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
-import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';

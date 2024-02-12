@@ -825,7 +825,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                     )
                                   ],
                                 ),
-                              bottomSheetsButton(context, isSaving? 'Saving...': 'Save', isSaving? (){}: () async{
+
+                              bottomSheetsButton(context, 'Save', () async{
                                 setState(() {
                                   isSaving = true;
                                 });
@@ -848,7 +849,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                   isSaving = false;
                                 });
                                 Navigator.pop(context, gradeList);
-                              }),
+                              }, tapped: isSaving),
                               const SizedBox(height: 20,)
                             ],
                           ),

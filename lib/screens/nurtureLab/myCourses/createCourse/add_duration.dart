@@ -2,11 +2,13 @@ import 'dart:io';
 
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_outcome.dart';
+import 'package:caprics/screens/nurtureLab/myCourses/createCourse/preview_thumbnail.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_boards.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_versions.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
@@ -298,15 +300,20 @@ class _AddDurationState extends State<AddDuration> {
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: 40, bottom: 10),
-                    child: Text(
-                      'Preview',
-                      style: TextStyle(
+                    child: GestureDetector(
+                      onTap: () {
+                        if(image == null) {
+                          showSnackbar(context, 'Please select a thumbnail!');
+                        } else {
+                          nextScreen(context, PreviewThumbnail(file: image!));
+                        }
+                      },
+                      child: Text(
+                        'Preview',
+                        style: setTextStyle(18, FontWeight.w500, appColorYellow).copyWith(
                           decoration: TextDecoration.underline,
                           decorationColor: appColorYellow,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: appColorYellow,
-                          fontFamily: 'Poppins'
+                        )
                       ),
                     ),
                   ),

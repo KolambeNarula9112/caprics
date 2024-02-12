@@ -847,8 +847,7 @@ class _LessonPlanState extends State<LessonPlan> {
                               ),
                             ),
                             const SizedBox(height: 35),
-
-                            bottomSheetsButton(context, isSaving? 'Saving...': 'Save', isSaving? (){}: () async {
+                            bottomSheetsButton(context, 'Save', () async {
                               setState(() {
                                 isSaving = true;
                               });
@@ -870,7 +869,7 @@ class _LessonPlanState extends State<LessonPlan> {
                                 isSaving = false;
                               });
                               Navigator.of(context).pop();
-                            }),
+                            }, tapped: isSaving),
                           ],
                         ),
                       )
@@ -966,7 +965,7 @@ class _LessonPlanState extends State<LessonPlan> {
                       ),
                     ),
                     const SizedBox(height: 30),
-                    bottomSheetsButton(context, isSaving? 'Saving...': 'Save', isSaving? (){}: () async {
+                    bottomSheetsButton(context, 'Save', () async {
                       // debugPrint('ffffilteredList $classes // ${widget.subtopicId}');
                       setState(() {
                         isSaving = true;
@@ -988,7 +987,7 @@ class _LessonPlanState extends State<LessonPlan> {
                         isSaving = false;
                       });
                       Navigator.pop(context, classes);
-                    }),
+                    }, tapped: isSaving),
                     const SizedBox(height: 20),
                   ],
                 )

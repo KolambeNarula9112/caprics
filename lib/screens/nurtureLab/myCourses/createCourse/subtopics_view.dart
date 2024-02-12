@@ -56,7 +56,7 @@ class _SubtopicsViewState extends State<SubtopicsView> {
                           children: [
                             GestureDetector(
                               onTap: () {
-                                nextScreen(context, AddTabs(subtopicId: currentSubtopic.id,));
+                                nextScreen(context, AddTabs(subtopicId: currentSubtopic.id, subtopicName: currentSubtopic.name));
                               },
                               child: Container(
                                   decoration: BoxDecoration(
@@ -94,7 +94,7 @@ class _SubtopicsViewState extends State<SubtopicsView> {
 
                                                 onViewContent() {
                                                   Navigator.pop(context);
-                                                  nextScreen(context, AddTabs(subtopicId: currentSubtopic.id));
+                                                  nextScreen(context, AddTabs(subtopicId: currentSubtopic.id, subtopicName: currentSubtopic.name,));
                                                 }
 
                                                 return CustomPopupMenuItem(

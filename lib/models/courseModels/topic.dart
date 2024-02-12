@@ -22,7 +22,7 @@ class TopicModel {
 
   TopicModel.fromJson(Map<String, dynamic> json){
     id = json['_id'];
-    courseId = json['courseId'];
+    courseId = json['courseId']['_id'];
     topicName = json['topicName'];
     learningObjective = json['learningObjective'];
     skills = List.castFrom<dynamic, String>(json['skills']);

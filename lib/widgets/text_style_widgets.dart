@@ -1,7 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:flutter/material.dart';
 
-setTextStyle(fontSize, fontWeight, [fontColor = Colors.black]) {
+TextStyle setTextStyle(fontSize, fontWeight, [fontColor = Colors.black]) {
   TextStyle style = TextStyle(
     fontSize: fontSize.toDouble(),
     fontWeight: fontWeight,

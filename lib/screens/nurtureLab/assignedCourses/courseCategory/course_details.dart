@@ -327,7 +327,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                       )
                                                     ],
                                                   ),
-                                                bottomSheetsButton(context, completeClicked?'Saving...':'Save', completeClicked?(){}: () async{
+                                                bottomSheetsButton(context, 'Save', () async{
                                                   setState(() {
                                                     completeClicked = true;
                                                     // debugPrint('1 completeClicked $completeClicked');
@@ -340,7 +340,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                   });
                                                   Navigator.pop(context);
 
-                                                }),
+                                                }, tapped: completeClicked),
                                                 const SizedBox(height: 20,)
                                               ],
                                             ),
@@ -447,7 +447,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                     )
                                                   ],
                                                 ),
-                                              bottomSheetsButton(context, skipClicked?'Saving...':'Save', completeClicked?(){}: () async{
+                                              bottomSheetsButton(context, 'Save', () async{
                                                 setState(() {
                                                   skipClicked = true;
                                                   // debugPrint('1 skipClicked $skipClicked');
@@ -459,7 +459,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                   // debugPrint('2 skipClicked $skipClicked');
                                                 });
                                                 Navigator.pop(context);
-                                              }),
+                                              }, tapped: skipClicked),
                                               const SizedBox(height: 20,)
                                             ],
                                           ),
