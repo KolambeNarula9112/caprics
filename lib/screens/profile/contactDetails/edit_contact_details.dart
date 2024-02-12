@@ -171,7 +171,11 @@ class _EditContactDetailsState extends State<EditContactDetails> {
                                           ),
                                         ),
                                         const Spacer(),
-                                        Image.asset('assets/profileIcons/edit.png'),
+                                        InkWell(
+                                            onTap: (){
+                                              nextScreen(context, AddAddress(addressDetails: addressItem,));
+                                            },
+                                            child: Image.asset('assets/profileIcons/edit.png')),
                                         const SizedBox(width: 15,),
                                         Image.asset('assets/profileIcons/delete.png',color: appColorBlack,height: 15,),
                                       ],

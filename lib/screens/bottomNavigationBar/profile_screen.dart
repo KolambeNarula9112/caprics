@@ -11,6 +11,8 @@ import 'package:caprics/screens/profile/qualificationExperience/qualification_de
 import 'package:caprics/screens/profile/skills.dart';
 import 'package:caprics/screens/profile/volunteer_experience.dart';
 import 'package:caprics/services/profileManagement/get_employee_details_service.dart';
+import 'package:caprics/services/profileManagement/update_employee_details.dart';
+import 'package:caprics/stateManagementProviders/about_me_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
@@ -19,6 +21,7 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -40,24 +43,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     descriptionController = TextEditingController();
     expandableControllerList = ExpandableController();
-    getEmployeeDetails('65bcd198e119be8f5ac5c47b').then((value){
+    getEmployeeDetails(Constants.userIdValue).then((value){
       employeeDetails = value;
+      Provider.of<UpdateProvider>(context, listen: false).updateAbout(context); //'${employeeDetails.staff?.aboutMe}'
       if(mounted) {
         setState(() {
           loading = true;
         });
       }
     });
-   // loading = true;
-
   }
 
 
 
   @override
   Widget build(BuildContext context) {
-    return loading
-        ? Scaffold(
+    return Consumer<UpdateProvider>(
+        builder: (context,value,child){
+          return loading
+              ? Scaffold(
             backgroundColor: Colors.white,
             appBar: getBackButtonAppBar(context, ''),
             body: SafeArea(
@@ -247,6 +251,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child:  Padding(
                             padding: const EdgeInsets.only(left: 15,right: 15,top: 20,bottom: 10),
                             child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -258,15 +263,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         radius: 33,
                                         backgroundColor: Colors.grey,
                                         backgroundImage: NetworkImage(Constants.capricsUploadsAPI+ (employeeDetails.staff?.userId!.profilePic ?? '')),
-                                         // const AssetImage('assets/images/course.png'),
-                                         //  child:Container(
-                                         //    padding: const EdgeInsets.all(2),
-                                         //    decoration:BoxDecoration(
-                                         //        shape: BoxShape.circle,
-                                         //        color: Colors.black.withOpacity(.60)
-                                         //    ),
-                                         //    child:const Image(image: AssetImage('assets/icons/camera.png'),height: 20,) ,
-                                         //  )
                                       ),
                                     ),
                                     Padding(
@@ -274,24 +270,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text('${employeeDetails.staff?.userId?.fName} ${employeeDetails.staff?.userId?.lName}',style: setTextStyle(16, FontWeight.w600),),
-                                          Text('${employeeDetails.staff?.userId?.email}',style: setTextStyle(12, FontWeight.w400),),
-                                          Text('${employeeDetails.staff?.userId?.mobileNumber}',style: setTextStyle(10, FontWeight.w400,)),
+                                          Text('${value.employeeDetails?.staff?.userId?.fName?? 'FName'} ${value.employeeDetails?.staff?.userId?.lName?? 'LName'}',style: setTextStyle(16, FontWeight.w600),),
+                                          Text(value.employeeDetails?.staff?.userId?.email?? 'email',style: setTextStyle(12, FontWeight.w400),),
+                                          Text('${value.employeeDetails?.staff?.userId?.mobileNumber?? 'mobileNumber'}',style: setTextStyle(10, FontWeight.w400,)),
                                         ],
                                       ),
                                     ),
                                     const Spacer(),
                                     InkWell(
                                         onTap: (){
-                                          nextScreen(context, const EditAbout());
+                                          nextScreen(context, EditAbout(employeeDetailsDetails: value.employeeDetails,));
                                         },
                                         child: Image.asset('assets/profileIcons/edit.png',height: 15,))
                                   ],
                                 ),
                                 const SizedBox(height: 10,),
-                                Text('Lorem ipsum dolor sit amet consectetur. Vel et dui id orci '
-                                    'vehicula donec vehicula placerat tortor.Lorem ipsum dolor sit amet '
-                                    'consectetur.',style: setTextStyle(10, FontWeight.w400,appColorBlack.withOpacity(.50))),
+                                Text((value.employeeDetails?.staff?.aboutMe ?? 'About me'),style: setTextStyle(10, FontWeight.w400,appColorBlack.withOpacity(.50))),
                                 InkWell(
                                   onTap: (){
                                     showModalBottomSheet(
@@ -424,7 +418,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   ),
                                   InkWell(
                                     onTap: (){
-                                      nextScreen(context, PersonalDetails(employeeDetailsModels: employeeDetails,));
+                                      nextScreen(context, PersonalDetails(employeeDetailsModels: value.employeeDetails,));
                                     },
                                     child: detailsItems(
                                         'assets/profileIcons/personalDetails.png',
@@ -475,7 +469,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   ),
                                   InkWell(
                                     onTap: (){
-                                      nextScreen(context, const Certification());
+                                      nextScreen(context, Certification(employeeDetailsModels: employeeDetails,));
                                     },
                                     child: detailsItems(
                                         'assets/profileIcons/certificate.png',
@@ -592,8 +586,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
             ),
-    )
-          : Center(child: CircularProgressIndicator(color: appColorYellow,),);
+          )
+              : Center(child: CircularProgressIndicator(color: appColorYellow,),);
+        }
+    );
+
 
     //   Scaffold(
     //   backgroundColor: Colors.white,
@@ -995,8 +992,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   saveAbout() {
-
+    editFunctions();
   }
 
+  editFunctions(){
+    if(_aboutFormKey.currentState!.validate()){
+     var jsonUpdateAboutMe = {
+        'aboutMe': descriptionController.text
+      };
+      // AboutMeProvider.updateAbout();
+      updateEmployeeDetails(
+          context,
+          Constants.userIdValue,
+          jsonUpdateAboutMe
+      ).then((val) {
+        Provider.of<UpdateProvider>(context, listen: false).updateAbout(context);
+      });
+     Navigator.pop(context);
+    }
+  }
 
 }

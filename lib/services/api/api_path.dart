@@ -51,4 +51,5 @@ class APIPath {
   static String getDegreeDetails = 'school-admin/lookupType/read?typeName=Degree';
   static String getEmployeeTypeDetails = 'school-admin/lookupType/read?typeName=Employment Type';
   static String getAddressTypeDetails = 'school-admin/lookupType/read?typeName=Address Type';
+  static String updateAboutMe = 'staff/updateByUserId';
 }

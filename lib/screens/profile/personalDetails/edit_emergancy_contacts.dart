@@ -82,8 +82,8 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
   List? selectedSalutations;
   final List<List<String>> salutationsList = [];
   late final SalutationsDetailsModels salutationsDetails;
-  dynamic  salutationId;
-  dynamic  relationsId;
+  // dynamic  salutationId;
+  // dynamic  relationsId;
 
 
   // relations

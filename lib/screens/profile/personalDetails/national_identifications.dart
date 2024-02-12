@@ -385,12 +385,12 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                             children: [
                               Text('Start Date:', style: setTextStyle(11, FontWeight.w500),),
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                padding: const EdgeInsets.symmetric(horizontal: 5),
                                 child: Text(DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.issueDate}')), style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
                               ),
                               Text('Expiry Date:', style: setTextStyle(11, FontWeight.w500),),
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                padding: const EdgeInsets.symmetric(horizontal: 5),
                                 child: Text(DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.expiryDate}')), style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
                               ),
                             ],

@@ -3,6 +3,7 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/auth/login_screen.dart';
 import 'package:caprics/screens/intro_slides.dart';
 import 'package:caprics/screens/landing_screen.dart';
+import 'package:caprics/stateManagementProviders/about_me_provider.dart';
 import 'package:caprics/stateManagementProviders/course_progress_details_provider.dart';
 import 'package:caprics/stateManagementProviders/get_subtopics_by_topic_provider.dart';
 import 'package:caprics/stateManagementProviders/get_topics_by_course_provider.dart';
@@ -56,7 +57,10 @@ class _MyAppState extends State<MyApp> {
         ),
         ChangeNotifierProvider(
           create: (context) => SubtopicsByTopicProvider(),
-        )
+        ),
+        ChangeNotifierProvider(
+          create: (context) => UpdateProvider(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

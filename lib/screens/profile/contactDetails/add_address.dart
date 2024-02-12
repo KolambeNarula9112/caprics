@@ -1,4 +1,6 @@
+import 'package:caprics/models/profileManagementsModels/address_type_details_models.dart';
 import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
+import 'package:caprics/services/profileManagement/get_employee_details_service.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
@@ -34,17 +36,73 @@ class _AddAddressState extends State<AddAddress> {
       street2Controller;
   String? selectedStateValue;
 
+
+
+
+  // address
+  List? selectedAddress;
+  late Address  addressData;
+  late final AddressTypeDetailsModels addressTypeDetails;
+  final List<List<String>> addressList = [];
+
+
+
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    zipCodeController = TextEditingController();
-    countryController = TextEditingController();
-    stateController = TextEditingController();
-    cityController = TextEditingController();
-    areaController = TextEditingController();
-    street1Controller = TextEditingController();
-    street2Controller = TextEditingController();
+
+    if(widget.addressDetails == null){
+      zipCodeController = TextEditingController();
+      countryController = TextEditingController();
+      stateController = TextEditingController();
+      cityController = TextEditingController();
+      areaController = TextEditingController();
+      street1Controller = TextEditingController();
+      street2Controller = TextEditingController();
+
+      getAddressTypeDetails().then((value){
+        addressTypeDetails = value;
+        for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+          addressList.add([val.code, val.sId]);
+        }
+        if(mounted) {
+          setState(() {
+          });
+        }
+      });
+    }
+    else{
+      addressData = widget.addressDetails!;
+      zipCodeController = TextEditingController(text: '${addressData.zipCode}');
+      countryController = TextEditingController(text: '${addressData.country}');
+      stateController = TextEditingController(text: '${addressData.state}');
+      cityController = TextEditingController(text: '${addressData.city}');
+      areaController = TextEditingController(text: '${addressData.area}');
+      street1Controller = TextEditingController(text: '${addressData.street1}');
+      street2Controller = TextEditingController(text: '${addressData.street2}');
+
+      getAddressTypeDetails().then((value){
+        addressTypeDetails = value;
+        for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+          addressList.add([val.code, val.sId]);
+        }
+        for(var address in addressList) {
+          if(address[1] == addressData.addressType?.id) {
+            selectedAddress = address;
+            break;
+          }
+        }
+        if(mounted) {
+          setState(() {
+          });
+        }
+      });
+    }
+
+
+
   }
   @override
   Widget build(BuildContext context) {
@@ -70,22 +128,22 @@ class _AddAddressState extends State<AddAddress> {
                               decoration: containerBoader(),
                               child: Padding(
                                 padding: const EdgeInsets.all(5),
-                                child: DropdownButton2<String>(
+                                child: DropdownButton2(
                                   underline: Container(),
                                   isExpanded: true,
-                                  items: addressTypeItems.map((String item) =>
-                                      DropdownMenuItem<String>(
+                                  items: addressList.map(( item) =>
+                                      DropdownMenuItem(
                                         value: item,
                                         child: Text(
-                                          item, style: setTextStyle(14, FontWeight.w500),
-                                          // overflow: TextOverflow.ellipsis,
+                                          item[0], style: setTextStyle(14, FontWeight.w500),
                                         ),
                                       ))
                                       .toList(),
-                                  value: selectedStateValue,
-                                  onChanged: (String? value) {
+                                  hint: const Text('----'),
+                                  value: selectedAddress,
+                                  onChanged: (value) {
                                     setState(() {
-                                      selectedStateValue = value;
+                                      selectedAddress = value as List<String>;
                                     });
                                   },
                                   buttonStyleData: const ButtonStyleData(

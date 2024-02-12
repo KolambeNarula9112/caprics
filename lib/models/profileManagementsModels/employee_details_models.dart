@@ -29,7 +29,9 @@ class Staff {
   Staff({
     this.probationPeriod,
     this.id,
+    this.aboutMe,
     this.userId,
+    this.salutation,
     this.branchId,
     this.doj,
     this.status,
@@ -61,9 +63,11 @@ class Staff {
     this.updatedAt,
     this.V,
   });
-  int? probationPeriod;
+  String? probationPeriod;
   String? id;
+  String? aboutMe;
   UserId? userId;
+  Salutation? salutation;
   BranchId? branchId;
   String? doj;
   String? status;
@@ -98,7 +102,9 @@ class Staff {
   Staff.fromJson(Map<String, dynamic> json){
     probationPeriod = json['probationPeriod'];
     id = json['_id'];
+    aboutMe = json['aboutMe'];
     userId = json['userId'] != null ? UserId.fromJson(json['userId']) : null;
+    salutation = json['salutation'] != null ? Salutation.fromJson(json['salutation']) : null;
     branchId = json['branchId'] != null ? BranchId.fromJson(json['branchId']) : null;
     doj = json['doj'];
     status = json['status'];
@@ -170,7 +176,9 @@ class Staff {
     final _data = <String, dynamic>{};
     _data['probationPeriod'] = probationPeriod;
     _data['_id'] = id;
+    _data['aboutMe'] = aboutMe;
     _data['userId'] = userId!.toJson();
+    _data['salutation'] = salutation!.toJson();
     _data['branchId'] = branchId!.toJson();
     _data['doj'] = doj;
     _data['status'] = status;
@@ -249,6 +257,26 @@ class UserId {
     _data['profilePic'] = profilePic;
     _data['mobileNumber'] = mobileNumber;
     _data['usertype'] = usertype;
+    return _data;
+  }
+}
+class Salutation {
+  Salutation({
+    this.code,
+    this.id,
+  });
+  String? code;
+  String? id;
+
+  Salutation.fromJson(Map<String, dynamic> json){
+    code = json['code'];
+    id = json['_id'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['code'] = code;
+    _data['_id'] = id;
     return _data;
   }
 }
@@ -712,27 +740,27 @@ class EmergencyContacts {
   }
 }
 
-class Salutation {
-  Salutation({
-    this.code,
-    this.id,
-  });
-  String? code;
-  String? id;
-
-
-  Salutation.fromJson(Map<String, dynamic> json){
-    code = json['code'];
-    id = json['_id'];
-  }
-
-  Map<String, dynamic> toJson() {
-    final _data = <String, dynamic>{};
-    _data['code'] = code;
-    _data['_id'] = id;
-    return _data;
-  }
-}
+// class Salutation {
+//   Salutation({
+//     this.code,
+//     this.id,
+//   });
+//   String? code;
+//   String? id;
+//
+//
+//   Salutation.fromJson(Map<String, dynamic> json){
+//     code = json['code'];
+//     id = json['_id'];
+//   }
+//
+//   Map<String, dynamic> toJson() {
+//     final _data = <String, dynamic>{};
+//     _data['code'] = code;
+//     _data['_id'] = id;
+//     return _data;
+//   }
+// }
 
 class Relation {
   Relation({
