@@ -791,6 +791,7 @@ class Qualification {
     this.startDate,
     this.endDate,
     this.score,
+    this.id,
     this.isCurrent,
 
   });
@@ -800,6 +801,7 @@ class Qualification {
   String? startDate;
   String? endDate;
   String? score;
+  String? id;
   bool? isCurrent;
 
   Qualification.fromJson(Map<String, dynamic> json){
@@ -809,6 +811,7 @@ class Qualification {
     startDate = json['startDate'];
     endDate = json['endDate'];
     score = json['score'];
+    id = json['_id'];
     isCurrent = json['isCurrent'];
   }
 
@@ -820,6 +823,7 @@ class Qualification {
     _data['startDate'] = startDate;
     _data['endDate'] = endDate;
     _data['score'] = score;
+    _data['_id'] = id;
     _data['isCurrent'] = isCurrent;
     return _data;
   }
@@ -852,6 +856,7 @@ class Experience {
     this.employerName,
     this.location,
     this.startDate,
+    this.id,
     this.endDate,
 
   });
@@ -860,6 +865,7 @@ class Experience {
   String? employerName;
   String? location;
   String? startDate;
+  String? id;
   String? endDate;
 
   Experience.fromJson(Map<String, dynamic> json){
@@ -868,6 +874,7 @@ class Experience {
     employerName = json['employerName'];
     location = json['location'];
     startDate = json['startDate'];
+    id = json['_id'];
     endDate = json['endDate'];
   }
 
@@ -878,6 +885,7 @@ class Experience {
     _data['employerName'] = employerName;
     _data['location'] = location;
     _data['startDate'] = startDate;
+    _data['_id'] = id;
     _data['endDate'] = endDate;
     return _data;
   }

@@ -80,11 +80,11 @@ class _PersonalDetailsState extends State<PersonalDetails> {
   @override
   void initState() {
     super.initState();
-   // data = widget.employeeDetailsModels!;
+    data = widget.employeeDetailsModels!;
   }
 
   personalDetailEdit(){
-   // nextScreen(context, EditPersonalDetails(employeeDetailsModels: data));
+   nextScreen(context, EditPersonalDetails(employeeDetailsModels: data));
   }
 
   @override

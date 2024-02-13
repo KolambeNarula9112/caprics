@@ -108,7 +108,7 @@ var editInputDecoration = const InputDecoration(
   isDense: true,
   enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
   focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
-  errorBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.red)),
+  errorBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
 );
 withIconInputDecoration(suffixIcon){
   return InputDecoration(

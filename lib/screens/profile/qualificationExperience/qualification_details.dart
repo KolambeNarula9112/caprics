@@ -1,16 +1,18 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
+import 'package:caprics/stateManagementProviders/about_me_provider.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'edit_qualifications.dart';
 
 class QualificationExperience extends StatefulWidget {
-  final EmployeeDetailsModels  employeeDetailsModels;
-  const QualificationExperience({
-    required this.employeeDetailsModels,
+  EmployeeDetailsModels?  employeeDetailsModels;
+  QualificationExperience({
+    this.employeeDetailsModels,
     super.key
   });
 
@@ -42,87 +44,51 @@ class _QualificationExperienceState extends State<QualificationExperience> {
     },
   ];
 
-  qualificationDetailEdit(){
-   nextScreen(context, EditQualification(employeeDetailsModels: data,));
-  }
-
   late EmployeeDetailsModels  data;
-  @override
-  void initState() {
-    super.initState();
-    data = widget.employeeDetailsModels;
+
+  qualificationDetailEdit(){
+    nextScreen(context, EditQualification(employeeDetailsModels: data,));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: getBackButtonAppBar(context, 'Qualification & Experience', edit: true, editFunction:qualificationDetailEdit ),
-      body:  SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Consumer<UpdateProvider>(
+        builder: (context,value,child){
+          data = value.employeeDetails!;
+
+          return Scaffold(
+            backgroundColor: Colors.white,
+            appBar: getBackButtonAppBar(context, 'Qualification & Experience', edit: true, editFunction:qualificationDetailEdit ),
+            body:  SafeArea(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Total Years of Experience',style: setTextStyle(15, FontWeight.w500),),
-                        Text('${data.staff?.yearsOfExperience}',style: setTextStyle(13, FontWeight.w400),),
-                      ],
-                    ),
-                  ),
-                  Text('Qualification',style: setTextStyle(17, FontWeight.w600),),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 15),
-                    child: data.staff?.qualification?.length != null
-                       ? ListView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: data.staff?.qualification?.length ,
-                          itemBuilder: (context, index){
-                            final identificationsItem = data.staff?.qualification?[index];
-                            return  Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child:  Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                    borderRadius: const BorderRadius.all(Radius.circular(10)),
-                                    color:appColorYellow.withOpacity(.30)
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('${identificationsItem?.school}',style: setTextStyle(12, FontWeight.w600),),
-                                    Text('${identificationsItem?.degree?.code}',style: setTextStyle(12, FontWeight.w400),),
-                                    Text(
-                                        '${DateFormat('yyyy').format(DateTime.parse('${identificationsItem?.startDate}'))}'
-                                        '- ${DateFormat('yyyy').format(DateTime.parse('${identificationsItem?.endDate}'))}',
-                                      style: setTextStyle(12, FontWeight.w400),),
-                                    Text('${identificationsItem?.score}',style: setTextStyle(12, FontWeight.w400),),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                    )
-                       : Align(
-                        alignment: Alignment.center,
-                        child: Text('Qualification Data is Empty',style: setTextStyle(13, FontWeight.w400),)),
-                  ),
-                  Text('Experience',style: setTextStyle(17, FontWeight.w600),),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    child: data.staff?.experience!.length != null
-                        ?  ListView.builder(
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('Total Years of Experience',style: setTextStyle(15, FontWeight.w500),),
+                              Text('${value.employeeDetails?.staff?.yearsOfExperience}',style: setTextStyle(13, FontWeight.w400),),
+                            ],
+                          ),
+                        ),
+                        Text('Qualification',style: setTextStyle(17, FontWeight.w600),),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 15),
+                          child:(value.employeeDetails?.staff?.qualification == null || value.employeeDetails?.staff?.qualification!.length == 0)
+                              ? Align(
+                              alignment: Alignment.center,
+                              child: Text('Qualification Data is Empty',style: setTextStyle(13, FontWeight.w400),))
+                              : ListView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
-                            itemCount: data.staff?.experience!.length,
+                            itemCount: value.employeeDetails?.staff?.qualification?.length,
                             itemBuilder: (context, index){
-                              final experienceListItem = data.staff?.experience![index];
+                              final identificationsItem = value.employeeDetails?.staff?.qualification?[index];
                               return  Padding(
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child:  Container(
@@ -134,33 +100,71 @@ class _QualificationExperienceState extends State<QualificationExperience> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('${experienceListItem?.title}',style: setTextStyle(12, FontWeight.w600),),
-                                      Row(
-                                        children: [
-                                          Text('Employment Name-',style: setTextStyle(12, FontWeight.w500),),
-                                          Text('${experienceListItem?.employerName}',style: setTextStyle(12, FontWeight.w400),),
-                                        ],
-                                      ),
+                                      Text('${identificationsItem?.school}',style: setTextStyle(12, FontWeight.w600),),
+                                      Text('${identificationsItem?.degree?.code}',style: setTextStyle(12, FontWeight.w400),),
+                                      identificationsItem?.startDate != null && identificationsItem?.endDate != null ?
                                       Text(
-                                        '${DateFormat('yyyy').format(DateTime.parse('${experienceListItem?.startDate}'))}'
-                                            '- ${DateFormat('yyyy').format(DateTime.parse('${experienceListItem?.endDate}'))}',
-                                        style: setTextStyle(12, FontWeight.w400),),
-                                      Text('${experienceListItem?.location}',style: setTextStyle(12, FontWeight.w400),),
+                                        '${DateFormat('yyyy').format(DateTime.parse('${identificationsItem?.startDate}'))}'
+                                            '- ${DateFormat('yyyy').format(DateTime.parse('${identificationsItem?.endDate}'))}',
+                                        style: setTextStyle(12, FontWeight.w400),) : const Text(''),
+                                      Text('${identificationsItem?.score}',style: setTextStyle(12, FontWeight.w400),),
                                     ],
                                   ),
                                 ),
                               );
                             },
-                    )
-                        : Align(
-                        alignment: Alignment.center,
-                        child: Text('Experience Data is Empty',style: setTextStyle(13, FontWeight.w400),)),
+                          )
+                        ),
+                        Text('Experience',style: setTextStyle(17, FontWeight.w600),),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          child: (value.employeeDetails?.staff?.experience == null || value.employeeDetails?.staff?.experience!.length == 0)
+                              ?  Align(
+                              alignment: Alignment.center,
+                              child: Text('Experience Data is Empty',style: setTextStyle(13, FontWeight.w400),))
+                              : ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: value.employeeDetails?.staff?.experience!.length,
+                                  itemBuilder: (context, index){
+                                    final experienceListItem = value.employeeDetails?.staff?.experience![index];
+                                    return  Padding(
+                                      padding: const EdgeInsets.only(bottom: 10),
+                                      child:  Container(
+                                        padding: const EdgeInsets.all(12),
+                                        decoration: BoxDecoration(
+                                            borderRadius: const BorderRadius.all(Radius.circular(10)),
+                                            color:appColorYellow.withOpacity(.30)
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text('${experienceListItem?.title}',style: setTextStyle(12, FontWeight.w600),),
+                                            Row(
+                                              children: [
+                                                Text('Employment Name-',style: setTextStyle(12, FontWeight.w500),),
+                                                Text('${experienceListItem?.employerName}',style: setTextStyle(12, FontWeight.w400),),
+                                              ],
+                                            ),
+                                            experienceListItem?.startDate != null && experienceListItem?.endDate != null ?
+                                            Text(
+                                              '${DateFormat('yyyy').format(DateTime.parse('${experienceListItem?.startDate}'))}'
+                                                  '- ${DateFormat('yyyy').format(DateTime.parse('${experienceListItem?.endDate}'))}',
+                                              style: setTextStyle(12, FontWeight.w400),) : const Text(''),
+                                            Text('${experienceListItem?.location}',style: setTextStyle(12, FontWeight.w400),),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
+                )
             ),
-          )
-      ),
-    );
+          );
+        });
   }
 }

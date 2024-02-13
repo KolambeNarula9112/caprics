@@ -1,19 +1,27 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/profileManagementsModels/degree_details_models.dart';
 import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
+import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/services/profileManagement/get_employee_details_service.dart';
+import 'package:caprics/services/profileManagement/update_employee_details.dart';
+import 'package:caprics/stateManagementProviders/about_me_provider.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 class AddQualifications extends StatefulWidget {
+  final bool edit;
   Qualification?  qualificationDetails;
    AddQualifications({
     this.qualificationDetails,
+     this.edit = false,
     super.key
   });
 
@@ -42,14 +50,11 @@ class _AddQualificationsState extends State<AddQualifications> {
   // degree
   List? selectedDegree;
   final List<List<String>> degreeList = [];
-  // dynamic  salutationId;
-  // dynamic  relationsId;
 
 
   @override
   void initState() {
     super.initState();
-
     if(widget.qualificationDetails == null){
       schoolController = TextEditingController();
       studyController = TextEditingController();
@@ -72,8 +77,8 @@ class _AddQualificationsState extends State<AddQualifications> {
       qualificationData = widget.qualificationDetails!;
       schoolController = TextEditingController(text: '${qualificationData.school}');
       studyController = TextEditingController(text: '${qualificationData.fieldOfStudy}');
-      startDateController = TextEditingController(text: DateFormat('yyyy').format(DateTime.parse('${qualificationData.startDate}')));
-      endDateController = TextEditingController(text: DateFormat('yyyy').format(DateTime.parse('${qualificationData.endDate}')));
+      startDateController = TextEditingController(text: DateFormat('yyyy-MM-dd').format(DateTime.parse('${qualificationData.startDate}')));
+      endDateController = TextEditingController(text: DateFormat('yyyy-MM-dd').format(DateTime.parse('${qualificationData.endDate}')));
       scoreController = TextEditingController(text: '${qualificationData.score}');
       if(qualificationData.isCurrent == true){
         isPursuingValue = true;
@@ -102,253 +107,284 @@ class _AddQualificationsState extends State<AddQualifications> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: getBackButtonAppBar(context, widget.qualificationDetails != null ? 'Edit Qualification' : 'Add Qualification',),
-      body: SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Form(
-                key: _qualificationFormKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10,bottom: 25),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Container(
-                            decoration: containerBoader(),
-                            child: TextFormField(
-                              controller: schoolController,
-                              cursorColor: Colors.black,
-                              style: setTextStyle(14, FontWeight.w500),
-                              decoration: editInputDecoration,
-                              validator: (value) {
-                                if (value!.isEmpty) {
-                                  return 'Please enter Score';
-                                }
-                                return null;
-                              },
+    return Consumer<UpdateProvider>(
+        builder: (context,value,child){
+          return Scaffold(
+              backgroundColor: Colors.white,
+              appBar: getBackButtonAppBar(context, widget.qualificationDetails != null ? 'Edit Qualification' : 'Add Qualification',),
+              body: SafeArea(
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      child: Form(
+                        key: _qualificationFormKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 10,bottom: 25),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                    decoration: containerBoader(),
+                                    child: TextFormField(
+                                      controller: schoolController,
+                                      cursorColor: Colors.black,
+                                      style: setTextStyle(14, FontWeight.w500),
+                                      decoration: editInputDecoration,
+                                      validator: (value) {
+                                        if (value!.isEmpty) {
+                                          return 'Please enter School/University';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                  textFieldTitle(title:'School/University')
+                                ],
+                              ),
                             ),
-                          ),
-                          textFieldTitle(title:'School/University')
-                        ],
-                      ),
-                    ),
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Container(
-                            decoration: containerBoader(),
-                            child: Padding(
-                              padding: const EdgeInsets.all(5),
-                              child: DropdownButton2(
-                                underline: Container(),
-                                isExpanded: true,
-                                items: degreeList.map(( item) =>
-                                    DropdownMenuItem(
-                                      value: item,
-                                      child: Text(
-                                        item[0], style: setTextStyle(14, FontWeight.w500),
+                            Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Container(
+                                    decoration: containerBoader(),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(5),
+                                      child: DropdownButton2(
+                                        underline: Container(),
+                                        isExpanded: true,
+                                        items: degreeList.map(( item) =>
+                                            DropdownMenuItem(
+                                              value: item,
+                                              child: Text(
+                                                item[0], style: setTextStyle(14, FontWeight.w500),
+                                              ),
+                                            ))
+                                            .toList(),
+                                        hint: const Text('----'),
+                                        value: selectedDegree,
+                                        onChanged: (value) {
+                                          setState(() {
+                                            selectedDegree = value as List<String>;
+                                          });
+                                        },
+                                        buttonStyleData: const ButtonStyleData(
+                                          padding: EdgeInsets.only(left: 0, right: 0),
+                                          elevation: 2,
+                                        ),
+                                        iconStyleData: const IconStyleData(
+                                          icon: Icon(Icons.keyboard_arrow_down,),
+                                          iconSize: 25,
+                                          iconEnabledColor: Colors.black,
+                                          iconDisabledColor: Colors.grey,
+                                        ),
+                                        dropdownStyleData: DropdownStyleData(
+                                          padding: const EdgeInsets.only(left: 0, right: 0,),
+                                          maxHeight: 200,
+                                          decoration: const BoxDecoration(color: Colors.grey,),
+                                          scrollbarTheme: ScrollbarThemeData(
+                                            radius: const Radius.circular(40),
+                                            thickness: MaterialStateProperty.all<double>(6),
+                                            thumbVisibility: MaterialStateProperty.all<bool>(true),
+                                          ),
+                                        ),
+                                        menuItemStyleData:
+                                        const MenuItemStyleData(height: 40, padding: EdgeInsets.only(left: 14, right: 14),
+                                        ),
                                       ),
-                                    ))
-                                    .toList(),
-                                hint: const Text('----'),
-                                value: selectedDegree,
-                                onChanged: (value) {
-                                  setState(() {
-                                    selectedDegree = value as List<String>;
-                                  });
-                                },
-                                buttonStyleData: const ButtonStyleData(
-                                  padding: EdgeInsets.only(left: 0, right: 0),
-                                  elevation: 2,
+                                    )
                                 ),
-                                iconStyleData: const IconStyleData(
-                                  icon: Icon(Icons.keyboard_arrow_down,),
-                                  iconSize: 25,
-                                  iconEnabledColor: Colors.black,
-                                  iconDisabledColor: Colors.grey,
-                                ),
-                                dropdownStyleData: DropdownStyleData(
-                                  padding: const EdgeInsets.only(left: 0, right: 0,),
-                                  maxHeight: 200,
-                                  decoration: const BoxDecoration(color: Colors.grey,),
-                                  scrollbarTheme: ScrollbarThemeData(
-                                    radius: const Radius.circular(40),
-                                    thickness: MaterialStateProperty.all<double>(6),
-                                    thumbVisibility: MaterialStateProperty.all<bool>(true),
+                                textFieldTitle(title:'Degree')
+                              ],
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 25),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                    decoration: containerBoader(),
+                                    child: TextFormField(
+                                      controller: studyController,
+                                      cursorColor: Colors.black,
+                                      style: setTextStyle(14, FontWeight.w500),
+                                      decoration: editInputDecoration,
+                                      validator: (value) {
+                                        if (value!.isEmpty) {
+                                          return 'Please enter Field of study';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                  textFieldTitle(title:'Field of study')
+                                ],
+                              ),
+                            ),
+                            Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Container(
+                                  decoration: containerBoader(),
+                                  child: TextFormField(
+                                    controller: startDateController,
+                                    style: TextStyle(color: appColorBlack,),
+                                    decoration:
+                                    withIconInputDecoration(
+                                      const ImageIcon(
+                                        AssetImage("assets/profileIcons/calender.png"),
+                                        color: Colors.grey,
+                                      ),),
+                                    readOnly: true,
+                                    onTap: () async {
+                                      DateTime? pickedDate = await showDatePicker(
+                                          context: context,
+                                          initialDate: DateTime.now(),
+                                          firstDate: DateTime(1900),
+                                          lastDate: DateTime.now());
+
+                                      if (pickedDate != null) {
+                                        String formattedDate =
+                                       DateFormat('yyyy-MM-dd').format(pickedDate);
+                                        setState(() {
+                                          startDateController.text = formattedDate; //set output date to TextField value.
+                                        });
+                                      } else {
+                                        print("Date is not selected");
+                                      }
+                                    },
                                   ),
                                 ),
-                                menuItemStyleData:
-                                const MenuItemStyleData(height: 40, padding: EdgeInsets.only(left: 14, right: 14),
-                                ),
+                                textFieldTitle(title:'Start Date')
+                              ],
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 25,bottom: 10),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                    decoration: containerBoader(),
+                                    child: TextFormField(
+                                      controller: endDateController,
+                                      style: TextStyle(color: appColorBlack,),
+                                      decoration:
+                                      withIconInputDecoration(
+                                        const ImageIcon(
+                                          AssetImage("assets/profileIcons/calender.png"),
+                                          color: Colors.grey,
+                                        ),),
+                                      readOnly: true,
+                                      onTap: () async {
+                                        DateTime? pickedDate = await showDatePicker(
+                                            context: context,
+                                            initialDate: DateTime.now(),
+                                            firstDate: DateTime(1900),
+                                            lastDate: DateTime.now());
+
+                                        if (pickedDate != null) {
+                                          String formattedDate =
+                                          DateFormat('yyyy-MM-dd').format(pickedDate);
+                                          setState(() {
+                                            endDateController.text = formattedDate; //set output date to TextField value.
+                                          });
+                                        } else {
+                                          print("Date is not selected");
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                  textFieldTitle(title:'End Date')
+                                ],
                               ),
-                            )
-                        ),
-                        textFieldTitle(title:'Degree')
-                      ],
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 25),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Container(
-                            decoration: containerBoader(),
-                            child: TextFormField(
-                              controller: studyController,
-                              cursorColor: Colors.black,
-                              style: setTextStyle(14, FontWeight.w500),
-                              decoration: editInputDecoration,
-                              validator: (value) {
-                                if (value!.isEmpty) {
-                                  return 'Please enter Field of study';
-                                }
-                                return null;
-                              },
                             ),
-                          ),
-                          textFieldTitle(title:'Field of study')
-                        ],
+                            Row(
+                              children: <Widget>[
+                                Checkbox(
+                                  visualDensity: const VisualDensity(horizontal: -4,vertical: -4),
+                                  value: isPursuingValue,
+                                  checkColor: Colors.black,
+                                  activeColor: Colors.grey,
+                                  side: const BorderSide(color: Colors.grey),
+                                  onChanged: (bool? value) {
+                                    setState(() {
+                                      isPursuingValue = value!;
+                                    });
+                                  },
+                                ),
+                                Text('Currently Pursuing', style: setTextStyle(13, FontWeight.w500)), //Text
+                              ], //<Widget>[]
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 25),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                    decoration: containerBoader(),
+                                    child: TextFormField(
+                                      controller: scoreController,
+                                      keyboardType: TextInputType.number,
+                                      cursorColor: Colors.black,
+                                      style: setTextStyle(14, FontWeight.w500),
+                                      decoration: editInputDecoration,
+                                      validator: (value) {
+                                        if (value!.isEmpty) {
+                                          return 'Please enter Score';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                  textFieldTitle(title:'Score')
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 30,vertical: 20),
+                              child: yellowRoundedButton(addFunction, 'Add'),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Container(
-                          decoration: containerBoader(),
-                          child: TextFormField(
-                            controller: startDateController,
-                            style: TextStyle(color: appColorBlack,),
-                            decoration:
-                            withIconInputDecoration(
-                              const ImageIcon(
-                                AssetImage("assets/profileIcons/calender.png"),
-                                color: Colors.grey,
-                              ),),
-                            readOnly: true,
-                            onTap: () async {
-                              DateTime? pickedDate = await showDatePicker(
-                                  context: context,
-                                  initialDate: DateTime.now(),
-                                  firstDate: DateTime(1900),
-                                  lastDate: DateTime.now());
+                  )
+              )
+          );
+        });
 
-                              if (pickedDate != null) {
-                                String formattedDate =
-                                DateFormat('dd-MMM-yyyy').format(pickedDate);
-                                setState(() {
-                                  startDateController.text = formattedDate; //set output date to TextField value.
-                                });
-                              } else {
-                                print("Date is not selected");
-                              }
-                            },
-                          ),
-                        ),
-                        textFieldTitle(title:'Start Date')
-                      ],
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 25,bottom: 10),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Container(
-                            decoration: containerBoader(),
-                            child: TextFormField(
-                              controller: endDateController,
-                              style: TextStyle(color: appColorBlack,),
-                              decoration:
-                              withIconInputDecoration(
-                                const ImageIcon(
-                                  AssetImage("assets/profileIcons/calender.png"),
-                                  color: Colors.grey,
-                                ),),
-                              readOnly: true,
-                              onTap: () async {
-                                DateTime? pickedDate = await showDatePicker(
-                                    context: context,
-                                    initialDate: DateTime.now(),
-                                    firstDate: DateTime(1900),
-                                    lastDate: DateTime.now());
-
-                                if (pickedDate != null) {
-                                  String formattedDate =
-                                  DateFormat('dd-MMM-yyyy').format(pickedDate);
-                                  setState(() {
-                                    endDateController.text = formattedDate; //set output date to TextField value.
-                                  });
-                                } else {
-                                  print("Date is not selected");
-                                }
-                              },
-                            ),
-                          ),
-                          textFieldTitle(title:'End Date')
-                        ],
-                      ),
-                    ),
-                    Row(
-                      children: <Widget>[
-                        Checkbox(
-                          visualDensity: const VisualDensity(horizontal: -4,vertical: -4),
-                          value: isPursuingValue,
-                          checkColor: Colors.black,
-                          activeColor: Colors.grey,
-                          side: const BorderSide(color: Colors.grey),
-                          onChanged: (bool? value) {
-                            setState(() {
-                              isPursuingValue = value!;
-                            });
-                          },
-                        ),
-                        Text('Currently Pursuing', style: setTextStyle(13, FontWeight.w500)), //Text
-                      ], //<Widget>[]
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 25),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Container(
-                            decoration: containerBoader(),
-                            child: TextFormField(
-                              controller: scoreController,
-                              keyboardType: TextInputType.number,
-                              cursorColor: Colors.black,
-                              style: setTextStyle(14, FontWeight.w500),
-                              decoration: editInputDecoration,
-                              validator: (value) {
-                                if (value!.isEmpty) {
-                                  return 'Please enter Score';
-                                }
-                                return null;
-                              },
-                            ),
-                          ),
-                          textFieldTitle(title:'Score')
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 30,vertical: 20),
-                      child: yellowRoundedButton(addFunction, 'Add'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          )
-      )
-      );
   }
   addFunction() {
+    if(_qualificationFormKey.currentState!.validate()){
+      var jsonUserEditData = {
+      'school': schoolController.text,
+      'degree': selectedDegree?[1],
+      'fieldOfStudy': studyController.text,
+      'startDate': startDateController.text,
+      'endDate': endDateController.text,
+      'score': scoreController.text,
+      'isCurrent': isPursuingValue,
+      'tabName': 'qualification',
+      };
+      if(widget.edit){
+        jsonUserEditData.addAll({
+          'editId': qualificationData.id
+        });
+      }
+      updateEmployeeDetails(
+          context,
+          Constants.userIdValue,
+          jsonUserEditData,
+          path: APIPath.updateQualifications
+      ).then((val) {
+        Provider.of<UpdateProvider>(context, listen: false).updateAbout(context);
+        showSnackbar(context, 'data has been Update.');
+        Navigator.pop(context);
+      });
 
+    }
   }
 }
