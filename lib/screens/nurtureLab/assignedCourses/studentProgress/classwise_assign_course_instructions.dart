@@ -13,7 +13,7 @@ import 'package:provider/provider.dart';
 class ClassAssignCourseInstructions extends StatefulWidget {
   final String courseId, gradeId;
   final CourseModel course;
-  final List<Map<StudentByCourseModel, bool>> studentList;
+  final List<Map<StudentBySectionIdModel, bool>> studentList;
   final bool selectAll;
 
   const ClassAssignCourseInstructions({

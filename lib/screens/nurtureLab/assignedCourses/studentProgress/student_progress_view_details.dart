@@ -19,7 +19,7 @@ class StudentProgressViewDetails extends StatefulWidget {
 
 class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails> {
 
-  List<StudentByCourseModel> studentsList = [];
+  List<StudentBySectionIdModel> studentsList = [];
   bool studentsFetched = false;
 
   @override
@@ -27,7 +27,7 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
     super.initState();
     getStudentsByCourse(widget.courseId).then((value) {
       for (var element in value) {
-        if((element.course?.isActive) ?? false){
+        if((element.courses?.isActive) ?? false){
           studentsList.add(element);
         }
       }
@@ -104,8 +104,8 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.end,
                                       children: [
-                                        Text('Assigned on: ${DateFormat('yyyy-MM-dd').format(DateTime.parse(student.course?.assignedAt ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
-                                        Text('Due date: ${DateFormat('yyyy-MM-dd').format(DateTime.parse(student.course?.dueDate ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
+                                        Text('Assigned on: ${DateFormat('yyyy-MM-dd').format(DateTime.parse(student.courses?.assignedAt ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
+                                        Text('Due date: ${DateFormat('yyyy-MM-dd').format(DateTime.parse(student.courses?.dueDate ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
                                       ],
                                     )
                                   ],

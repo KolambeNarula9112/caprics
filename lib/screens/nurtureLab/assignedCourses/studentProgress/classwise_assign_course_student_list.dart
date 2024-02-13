@@ -16,12 +16,11 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 class ClassAssignCourseStudentList extends StatefulWidget {
-  final String courseId;
+  final String courseId, sectionId;
   final CourseModel course;
-  final String gradeId;
 
   const ClassAssignCourseStudentList(
-      {required this.courseId, required this.course, required this.gradeId, super.key});
+      {required this.courseId, required this.course, required this.sectionId, super.key});
 
   @override
   State<ClassAssignCourseStudentList> createState() =>
@@ -32,7 +31,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
   late TabController tabController;
   bool unassignedSelectAll = false;
   bool assignedSelectAll = false;
-  List<Map<StudentByCourseModel, bool>> studentList = [];
+  List<Map<StudentBySectionIdModel, bool>> studentList = [];
   int currentTab = 0;
   late StudentProgressDetailsProvider studentProgressProvider;
 
@@ -41,17 +40,18 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
     super.initState();
     tabController = TabController(length: 2, vsync: this);
     studentProgressProvider =  Provider.of<StudentProgressDetailsProvider>(context, listen: false);
-    studentProgressProvider.getStudents(widget.courseId, widget.gradeId);
+    studentProgressProvider.getStudents(widget.courseId, widget.sectionId);
   }
 
   @override
   Widget build(BuildContext context) {
     studentList = context.watch<StudentProgressDetailsProvider>().studentListGetter;
-    List<Map<StudentByCourseModel, bool>> filteredStudentList = [];
-    for (Map<StudentByCourseModel, bool> student in studentList) {
-      if (((student.keys.first.course?.isActive) ?? false) && currentTab == 0) {
+    debugPrint('###student list: $studentList');
+    List<Map<StudentBySectionIdModel, bool>> filteredStudentList = [];
+    for (Map<StudentBySectionIdModel, bool> student in studentList) {
+      if (((student.keys.first.courses?.isActive) ?? false) && currentTab == 0) {
         filteredStudentList.add(student);
-      } else if (!((student.keys.first.course?.isActive) ?? false) &&
+      } else if (!((student.keys.first.courses?.isActive) ?? false) &&
           currentTab == 1) {
         filteredStudentList.add(student);
       }
@@ -219,7 +219,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                                     children: [
                                                       Text('Due date: ', style: setTextStyle(12, FontWeight.w600),),
                                                       Text(
-                                                        DateFormat('yyyy-MM-dd').format(DateTime.parse(student.keys.first.course?.dueDate ?? '')),
+                                                        DateFormat('yyyy-MM-dd').format(DateTime.parse(student.keys.first.courses?.dueDate ?? '')),
                                                         style: setTextStyle(12, FontWeight.w300),
                                                           // student.keys.first.course?.dueDate ?? ''
                                                       )
@@ -238,7 +238,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                                         return AlertDialog(
                                                           scrollable: true,
                                                           title: Text('Teacher\'s Instructions', style: setTextStyle(16, FontWeight.w600),),
-                                                          content: Text(student.keys.first.course?.teacherInstruction ?? '', style: setTextStyle(13, FontWeight.w400),),
+                                                          content: Text(student.keys.first.courses?.teacherInstruction ?? '', style: setTextStyle(13, FontWeight.w400),),
                                                         );
                                                       }
                                                   );
@@ -269,8 +269,8 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                       if ((student[student.keys.first] ?? false) || assignedSelectAll) {
                                         updateStudentsWithAssignedCourse(
                                             widget.courseId,
-                                            (student.keys.first.course?.dueDate ?? ''),
-                                            (student.keys.first.course?.teacherInstruction ?? ''),
+                                            (student.keys.first.courses?.dueDate ?? ''),
+                                            (student.keys.first.courses?.teacherInstruction ?? ''),
                                             student.keys.first.studentUserId!.id,
                                             false
                                         ).then((val){
@@ -286,7 +286,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                       showSnackbar(context, 'Could not assign courses to students right now.\nPlease try again!');
                                     } else{
                                       await Future.delayed(const Duration(seconds: 1));
-                                      await context.read<StudentProgressDetailsProvider>().getStudents(widget.courseId, widget.gradeId);
+                                      await context.read<StudentProgressDetailsProvider>().getStudents(widget.courseId, widget.sectionId);
                                     }
                                   }
                                   else{
@@ -308,7 +308,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                       ClassAssignCourseInstructions(
                                         studentList: studentList,
                                         courseId: widget.courseId,
-                                        gradeId: widget.gradeId,
+                                        gradeId: widget.sectionId,
                                         course: widget.course,
                                         selectAll: unassignedSelectAll,
                                       )
@@ -329,7 +329,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
     );
   }
 
-  unassignCourse(List<Map<StudentByCourseModel, bool>> filteredStudentList) {
+  unassignCourse(List<Map<StudentBySectionIdModel, bool>> filteredStudentList) {
 
   }
 }

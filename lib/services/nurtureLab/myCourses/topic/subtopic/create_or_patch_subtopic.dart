@@ -30,7 +30,7 @@ createOrPatchSubtopic(context, subtopicName, description, topicId, isPatch, subt
     Navigator.pop(context):
     nextScreenReplacement(
         context,
-        AddTabs(subtopicId: subtopicId, subtopicName: subtopicName,));
+        AddTabs(subtopicId: response['newSubTopic']['_id'], subtopicName: subtopicName,));
   } else {
     showSnackbar(context, 'Failed, please try again!');
   }

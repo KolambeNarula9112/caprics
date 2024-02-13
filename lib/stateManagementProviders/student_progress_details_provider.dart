@@ -3,18 +3,19 @@ import 'package:caprics/services/studentProgress/get_students_by_course.dart';
 import 'package:flutter/cupertino.dart';
 
 class StudentProgressDetailsProvider extends ChangeNotifier {
-  List<Map<StudentByCourseModel, bool>> studentList = [];
-  List<Map<StudentByCourseModel, bool>> get studentListGetter => studentList;
+  List<Map<StudentBySectionIdModel, bool>> studentList = [];
+  List<Map<StudentBySectionIdModel, bool>> get studentListGetter => studentList;
 
 
-  getStudents(courseId, gradeId) async {
+  getStudents(courseId, sectionId) async {
     studentList = [];
-    await getStudentsByCourse(courseId).then((value) {
-      // print("VALUE : $value");
+    await getStudentsByCourse(sectionId).then((value) {
+      debugPrint("VALUE : $value");
       for (var element in value) {
-        if(element.studentSectionId == gradeId) {
-          studentList.add({element: false});
-        }
+        studentList.add({element: false});
+        // if(element.studentSectionId == sectionId) {
+        //
+        // }
         // debugPrint(
         //     'get stud: ${element.course?.isActive}'
         // );

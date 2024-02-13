@@ -68,7 +68,7 @@ showAssignToClassBottomSheet(context, courseId, currentBranchId, courseName) asy
     }
 
     for(var grade in grades) {
-      List<StudentByCourseModel> studentList = [];
+      List<StudentBySectionIdModel> studentList = [];
       for(var student in value) {
         if(grade.id == student.studentSectionId) {
           studentList.add(student);
@@ -304,8 +304,8 @@ showAssignToClassBottomSheet(context, courseId, currentBranchId, courseName) asy
                                     for(var sectionCard in sectionCards) {
                                       atLeastOneCardSelected = (atLeastOneCardSelected || sectionCard[0]);
                                       if(sectionCard[0]) {
-                                        for(StudentByCourseModel student in sectionCard[3]) {
-                                          if(!(student.course?.isActive ?? false)) {
+                                        for(StudentBySectionIdModel student in sectionCard[3]) {
+                                          if(!(student.courses?.isActive ?? false)) {
                                             finalSelectedList.add(student.studentUserId?.id);
                                           }
                                         }
@@ -364,11 +364,11 @@ showAssignToClassBottomSheet(context, courseId, currentBranchId, courseName) asy
   );
 }
 
-getAssignedStatus(List<StudentByCourseModel> sectionCard) {
+getAssignedStatus(List<StudentBySectionIdModel> sectionCard) {
   int assignStatus = 0;
   int count =0;
-  for(StudentByCourseModel student in sectionCard) {
-    if(student.course?.isActive ?? false) {
+  for(StudentBySectionIdModel student in sectionCard) {
+    if(student.courses?.isActive ?? false) {
       count++;
     }
   }

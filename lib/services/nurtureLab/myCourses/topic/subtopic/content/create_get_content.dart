@@ -3,7 +3,7 @@ import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:flutter/material.dart';
 
-createContentByTab(context, subTopicId, tabId, type, priorityOrder, content) async{
+createContentByTab(context, subTopicId, tabId, type, priorityOrder, content, put, {contentId}) async{
 
   var jsonCreateBody = {
     "subTopicId": subTopicId,
@@ -12,11 +12,21 @@ createContentByTab(context, subTopicId, tabId, type, priorityOrder, content) asy
     "content": content,
     "priorityOrder": priorityOrder,
   };
+  if(contentId != null) {
+    jsonCreateBody.addAll({
+      "courseContentId": contentId
+    });
+  }
 
   debugPrint('here 3 $jsonCreateBody');
 
   APICalls apiCalls = APICalls(path: APIPath.createOrGetContent, body: jsonCreateBody);
-  dynamic response = await apiCalls.postData(withHeader: true);
+  dynamic response;
+  if(put) {
+    response = await apiCalls.putData();
+  } else {
+    response = await apiCalls.postData(withHeader: true);
+  }
   debugPrint('response of create content: $response');
   if(response["status"] != "success") {
     showSnackbar(context, response["message"]);

@@ -18,7 +18,7 @@ class APIPath {
   static String createStaffProgress = 'school-admin/staff-course-progress/create';
   static String getStaffProgress = 'school-admin/staff-course-progress/get';
   static String deleteStaffProgress = 'school-admin/staff-course-progress/delete';
-  static String getStudentByCourse = 'school-admin/student-bundle/getStudentByCourse';
+  static String getStudentBySectionId = 'school-admin/student-bundle/assigned/students/by/section';
   static String updateStudentByCourseAssigned = 'school-admin/student-bundle/update';
   static String getRecentCourses = 'school-admin/track/recent/course';
   static String markSubtopicViewed = 'school-admin/track/progress/sub-topic';

@@ -259,7 +259,8 @@ class _AddContentState extends State<AddContent> {
                               key: ValueKey(index),
                               onTap: () {
                                 selectedDomain = dom;
-                                showWidgetDialogue('Domain');
+                                debugPrint('domain id: ${content['_id']}');
+                                showWidgetDialogue('Domain', put: true, contentId: content['_id']);
                               },
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,7 +279,6 @@ class _AddContentState extends State<AddContent> {
                                                 fit: BoxFit.fitHeight)),
                                         padding: const EdgeInsets.all(5),
                                       ),
-                                      // const VerticalDivider(),
                                       const SizedBox(width: 8),
                                       Container(
                                           decoration: const BoxDecoration(
@@ -322,7 +322,7 @@ class _AddContentState extends State<AddContent> {
                             key: ValueKey(index),
                             onTap: () {
                               textEditingController = TextEditingController(text: content['content']['text']);
-                              showWidgetDialogue('Heading 1');
+                              showWidgetDialogue('Heading 1', put: true, contentId: content['_id']);
                             },
                             child: Column(
                               key: ValueKey(index),
@@ -342,7 +342,7 @@ class _AddContentState extends State<AddContent> {
                             key: ValueKey(index),
                             onTap: () {
                               textEditingController = TextEditingController(text: content['content']['text']);
-                              showWidgetDialogue('Heading 2');
+                              showWidgetDialogue('Heading 2', put: true, contentId: content['_id']);
                             },
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -361,7 +361,7 @@ class _AddContentState extends State<AddContent> {
                             key: ValueKey(index),
                             onTap: () {
                               textEditingController = TextEditingController(text: content['content']['text']);
-                              showWidgetDialogue('Heading 3');
+                              showWidgetDialogue('Heading 3', put: true, contentId: content['_id']);
                             },
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -379,7 +379,7 @@ class _AddContentState extends State<AddContent> {
                           contentWidget = GestureDetector(
                             key: ValueKey(index),
                             onTap: () {
-                              showWidgetDialogue('Divider');
+                              // showWidgetDialogue('Divider');
                             },
                             child: const Column(
                               // key: ValueKey(index),
@@ -441,14 +441,17 @@ class _AddContentState extends State<AddContent> {
                               }
                             case "code":
                               {
-                                contentDataWidget = HighlightView(
-                                  content['content']['code'],
-                                  language: 'js',
-                                  theme: githubTheme,
-                                  padding: const EdgeInsets.all(12),
-                                  textStyle: const TextStyle(
-                                    fontFamily: 'My awesome monospace font',
-                                    fontSize: 16,
+                                contentDataWidget = SizedBox(
+                                  width: double.maxFinite,
+                                  child: HighlightView(
+                                    content['content']['code'],
+                                    language: 'js',
+                                    theme: githubTheme,
+                                    padding: const EdgeInsets.all(12),
+                                    textStyle: const TextStyle(
+                                      fontFamily: 'My awesome monospace font',
+                                      fontSize: 16,
+                                    ),
                                   ),
                                 );
                                 break;
@@ -589,25 +592,26 @@ class _AddContentState extends State<AddContent> {
                               selectedTaxonomy = tax;
                               switch(content['type']) {
                                 case 'html':
-                                  showWidgetDialogue('HTML');
+                                  showWidgetDialogue('HTML', put: true, contentId: content['_id']);
                                   break;
                                 case 'paragraph':
-                                  showWidgetDialogue('Paragraph');
+                                  showWidgetDialogue('Paragraph', put: true, contentId: content['_id']);
                                   break;
                                 case 'quote':
                                   textEditingController = TextEditingController(text: content['content']['textContent']);
-                                  showWidgetDialogue('Quote');
+                                  showWidgetDialogue('Quote', put: true, contentId: content['_id']);
                                   break;
                                 case 'code':
                                   textEditingController = TextEditingController(text: content['content']['code']);
-                                  showWidgetDialogue('Code');
+                                  showWidgetDialogue('Code', put: true, contentId: content['_id']);
                                   break;
                                 case 'image':
                                 case 'video':
                                 case 'audio':
                                   textEditingController = TextEditingController(text: content['content']['caption']);
                                   showWidgetDialogue(
-                                      content['type']=='image'? 'Image': (content['type']=='video'? 'Video': 'Audio')
+                                      content['type']=='image'? 'Image': (content['type']=='video'? 'Video': 'Audio'),
+                                      put: true, contentId: content['_id']
                                   );
                                   break;
                                 case "orderedlist":
@@ -617,15 +621,15 @@ class _AddContentState extends State<AddContent> {
                                   for(var item in list){
                                     listTextControllers.add(TextEditingController(text: item));
                                   }
-                                  showWidgetDialogue(content['type'] == 'orderedlist'? 'Ordered List': 'Unordered List');
+                                  showWidgetDialogue(content['type'] == 'orderedlist'? 'Ordered List': 'Unordered List', put: true, contentId: content['_id']);
                                   break;
                                 case 'link':
                                   textEditingController = TextEditingController(text: content['content']['label']);
                                   linkTextEditingController = TextEditingController(text: content['content']['linkText']);
-                                  showWidgetDialogue('Link');
+                                  showWidgetDialogue('Link', put: true, contentId: content['_id']);
                                   break;
                                 case 'file':
-                                  showWidgetDialogue('File');
+                                  showWidgetDialogue('File', put: true, contentId: content['_id']);
                                   break;
                                 case "ask a question":
                                 case "tip":
@@ -633,7 +637,8 @@ class _AddContentState extends State<AddContent> {
                                 showWidgetDialogue(
                                     content['type'] == "ask a question"
                                         ? 'Ask a question'
-                                        : (content['type'] == "todo"? 'Todo': 'Tip')
+                                        : (content['type'] == "todo"? 'Todo': 'Tip'),
+                                    put: true, contentId: content['_id']
                                 );
                                 break;
                               }
@@ -806,7 +811,7 @@ class _AddContentState extends State<AddContent> {
         ));
   }
 
-  showWidgetDialogue(widgetName) {
+  showWidgetDialogue(widgetName, {put = false, contentId}) {
     file = null;
     proofTitle = 'select a file';
     // listTextControllers = [TextEditingController()];
@@ -824,8 +829,8 @@ class _AddContentState extends State<AddContent> {
                   setStateFunc(() {
                       saveClicked = true;
                     });
-                    addContent(widgetName, widget.subtopicId, widget.tabId, contents.length+1);
-                    await Future.delayed(const Duration(seconds: 2));
+                    addContent(widgetName, widget.subtopicId, widget.tabId, contents.length+1, put, contentId: contentId);
+                    await Future.delayed(const Duration(milliseconds: 1500));
                     await getContents();
                     setStateFunc(() {
                       saveClicked = false;
@@ -1508,10 +1513,10 @@ class _AddContentState extends State<AddContent> {
     return widget;
   }
 
-  addContent(widgetName, subtopicId, tabId, priorityOrder) async{
+  addContent(widgetName, subtopicId, tabId, priorityOrder, put, {contentId}) async{
     Map content = {};
     String type = widgetName.toString().toLowerCase().replaceAll(" ", "") ;
-    var request = http.MultipartRequest('POST', Uri.parse(Constants.capricsBaseAPI + APIPath.createOrGetContent));
+    var request = http.MultipartRequest(put? 'PUT': 'POST', Uri.parse(Constants.capricsBaseAPI + APIPath.createOrGetContent));
     request.headers.addAll({
       "Authorization": "Bearer ${Constants.accessTokenValue}",
       "Content-type": "multipart/form-data"
@@ -1522,6 +1527,11 @@ class _AddContentState extends State<AddContent> {
       "type": type,
       "priorityOrder": priorityOrder.toString(),
     });
+    if(contentId != null){
+      request.fields.addAll({
+        "courseContentId": contentId
+      });
+    }
     if(selectedTaxonomy != null) {
       request.fields.addAll({
         "taxonomyId": selectedTaxonomy!.id
@@ -1648,11 +1658,10 @@ class _AddContentState extends State<AddContent> {
         break;
     }
     if(widgetName != 'Image' && widgetName != 'Audio' && widgetName != 'Video' && widgetName != 'File' && widgetName != 'PPT/PDF') {
-      createCall(subtopicId, tabId, type, priorityOrder, content);
+      createCall(subtopicId, tabId, type, priorityOrder, content, put, contentId);
     }
   }
-
-  createCall(subtopicId, tabId, type, priorityOrder, content) {
-    createContentByTab(context, subtopicId, tabId, type, priorityOrder, content);
+  createCall(subtopicId, tabId, type, priorityOrder, content, put, contentId) {
+    createContentByTab(context, subtopicId, tabId, type, priorityOrder, content, put, contentId: contentId);
   }
 }

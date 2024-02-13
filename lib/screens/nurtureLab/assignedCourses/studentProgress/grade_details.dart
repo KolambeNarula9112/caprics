@@ -2,7 +2,7 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/classwise_assign_course_student_list.dart';
-import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/student_progress_details.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/student_progress_view_details.dart';
 import 'package:caprics/services/studentProgress/get_course_progress.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -127,28 +127,6 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                         ),
                       ),
                       const SizedBox(width: 10),
-                      // GestureDetector(
-                      //   onTap: () {
-                      //     showFiltersBottomSheet(context);
-                      //   },
-                      //   child: Container(
-                      //     decoration: BoxDecoration(
-                      //         border: Border.all(
-                      //             color: const Color.fromRGBO(26, 35, 47, 0.1),
-                      //             width: 1),
-                      //         borderRadius: BorderRadius.circular(20)),
-                      //     height: 50,
-                      //     width: 35,
-                      //     // padding: EdgeInsets.all(8),
-                      //     child: Padding(
-                      //       padding: const EdgeInsets.symmetric(horizontal: 5),
-                      //       child: Image.asset(
-                      //         'assets/icons/filter.png',
-                      //         scale: 1.6,
-                      //       ),
-                      //     ),
-                      //   ),
-                      // )
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -376,8 +354,14 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                       children: [
                                         InkWell(
                                           onTap: () {
-                                            nextScreen(context, ClassAssignCourseStudentList(courseId: filteredCourseList[index].id, course: filteredCourseList[index], gradeId: widget.grade.id,));
-                                          },
+                                                    nextScreen(
+                                                        context,
+                                                        ClassAssignCourseStudentList(
+                                                          courseId: filteredCourseList[index].id,
+                                                          course: filteredCourseList[index],
+                                                          sectionId: widget.grade.id,
+                                                        ));
+                                                  },
                                           child: Container(
                                             decoration: BoxDecoration(
                                                 borderRadius: BorderRadius.circular(20),

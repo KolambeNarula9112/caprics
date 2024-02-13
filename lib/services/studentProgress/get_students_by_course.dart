@@ -3,12 +3,12 @@ import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:flutter/material.dart';
 
-Future<List<StudentByCourseModel>> getStudentsByCourse(courseId) async{
-  List<StudentByCourseModel> students = [];
-  APICalls apiCalls = APICalls(path: "${APIPath.getStudentByCourse}?courseId=656ec8e1a6112bf4b2217690", body: {});
+Future<List<StudentBySectionIdModel>> getStudentsByCourse(sectionId) async{
+  List<StudentBySectionIdModel> students = [];
+  APICalls apiCalls = APICalls(path: "${APIPath.getStudentBySectionId}/$sectionId", body: {});
   dynamic response = await apiCalls.getData(withHeader: true);
-  // debugPrint('response of get student by course: $courseId // ${response['data']}');
-  students = List.from(response['data']).map((e) => StudentByCourseModel.fromJson(e)).toList();
+  debugPrint('response of get student by section id: $sectionId // ${response['students']}');
+  students = List.from(response['students']['assignedStudents']).map((e) => StudentBySectionIdModel.fromJson(e)).toList();
   response['data'];
   return students;
 }

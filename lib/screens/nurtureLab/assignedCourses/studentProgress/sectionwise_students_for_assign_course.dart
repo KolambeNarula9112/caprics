@@ -18,7 +18,7 @@ class SectionWiseStudentsForAssignCourse extends StatefulWidget {
 
 class _SectionWiseStudentsForAssignCourseState extends State<SectionWiseStudentsForAssignCourse> {
   bool selectAll = false;
-  List<Map<StudentByCourseModel, bool>> studentList = [];
+  List<Map<StudentBySectionIdModel, bool>> studentList = [];
 
   @override
   void initState() {
@@ -86,7 +86,7 @@ class _SectionWiseStudentsForAssignCourseState extends State<SectionWiseStudents
                 ),
                 Column(
                   children: studentList.map((student) {
-                    if(!(student.keys.first.course?.isActive ?? false)) {
+                    if(!(student.keys.first.courses?.isActive ?? false)) {
                       return InkWell(
                       onTap: () {
                         setState(() {
@@ -164,7 +164,7 @@ class _SectionWiseStudentsForAssignCourseState extends State<SectionWiseStudents
                 ),
                 Column(
                   children: studentList.map((student) {
-                    if(student.keys.first.course?.isActive ?? false) {
+                    if(student.keys.first.courses?.isActive ?? false) {
                       return InkWell(
                         onTap: () {
                           // setState(() {
@@ -229,7 +229,7 @@ class _SectionWiseStudentsForAssignCourseState extends State<SectionWiseStudents
                                           children: [
                                             Text('Due date: ', style: setTextStyle(12, FontWeight.w600),),
                                             Text(
-                                              DateFormat('yyyy-MM-dd').format(DateTime.parse(student.keys.first.course?.dueDate ?? '')),
+                                              DateFormat('yyyy-MM-dd').format(DateTime.parse(student.keys.first.courses?.dueDate ?? '')),
                                               style: setTextStyle(12, FontWeight.w300),
                                               // student.keys.first.course?.dueDate ?? ''
                                             )
@@ -247,7 +247,7 @@ class _SectionWiseStudentsForAssignCourseState extends State<SectionWiseStudents
                                         builder: (context) {
                                           return AlertDialog(
                                             title: Text('Teacher\'s Instructions', style: setTextStyle(16, FontWeight.w600),),
-                                            content: Text(student.keys.first.course?.teacherInstruction ?? '', style: setTextStyle(13, FontWeight.w400),),
+                                            content: Text(student.keys.first.courses?.teacherInstruction ?? '', style: setTextStyle(13, FontWeight.w400),),
                                           );
                                         }
                                     );
@@ -270,9 +270,9 @@ class _SectionWiseStudentsForAssignCourseState extends State<SectionWiseStudents
                             List selectedStudent = [];
                             List unselectedStudents = [];
                             for(int i=0; i<studentList.length; i++) {
-                              if(((studentList[i][studentList[i].keys.first] == true) || selectAll) && !(studentList[i].keys.first.course?.isActive ?? false)) {
+                              if(((studentList[i][studentList[i].keys.first] == true) || selectAll) && !(studentList[i].keys.first.courses?.isActive ?? false)) {
                                 selectedStudent.add(studentList[i].keys.first.studentUserId?.id);
-                              } else if(!(studentList[i].keys.first.course?.isActive ?? false)) {
+                              } else if(!(studentList[i].keys.first.courses?.isActive ?? false)) {
                                 unselectedStudents.add(studentList[i].keys.first.studentUserId?.id);
                               }
                             }
