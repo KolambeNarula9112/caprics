@@ -21,6 +21,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 
+import 'add_or_update_topic.dart';
+
 class TopicsView extends StatefulWidget {
   final NewCourseModel newCourse;
   const TopicsView({required this.newCourse, super.key});

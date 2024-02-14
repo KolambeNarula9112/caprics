@@ -274,7 +274,7 @@ class _CourseOverviewState extends State<CourseOverview> {
                                               expandableControllerList[index].expanded
                                                   ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
                                                   : BorderRadius.circular(10),
-                                              color: appColorCream,
+                                              color: Colors.red,
                                             ),
                                             child: Padding(
                                               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),

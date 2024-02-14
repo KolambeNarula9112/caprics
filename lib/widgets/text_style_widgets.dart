@@ -97,6 +97,7 @@ var textInputDecoration = InputDecoration(
   ),
 );
 
+
 var searchTextInputDecoration = InputDecoration(
   contentPadding: const EdgeInsets.all(10),
   errorStyle: const TextStyle(
@@ -124,3 +125,44 @@ var searchTextInputDecoration = InputDecoration(
       borderRadius: BorderRadius.circular(50.0)
   ),
 );
+
+var editInputDecoration = const InputDecoration(
+  border: InputBorder.none,
+  fillColor: Colors.grey,
+  errorStyle: TextStyle(
+      fontSize: 12,
+      color: Color.fromRGBO(240, 41, 41, 1)
+  ),
+  contentPadding: EdgeInsets.all(15),
+  isDense: true,
+  enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
+  focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
+  errorBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
+);
+withIconInputDecoration(suffixIcon){
+  return InputDecoration(
+     // hintText: hintText,
+      fillColor: appColorBlack,
+      isDense: true,
+      contentPadding: const EdgeInsets.all(15),
+      enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
+      focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
+      errorBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.red)),
+      labelStyle:  TextStyle(color: appColorBlack),
+      suffixIcon: suffixIcon,
+      suffixIconConstraints: const BoxConstraints(
+          minHeight: 20,
+          maxHeight: 30,
+          minWidth: 42,
+          maxWidth: 50));
+}
+
+textFieldTitle({title}){
+  return  Positioned(
+      top: -8,
+      left: 15,
+      child: Container(
+          color: Colors.white,
+          child: Text(title,style: setTextStyle(13, FontWeight.w500),))
+  );
+}

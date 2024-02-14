@@ -1,9 +1,5 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/dummyData/dummy_data.dart';
-import 'package:caprics/screens/school/my_classes_view_all.dart';
-import 'package:caprics/widgets/recent_courses_horizontal_grid.dart';
-import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:caprics/widgets/student_grades_card_grid.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
@@ -24,63 +20,25 @@ class _SchoolScreenState extends State<SchoolScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  height: 100,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(
-                          color: Colors.grey.withOpacity(0.4),
-                          offset: const Offset(2, 5),
-                          blurRadius: 20,
-                          spreadRadius: 1
-                      )
-                    ]
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(schoolData[0]['image']!),
-                        ),
-                        Flexible(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(schoolData[0]['name']!, style: setTextStyle(16, FontWeight.w700),),
-                                Text(schoolData[0]['description']!, softWrap: true, maxLines: 2, style: setTextStyle(12, FontWeight.w400), overflow: TextOverflow.ellipsis,)
-                              ],
-                            ),
-                          ),
+          child: Center(
+            child: Column(
+              children: [
+                const SizedBox(height: 206,),
+                RichText(
+                  text: TextSpan(
+                      text: 'Welcome to\n',
+                      style: setTextStyle(25, FontWeight.w400, appColorBlack.withOpacity(0.5)),
+                      children:[
+                        TextSpan(
+                          text: 'School',
+                          style: setTextStyle(50, FontWeight.w600, appColorBlack.withOpacity(0.5)),
                         )
-                      ],
-                    ),
+                      ]
                   ),
                 ),
-              ),
-              const SizedBox(height: 20,),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  children: [
-                    SizedBox(height: 20),
-                    // const StudentGradesCardGrid(title: 'My Classes'),
-                    SizedBox(height: 25),
-                    // CoursesHorizontalGrid(title: 'My Courses', onTap: (){})
-                  ],
-                ),
-              )
-            ],
+
+              ],
+            ),
           ),
         ),
       ),
