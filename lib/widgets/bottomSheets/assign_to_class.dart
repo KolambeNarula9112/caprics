@@ -33,11 +33,11 @@ Future<DateTime?> _selectDate(BuildContext context) async {
   return picked;
 }
 
-showAssignToClassBottomSheet(context, courseId, currentBranchId, courseName) async{
+showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
   List<GradeModel> grades = [];
   List uniqueSectionIds = [];
   List sectionCards = [];
-
+  List<StudentBySectionIdModel> studentList = [];
   List selectedStudentList = [];
   dueDateController.text = '';
   final formKey = GlobalKey<FormState>();
@@ -60,25 +60,39 @@ showAssignToClassBottomSheet(context, courseId, currentBranchId, courseName) asy
       )
   );
   grades = await getGrades(context);
-  await getStudentsByCourse(courseId).then((value) {
-    for(var student in value){
-      if(!uniqueSectionIds.contains(student.studentSectionId)) {
-        uniqueSectionIds.add(student.studentSectionId);
-      }
-    }
-
-    for(var grade in grades) {
-      List<StudentBySectionIdModel> studentList = [];
-      for(var student in value) {
-        if(grade.id == student.studentSectionId) {
-          studentList.add(student);
-        }
-      }
-      if(uniqueSectionIds.contains(grade.id)){
-        sectionCards.add([false, grade.id, grade.sectionName, studentList]);
-      }
-    }
-  });
+  grades = grades.where((element) => element.gradeId == gradeId).toList();
+  for(var grade in grades) {
+    await getStudentsByCourse(grade.id, courseId).then((value) {
+      sectionCards.add([false, grade.id, grade.sectionName, value]);
+    });
+  }
+  // await Future.wait(grades.map((e) => getStudentsByCourse(e.id, courseId)).toList()).then((value) {
+  //   debugPrint('value $value');
+  //   for(var item in value) {
+  //     studentList.addAll(item);
+  //   }
+  //   debugPrint('value after $studentList');
+  // });
+  // await getStudentsByCourse(sectionId, courseId).then((value) {
+  //   for(var student in value){
+  //     if(!uniqueSectionIds.contains(student.studentDetailsModel)) {
+  //       uniqueSectionIds.add(student.studentDetailsModel);
+  //     }
+  //   }
+  //
+  //   for(var grade in grades) {
+  //     List<StudentBySectionIdModel> studentList = [];
+  //     for(var student in value) {
+  //       studentList.add(student);
+  //       // if(grade.id == student.studentSectionId) {
+  //       //
+  //       // }
+  //     }
+  //     if(uniqueSectionIds.contains(grade.id)){
+  //       sectionCards.add([false, grade.id, grade.sectionName, studentList]);
+  //     }
+  //   }
+  // });
   debugPrint('sectionCards  // $sectionCards');
   debugPrint('grades $grades // $uniqueSectionIds');
   Navigator.pop(context);
@@ -126,27 +140,22 @@ showAssignToClassBottomSheet(context, courseId, currentBranchId, courseName) asy
                           children: [
                             const SizedBox(height: 15),
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Row(
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                                      child: IconButton(
-                                        onPressed: () {
-                                          Navigator.pop(context);
-                                        },
-                                        icon: SvgPicture.asset(
-                                          'assets/icons/backArrow.svg',
-                                          height: 18,
-                                        ),
-                                      ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  child: IconButton(
+                                    onPressed: () {
+                                      Navigator.pop(context);
+                                    },
+                                    icon: SvgPicture.asset(
+                                      'assets/icons/backArrow.svg',
+                                      height: 18,
                                     ),
-                                    Text(
-                                      'Assign to Class',
-                                      style: setTextStyle(20, FontWeight.w600),
-                                    ),
-                                  ],
+                                  ),
+                                ),
+                                Text(
+                                  'Assign to Class',
+                                  style: setTextStyle(20, FontWeight.w600),
                                 ),
                               ],
                             ),
@@ -170,6 +179,9 @@ showAssignToClassBottomSheet(context, courseId, currentBranchId, courseName) asy
                                       ),
                                       itemBuilder: (context, index) {
                                         int stat = getAssignedStatus(sectionCards[index][3]);
+                                        if(stat == 2){
+                                          sectionCards[index][0] = true;
+                                        }
                                         return GestureDetector(
                                           onTap: () {
                                             nextScreen(context, SectionWiseStudentsForAssignCourse(gradeCard: sectionCards[index], selectedStudentCallbackFunction: selectedStudentListCallback,));
@@ -305,8 +317,8 @@ showAssignToClassBottomSheet(context, courseId, currentBranchId, courseName) asy
                                       atLeastOneCardSelected = (atLeastOneCardSelected || sectionCard[0]);
                                       if(sectionCard[0]) {
                                         for(StudentBySectionIdModel student in sectionCard[3]) {
-                                          if(!(student.courses?.isActive ?? false)) {
-                                            finalSelectedList.add(student.studentUserId?.id);
+                                          if(!(student.course?.isActive ?? false)) {
+                                            finalSelectedList.add(student.studentDetailsModel?.id);
                                           }
                                         }
                                       }
@@ -368,7 +380,7 @@ getAssignedStatus(List<StudentBySectionIdModel> sectionCard) {
   int assignStatus = 0;
   int count =0;
   for(StudentBySectionIdModel student in sectionCard) {
-    if(student.courses?.isActive ?? false) {
+    if(student.course?.isActive ?? false) {
       count++;
     }
   }

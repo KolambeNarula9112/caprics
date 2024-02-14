@@ -49,14 +49,15 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
     debugPrint('###student list: $studentList');
     List<Map<StudentBySectionIdModel, bool>> filteredStudentList = [];
     for (Map<StudentBySectionIdModel, bool> student in studentList) {
-      if (((student.keys.first.courses?.isActive) ?? false) && currentTab == 0) {
+      debugPrint('###student: ${student.keys.first.course}');
+      if ((student.keys.first.course?.isActive ?? false) && currentTab == 0) {
         filteredStudentList.add(student);
-      } else if (!((student.keys.first.courses?.isActive) ?? false) &&
+      } else if (!(student.keys.first.course?.isActive ?? false) &&
           currentTab == 1) {
         filteredStudentList.add(student);
       }
     }
-    // debugPrint('filtered stud: $filteredStudentList');
+    debugPrint('filtered stud: $filteredStudentList');
 
     return Consumer<StudentProgressDetailsProvider>(
         builder: (context, value, child) {
@@ -185,15 +186,15 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                                     });
                                                   }
                                               ),
-                                              (student.keys.first.studentUserId?.profilePic !=
+                                              (student.keys.first.studentDetailsModel?.photograph !=
                                                   null) ?
                                               CircleAvatar(
                                                 minRadius: 25,
                                                 maxRadius: 25,
                                                 foregroundImage: NetworkImage(
                                                     Constants.capricsUploadsAPI +
-                                                        (student.keys.first.studentUserId
-                                                            ?.profilePic ?? 'file')),
+                                                        (student.keys.first.studentDetailsModel
+                                                            ?.photograph ?? 'file')),
                                               ) :
                                               const CircleAvatar(
                                                 minRadius: 25,
@@ -206,12 +207,12 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                 children: [
                                                   Text(
-                                                    ((student.keys.first.studentUserId!.fName) ?? '') +
-                                                      ((student.keys.first.studentUserId!.lName) ?? ''),
+                                                    ((student.keys.first.studentDetailsModel?.fName) ?? 'First_N') +
+                                                      ((student.keys.first.studentDetailsModel?.lName) ?? 'Last_N'),
                                                     style: setTextStyle(16, FontWeight.w400),
                                                   ),
                                                   Text(
-                                                    student.keys.first.studentUserId!.email ?? '',
+                                                    student.keys.first.studentDetailsModel?.email ?? '@mail',
                                                     style: setTextStyle(12, FontWeight.w300),
                                                   ),
                                                   if(currentTab == 0)
@@ -219,7 +220,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                                     children: [
                                                       Text('Due date: ', style: setTextStyle(12, FontWeight.w600),),
                                                       Text(
-                                                        DateFormat('yyyy-MM-dd').format(DateTime.parse(student.keys.first.courses?.dueDate ?? '')),
+                                                        DateFormat('yyyy-MM-dd').format(DateTime.parse(student.keys.first.course?.dueDate ?? '')),
                                                         style: setTextStyle(12, FontWeight.w300),
                                                           // student.keys.first.course?.dueDate ?? ''
                                                       )
@@ -238,7 +239,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                                         return AlertDialog(
                                                           scrollable: true,
                                                           title: Text('Teacher\'s Instructions', style: setTextStyle(16, FontWeight.w600),),
-                                                          content: Text(student.keys.first.courses?.teacherInstruction ?? '', style: setTextStyle(13, FontWeight.w400),),
+                                                          content: Text(student.keys.first.course?.teacherInstruction ?? '', style: setTextStyle(13, FontWeight.w400),),
                                                         );
                                                       }
                                                   );
@@ -269,9 +270,9 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                       if ((student[student.keys.first] ?? false) || assignedSelectAll) {
                                         updateStudentsWithAssignedCourse(
                                             widget.courseId,
-                                            (student.keys.first.courses?.dueDate ?? ''),
-                                            (student.keys.first.courses?.teacherInstruction ?? ''),
-                                            student.keys.first.studentUserId!.id,
+                                            (student.keys.first.course?.dueDate ?? ''),
+                                            (student.keys.first.course?.teacherInstruction ?? ''),
+                                            student.keys.first.studentDetailsModel!.id,
                                             false
                                         ).then((val){
                                           if(val.toString().toLowerCase() == 'failed') {

@@ -125,7 +125,7 @@ class _ClassAssignCourseInstructionsState
                                           widget.courseId,
                                           dueDateController.text,
                                           teachersInstructionsController.text,
-                                          student.keys.first.studentUserId!.id,
+                                          student.keys.first.studentDetailsModel!.id,
                                           true).then((val){
                                         if(val.toString().toLowerCase() == 'failed') {
                                           failFlag = true;

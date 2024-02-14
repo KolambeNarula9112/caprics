@@ -374,7 +374,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                         const Flexible(child: SizedBox(width: 10,)),
                                         InkWell(
                                           onTap: () {
-                                            nextScreen(context, StudentProgressViewDetails(courseId: '656ec8e1a6112bf4b2217690', course: filteredCourseList[index],));
+                                            nextScreen(context, StudentProgressViewDetails(courseId: filteredCourseList[index].id, course: filteredCourseList[index], grade: widget.grade,));
                                           },
                                           child: Container(
                                             decoration: BoxDecoration(

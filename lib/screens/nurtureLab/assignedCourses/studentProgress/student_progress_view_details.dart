@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/student_by_course_model.dart';
 import 'package:caprics/services/studentProgress/get_students_by_course.dart';
 import 'package:caprics/utility/constants.dart';
@@ -11,7 +12,8 @@ import 'package:intl/intl.dart';
 class StudentProgressViewDetails extends StatefulWidget {
   final String courseId;
   final CourseModel course;
-  const StudentProgressViewDetails({required this.courseId, required this.course, super.key});
+  final GradeModel grade;
+  const StudentProgressViewDetails({required this.courseId, required this.course, required this.grade, super.key});
 
   @override
   State<StudentProgressViewDetails> createState() => _StudentProgressViewDetailsState();
@@ -25,9 +27,9 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
   @override
   void initState() {
     super.initState();
-    getStudentsByCourse(widget.courseId).then((value) {
+    getStudentsByCourse(widget.grade.id, widget.courseId).then((value) {
       for (var element in value) {
-        if((element.courses?.isActive) ?? false){
+        if((element.course?.isActive) ?? false){
           studentsList.add(element);
         }
       }
@@ -69,12 +71,12 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           child: Row(
                             children: [
-                              (student.studentUserId?.profilePic != null)?
+                              (student.studentDetailsModel?.photograph != null)?
                               CircleAvatar(
                                 minRadius: 25,
                                 maxRadius: 25,
                                 foregroundImage: NetworkImage(
-                                    Constants.capricsUploadsAPI + (student.studentUserId?.profilePic ?? 'file')),
+                                    Constants.capricsUploadsAPI + (student.studentDetailsModel?.photograph ?? 'file')),
                               ):
                               const CircleAvatar(
                                 minRadius: 25,
@@ -90,7 +92,7 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                                       mainAxisSize: MainAxisSize.min,
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text((student.studentUserId?.fName ?? '') + (student.studentUserId?.lName ?? ''), style: setTextStyle(16, FontWeight.w400),),
+                                        Text((student.studentDetailsModel?.fName ?? 'First_N') + (student.studentDetailsModel?.lName ?? 'Last_N'), style: setTextStyle(16, FontWeight.w400),),
                                         Container(
                                           decoration: BoxDecoration(
                                             borderRadius: BorderRadius.circular(26),
@@ -104,8 +106,8 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.end,
                                       children: [
-                                        Text('Assigned on: ${DateFormat('yyyy-MM-dd').format(DateTime.parse(student.courses?.assignedAt ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
-                                        Text('Due date: ${DateFormat('yyyy-MM-dd').format(DateTime.parse(student.courses?.dueDate ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
+                                        Text('Assigned on: ${DateFormat('yyyy-MM-dd').format(DateTime.parse(student.course?.assignedAt ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
+                                        Text('Due date: ${DateFormat('yyyy-MM-dd').format(DateTime.parse(student.course?.dueDate ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
                                       ],
                                     )
                                   ],

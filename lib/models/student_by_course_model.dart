@@ -121,21 +121,22 @@
 
 class StudentBySectionIdModel {
   String? id, bundleId, branchId;
-  List<Course>? courses;
+  Course? course;
   StudentDetailsModel? studentDetailsModel;
 
-  StudentBySectionIdModel({this.id, this.bundleId, this.branchId, this.courses, this.studentDetailsModel});
+  StudentBySectionIdModel({this.id, this.bundleId, this.branchId, this.course, this.studentDetailsModel});
 
   StudentBySectionIdModel.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
     bundleId = json['bundleId'];
     branchId = json['branchId'];
-    if (json['courses'] != null) {
-      courses = <Course>[];
-      json['courses'].forEach((v) {
-        courses!.add(Course.fromJson(v));
-      });
-    }
+    course = json['courses'] != null? Course.fromJson(json['courses'][0]): null;
+    // if (json['courses'] != null) {
+    //   courses = <Course>[];
+    //   json['courses'].forEach((v) {
+    //     courses!.add(Course.fromJson(v));
+    //   });
+    // }
     studentDetailsModel = json['student'] == null? null: StudentDetailsModel.fromJson(json['student']);
   }
 }
@@ -166,9 +167,9 @@ class Course {
 
 
 class StudentDetailsModel {
-  String? id, fName, lName, gender, dob, photograph;
+  String? id, fName, lName, gender, dob, photograph, email;
 
-  StudentDetailsModel({this.id, this.fName, this.lName, this.gender, this.dob, this.photograph});
+  StudentDetailsModel({this.id, this.fName, this.lName, this.gender, this.dob, this.photograph, this.email});
 
 
   StudentDetailsModel.fromJson(Map<String, dynamic> json) {
@@ -178,5 +179,6 @@ class StudentDetailsModel {
     gender = json['gender'];
     dob = json['dob'];
     photograph = json['photograph'];
+    email = json['user']['email'];
   }
 }

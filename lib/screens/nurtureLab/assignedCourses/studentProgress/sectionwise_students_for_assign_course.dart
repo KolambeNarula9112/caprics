@@ -86,7 +86,7 @@ class _SectionWiseStudentsForAssignCourseState extends State<SectionWiseStudents
                 ),
                 Column(
                   children: studentList.map((student) {
-                    if(!(student.keys.first.courses?.isActive ?? false)) {
+                    if(!(student.keys.first.course?.isActive ?? false)) {
                       return InkWell(
                       onTap: () {
                         setState(() {
@@ -116,15 +116,15 @@ class _SectionWiseStudentsForAssignCourseState extends State<SectionWiseStudents
                                       });
                                     }
                                 ),
-                                (student.keys.first.studentUserId?.profilePic !=
+                                (student.keys.first.studentDetailsModel?.photograph !=
                                     null) ?
                                 CircleAvatar(
                                   minRadius: 25,
                                   maxRadius: 25,
                                   foregroundImage: NetworkImage(
                                       Constants.capricsUploadsAPI +
-                                          (student.keys.first.studentUserId
-                                              ?.profilePic ?? 'file')),
+                                          (student.keys.first.studentDetailsModel
+                                              ?.photograph ?? 'file')),
                                 ) :
                                 const CircleAvatar(
                                   minRadius: 25,
@@ -137,12 +137,12 @@ class _SectionWiseStudentsForAssignCourseState extends State<SectionWiseStudents
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      ((student.keys.first.studentUserId!.fName) ?? '') +
-                                          ((student.keys.first.studentUserId!.lName) ?? ''),
+                                      ((student.keys.first.studentDetailsModel?.fName) ?? 'First_N') +
+                                          ((student.keys.first.studentDetailsModel?.lName) ?? 'Last_N'),
                                       style: setTextStyle(16, FontWeight.w400),
                                     ),
                                     Text(
-                                      student.keys.first.studentUserId!.email ?? '',
+                                      student.keys.first.studentDetailsModel?.email ?? '@mail',
                                       style: setTextStyle(12, FontWeight.w300),
                                     ),
                                   ],
@@ -164,7 +164,7 @@ class _SectionWiseStudentsForAssignCourseState extends State<SectionWiseStudents
                 ),
                 Column(
                   children: studentList.map((student) {
-                    if(student.keys.first.courses?.isActive ?? false) {
+                    if(student.keys.first.course?.isActive ?? false) {
                       return InkWell(
                         onTap: () {
                           // setState(() {
@@ -196,15 +196,15 @@ class _SectionWiseStudentsForAssignCourseState extends State<SectionWiseStudents
                                     //       });
                                     //     }
                                     // ),
-                                    (student.keys.first.studentUserId?.profilePic !=
+                                    (student.keys.first.studentDetailsModel?.photograph !=
                                         null) ?
                                     CircleAvatar(
                                       minRadius: 25,
                                       maxRadius: 25,
                                       foregroundImage: NetworkImage(
                                           Constants.capricsUploadsAPI +
-                                              (student.keys.first.studentUserId
-                                                  ?.profilePic ?? 'file')),
+                                              (student.keys.first.studentDetailsModel
+                                                  ?.photograph ?? 'file')),
                                     ) :
                                     const CircleAvatar(
                                       minRadius: 25,
@@ -217,19 +217,19 @@ class _SectionWiseStudentsForAssignCourseState extends State<SectionWiseStudents
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          ((student.keys.first.studentUserId!.fName) ?? '') +
-                                              ((student.keys.first.studentUserId!.lName) ?? ''),
+                                          ((student.keys.first.studentDetailsModel?.fName) ?? 'First_N') +
+                                              ((student.keys.first.studentDetailsModel!.lName) ?? 'Last_N'),
                                           style: setTextStyle(16, FontWeight.w400),
                                         ),
                                         Text(
-                                          student.keys.first.studentUserId!.email ?? '',
+                                          student.keys.first.studentDetailsModel?.email ?? '@mail',
                                           style: setTextStyle(12, FontWeight.w300),
                                         ),
                                         Row(
                                           children: [
                                             Text('Due date: ', style: setTextStyle(12, FontWeight.w600),),
                                             Text(
-                                              DateFormat('yyyy-MM-dd').format(DateTime.parse(student.keys.first.courses?.dueDate ?? '')),
+                                              DateFormat('yyyy-MM-dd').format(DateTime.parse(student.keys.first.course?.dueDate ?? '')),
                                               style: setTextStyle(12, FontWeight.w300),
                                               // student.keys.first.course?.dueDate ?? ''
                                             )
@@ -247,7 +247,7 @@ class _SectionWiseStudentsForAssignCourseState extends State<SectionWiseStudents
                                         builder: (context) {
                                           return AlertDialog(
                                             title: Text('Teacher\'s Instructions', style: setTextStyle(16, FontWeight.w600),),
-                                            content: Text(student.keys.first.courses?.teacherInstruction ?? '', style: setTextStyle(13, FontWeight.w400),),
+                                            content: Text(student.keys.first.course?.teacherInstruction ?? '', style: setTextStyle(13, FontWeight.w400),),
                                           );
                                         }
                                     );
@@ -270,10 +270,10 @@ class _SectionWiseStudentsForAssignCourseState extends State<SectionWiseStudents
                             List selectedStudent = [];
                             List unselectedStudents = [];
                             for(int i=0; i<studentList.length; i++) {
-                              if(((studentList[i][studentList[i].keys.first] == true) || selectAll) && !(studentList[i].keys.first.courses?.isActive ?? false)) {
-                                selectedStudent.add(studentList[i].keys.first.studentUserId?.id);
-                              } else if(!(studentList[i].keys.first.courses?.isActive ?? false)) {
-                                unselectedStudents.add(studentList[i].keys.first.studentUserId?.id);
+                              if(((studentList[i][studentList[i].keys.first] == true) || selectAll) && !(studentList[i].keys.first.course?.isActive ?? false)) {
+                                selectedStudent.add(studentList[i].keys.first.studentDetailsModel?.id);
+                              } else if(!(studentList[i].keys.first.course?.isActive ?? false)) {
+                                unselectedStudents.add(studentList[i].keys.first.studentDetailsModel?.id);
                               }
                             }
                             widget.selectedStudentCallbackFunction(selectedStudent, unselectedStudents);

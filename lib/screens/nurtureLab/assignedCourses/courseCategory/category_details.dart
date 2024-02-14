@@ -101,9 +101,6 @@ class _CategoryDetailsState extends State<CategoryDetails> {
     return 'Grade Name';
   }
 
-  searchCourse(searchInput) {
-  }
-
   @override
   Widget build(BuildContext context) {
 
@@ -406,7 +403,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                   children: [
                                                     InkWell(
                                                       onTap: () {
-                                                        showAssignToClassBottomSheet(context, filteredCourses[index].id, Constants.currentBranchId, filteredCourses[index].name);
+                                                        showAssignToClassBottomSheet(context, filteredCourses[index].gradeId.id, filteredCourses[index].id, filteredCourses[index].name);
                                                       },
                                                       child: Container(
                                                         decoration: BoxDecoration(

@@ -1,5 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/models/gradeModels/grade.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
@@ -26,16 +28,18 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
   late TabController tabController;
   TextStyle selectedStyle = setTextStyle(14, FontWeight.w600, appColorYellow),
       unselectedStyle = setTextStyle(14, FontWeight.w600);
+  List<GradeModel> grades = [];
 
   @override
   void initState() {
     super.initState();
+    getGrades(context).then((value) {
+      grades = value;
+    });
     tabController = TabController(length: widget.categories.length, vsync: this, initialIndex: widget.initialIndex);
   }
 
   getCategoryWidget() {
-    // for (int i = 0; i < widget.categories.length; i++) {
-    //   if (widget.categories[i].id == id) {
     return Container(
       decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(40),
@@ -66,7 +70,13 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
     );
   }
 
-  // List categoryWidgets = const [Category1(), Category2(), Category3()];
+  getSectionId(gradeId) {
+    for(var grade in grades) {
+      if(grade.gradeId == gradeId){
+        return grade.id;
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -305,7 +315,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                       if (widget.categories[tabController.index].categoryId!.isAssignedToStudents!)
                                         InkWell(
                                           onTap: () {
-                                            showAssignToClassBottomSheet(context, widget.categories[tabController.index].courses![index].id, Constants.currentBranchId, widget.categories[tabController.index].courses![index].name);
+                                            showAssignToClassBottomSheet(context, 'grade-id',widget.categories[tabController.index].courses![index].id, widget.categories[tabController.index].courses![index].name);
                                           },
                                           child: Container(
                                             decoration: BoxDecoration(
