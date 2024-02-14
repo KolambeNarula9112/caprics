@@ -40,6 +40,6 @@ class APIPath {
   static String createTabForSubtopic = 'sub-topic-tab';
   static String getTabBySubtopicId = 'sub-topic-tab/all';
   static String deleteTab = 'sub-topic-tab/delete';
-  static String createOrGetContent = 'course-content';
+  static String createOrGetOrDeleteContent = 'course-content';
   static String reorderContentPriority = 'course-content/priority';
 }

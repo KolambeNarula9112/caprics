@@ -1,5 +1,6 @@
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_content.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/content/create_get_delete_tab.dart';
+import 'package:caprics/stateManagementProviders/created_course_provider.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
@@ -8,6 +9,7 @@ import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:provider/provider.dart';
 
 class AddTabs extends StatefulWidget {
   final String subtopicId, subtopicName;
@@ -119,16 +121,16 @@ class _AddTabsState extends State<AddTabs> {
                               padding: const EdgeInsets.symmetric(horizontal: 20),
                               child: GestureDetector(
                                 onTap: () {
-                                nextScreen(
-                                    context,
-                                    AddContent(
+                                  nextScreen(
+                                      context,
+                                      AddContent(
                                         tabName: tabs[index]['name'],
                                         tabId: tabs[index]['_id'],
                                         subTopicName: widget.subtopicName,
                                         subtopicId: subtopicId
                                     )
-                                );
-                              },
+                                  );
+                                },
                                 child: Container(
                                   decoration: BoxDecoration(
                                     color: Colors.white,
@@ -203,6 +205,7 @@ class _AddTabsState extends State<AddTabs> {
                   ),
                   const SizedBox(height: 20),
                   bottomSheetsButton(context, 'Save', () {
+                    Provider.of<CreatedCourseProvider>(context, listen: false).getCreatedCourses();
                     if(newTab) {
                       createOrUpdateTab(context, subtopicId, tabNameController.text).then((val) {
                         if(val!='failed') {

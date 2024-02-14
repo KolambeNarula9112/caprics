@@ -1,6 +1,7 @@
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_tabs.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
+import 'package:caprics/stateManagementProviders/created_course_provider.dart';
 import 'package:caprics/stateManagementProviders/get_subtopics_by_topic_provider.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
@@ -25,6 +26,7 @@ createOrPatchSubtopic(context, subtopicName, description, topicId, isPatch, subt
   }
   debugPrint('response of create subtopic: $response');
   if(response['status'] == 'success') {
+    Provider.of<CreatedCourseProvider>(context, listen: false).getCreatedCourses();
     Provider.of<SubtopicsByTopicProvider>(context, listen: false).getSubtopicsByTopic(topicId);
     isPatch?
     Navigator.pop(context):

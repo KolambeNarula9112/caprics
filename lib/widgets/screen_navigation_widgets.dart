@@ -18,7 +18,7 @@ void nextScreenPushAndRemoveUntil(context, page) {
 }
 
 void nextScreenPushWithoutAnimation(context, page) {
-  Navigator.push(
+  Navigator.pushReplacement(
     context,
     PageRouteBuilder(
       pageBuilder: (context, animation1, animation2) => page,

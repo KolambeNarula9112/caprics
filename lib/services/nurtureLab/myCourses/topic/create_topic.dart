@@ -1,6 +1,7 @@
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/subtopics_view.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
+import 'package:caprics/stateManagementProviders/created_course_provider.dart';
 import 'package:caprics/stateManagementProviders/get_topics_by_course_provider.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
@@ -27,6 +28,7 @@ createOrPatchTopic(context, topicName, learningObjective, skillIdList, methodolo
   }
   debugPrint('response of create topic: $response');
   if(response['status'] == 'success') {
+    Provider.of<CreatedCourseProvider>(context, listen: false).getCreatedCourses();
     Provider.of<TopicsByCourseProvider>(context, listen: false).getTopicsByCourse(newCourse.id);
     isPatch?
     Navigator.pop(context):

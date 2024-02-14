@@ -9,7 +9,7 @@ import 'package:caprics/models/lessonPlanModel/taxanomy_model.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
-import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/content/create_get_content.dart';
+import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/content/create_get_delete_content.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/content/reorder_content_priority_order.dart';
 import 'package:caprics/widgets/audio_player_view.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
@@ -124,6 +124,11 @@ class _AddContentState extends State<AddContent> {
       final item = contents.removeAt(oldIndex);
       contents.insert(newIndex, item);
     });
+    reorderPriorityOrder();
+  }
+
+  reorderPriorityOrder() {
+    // debugPrint('in here priority');
     List list = [];
     for(int i=0; i< contents.length; i++) {
       list.add({
@@ -131,8 +136,8 @@ class _AddContentState extends State<AddContent> {
         'priorityOrder': (i+1)
       });
     }
-    debugPrint('##3 $contents');
-    debugPrint('##3 $list');
+    // debugPrint('##3 $contents');
+    // debugPrint('##3 $list');
     var orderBody = {
       "coursePriority" :list
     };
@@ -158,6 +163,19 @@ class _AddContentState extends State<AddContent> {
     path = file!.path.split('/');
     proofTitle = path[path.length-1].toString();
     setStateFunc(() {});
+  }
+
+  deleteContent(contentId) {
+    deleteContentById(contentId).then((val) async{
+      if(val) {
+        // debugPrint('in here: $val');
+        await Future.delayed(const Duration(milliseconds: 1500));
+        await getContents();
+        reorderPriorityOrder();
+      } else {
+        showSnackbar(context, 'Please try deleting content again!');
+      }
+    });
   }
 
   @override
@@ -265,39 +283,68 @@ class _AddContentState extends State<AddContent> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Row(
+                                  Stack(
+                                    clipBehavior: Clip.none,
                                     children: [
-                                      Container(
-                                        height: 40,
-                                        width: 40,
-                                        decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: getColorFromHexString(dom.colorCode),
-                                            image: DecorationImage(
-                                                image: NetworkImage(
-                                                    Constants.capricsUploadsAPI + dom.fileName),
-                                                fit: BoxFit.fitHeight)),
-                                        padding: const EdgeInsets.all(5),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Container(
-                                          decoration: const BoxDecoration(
-                                            image: DecorationImage(
-                                              image: AssetImage('assets/images/domain_underline_black.png'),
-                                              alignment: AlignmentDirectional.bottomCenter,
-                                              fit: BoxFit.fitWidth,
-                                              // colorFilter: ColorFilter.mode(Colors.red, BlendMode.color)
-                                            ),
+                                      Row(
+                                        children: [
+                                          Container(
+                                            height: 40,
+                                            width: 40,
+                                            decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: getColorFromHexString(dom.colorCode),
+                                                image: DecorationImage(
+                                                    image: NetworkImage(
+                                                        Constants.capricsUploadsAPI + dom.fileName),
+                                                    fit: BoxFit.fitHeight)),
+                                            padding: const EdgeInsets.all(5),
                                           ),
-                                          child: Text(
-                                              dom.name,
-                                              style: const TextStyle(
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.w400,
-                                                  color: Colors.black,
-                                                  fontFamily: 'Poppins',
-                                                  height: 2.2
+                                          const SizedBox(width: 8),
+                                          Container(
+                                              decoration: const BoxDecoration(
+                                                image: DecorationImage(
+                                                  image: AssetImage('assets/images/domain_underline_black.png'),
+                                                  alignment: AlignmentDirectional.bottomCenter,
+                                                  fit: BoxFit.fitWidth,
+                                                  // colorFilter: ColorFilter.mode(Colors.red, BlendMode.color)
+                                                ),
+                                              ),
+                                              child: Text(
+                                                  dom.name,
+                                                  style: const TextStyle(
+                                                      fontSize: 15,
+                                                      fontWeight: FontWeight.w400,
+                                                      color: Colors.black,
+                                                      fontFamily: 'Poppins',
+                                                      height: 2.2
+                                                  )
                                               )
+                                          ),
+                                        ],
+                                      ),
+                                      Positioned(
+                                          right: -4,
+                                          top: -10,
+                                          child: GestureDetector(
+                                            onTap: () {
+                                              deleteContent(content['_id']);
+                                            },
+                                            child: Container(
+                                                decoration: BoxDecoration(
+                                                    shape: BoxShape.circle,
+                                                    color: Colors.white,
+                                                    boxShadow: [
+                                                      BoxShadow(
+                                                          color: Colors.grey.withOpacity(0.3),
+                                                          offset: const Offset(1.0, 0),
+                                                          blurRadius: 10,
+                                                          spreadRadius: 1
+                                                      )
+                                                    ]
+                                                ),
+                                                padding: const EdgeInsets.all(2),
+                                                child: const Icon(Icons.delete, color: Colors.red)),
                                           )
                                       ),
                                     ],
@@ -328,9 +375,42 @@ class _AddContentState extends State<AddContent> {
                               key: ValueKey(index),
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  content['content']['text'],
-                                  style: setTextStyle(18, FontWeight.bold),
+                                Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Text(
+                                          content['content']['text'],
+                                          style: setTextStyle(18, FontWeight.bold),
+                                        ),
+                                      ],
+                                    ),
+                                    Positioned(
+                                        right: -4,
+                                        top: -10,
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            deleteContent(content['_id']);
+                                          },
+                                          child: Container(
+                                              decoration: BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  color: Colors.white,
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                        color: Colors.grey.withOpacity(0.3),
+                                                        offset: const Offset(1.0, 0),
+                                                        blurRadius: 10,
+                                                        spreadRadius: 1
+                                                    )
+                                                  ]
+                                              ),
+                                              padding: const EdgeInsets.all(2),
+                                              child: const Icon(Icons.delete, color: Colors.red)),
+                                        )
+                                    ),
+                                  ],
                                 ),
                                 const SizedBox(height: 20)
                               ],
@@ -347,9 +427,42 @@ class _AddContentState extends State<AddContent> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  content['content']['text'],
-                                  style: setTextStyle(16, FontWeight.w800),
+                                Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Text(
+                                          content['content']['text'],
+                                          style: setTextStyle(16, FontWeight.w800),
+                                        ),
+                                      ],
+                                    ),
+                                    Positioned(
+                                        right: -4,
+                                        top: -10,
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            deleteContent(content['_id']);
+                                          },
+                                          child: Container(
+                                              decoration: BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  color: Colors.white,
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                        color: Colors.grey.withOpacity(0.3),
+                                                        offset: const Offset(1.0, 0),
+                                                        blurRadius: 10,
+                                                        spreadRadius: 1
+                                                    )
+                                                  ]
+                                              ),
+                                              padding: const EdgeInsets.all(2),
+                                              child: const Icon(Icons.delete, color: Colors.red)),
+                                        )
+                                    ),
+                                  ],
                                 ),
                                 const SizedBox(height: 20)
                               ],
@@ -366,9 +479,42 @@ class _AddContentState extends State<AddContent> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  content['content']['text'],
-                                  style: setTextStyle(14, FontWeight.w600),
+                                Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Text(
+                                          content['content']['text'],
+                                          style: setTextStyle(14, FontWeight.w600),
+                                        ),
+                                      ],
+                                    ),
+                                    Positioned(
+                                        right: -4,
+                                        top: -10,
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            deleteContent(content['_id']);
+                                          },
+                                          child: Container(
+                                              decoration: BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  color: Colors.white,
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                        color: Colors.grey.withOpacity(0.3),
+                                                        offset: const Offset(1.0, 0),
+                                                        blurRadius: 10,
+                                                        spreadRadius: 1
+                                                    )
+                                                  ]
+                                              ),
+                                              padding: const EdgeInsets.all(2),
+                                              child: const Icon(Icons.delete, color: Colors.red)),
+                                        )
+                                    ),
+                                  ],
                                 ),
                                 const SizedBox(height: 20)
                               ],
@@ -381,12 +527,41 @@ class _AddContentState extends State<AddContent> {
                             onTap: () {
                               // showWidgetDialogue('Divider');
                             },
-                            child: const Column(
-                              // key: ValueKey(index),
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Stack(
+                              clipBehavior: Clip.none,
                               children: [
-                                Divider(),
-                                SizedBox(height: 20)
+                                const Column(
+                                  // key: ValueKey(index),
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Divider(),
+                                    SizedBox(height: 20)
+                                  ],
+                                ),
+                                Positioned(
+                                    right: -4,
+                                    top: -10,
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        deleteContent(content['_id']);
+                                      },
+                                      child: Container(
+                                          decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: Colors.white,
+                                              boxShadow: [
+                                                BoxShadow(
+                                                    color: Colors.grey.withOpacity(0.3),
+                                                    offset: const Offset(1.0, 0),
+                                                    blurRadius: 10,
+                                                    spreadRadius: 1
+                                                )
+                                              ]
+                                          ),
+                                          padding: const EdgeInsets.all(2),
+                                          child: const Icon(Icons.delete, color: Colors.red)),
+                                    )
+                                ),
                               ],
                             ),
                           );
@@ -643,79 +818,97 @@ class _AddContentState extends State<AddContent> {
                                 break;
                               }
                             },
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Stack(
+                              clipBehavior: Clip.none,
                               children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(left: 8),
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(8),
-                                        boxShadow: [
-                                          BoxShadow(
-                                              color: Colors.grey.withOpacity(0.3),
-                                              offset: const Offset(1.0, 0),
-                                              blurRadius: 10,
-                                              spreadRadius: 1)
-                                        ]
-                                    ),
-                                    child: Stack(
-                                      clipBehavior: Clip.none,
-                                      children: [
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(8),
-                                          child: Row(
-                                            children: [
-                                              Flexible(
-                                                child: Container(
-                                                  decoration: BoxDecoration(
-                                                      border: Border(left: BorderSide(
-                                                          color: tax == null
-                                                              ? appColorYellow
-                                                              : getColorFromHexString(tax.colorCode),
-                                                          width: 4))
-                                                  ),
-                                                  child: Padding(
-                                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
-                                                    child: contentDataWidget,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: 8),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(8),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                  color: Colors.grey.withOpacity(0.3),
+                                                  offset: const Offset(1.0, 0),
+                                                  blurRadius: 10,
+                                                  spreadRadius: 1)
+                                            ]
                                         ),
-                                        if (tax != null)
-                                          Positioned(
-                                            top: -15,
-                                            right: 0,
-                                            child: Stack(
-                                              alignment: Alignment.centerRight,
-                                              clipBehavior: Clip.none,
-                                              children: [
-                                                Row(
-                                                  children: [
-                                                    Container(
+                                        child: Stack(
+                                          clipBehavior: Clip.none,
+                                          children: [
+                                            ClipRRect(
+                                              borderRadius: BorderRadius.circular(8),
+                                              child: Row(
+                                                children: [
+                                                  Flexible(
+                                                    child: Container(
                                                       decoration: BoxDecoration(
-                                                          color: getColorFromHexString(tax.colorCode),
-                                                          shape: BoxShape.circle),
-                                                      padding: const EdgeInsets.all(6),
-                                                      child: tax.fileName
-                                                          .substring(tax.fileName.length - 3)
-                                                          .toLowerCase() ==
-                                                          'svg'
-                                                          ? ImageIcon(
-                                                        NetworkImage(Constants.capricsUploadsAPI +
-                                                            tax.fileName),
-                                                        size: 22,
-                                                        // color: Colors.white,
-                                                      )
-                                                          : Image.network(
-                                                        Constants.capricsUploadsAPI + tax.fileName,
-                                                        height: 22,
-                                                        width: 22,
-                                                        // color: Colors.white,
+                                                          border: Border(left: BorderSide(
+                                                              color: tax == null
+                                                                  ? appColorYellow
+                                                                  : getColorFromHexString(tax.colorCode),
+                                                              width: 4))
                                                       ),
+                                                      child: Padding(
+                                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
+                                                        child: contentDataWidget,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            if (tax != null)
+                                              Positioned(
+                                                top: -15,
+                                                right: 0,
+                                                child: Stack(
+                                                  alignment: Alignment.centerRight,
+                                                  clipBehavior: Clip.none,
+                                                  children: [
+                                                    Row(
+                                                      children: [
+                                                        Container(
+                                                          decoration: BoxDecoration(
+                                                              color: getColorFromHexString(tax.colorCode),
+                                                              shape: BoxShape.circle),
+                                                          padding: const EdgeInsets.all(6),
+                                                          child: tax.fileName
+                                                              .substring(tax.fileName.length - 3)
+                                                              .toLowerCase() ==
+                                                              'svg'
+                                                              ? ImageIcon(
+                                                            NetworkImage(Constants.capricsUploadsAPI +
+                                                                tax.fileName),
+                                                            size: 22,
+                                                            // color: Colors.white,
+                                                          )
+                                                              : Image.network(
+                                                            Constants.capricsUploadsAPI + tax.fileName,
+                                                            height: 22,
+                                                            width: 22,
+                                                            // color: Colors.white,
+                                                          ),
+                                                        ),
+                                                        Container(
+                                                          decoration: BoxDecoration(
+                                                              color: getColorFromHexString(tax.colorCode),
+                                                              borderRadius: const BorderRadius.only(
+                                                                  topRight: Radius.circular(6))),
+                                                          alignment: AlignmentDirectional.centerEnd,
+                                                          padding: const EdgeInsets.all(4),
+                                                          child: Text(
+                                                            tax.name,
+                                                            style: setTextStyle(
+                                                                11.5, FontWeight.w400, Colors.white),
+                                                          ),
+                                                        ),
+                                                      ],
                                                     ),
                                                     Container(
                                                       decoration: BoxDecoration(
@@ -723,37 +916,48 @@ class _AddContentState extends State<AddContent> {
                                                           borderRadius: const BorderRadius.only(
                                                               topRight: Radius.circular(6))),
                                                       alignment: AlignmentDirectional.centerEnd,
-                                                      padding: const EdgeInsets.all(4),
+                                                      padding: const EdgeInsets.only(
+                                                          top: 4, bottom: 4, right: 4, left: 9),
                                                       child: Text(
                                                         tax.name,
-                                                        style: setTextStyle(
-                                                            11.5, FontWeight.w400, Colors.white),
+                                                        style:
+                                                        setTextStyle(11.5, FontWeight.w400, Colors.white),
                                                       ),
                                                     ),
                                                   ],
                                                 ),
-                                                Container(
-                                                  decoration: BoxDecoration(
-                                                      color: getColorFromHexString(tax.colorCode),
-                                                      borderRadius: const BorderRadius.only(
-                                                          topRight: Radius.circular(6))),
-                                                  alignment: AlignmentDirectional.centerEnd,
-                                                  padding: const EdgeInsets.only(
-                                                      top: 4, bottom: 4, right: 4, left: 9),
-                                                  child: Text(
-                                                    tax.name,
-                                                    style:
-                                                    setTextStyle(11.5, FontWeight.w400, Colors.white),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                      ],
+                                              ),
+                                          ],
+                                        ),
+                                      ),
                                     ),
-                                  ),
+                                    const SizedBox(height: 20)
+                                  ],
                                 ),
-                                const SizedBox(height: 20)
+                                Positioned(
+                                  right: -4,
+                                    top: -10,
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        deleteContent(content['_id']);
+                                      },
+                                      child: Container(
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: Colors.white,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                  color: Colors.grey.withOpacity(0.3),
+                                                  offset: const Offset(1.0, 0),
+                                                  blurRadius: 10,
+                                                  spreadRadius: 1
+                                              )
+                                            ]
+                                          ),
+                                          padding: const EdgeInsets.all(2),
+                                          child: const Icon(Icons.delete, color: Colors.red)),
+                                    )
+                                ),
                               ],
                             ),
                           );
@@ -1516,7 +1720,7 @@ class _AddContentState extends State<AddContent> {
   addContent(widgetName, subtopicId, tabId, priorityOrder, put, {contentId}) async{
     Map content = {};
     String type = widgetName.toString().toLowerCase().replaceAll(" ", "") ;
-    var request = http.MultipartRequest(put? 'PUT': 'POST', Uri.parse(Constants.capricsBaseAPI + APIPath.createOrGetContent));
+    var request = http.MultipartRequest(put? 'PUT': 'POST', Uri.parse(Constants.capricsBaseAPI + APIPath.createOrGetOrDeleteContent));
     request.headers.addAll({
       "Authorization": "Bearer ${Constants.accessTokenValue}",
       "Content-type": "multipart/form-data"

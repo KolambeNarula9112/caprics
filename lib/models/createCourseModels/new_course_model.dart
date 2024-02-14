@@ -1,10 +1,8 @@
-import 'package:caprics/models/categoryModels/course_category.dart';
-
 class NewCourseModel {
   String? boardId;
   String? classId;
-  SubjectModel? subjectId;
-  CourseCategoryModel? courseCategoryId;
+  String? subjectId;
+  String? courseCategoryId;
   String? versionId;
   String? name;
   String? originalName;
@@ -53,10 +51,10 @@ class NewCourseModel {
 
   NewCourseModel.fromJson(Map<String, dynamic> json) {
     boardId = json['boardId'];
-    classId = json['classId']['_id'];
-    subjectId = SubjectModel.fromJson(json['subjectId']);
-    courseCategoryId = CourseCategoryModel.fromJson(json['courseCategoryId']);
-    versionId = json['versionId']['_id'];
+    classId = json['classId']; //['_id'];
+    subjectId = json['subjectId'];
+    courseCategoryId = json['courseCategoryId'];
+    versionId = json['versionId'];
     name = json['name'];
     originalName = json['originalName'];
     fileName = json['fileName'];
@@ -113,64 +111,6 @@ class NewCourseModel {
     return data;
   }
 }
-
-class SubjectModel {
-  String? id;
-  String? classId;
-  String? name;
-  String? subjectCode;
-  String? colorCode;
-  String? status;
-  String? createdAt;
-  String? createdByName;
-  String? createdBy;
-  int? v;
-  String? courseCategoryId;
-
-  SubjectModel(
-      {String? sId,
-        this.classId,
-        this.name,
-        this.subjectCode,
-        this.colorCode,
-        this.status,
-        this.createdAt,
-        this.createdByName,
-        this.createdBy,
-        this.v,
-        this.courseCategoryId}) : id = sId;
-
-  SubjectModel.fromJson(Map<String, dynamic> json) {
-    id = json['_id'];
-    classId = json['classId'];
-    name = json['name'];
-    subjectCode = json['subjectCode'];
-    colorCode = json['colorCode'];
-    status = json['status'];
-    createdAt = json['createdAt'];
-    createdByName = json['createdByName'];
-    createdBy = json['createdBy'];
-    v = json['__v'];
-    courseCategoryId = json['courseCategoryId'];
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['_id'] = id;
-    data['classId'] = classId;
-    data['name'] = name;
-    data['subjectCode'] = subjectCode;
-    data['colorCode'] = colorCode;
-    data['status'] = status;
-    data['createdAt'] = createdAt;
-    data['createdByName'] = createdByName;
-    data['createdBy'] = createdBy;
-    data['__v'] = v;
-    data['courseCategoryId'] = courseCategoryId;
-    return data;
-  }
-}
-
 
 class KnowledgeGained {
   String? name;

@@ -2,9 +2,11 @@ import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/topics_view.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
+import 'package:caprics/stateManagementProviders/created_course_provider.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'dart:convert' as convert;
 
 import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
@@ -36,8 +38,9 @@ createCourse(context, courseDetails) async{
   dynamic response = await apiCalls.multipartPostData(withHeader: true, multipartBody: createCourseJsonBody);
   // debugPrint('response of create course: $response');
   if(response['status'] == 'success') {
+    Provider.of<CreatedCourseProvider>(context, listen: false).getCreatedCourses();
     NewCourseModel newCourse = NewCourseModel.fromJson(response['newCourse']);
-    nextScreen(context, TopicsView(newCourse: newCourse));
+    nextScreenReplacement(context, TopicsView(newCourse: newCourse));
   } else {
     showSnackbar(context, 'Course creation failed, please try again!');
   }

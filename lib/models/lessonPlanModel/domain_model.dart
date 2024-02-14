@@ -12,7 +12,7 @@ class DomainModel {
 
   DomainModel.fromJson(Map<String, dynamic> json) {
     name = json['name'];
-    fileName = json['fileName'];
+    fileName = json['fileName'] ?? 'fileName';
     colorCode = json['colorCode'];
     id = json['_id'];
   }

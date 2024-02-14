@@ -20,7 +20,7 @@ createContentByTab(context, subTopicId, tabId, type, priorityOrder, content, put
 
   debugPrint('here 3 $jsonCreateBody');
 
-  APICalls apiCalls = APICalls(path: APIPath.createOrGetContent, body: jsonCreateBody);
+  APICalls apiCalls = APICalls(path: APIPath.createOrGetOrDeleteContent, body: jsonCreateBody);
   dynamic response;
   if(put) {
     response = await apiCalls.putData();
@@ -34,7 +34,7 @@ createContentByTab(context, subTopicId, tabId, type, priorityOrder, content, put
 }
 
 getContentsByTab(context, tabId) async{
-  APICalls apiCalls = APICalls(path: '${APIPath.createOrGetContent}/$tabId', body: {});
+  APICalls apiCalls = APICalls(path: '${APIPath.createOrGetOrDeleteContent}/$tabId', body: {});
   dynamic response = await apiCalls.getData(withHeader: true);
   debugPrint('response of get tab content $response');
   if(response["status"] == "success") {
@@ -42,4 +42,14 @@ getContentsByTab(context, tabId) async{
   } else {
    return 'failed';
   }
+}
+
+Future<bool> deleteContentById(contentId) async{
+  APICalls apiCalls = APICalls(path: '${APIPath.createOrGetOrDeleteContent}/$contentId', body: {});
+  dynamic response = await apiCalls.deleteData();
+  debugPrint('response of delete content: $response');
+  if(response['status'] == 'success'){
+    return true;
+  }
+  return false;
 }
