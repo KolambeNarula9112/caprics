@@ -6,9 +6,7 @@ import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/createCourseModels/created_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_course.dart';
-import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_tabs.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_all_created_courses.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/stateManagementProviders/created_course_provider.dart';
 import 'package:caprics/utility/constants.dart';
@@ -246,33 +244,6 @@ class _MyCoursesState extends State<MyCourses> {
                 ),
               ],
             )
-            // FutureBuilder(
-            //     future: coursesFuture,
-            //     builder: (context, snapshot) {
-            //       if(snapshot.hasError || snapshot.data == 'failed') {
-            //         return Center(
-            //           child: Padding(
-            //             padding: const EdgeInsets.symmetric(vertical: 20),
-            //             child: Text(
-            //               'Failed to fetch courses!',
-            //               style: setTextStyle(20, FontWeight.w500),
-            //             ),
-            //           ),
-            //         );
-            //       }
-            //       else if(!snapshot.hasData) {
-            //         return Center(
-            //           child: Padding(
-            //             padding: const EdgeInsets.symmetric(vertical: 20),
-            //             child: getCircularProgressIndicator(),
-            //           ),
-            //         );
-            //       }
-            //       debugPrint('future completed: ${snapshot.data}');
-            //       createdCourses = snapshot.data;
-            //       return ;
-            //     }
-            // ),
           ):
           Center(
             child: Padding(

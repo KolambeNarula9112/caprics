@@ -3,11 +3,13 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/get_file_icon.dart';
 import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
+import 'package:caprics/screens/view_image_in_fullscreen.dart';
 import 'package:caprics/widgets/audio_player_view.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/utility/constants.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_highlighter/flutter_highlighter.dart';
@@ -29,11 +31,11 @@ import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_s
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 
 class LessonPlan extends StatefulWidget {
-  String subjectColor, currentBranchId, subtopicId;
+  String subjectColor, subtopicId;
   CourseModel course;
   List<PageModel> page;
   Function getStaffProgressByCourseCallback;
-  LessonPlan(this.subjectColor, this.course, this.currentBranchId,
+  LessonPlan(this.subjectColor, this.course,
       this.subtopicId, this.page, this.getStaffProgressByCourseCallback,
       {super.key});
 
@@ -281,14 +283,19 @@ class _LessonPlanState extends State<LessonPlan> {
           contentWidget = Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Align(
-                  alignment: Alignment.center,
-                  child: Image.network(
-                    Constants.capricsUploadsAPI +
-                        jsonDecode(page.content)['image'],
-                    fit: BoxFit.fill,
-                    height: 150,
-                  )),
+              GestureDetector(
+                onTap: () {
+                  nextScreen(context, ViewImageInFullScreen(filePath: jsonDecode(page.content)['image'], source: 'network'));
+                },
+                child: Align(
+                    alignment: Alignment.center,
+                    child: Image.network(
+                      Constants.capricsUploadsAPI +
+                          jsonDecode(page.content)['image'],
+                      fit: BoxFit.fill,
+                      height: 150,
+                    )),
+              ),
               const SizedBox(
                 height: 20,
               ),

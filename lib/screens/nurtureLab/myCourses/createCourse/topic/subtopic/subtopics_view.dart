@@ -1,7 +1,7 @@
 import 'package:caprics/models/courseModels/subtopic.dart';
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
-import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_or_update_subtopic.dart';
-import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_tabs.dart';
+import 'package:caprics/screens/nurtureLab/myCourses/createCourse/topic/subtopic/add_or_update_subtopic.dart';
+import 'package:caprics/screens/nurtureLab/myCourses/createCourse/topic/subtopic/content/add_tabs.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/delete_subtopic.dart';
 import 'package:caprics/stateManagementProviders/get_subtopics_by_topic_provider.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -11,8 +11,6 @@ import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import 'add_or_update_subtopic.dart';
 
 class SubtopicsView extends StatefulWidget {
   final NewCourseModel newCourse;

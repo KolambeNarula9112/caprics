@@ -176,7 +176,7 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
                       }
                       return GestureDetector(
                         onTap: () {
-                          nextScreen(context, CourseDetails(courses[index], getCategoryWidget(courses[index].courseCategoryId), getCurrentCategory(courses[index].courseCategoryId), Constants.currentBranchId));
+                          nextScreen(context, CourseDetails(courses[index], getCategoryWidget(courses[index].courseCategoryId), getCurrentCategory(courses[index].courseCategoryId)));
                         },
                         child: Card(
                           surfaceTintColor: Colors.white,

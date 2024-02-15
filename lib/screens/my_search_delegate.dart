@@ -85,7 +85,6 @@ class MySearchDelegate extends SearchDelegate {
                         currentCourse,
                         getCategoryWidget(currentCourse.courseCategoryId, categories),
                         getCurrentCategory(currentCourse.courseCategoryId),
-                        Constants.currentBranchId
                     ),
                 );
               },

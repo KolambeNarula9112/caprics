@@ -34,9 +34,7 @@ class CourseDetails extends StatefulWidget {
   final CourseCategoryModel currentCategory;
   final Widget categoryWidget;
   final CourseModel course;
-  final String currentBranchId;
   const CourseDetails(this.course, this.categoryWidget, this.currentCategory,
-      this.currentBranchId,
       {super.key});
 
   @override
@@ -814,7 +812,6 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                                   courseDetails.topics[i].topicName,
                                                                   widget.course.subjectId.colorCode,
                                                                   courseDetails.topics[i].subTopics[j],
-                                                                  widget.currentBranchId,
                                                                   getStaffProgressByCourse
                                                               ));
                                                         },

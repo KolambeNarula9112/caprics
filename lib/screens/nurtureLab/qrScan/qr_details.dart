@@ -266,7 +266,7 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                     courseDetails,
                     getCategoryWidget(contentItem['courseId']['courseCategoryId']),
                     getCurrentCategory(contentItem['courseId']['courseCategoryId']),
-                    Constants.currentBranchId),
+                ),
               );
               contentItem['courseId']['classId'] = contentItem['courseId']['classId']['_id'];
               contentItem['courseId']['subjectId'] = contentItem['courseId']['subjectId']['_id'];
