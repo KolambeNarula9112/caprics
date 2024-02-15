@@ -1,5 +1,5 @@
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
-import 'package:caprics/screens/nurtureLab/myCourses/createCourse/topics_view.dart';
+import 'package:caprics/screens/nurtureLab/myCourses/createCourse/topic/topics_view.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/stateManagementProviders/created_course_provider.dart';

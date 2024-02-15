@@ -1,17 +1,17 @@
 class SectionModel {
   SectionModel({
-    required this.subjectId,
+    required this.subject,
     // required this.teacherId,
     required this.id,
     required this.sectionName,
   });
-  late final SubjectId subjectId;
+  late final Subject subject;
   // late final TeacherId teacherId;
   late final String id;
   late final String sectionName;
 
   SectionModel.fromJson(Map<String, dynamic> json) {
-    subjectId = SubjectId.fromJson(json['subjectId']);
+    subject = Subject.fromJson(json['subjectId']);
     // teacherId = TeacherId.fromJson(json['teacherId']);
     id = json['id'];
     sectionName = json['sectionName'];
@@ -19,7 +19,7 @@ class SectionModel {
 
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
-    data['subjectId'] = subjectId.toJson();
+    data['subjectId'] = subject.toJson();
     // data['teacherId'] = teacherId.toJson();
     data['id'] = id;
     data['sectionName'] = sectionName;
@@ -27,26 +27,26 @@ class SectionModel {
   }
 }
 
-class SubjectId {
-  SubjectId({
+class Subject {
+  Subject({
     required this.id,
-    required this.gradeId,
+    required this.subjectId,
     required this.name,
     required this.subjectCode,
     required this.colorCode,
     required this.status,
   });
   late final String id;
-  late final String gradeId;
+  late final String subjectId;
   late final String name;
   late final String subjectCode;
   late final String colorCode;
   late final String status;
 
-  SubjectId.fromJson(Map<String, dynamic> json) {
+  Subject.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
-    gradeId = json['classId'];
-    name = json['name'];
+    subjectId = json['subjectId'];
+    name = json['subjectName'];
     subjectCode = json['subjectCode'];
     colorCode = json['colorCode'];
     status = json['status'];
@@ -55,7 +55,7 @@ class SubjectId {
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
     data['_id'] = id;
-    data['classId'] = gradeId;
+    data['classId'] = subjectId;
     data['name'] = name;
     data['subjectCode'] = subjectCode;
     data['colorCode'] = colorCode;

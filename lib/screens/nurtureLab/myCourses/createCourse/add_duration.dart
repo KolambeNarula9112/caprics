@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_outcome.dart';
-import 'package:caprics/screens/nurtureLab/myCourses/createCourse/preview_thumbnail.dart';
+import 'package:caprics/screens/view_image_in_fullscreen.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_boards.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_versions.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -305,7 +305,7 @@ class _AddDurationState extends State<AddDuration> {
                         if(image == null) {
                           showSnackbar(context, 'Please select a thumbnail!');
                         } else {
-                          nextScreen(context, PreviewThumbnail(file: image!));
+                          nextScreen(context, ViewImageInFullScreen(filePath: image!.path, source: 'local'));
                         }
                       },
                       child: Text(

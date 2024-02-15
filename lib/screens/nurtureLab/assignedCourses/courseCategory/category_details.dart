@@ -8,7 +8,6 @@ import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/stateManagementProviders/course_progress_details_provider.dart';
-import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/assign_to_class.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
@@ -279,8 +278,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                     CourseDetails(
                                         filteredCourses[index],
                                         getCategoryWidget(filteredCourses[index].courseCategoryId, widget.categories),
-                                        widget.currentCategory,
-                                        Constants.currentBranchId),
+                                        widget.currentCategory),
                                   );
                                 },
                                 child: Card(

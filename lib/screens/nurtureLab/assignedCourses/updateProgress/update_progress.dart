@@ -574,7 +574,6 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                 filteredCourseDetailsList[i].topics[j].topicName,
                                                                 filteredCourses[i].subjectId.colorCode,
                                                                 filteredCourseDetailsList[i].topics[j].subTopics[k],
-                                                                widget.currentBranchId,
                                                                 getGradesAndProgressCallback
                                                             )
                                                         );

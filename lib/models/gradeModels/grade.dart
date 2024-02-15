@@ -9,7 +9,7 @@ class GradeModel{
   late final String classTeacherId;
   late final int V;
   late final int studentCount;
-  // late final List<SectionModel> sections;
+  late final List<SectionModel> sections;
   // late final String instituteId;
   late final String gradeName;
 
@@ -21,7 +21,7 @@ class GradeModel{
     required this.classTeacherId,
     required this.V,
     required this.studentCount,
-    // required this.sections,
+    required this.sections,
     // required this.instituteId,
     required this.gradeName
   });
@@ -34,7 +34,7 @@ class GradeModel{
     classTeacherId = json['classTeacherId'];
     V = json['__v'];
     studentCount = json['studentCount'];
-    // sections = List.from(json['sections']).map((e) => SectionModel.fromJson(e)).toList();
+    sections = List.from(json['sections']).map((e) => SectionModel.fromJson(e)).toList();
     // instituteId = json['instituteId'];
     gradeName = json['className'];
   }

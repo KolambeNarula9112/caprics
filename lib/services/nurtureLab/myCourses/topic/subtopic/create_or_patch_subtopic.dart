@@ -1,4 +1,4 @@
-import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_tabs.dart';
+import 'package:caprics/screens/nurtureLab/myCourses/createCourse/topic/subtopic/content/add_tabs.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/stateManagementProviders/created_course_provider.dart';

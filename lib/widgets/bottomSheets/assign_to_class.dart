@@ -11,12 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 
-List courses = [
-  ['50 Students', false, '1A', 0, '21 Nov 2023'],
-  ['20 Students', false, '2B', 2, '21 Nov 2023'],
-  ['18 Students', false, '2A', 1, '21 Nov 2023'],
-  ['3 Students', false, '1C', 2, '21 Nov 2023'],
-];
 DateTime? selectedDueDate;
 TextEditingController dueDateController = TextEditingController();
 
@@ -35,9 +29,7 @@ Future<DateTime?> _selectDate(BuildContext context) async {
 
 showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
   List<GradeModel> grades = [];
-  List uniqueSectionIds = [];
   List sectionCards = [];
-  List<StudentBySectionIdModel> studentList = [];
   List selectedStudentList = [];
   dueDateController.text = '';
   final formKey = GlobalKey<FormState>();
@@ -63,7 +55,9 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
   grades = grades.where((element) => element.gradeId == gradeId).toList();
   for(var grade in grades) {
     await getStudentsByCourse(grade.id, courseId).then((value) {
-      sectionCards.add([false, grade.id, grade.sectionName, value]);
+      if(value.isNotEmpty) {
+        sectionCards.add([false, grade.id, grade.sectionName, value]);
+      }
     });
   }
   // await Future.wait(grades.map((e) => getStudentsByCourse(e.id, courseId)).toList()).then((value) {
@@ -94,7 +88,7 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
   //   }
   // });
   debugPrint('sectionCards  // $sectionCards');
-  debugPrint('grades $grades // $uniqueSectionIds');
+  debugPrint('grades $grades');
   Navigator.pop(context);
   showModalBottomSheet(
       context: context,
