@@ -427,7 +427,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   ),
                                   InkWell(
                                     onTap: (){
-                                      nextScreen(context, ContactDetails(employeeDetailsModels: employeeDetails,));
+                                      nextScreen(context, ContactDetails(employeeDetailsModels: value.employeeDetails,));
                                     },
                                     child: detailsItems(
                                         'assets/profileIcons/contactDetails.png',

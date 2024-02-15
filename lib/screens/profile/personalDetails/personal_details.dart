@@ -80,7 +80,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
   @override
   void initState() {
     super.initState();
-    data = widget.employeeDetailsModels!;
+   // data = widget.employeeDetailsModels!;
   }
 
   personalDetailEdit(){
@@ -235,73 +235,75 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                       padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 15),
                       child: Text('Emergency Contact',style: setTextStyle(16, FontWeight.w600),),
                     ),
+
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
-                      child: data.staff?.emergencyContacts!.length == null
-                          ? Align(
-                          alignment: Alignment.center,
-                          child: Text('No Emergency Contact',style: setTextStyle(15, FontWeight.w500,),))
-                          : GridView.builder(
-                          scrollDirection: Axis.vertical,
-                          physics: const NeverScrollableScrollPhysics(),
-                          shrinkWrap: true,
-                          itemCount: data.staff?.emergencyContacts!.length,
-                          gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            crossAxisSpacing: 5,
-                            childAspectRatio: 15/19,
-                            mainAxisSpacing: 8,
-                          ),
-                          itemBuilder: (context, index) {
-                            final emergencyItem = data.staff?.emergencyContacts![index];
-                            return Container(
-                              decoration: BoxDecoration(
-                                  border: Border.all(color: appColorYellow),
-                                  borderRadius: BorderRadius.circular(10)
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 5,right: 5),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        emergencyItem?.makePrimary == "true"  ?
-                                        Container(
-                                          width: MediaQuery.of(context).size.width*.1,
-                                          decoration: containerWithBgBoader(context,fontColor: appColorGreen),
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(top: 2,bottom: 2),
-                                            child: Text('Primary',style: setTextStyle(5, FontWeight.w600),textAlign: TextAlign.center,),
-                                          ),
-                                        ) :
-                                        Container(),
-                                        Container(
-                                          width: MediaQuery.of(context).size.width*.1,
-                                          decoration: containerWithBgBoader(context,fontColor: appColorYellow),
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(top: 2,bottom: 2),
-                                            child: Text('${emergencyItem?.relation?.code}',style: setTextStyle(5, FontWeight.w600),textAlign: TextAlign.center,),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    CircleAvatar(
-                                      radius: 25,
-                                      backgroundImage: NetworkImage(Constants.capricsUploadsAPI+ (emergencyItem?.profilePic ?? '')),
-                                    ),
-                                    const SizedBox(height: 5,),
-                                    Text('${emergencyItem?.fName} ${emergencyItem?.lName}',style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
-                                    Text('${emergencyItem!.mobileNo}',style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),),
-                                    Text('${emergencyItem.email}',style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),textAlign: TextAlign.center,),
-                                  ],
+                        padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
+                        child:(value.employeeDetails?.staff?.emergencyContacts == null || value.employeeDetails?.staff?.emergencyContacts!.length == 0)
+                            ? Align(
+                            alignment: Alignment.center,
+                            child: Text('EmergencyContacts Data is Empty',style: setTextStyle(13, FontWeight.w400),))
+                            : GridView.builder(
+                                scrollDirection: Axis.vertical,
+                                physics: const NeverScrollableScrollPhysics(),
+                                shrinkWrap: true,
+                                itemCount: data.staff?.emergencyContacts!.length,
+                                gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3,
+                                  crossAxisSpacing: 5,
+                                  childAspectRatio: 15/19,
+                                  mainAxisSpacing: 8,
                                 ),
-                              ),
-                            );
-                          }),
+                                itemBuilder: (context, index) {
+                                  final emergencyItem = data.staff?.emergencyContacts![index];
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                        border: Border.all(color: appColorYellow),
+                                        borderRadius: BorderRadius.circular(10)
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(left: 5,right: 5),
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              emergencyItem?.makePrimary == "true"  ?
+                                              Container(
+                                                width: MediaQuery.of(context).size.width*.1,
+                                                decoration: containerWithBgBoader(context,fontColor: appColorGreen),
+                                                child: Padding(
+                                                  padding: const EdgeInsets.only(top: 2,bottom: 2),
+                                                  child: Text('Primary',style: setTextStyle(5, FontWeight.w600),textAlign: TextAlign.center,),
+                                                ),
+                                              ) :
+                                              Container(),
+                                              Container(
+                                                width: MediaQuery.of(context).size.width*.1,
+                                                decoration: containerWithBgBoader(context,fontColor: appColorYellow),
+                                                child: Padding(
+                                                  padding: const EdgeInsets.only(top: 2,bottom: 2),
+                                                  child: Text('${emergencyItem?.relation?.code}',style: setTextStyle(5, FontWeight.w600),textAlign: TextAlign.center,),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          CircleAvatar(
+                                            radius: 25,
+                                            backgroundImage: NetworkImage(Constants.capricsUploadsAPI+ (emergencyItem?.profilePic ?? '')),
+                                          ),
+                                          const SizedBox(height: 5,),
+                                          Text('${emergencyItem?.fName} ${emergencyItem?.lName}',style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
+                                          Text('${emergencyItem!.mobileNo}',style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),),
+                                          Text('${emergencyItem.email}',style: setTextStyle(8, FontWeight.w500,Colors.black.withOpacity(.60)),textAlign: TextAlign.center,),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }),
                     ),
+
                   ],
                 ),
               ),
@@ -309,8 +311,6 @@ class _PersonalDetailsState extends State<PersonalDetails> {
           );
         }
     );
-
-
   }
   employDetailsRacks(titleImage,title,desc,[visibilty = true,fontColor = Colors.black,]){
     return Column(

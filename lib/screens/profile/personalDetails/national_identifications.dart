@@ -1,12 +1,20 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/profileManagementsModels/country_details_models.dart';
 import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
+import 'package:caprics/services/api/api_path.dart';
+import 'package:caprics/services/profileManagement/get_employee_details_service.dart';
+import 'package:caprics/services/profileManagement/update_employee_details.dart';
+import 'package:caprics/stateManagementProviders/about_me_provider.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 class NationalIdentifications extends StatefulWidget {
   final EmployeeDetailsModels  employeeDetailsModels;
@@ -29,387 +37,537 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
   String? countryName,idTypeStateValue;
   late EmployeeDetailsModels  employeeData;
 
+  late CountryDetailsModels  countryDetailsModels;
+  String? selectedCountry ;
+  List? selectedType;
+  List<String> identityCountry = [];
+  List<List<String>> identityType = [];
+  // List<String> identityType = [];
+ // List<List<String>> countryList = [['id', 'name']];
+  // Map<String, List> vadr = {'India': countryList};
+
+
+  // late final GenderDetailsModels countryDetails;
 
   @override
   void initState() {
     super.initState();
-    idNumberController = TextEditingController();
-    issueDateController = TextEditingController();
-    expireDateController = TextEditingController();
-    employeeData = widget.employeeDetailsModels;
+
+
+
+    getCountryDetails().then((value){
+      // identityType.add(selectedType);
+      //identityCountry.add(selectedCountry);
+      countryDetailsModels = value;
+      for(int i=0; i<countryDetailsModels.nationalIdentifiers!.length; i++){
+       if(countryDetailsModels != null && countryDetailsModels!.nationalIdentifiers != null && countryDetailsModels!.nationalIdentifiers![i].sId != null) {
+        identityCountry.add(countryDetailsModels.nationalIdentifiers![i].sId!);
+       }
+      }
+      if(mounted) {
+        setState(() {
+        });
+      }
+    });
+
   }
+
+  getIdType(selectedCountry) {
+    identityType = [];
+    //identityType.add(['Identity Type', 'Identity Type']);
+   // identityType.add(selectedType);
+    for(var val in (countryDetailsModels.nationalIdentifiers ?? [])) {
+      for(var dd in val.docs){
+        identityType.add([dd.idType, dd.sId]);
+      }
+    }
+
+    // for(var natnlIDen in (countryDetailsModels.nationalIdentifiers ?? [])) {
+    //   if(natnlIDen.sId == selectedCountry) {
+    //     for(var dd in natnlIDen.docs){
+    //       identityType.add([dd.idType, dd.sId]);
+    //     }
+    //     break;
+    //   }
+    // }
+  }
+
+
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.only(left: 20,right: 20,top: 20),
-        child: Column(
-          children: [
-            InkWell(
-              onTap: (){
-                showModalBottomSheet(
-                    isScrollControlled: true,
-                    backgroundColor: Colors.white,
-                    context: context,
-                    builder: (context) => StatefulBuilder(
-                        builder: (context,setState){
-                          return Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Positioned(
-                                top: -45,
-                                right: 15,
-                                child: InkWell(
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                    },
-                                    child: const Icon(Icons.close, size: 35, color: Colors.white,)),
-                              ),
-                              Container(
-                                decoration: const BoxDecoration(
-                                  color:Colors.white,
-                                  borderRadius: BorderRadius.vertical(
-                                    top: Radius.circular(20),
-                                  ),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                                  child: Form(
-                                    key: _identityFormKey,
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const SizedBox(height: 20,),
-                                        Text("Add National Identifiers", style: setTextStyle(20, FontWeight.w600)),
-                                        Padding(
-                                          padding: const EdgeInsets.only(top:20,bottom: 25),
-                                          child: Stack(
-                                            clipBehavior: Clip.none,
-                                            children: [
-                                              Container(
-                                                  width: double.infinity,
-                                                  decoration: containerBoader(),
-                                                  child: InkWell(
-                                                    onTap: (){
-                                                      showCountryPicker(
-                                                        context: context,
-                                                        showPhoneCode: false,
-                                                        onSelect: (Country country){
-                                                          setState(() {
-                                                            countryName = (country.displayNameNoCountryCode);
-                                                          });
+    return  Consumer<UpdateProvider>(
+        builder: (context,value,child){
+          employeeData = value.employeeDetails!;
+          return SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.only(left: 20,right: 20,top: 20),
+              child: Column(
+                children: [
+                  InkWell(
+                    onTap: (){
+                      idNumberController = TextEditingController();
+                      issueDateController = TextEditingController();
+                      expireDateController = TextEditingController();
 
-                                                          // print('Select_country@@@: $countryName');
-                                                        },
-                                                        countryListTheme: CountryListThemeData(
-                                                          bottomSheetHeight: 500,
-                                                          // Optional. Sets the border radius for the bottomsheet.
-                                                          borderRadius: const BorderRadius.only(
-                                                            topLeft: Radius.circular(20),
-                                                            topRight: Radius.circular(20),
-                                                          ),
-                                                          // Optional. Styles the search field.
-                                                          inputDecoration: InputDecoration(
-                                                            labelText: 'Search',
-                                                            hintText: 'Start typing to search',
-                                                            prefixIcon: const Icon(Icons.search),
-                                                            border: OutlineInputBorder(
-                                                              borderSide: BorderSide(
-                                                                color: const Color(0xFF8C98A8).withOpacity(0.2),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          // Optional. Styles the text in the search field
-                                                          searchTextStyle: const TextStyle(
-                                                            color: Colors.black,
-                                                            fontSize: 18,
-                                                          ),
-                                                        ),
-                                                      );
-                                                    },
-                                                    child: Padding(
-                                                      padding: const EdgeInsets.only(top: 15,bottom: 15,left: 20,right: 5),
-                                                      child: Row(
-                                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                        children: [
-                                                          Text(countryName != null ? countryName.toString() :'Select Nationality' ,
-                                                            style: setTextStyle(14, FontWeight.w500),),
-                                                          const Icon(Icons.keyboard_arrow_down)
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  )
-                                              ),
-                                              textFieldTitle(title:'Country')
-                                            ],
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(bottom: 25),
-                                          child: Stack(
-                                            clipBehavior: Clip.none,
-                                            children: [
-                                              Container(
-                                                  decoration: containerBoader(),
-                                                  child: Padding(
-                                                    padding: const EdgeInsets.all(5),
-                                                    child: DropdownButton2<String>(
-                                                      underline: Container(),
-                                                      isExpanded: true,
-                                                      items: idTypeItems.map((String item) =>
-                                                          DropdownMenuItem<String>(
-                                                            value: item,
-                                                            child: Text(
-                                                              item, style: setTextStyle(14, FontWeight.w500),
-                                                              // overflow: TextOverflow.ellipsis,
-                                                            ),
-                                                          ))
-                                                          .toList(),
-                                                      value: idTypeStateValue,
-                                                      onChanged: (String? value) {
-                                                        setState(() {
-                                                          idTypeStateValue = value;
-                                                        });
-                                                      },
-                                                      buttonStyleData: const ButtonStyleData(
-                                                        padding: EdgeInsets.only(left: 0, right: 0),
-                                                        elevation: 2,
-                                                      ),
-                                                      iconStyleData: const IconStyleData(
-                                                        icon: Icon(Icons.keyboard_arrow_down,),
-                                                        iconSize: 25,
-                                                        iconEnabledColor: Colors.black,
-                                                        iconDisabledColor: Colors.grey,
-                                                      ),
-                                                      dropdownStyleData: DropdownStyleData(
-                                                        padding: const EdgeInsets.only(left: 0, right: 0,),
-                                                        maxHeight: 200,
-                                                        decoration: const BoxDecoration(color: Colors.grey,),
-                                                        scrollbarTheme: ScrollbarThemeData(
-                                                          radius: const Radius.circular(40),
-                                                          thickness: MaterialStateProperty.all<double>(6),
-                                                          thumbVisibility: MaterialStateProperty.all<bool>(true),
-                                                        ),
-                                                      ),
-                                                      menuItemStyleData:
-                                                      const MenuItemStyleData(height: 40, padding: EdgeInsets.only(left: 14, right: 14),
-                                                      ),
-                                                    ),
-                                                  )
-                                              ),
-                                              textFieldTitle(title:'Id Type')
-                                            ],
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(bottom: 25),
-                                          child: Stack(
-                                            clipBehavior: Clip.none,
-                                            children: [
-                                              Container(
-                                                decoration: containerBoader(),
-                                                child: TextFormField(
-                                                  controller: idNumberController,
-                                                  cursorColor: Colors.black,
-                                                  style: setTextStyle(14, FontWeight.w500),
-                                                  decoration: editInputDecoration,
-                                                  validator: (value) {
-                                                    if (value!.isEmpty) {
-                                                      return 'Please enter Name';
-                                                    }
-                                                    return null;
-                                                  },
-                                                ),
-                                              ),
-                                              textFieldTitle(title:'Id Number')
-                                            ],
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(bottom: 25),
-                                          child: Stack(
-                                            clipBehavior: Clip.none,
-                                            children: [
-                                              Container(
-                                                decoration: containerBoader(),
-                                                child: TextFormField(
-                                                  controller: issueDateController,
-                                                  style: TextStyle(color: appColorBlack,),
-                                                  decoration:
-                                                  withIconInputDecoration(
-                                                    const ImageIcon(
-                                                      AssetImage("assets/profileIcons/calender.png"),
-                                                      color: Colors.grey,
-                                                    ),),
-                                                  readOnly: true,
-                                                  onTap: () async {
-                                                    DateTime? pickedDate = await showDatePicker(
-                                                        context: context,
-                                                        initialDate: DateTime.now(),
-                                                        firstDate: DateTime(1900),
-                                                        lastDate: DateTime.now());
+                      commonBottomSheet();
+                    },
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Container(
+                        padding: const EdgeInsets.only(left: 5,right: 5),
+                        width: MediaQuery.of(context).size.width*.20,
+                        decoration:containerWithBgBoader(context,fontColor: appColorYellow),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            Text('+',style: setTextStyle(20, FontWeight.w500),),
+                            Text('Add',style: setTextStyle(15, FontWeight.w500),)
+                          ],
+                        ),
 
-                                                    if (pickedDate != null) {
-                                                      String formattedDate =
-                                                      DateFormat('dd-MMM-yyyy').format(pickedDate);
-                                                      setState(() {
-                                                        issueDateController.text = formattedDate; //set output date to TextField value.
-                                                      });
-                                                    } else {
-                                                      print("Date is not selected");
-                                                    }
-                                                  },
-                                                ),
-                                              ),
-                                              textFieldTitle(title:'Issue Date')
-                                            ],
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(bottom: 25),
-                                          child: Stack(
-                                            clipBehavior: Clip.none,
-                                            children: [
-                                              Container(
-                                                decoration: containerBoader(),
-                                                child: TextFormField(
-                                                  controller: expireDateController,
-                                                  style: TextStyle(color: appColorBlack,),
-                                                  decoration:
-                                                  withIconInputDecoration(
-                                                    const ImageIcon(
-                                                      AssetImage("assets/profileIcons/calender.png"),
-                                                      color: Colors.grey,
-                                                    ),),
-                                                  readOnly: true,
-                                                  onTap: () async {
-                                                    DateTime? pickedDate = await showDatePicker(
-                                                        context: context,
-                                                        initialDate: DateTime.now(),
-                                                        firstDate: DateTime(1900),
-                                                        lastDate: DateTime.now());
-
-                                                    if (pickedDate != null) {
-                                                      String formattedDate =
-                                                      DateFormat('dd-MMM-yyyy').format(pickedDate);
-                                                      setState(() {
-                                                        expireDateController.text = formattedDate; //set output date to TextField value.
-                                                      });
-                                                    } else {
-                                                      print("Date is not selected");
-                                                    }
-                                                  },
-                                                ),
-                                              ),
-                                              textFieldTitle(title:'Expiry Date')
-                                            ],
-                                          ),
-                                        ),
-                                        Align(alignment: Alignment.center,
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 30,vertical: 20),
-                                            child: yellowRoundedButton(saveAbout, 'Save'),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          );
-                        })
-                );
-              },
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Container(
-                  padding: const EdgeInsets.only(left: 5,right: 5),
-                  width: MediaQuery.of(context).size.width*.20,
-                  decoration:containerWithBgBoader(context,fontColor: appColorYellow),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Text('+',style: setTextStyle(20, FontWeight.w500),),
-                      Text('Add',style: setTextStyle(15, FontWeight.w500),)
-                    ],
-                  ),
-
-                ),
-              ),
-            ),
-            const SizedBox(height: 10,),
-            ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: employeeData.staff?.nationalIdentifiers?.length,
-              itemBuilder: (context, index){
-                final identificationsItem = employeeData.staff?.nationalIdentifiers?[index];
-                return  Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Container(
-                    width: double.infinity,
-                    decoration: containerBoader(),
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Flexible(
-                                  child: Text('${employeeData.staff?.userId?.fName} ${employeeData.staff?.userId?.lName}',
-                                          style: setTextStyle(13, FontWeight.w500),overflow: TextOverflow.ellipsis,)),
-                              const Spacer(),
-                              Container(
-                                width: MediaQuery.of(context).size.width*.2,
-                                decoration: containerWithBgBoader(context,fontColor: appColorYellow),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(top: 5,bottom: 5),
-                                  child: Text(identificationsItem!.idType.toString(),style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                                child: Image.asset('assets/profileIcons/edit.png'),
-                              ),
-                              Image.asset('assets/profileIcons/delete.png',color: appColorBlack,height: 15,),
-                            ],
-                          ),
-                          Text(identificationsItem.idNumber.toString(), style: setTextStyle(13, FontWeight.w500),),
-                          Text('India', style: setTextStyle(13, FontWeight.w500),),
-                          Row(
-                            children: [
-                              Text('Start Date:', style: setTextStyle(11, FontWeight.w500),),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 5),
-                                child: Text(DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.issueDate}')), style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
-                              ),
-                              Text('Expiry Date:', style: setTextStyle(11, FontWeight.w500),),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 5),
-                                child: Text(DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.expiryDate}')), style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
-                              ),
-                            ],
-                          ),
-                        ],
                       ),
                     ),
                   ),
-                );
-              },
 
+                  Padding(
+                    padding: const EdgeInsets.only(top: 15),
+                    child:(value.employeeDetails?.staff?.nationalIdentifiers == null || value.employeeDetails?.staff?.nationalIdentifiers!.length == 0)
+                        ? Align(
+                        alignment: Alignment.center,
+                        child: Text('Data is Empty',style: setTextStyle(13, FontWeight.w400),))
+                        : ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: employeeData.staff?.nationalIdentifiers?.length,
+                      itemBuilder: (context, index){
+                        final identificationsItem = employeeData.staff?.nationalIdentifiers?[index];
+                        return  Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Container(
+                            width: double.infinity,
+                            decoration: containerBoader(),
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Flexible(
+                                          child: Text('${employeeData.staff?.userId?.fName} ${employeeData.staff?.userId?.lName}',
+                                            style: setTextStyle(13, FontWeight.w500),overflow: TextOverflow.ellipsis,)),
+                                      const Spacer(),
+                                      Container(
+                                        width: MediaQuery.of(context).size.width*.2,
+                                        decoration: containerWithBgBoader(context,fontColor: appColorYellow),
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(top: 5,bottom: 5),
+                                          child: Text(identificationsItem!.idType.toString(),style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                        child: InkWell(
+                                            onTap: (){
+                                              idNumberController = TextEditingController(text:identificationsItem.idNumber.toString() );
+                                              issueDateController = TextEditingController(text:DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.issueDate}')));
+                                              expireDateController = TextEditingController(text:DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.expiryDate}')));
+                                              selectedCountry = identificationsItem.country.toString();
+                                             selectedType = [identificationsItem.idType,identificationsItem.id];
+                                              commonBottomSheet(edit: true,item: identificationsItem);
+                                            },
+                                            child: Image.asset('assets/profileIcons/edit.png')),
+                                      ),
+                                      InkWell(
+                                          onTap: (){
+                                            deleteIdentity(identificationsItem);
+                                          },
+                                          child: Image.asset('assets/profileIcons/delete.png',color: appColorBlack,height: 15,)),
+                                    ],
+                                  ),
+                                  Text(identificationsItem.idNumber.toString(), style: setTextStyle(13, FontWeight.w500),),
+                                  Text('${identificationsItem.country}', style: setTextStyle(13, FontWeight.w500),),
+                                  Row(
+                                    children: [
+                                      Text('Start Date:', style: setTextStyle(11, FontWeight.w500),),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                                        child: Text(DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.issueDate}')), style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
+                                      ),
+                                      Text('Expiry Date:', style: setTextStyle(11, FontWeight.w500),),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                                        child: Text(DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.expiryDate}')), style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+
+                    ),
+                  ),
+
+                ],
+              ),
             ),
-
-          ],
-        ),
-      ),
-    );
+          );
+        });
   }
-  saveAbout() {
+  deleteIdentity(identityItem){
+    var jsonUserEditData = {
+      'tabName': 'nationalIdentifiers',
+      'delId': identityItem?.id,
+    };
+    updateEmployeeDetails(
+        context,
+        Constants.userIdValue,
+        jsonUserEditData,
+        path: APIPath.updateQualifications
+    ).then((val) {
+      Provider.of<UpdateProvider>(context, listen: false).updateAbout(context);
+      showSnackbar(context, 'data has been deleted.');
+      // Navigator.pop(context);
+    });
+  }
 
+  commonBottomSheet({edit = false,item}){
+
+    editAbout(){
+      if(_identityFormKey.currentState!.validate()){
+        var jsonUserEditData = {
+          'country': selectedCountry,
+          'idType': selectedType?[0],
+          'idNumber': idNumberController.text,
+          'issueDate': issueDateController.text,
+          'expiryDate': expireDateController.text,
+          'tabName': 'nationalIdentifiers',
+          'editId': item.id
+        };
+        // if(widget.edit){
+        //   jsonUserEditData.addAll({
+        //
+        //   });
+        // }
+        updateEmployeeDetails(
+            context,
+            Constants.userIdValue,
+            jsonUserEditData,
+            path: APIPath.updateQualifications
+        ).then((val) {
+          Provider.of<UpdateProvider>(context, listen: false).updateAbout(context);
+          showSnackbar(context, 'data has been Update.');
+          Navigator.pop(context);
+        });
+
+      }
+    }
+
+    return showModalBottomSheet(
+        isScrollControlled: true,
+        backgroundColor: Colors.white,
+        context: context,
+        builder: (context) => StatefulBuilder(
+            builder: (context,setState){
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    top: -45,
+                    right: 15,
+                    child: InkWell(
+                        onTap: () {
+                          Navigator.pop(context);
+                        },
+                        child: const Icon(Icons.close, size: 35, color: Colors.white,)),
+                  ),
+                  Container(
+                    decoration: const BoxDecoration(
+                      color:Colors.white,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(20),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      child: Form(
+                        key: _identityFormKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const SizedBox(height: 20,),
+                            Text("Add National Identifiers", style: setTextStyle(20, FontWeight.w600)),
+                            Padding(
+                              padding: const EdgeInsets.only(top:20,bottom: 25),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                  decoration: containerBoader(),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(5),
+                                  child:
+                                  DropdownButton2(
+                                    underline: Container(),
+                                    isExpanded: true,
+                                    hint: const Text('----'),
+                                    value: selectedCountry,
+                                    onChanged: (value) {
+                                      setState(() {
+                                        selectedCountry = value!;
+                                      });
+                                      getIdType(selectedCountry);
+                                    },
+                                    buttonStyleData: const ButtonStyleData(
+                                      padding: EdgeInsets.only(left: 0, right: 0),
+                                      elevation: 2,
+                                    ),
+                                    iconStyleData: const IconStyleData(
+                                      icon: Icon(Icons.keyboard_arrow_down,),
+                                      iconSize: 25,
+                                      iconEnabledColor: Colors.black,
+                                      iconDisabledColor: Colors.grey,
+                                    ),
+                                    dropdownStyleData: DropdownStyleData(
+                                      padding: const EdgeInsets.only(left: 0, right: 0,),
+                                      maxHeight: 200,
+                                      decoration: const BoxDecoration(color: Colors.grey,),
+                                      scrollbarTheme: ScrollbarThemeData(
+                                        radius: const Radius.circular(40),
+                                        thickness: MaterialStateProperty.all<double>(6),
+                                        thumbVisibility: MaterialStateProperty.all<bool>(true),
+                                      ),
+                                    ),
+                                    menuItemStyleData:
+                                    const MenuItemStyleData(height: 40, padding: EdgeInsets.only(left: 14, right: 14),
+                                    ),
+                                    items: identityCountry.map(( item) =>
+                                        DropdownMenuItem<String>(
+                                          value: item,
+                                          child: Text(
+                                            item, style: setTextStyle(14, FontWeight.w500),
+                                          ),
+                                        )).toList(),
+                                  ),
+                                )
+                            ),
+                                  textFieldTitle(title:'Country')
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 25),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                      decoration: containerBoader(),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(5),
+                                        child:
+                                        DropdownButton2(
+                                          underline: Container(),
+                                          isExpanded: true,
+                                          hint: const Text('----'),
+                                          value: selectedType,
+                                          onChanged: (value) {
+                                            setState(() {
+                                              selectedType = value;
+                                           //  print('selected @@@${selectedType?[1]}');
+                                            });
+                                          },
+                                          buttonStyleData: const ButtonStyleData(
+                                            padding: EdgeInsets.only(left: 0, right: 0),
+                                            elevation: 2,
+                                          ),
+                                          iconStyleData: const IconStyleData(
+                                            icon: Icon(Icons.keyboard_arrow_down,),
+                                            iconSize: 25,
+                                            iconEnabledColor: Colors.black,
+                                            iconDisabledColor: Colors.grey,
+                                          ),
+                                          dropdownStyleData: DropdownStyleData(
+                                            padding: const EdgeInsets.only(left: 0, right: 0,),
+                                            maxHeight: 200,
+                                            decoration: const BoxDecoration(color: Colors.grey,),
+                                            scrollbarTheme: ScrollbarThemeData(
+                                              radius: const Radius.circular(40),
+                                              thickness: MaterialStateProperty.all<double>(6),
+                                              thumbVisibility: MaterialStateProperty.all<bool>(true),
+                                            ),
+                                          ),
+                                          menuItemStyleData:
+                                          const MenuItemStyleData(height: 40, padding: EdgeInsets.only(left: 14, right: 14),
+                                          ),
+                                          items: identityType.map(( item) =>
+                                              DropdownMenuItem(
+                                                value: item,
+                                                child: Text(
+                                                  item[0], style: setTextStyle(14, FontWeight.w500),
+                                                ),
+                                              )).toList(),
+                                        ),
+                                      )
+                                  ),
+                                  textFieldTitle(title:'Id Type')
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 25),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                    decoration: containerBoader(),
+                                    child: TextFormField(
+                                      controller: idNumberController,
+                                      cursorColor: Colors.black,
+                                      style: setTextStyle(14, FontWeight.w500),
+                                      decoration: editInputDecoration,
+                                      validator: (value) {
+                                        if (value!.isEmpty) {
+                                          return 'Please enter Name';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                  textFieldTitle(title:'Id Number')
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 25),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                    decoration: containerBoader(),
+                                    child: TextFormField(
+                                      controller: issueDateController,
+                                      style: TextStyle(color: appColorBlack,),
+                                      decoration:
+                                      withIconInputDecoration(
+                                        const ImageIcon(
+                                          AssetImage("assets/profileIcons/calender.png"),
+                                          color: Colors.grey,
+                                        ),),
+                                      readOnly: true,
+                                      onTap: () async {
+                                        DateTime? pickedDate = await showDatePicker(
+                                            context: context,
+                                            initialDate: DateTime.now(),
+                                            firstDate: DateTime(1900),
+                                            lastDate: DateTime.now());
+
+                                        if (pickedDate != null) {
+                                          String formattedDate =
+                                          DateFormat('dd-MMM-yyyy').format(pickedDate);
+                                          setState(() {
+                                            issueDateController.text = formattedDate; //set output date to TextField value.
+                                          });
+                                        } else {
+                                          print("Date is not selected");
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                  textFieldTitle(title:'Issue Date')
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 25),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                    decoration: containerBoader(),
+                                    child: TextFormField(
+                                      controller: expireDateController,
+                                      style: TextStyle(color: appColorBlack,),
+                                      decoration:
+                                      withIconInputDecoration(
+                                        const ImageIcon(
+                                          AssetImage("assets/profileIcons/calender.png"),
+                                          color: Colors.grey,
+                                        ),),
+                                      readOnly: true,
+                                      onTap: () async {
+                                        DateTime? pickedDate = await showDatePicker(
+                                            context: context,
+                                            initialDate: DateTime.now(),
+                                            firstDate: DateTime(1900),
+                                            lastDate: DateTime.now());
+
+                                        if (pickedDate != null) {
+                                          String formattedDate =
+                                          DateFormat('dd-MMM-yyyy').format(pickedDate);
+                                          setState(() {
+                                            expireDateController.text = formattedDate; //set output date to TextField value.
+                                          });
+                                        } else {
+                                          print("Date is not selected");
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                  textFieldTitle(title:'Expiry Date')
+                                ],
+                              ),
+                            ),
+                            Align(alignment: Alignment.center,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 30,vertical: 20),
+                                child: yellowRoundedButton(edit==false ? saveAbout : editAbout, 'Save'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            })
+    );
+
+
+  }
+  saveAbout(){
+    if(_identityFormKey.currentState!.validate()){
+      var jsonUserEditData = {
+        'country': selectedCountry,
+        'idType': selectedType?[0],
+        'idNumber': idNumberController.text,
+        'issueDate': issueDateController.text,
+        'expiryDate': expireDateController.text,
+        'tabName': 'nationalIdentifiers',
+      };
+      // if(widget.edit){
+      //   jsonUserEditData.addAll({
+      //     'editId': experienceData.id
+      //   });
+      // }
+      updateEmployeeDetails(
+          context,
+          Constants.userIdValue,
+          jsonUserEditData,
+          path: APIPath.updateQualifications
+      ).then((val) {
+        Provider.of<UpdateProvider>(context, listen: false).updateAbout(context);
+        showSnackbar(context, 'data has been Update.');
+        Navigator.pop(context);
+      });
+
+    }
   }
 }
+

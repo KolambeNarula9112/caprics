@@ -661,12 +661,14 @@ class NationalIdentifiers {
     this.idNumber,
     this.issueDate,
     this.expiryDate,
+    this.id,
   });
   String? country;
   String? idType;
   String? idNumber;
   String? issueDate;
   String? expiryDate;
+  String? id;
 
   NationalIdentifiers.fromJson(Map<String, dynamic> json){
     country = json['country'];
@@ -674,6 +676,7 @@ class NationalIdentifiers {
     idNumber = json['idNumber'];
     issueDate = json['issueDate'];
     expiryDate = json['expiryDate'];
+    id = json['_id'];
   }
 
   Map<String, dynamic> toJson() {
@@ -683,6 +686,7 @@ class NationalIdentifiers {
     _data['idNumber'] = idNumber;
     _data['issueDate'] = issueDate;
     _data['expiryDate'] = expiryDate;
+    _data['_id'] = id;
     return _data;
   }
 }
@@ -697,6 +701,7 @@ class EmergencyContacts {
     this.mobileNo,
     this.profilePic,
     this.email,
+    this.id,
     this.makePrimary,
     this.relation,
   });
@@ -708,6 +713,7 @@ class EmergencyContacts {
   String? mobileNo;
   String? profilePic;
   String? email;
+  String? id;
   String? makePrimary;
   Relation? relation;
 
@@ -720,6 +726,7 @@ class EmergencyContacts {
     mobileNo = json['mobileNo'];
     profilePic = json['profilePic'];
     email = json['email'];
+    id = json['_id'];
     makePrimary = json['makePrimary'];
     relation = json['relation'] != null ? Relation.fromJson(json['relation']) : null;
   }
@@ -734,33 +741,12 @@ class EmergencyContacts {
     _data['mobileNo'] = mobileNo;
     _data['profilePic'] = profilePic;
     _data['email'] = email;
+    _data['_id'] = id;
     _data['makePrimary'] = makePrimary;
     _data['relation'] = relation;
     return _data;
   }
 }
-
-// class Salutation {
-//   Salutation({
-//     this.code,
-//     this.id,
-//   });
-//   String? code;
-//   String? id;
-//
-//
-//   Salutation.fromJson(Map<String, dynamic> json){
-//     code = json['code'];
-//     id = json['_id'];
-//   }
-//
-//   Map<String, dynamic> toJson() {
-//     final _data = <String, dynamic>{};
-//     _data['code'] = code;
-//     _data['_id'] = id;
-//     return _data;
-//   }
-// }
 
 class Relation {
   Relation({

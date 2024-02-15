@@ -55,7 +55,6 @@ class _QualificationExperienceState extends State<QualificationExperience> {
     return Consumer<UpdateProvider>(
         builder: (context,value,child){
           data = value.employeeDetails!;
-
           return Scaffold(
             backgroundColor: Colors.white,
             appBar: getBackButtonAppBar(context, 'Qualification & Experience', edit: true, editFunction:qualificationDetailEdit ),
