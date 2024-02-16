@@ -409,7 +409,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     indicatorWithTitle(title: 'Professional Details'),
                                     InkWell(
                                       onTap: (){
-                                        nextScreen(context, EmploymentDetails(employeeDetailsModels: employeeDetails,));
+                                        nextScreen(context, EmploymentDetails(employeeDetailsModels: value.employeeDetails,));
                                       },
                                       child: detailsItems(
                                           'assets/profileIcons/employeDetails.png',
