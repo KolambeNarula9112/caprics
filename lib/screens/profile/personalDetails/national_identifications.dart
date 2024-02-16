@@ -56,14 +56,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
     super.initState();
 
     getCountryDetails().then((value){
-      // identityType.add(selectedType);
-      //identityCountry.add(selectedCountry);
       countryDetailsModels = value;
-      // for(int i=0; i<countryDetailsModels.nationalIdentifiers!.length; i++){
-      //  if(countryDetailsModels != null && countryDetailsModels!.nationalIdentifiers != null && countryDetailsModels!.nationalIdentifiers![i].sId != null) {
-      //   identityCountry.add(countryDetailsModels.nationalIdentifiers![i].sId!);
-      //  }
-      // }
       if(mounted) {
         setState(() {
         });
@@ -71,29 +64,6 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
     });
 
   }
-
-  // getIdType(selectedCountry) {
-    // identityType = [];
-    //identityType.add(['Identity Type', 'Identity Type']);
-   // identityType.add(selectedType);
-   //  for(var val in (countryDetailsModels.nationalIdentifiers ?? [])) {
-   //    for(var dd in val.docs){
-   //      identityType.add([dd.idType, dd.sId]);
-   //    }
-   //  }
-
-
-
-    // for(var natnlIDen in (countryDetailsModels.nationalIdentifiers ?? [])) {
-    //   if(natnlIDen.sId == selectedCountry) {
-    //     for(var dd in natnlIDen.docs){
-    //       identityType.add([dd.idType, dd.sId]);
-    //     }
-    //     break;
-    //   }
-    // }
-  // }
-
 
   @override
   Widget build(BuildContext context) {

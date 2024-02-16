@@ -384,7 +384,6 @@ class _AddQualificationsState extends State<AddQualifications> {
         showSnackbar(context, 'data has been Update.');
         Navigator.pop(context);
       });
-
     }
   }
 }

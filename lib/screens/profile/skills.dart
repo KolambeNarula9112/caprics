@@ -54,35 +54,35 @@ class _SkillsProfileState extends State<SkillsProfile> {
                   child: SingleChildScrollView(
                     child: Padding(
                       padding: const EdgeInsets.only(left: 20, right: 20, top: 10),
-                      child: Column(
-                        children: [
-                          InkWell(
-                            onTap: () {
-                              descriptionController = TextEditingController();
-                              commonBottomSheet();
-                            },
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: Container(
-                                padding: const EdgeInsets.only(left: 5, right: 5),
-                                width: MediaQuery.of(context).size.width * .20,
-                                decoration: containerWithBgBoader(context, fontColor: appColorYellow),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                  children: [
-                                    Text('+', style: setTextStyle(20, FontWeight.w500),),
-                                    Text('Add', style: setTextStyle(15, FontWeight.w500),)
-                                  ],
-                                ),
+                      child: Consumer<UpdateProvider>(
+                          builder: (context,value,child){
+                            if(value.employeeDetails != null) {
+                              employeeData = value.employeeDetails!;
+                              return Column(
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      descriptionController = TextEditingController();
+                                      commonBottomSheet();
+                                    },
+                                    child: Align(
+                                      alignment: Alignment.centerRight,
+                                      child: Container(
+                                        padding: const EdgeInsets.only(left: 5, right: 5),
+                                        width: MediaQuery.of(context).size.width * .20,
+                                        decoration: containerWithBgBoader(context, fontColor: appColorYellow),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                          children: [
+                                            Text('+', style: setTextStyle(20, FontWeight.w500),),
+                                            Text('Add', style: setTextStyle(15, FontWeight.w500),)
+                                          ],
+                                        ),
 
-                              ),
-                            ),
-                          ),
-                          Consumer<UpdateProvider>(
-                              builder: (context,value,child){
-                                if(value.employeeDetails != null) {
-                                  employeeData = value.employeeDetails!;
-                                  return Padding(
+                                      ),
+                                    ),
+                                  ),
+                                  Padding(
                                     padding: const EdgeInsets.symmetric(vertical: 15),
                                     child: (value.employeeDetails?.staff?.skills == null || value.employeeDetails?.staff?.skills!.length == 0)
                                         ? Align(
@@ -141,13 +141,12 @@ class _SkillsProfileState extends State<SkillsProfile> {
                                         );
                                       },
                                     ),
-                                  );
-                                }
-                                return Center(child: CircularProgressIndicator(color: appColorYellow,),);
-                              }
-                          ),
-
-                        ],
+                                  ),
+                                ],
+                              );
+                            }
+                            return Center(child: CircularProgressIndicator(color: appColorYellow,),);
+                          }
                       ),
                     ),
                   )),
