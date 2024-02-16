@@ -8,7 +8,7 @@ class EmployeeDetailsModels {
   String? message;
   Staff? staff;
 
-  EmployeeDetailsModels.fromJson(Map<String, dynamic> json){
+  EmployeeDetailsModels.fromJson(Map<String, dynamic> json) {
     status = json['status'];
     message = json['message'];
     staff = json['staff'] != null ? Staff.fromJson(json['staff']) : null;
@@ -58,6 +58,7 @@ class Staff {
     this.createdBy,
     this.emergencyContacts,
     this.qualification,
+    this.publication,
     this.experience,
     this.documents,
     this.createdAt,
@@ -95,28 +96,42 @@ class Staff {
   String? createdBy;
   List<EmergencyContacts>? emergencyContacts;
   List<Qualification>? qualification;
+  List<Publication>? publication;
   List<Experience>? experience;
   List<Documents>? documents;
   String? createdAt;
   String? updatedAt;
   int? V;
 
-  Staff.fromJson(Map<String, dynamic> json){
+  Staff.fromJson(Map<String, dynamic> json) {
     probationPeriod = json['probationPeriod'];
     id = json['_id'];
     aboutMe = json['aboutMe'];
     userId = json['userId'] != null ? UserId.fromJson(json['userId']) : null;
-    salutation = json['salutation'] != null ? Salutation.fromJson(json['salutation']) : null;
-    branchId = json['branchId'] != null ? BranchId.fromJson(json['branchId']) : null;
+    salutation = json['salutation'] != null
+        ? Salutation.fromJson(json['salutation'])
+        : null;
+    branchId =
+        json['branchId'] != null ? BranchId.fromJson(json['branchId']) : null;
     doj = json['doj'];
     status = json['status'];
-    departmentId = json['departmentId'] != null ? DepartmentId.fromJson(json['departmentId']) : null;
-    designationId = json['designationId'] != null ? DesignationId.fromJson(json['designationId']) : null;
+    departmentId = json['departmentId'] != null
+        ? DepartmentId.fromJson(json['departmentId'])
+        : null;
+    designationId = json['designationId'] != null
+        ? DesignationId.fromJson(json['designationId'])
+        : null;
     title = json['title'];
-    employmentGradeId = json['employmentGradeId'] != null ? EmploymentGradeId.fromJson(json['employmentGradeId']) : null;
+    employmentGradeId = json['employmentGradeId'] != null
+        ? EmploymentGradeId.fromJson(json['employmentGradeId'])
+        : null;
     yearsOfExperience = json['yearsOfExperience'];
-    employmentType = json['employmentType'] != null ? EmploymentType.fromJson(json['employmentType']) : null;
-    employeeStatus = json['employeeStatus'] != null ? EmployeeStatus.fromJson(json['employeeStatus']) : null;
+    employmentType = json['employmentType'] != null
+        ? EmploymentType.fromJson(json['employmentType'])
+        : null;
+    employeeStatus = json['employeeStatus'] != null
+        ? EmployeeStatus.fromJson(json['employeeStatus'])
+        : null;
     if (json['manager'] != null) {
       manager = <Manager>[];
       json['manager'].forEach((v) {
@@ -133,9 +148,15 @@ class Staff {
         skills!.add(Skills.fromJson(v));
       });
     }
-    bloodGroup = json['bloodGroup'] != null ? BloodGroup.fromJson(json['bloodGroup']) : null;
-    nationality = json['nationality'] != null ? Nationality.fromJson(json['nationality']) : null;
-    maritalStatus = json['maritalStatus'] != null ? MaritalStatus.fromJson(json['maritalStatus']) : null;
+    bloodGroup = json['bloodGroup'] != null
+        ? BloodGroup.fromJson(json['bloodGroup'])
+        : null;
+    nationality = json['nationality'] != null
+        ? Nationality.fromJson(json['nationality'])
+        : null;
+    maritalStatus = json['maritalStatus'] != null
+        ? MaritalStatus.fromJson(json['maritalStatus'])
+        : null;
     noOfChildren = json['noOfChildren'];
     if (json['nationalIdentifiers'] != null) {
       nationalIdentifiers = <NationalIdentifiers>[];
@@ -169,6 +190,12 @@ class Staff {
         experience!.add(Experience.fromJson(v));
       });
     }
+    if (json['publication'] != null) {
+      publication = <Publication>[];
+      json['publication'].forEach((v) {
+        publication!.add(Publication.fromJson(v));
+      });
+    }
     if (json['documents'] != null) {
       documents = <Documents>[];
       json['documents'].forEach((v) {
@@ -197,19 +224,20 @@ class Staff {
     _data['yearsOfExperience'] = yearsOfExperience;
     _data['employmentType'] = employmentType!.toJson();
     _data['employeeStatus'] = employeeStatus!.toJson();
-    _data['manager'] = manager!.map((e)=>e.toJson()).toList();
+    _data['manager'] = manager!.map((e) => e.toJson()).toList();
     _data['dob'] = dob;
     _data['contractStartDate'] = contractStartDate;
     _data['contractLastDate'] = contractLastDate;
     _data['gender'] = gender!.toJson();
-    _data['skills'] = skills!.map((e)=>e.toJson()).toList();
+    _data['skills'] = skills!.map((e) => e.toJson()).toList();
     _data['bloodGroup'] = bloodGroup!.toJson();
     _data['nationality'] = nationality!.toJson();
     _data['maritalStatus'] = maritalStatus;
     _data['noOfChildren'] = noOfChildren;
-    _data['nationalIdentifiers'] = nationalIdentifiers!.map((e)=>e.toJson()).toList();
+    _data['nationalIdentifiers'] =
+        nationalIdentifiers!.map((e) => e.toJson()).toList();
     _data['homePhone'] = homePhone;
-    _data['address'] = address!.map((e)=>e.toJson()).toList();
+    _data['address'] = address!.map((e) => e.toJson()).toList();
     _data['createdBy'] = createdBy;
     _data['emergencyContacts'] = emergencyContacts;
     _data['qualification'] = qualification;
@@ -218,6 +246,48 @@ class Staff {
     _data['createdAt'] = createdAt;
     _data['updatedAt'] = updatedAt;
     _data['__v'] = V;
+    return _data;
+  }
+}
+
+class Publication {
+  Publication({
+    this.title,
+    this.publisher,
+    this.publishDate,
+    this.author,
+    this.id
+  
+  });
+  String? title;
+String ? publisher;
+
+  String? publishDate;
+  String? author;
+  String? score;
+  String? id;
+  bool? isCurrent;
+
+  Publication.fromJson(Map<String, dynamic> json) {
+    title = json['title'];
+    publisher = json['publisher'];
+
+    publishDate = json['publishDate'];
+    author = json['author'];
+    score = json['score'];
+    id = json['_id'];
+    isCurrent = json['isCurrent'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['title'] = title;
+    _data['publisher'] = publisher;
+    _data['publishDate'] = publishDate;
+    _data['author'] = author;
+    _data['score'] = score;
+    _data['_id'] =id;
+    _data['isCurrent'] = isCurrent;
     return _data;
   }
 }
@@ -232,7 +302,6 @@ class UserId {
     this.profilePic,
     this.mobileNumber,
     this.usertype,
-
   });
   String? id;
   String? email;
@@ -243,8 +312,7 @@ class UserId {
   int? mobileNumber;
   String? usertype;
 
-
-  UserId.fromJson(Map<String, dynamic> json){
+  UserId.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
     email = json['email'];
     status = json['status'];
@@ -253,7 +321,6 @@ class UserId {
     profilePic = json['profilePic'];
     mobileNumber = json['mobileNumber'];
     usertype = json['usertype'];
-
   }
 
   Map<String, dynamic> toJson() {
@@ -269,6 +336,7 @@ class UserId {
     return _data;
   }
 }
+
 class Salutation {
   Salutation({
     this.code,
@@ -277,7 +345,7 @@ class Salutation {
   String? code;
   String? id;
 
-  Salutation.fromJson(Map<String, dynamic> json){
+  Salutation.fromJson(Map<String, dynamic> json) {
     code = json['code'];
     id = json['_id'];
   }
@@ -297,7 +365,6 @@ class BranchId {
     this.name,
     this.status,
     this.isPrimary,
-
   });
   BranchAddress? branchAddress;
   String? id;
@@ -305,9 +372,10 @@ class BranchId {
   String? status;
   bool? isPrimary;
 
-
-  BranchId.fromJson(Map<String, dynamic> json){
-    branchAddress = json['address'] != null ? BranchAddress.fromJson(json['address']) : null;
+  BranchId.fromJson(Map<String, dynamic> json) {
+    branchAddress = json['address'] != null
+        ? BranchAddress.fromJson(json['address'])
+        : null;
     id = json['_id'];
     name = json['name'];
     status = json['status'];
@@ -331,15 +399,13 @@ class BranchAddress {
     this.pinCode,
     this.city,
     this.state,
-
   });
   String? location;
   int? pinCode;
   String? city;
   String? state;
 
-
-  BranchAddress.fromJson(Map<String, dynamic> json){
+  BranchAddress.fromJson(Map<String, dynamic> json) {
     location = json['location'];
     pinCode = json['pinCode'];
     city = json['city'];
@@ -376,7 +442,7 @@ class DepartmentId {
   String? workEndTime;
   String? workStartTime;
 
-  DepartmentId.fromJson(Map<String, dynamic> json){
+  DepartmentId.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
     departmentName = json['departmentName'];
     branch = json['branch'].cast<String>();
@@ -417,7 +483,7 @@ class DesignationId {
   List<String>? departmentId;
   List<LegislativeInfo>? legislativeInfo;
 
-  DesignationId.fromJson(Map<String, dynamic> json){
+  DesignationId.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
     name = json['name'];
     status = json['status'];
@@ -456,7 +522,7 @@ class LegislativeInfo {
   String? fieldValue;
   String? id;
 
-  LegislativeInfo.fromJson(Map<String, dynamic> json){
+  LegislativeInfo.fromJson(Map<String, dynamic> json) {
     fieldId = json['fieldId'];
     fieldValue = json['fieldValue'];
     id = json['_id'];
@@ -477,7 +543,7 @@ class EmploymentGradeId {
   });
   String? code;
 
-  EmploymentGradeId.fromJson(Map<String, dynamic> json){
+  EmploymentGradeId.fromJson(Map<String, dynamic> json) {
     code = json['code'];
   }
 
@@ -490,15 +556,15 @@ class EmploymentGradeId {
 
 class EmploymentType {
   EmploymentType({
-   this.id,
-   this.code,
-   this.status,
+    this.id,
+    this.code,
+    this.status,
   });
   String? id;
   String? code;
   String? status;
 
-  EmploymentType.fromJson(Map<String, dynamic> json){
+  EmploymentType.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
     code = json['code'];
     status = json['status'];
@@ -523,11 +589,10 @@ class EmployeeStatus {
   String? code;
   String? status;
 
-  EmployeeStatus.fromJson(Map<String, dynamic> json){
+  EmployeeStatus.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
     code = json['code'];
     status = json['status'];
-
   }
 
   Map<String, dynamic> toJson() {
@@ -547,9 +612,11 @@ class Manager {
   String? manager;
   ManagerType? managerType;
 
-  Manager.fromJson(Map<String, dynamic> json){
+  Manager.fromJson(Map<String, dynamic> json) {
     manager = json['manager'];
-    managerType = json['managerType'] != null ? ManagerType.fromJson(json['managerType']) : null;
+    managerType = json['managerType'] != null
+        ? ManagerType.fromJson(json['managerType'])
+        : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -559,13 +626,14 @@ class Manager {
     return _data;
   }
 }
+
 class ManagerType {
   ManagerType({
     this.code,
   });
   String? code;
 
-  ManagerType.fromJson(Map<String, dynamic> json){
+  ManagerType.fromJson(Map<String, dynamic> json) {
     code = json['code'];
   }
 
@@ -584,7 +652,7 @@ class Gender {
   String? code;
   String? id;
 
-  Gender.fromJson(Map<String, dynamic> json){
+  Gender.fromJson(Map<String, dynamic> json) {
     code = json['code'];
     id = json['_id'];
   }
@@ -605,8 +673,7 @@ class BloodGroup {
   String? code;
   String? id;
 
-
-  BloodGroup.fromJson(Map<String, dynamic> json){
+  BloodGroup.fromJson(Map<String, dynamic> json) {
     code = json['code'];
     id = json['_id'];
   }
@@ -618,6 +685,7 @@ class BloodGroup {
     return _data;
   }
 }
+
 class Skills {
   Skills({
     this.skillText,
@@ -626,8 +694,7 @@ class Skills {
   String? skillText;
   String? id;
 
-
-  Skills.fromJson(Map<String, dynamic> json){
+  Skills.fromJson(Map<String, dynamic> json) {
     skillText = json['skillText'];
     id = json['_id'];
   }
@@ -648,7 +715,7 @@ class Nationality {
   String? code;
   String? id;
 
-  Nationality.fromJson(Map<String, dynamic> json){
+  Nationality.fromJson(Map<String, dynamic> json) {
     code = json['code'];
     id = json['_id'];
   }
@@ -670,8 +737,7 @@ class MaritalStatus {
   String? code;
   String? id;
 
-
-  MaritalStatus.fromJson(Map<String, dynamic> json){
+  MaritalStatus.fromJson(Map<String, dynamic> json) {
     code = json['code'];
     id = json['_id'];
   }
@@ -700,7 +766,7 @@ class NationalIdentifiers {
   String? expiryDate;
   String? id;
 
-  NationalIdentifiers.fromJson(Map<String, dynamic> json){
+  NationalIdentifiers.fromJson(Map<String, dynamic> json) {
     country = json['country'];
     idType = json['idType'];
     idNumber = json['idNumber'];
@@ -747,8 +813,10 @@ class EmergencyContacts {
   String? makePrimary;
   Relation? relation;
 
-  EmergencyContacts.fromJson(Map<String, dynamic> json){
-    salutation = json['salutation'] != null ? Salutation.fromJson(json['salutation']) : null;
+  EmergencyContacts.fromJson(Map<String, dynamic> json) {
+    salutation = json['salutation'] != null
+        ? Salutation.fromJson(json['salutation'])
+        : null;
     fName = json['fName'];
     lName = json['lName'];
     occupation = json['occupation'];
@@ -758,7 +826,8 @@ class EmergencyContacts {
     email = json['email'];
     id = json['_id'];
     makePrimary = json['makePrimary'];
-    relation = json['relation'] != null ? Relation.fromJson(json['relation']) : null;
+    relation =
+        json['relation'] != null ? Relation.fromJson(json['relation']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -786,7 +855,7 @@ class Relation {
   String? code;
   String? id;
 
-  Relation.fromJson(Map<String, dynamic> json){
+  Relation.fromJson(Map<String, dynamic> json) {
     code = json['code'];
     id = json['_id'];
   }
@@ -809,7 +878,6 @@ class Qualification {
     this.score,
     this.id,
     this.isCurrent,
-
   });
   String? school;
   Degree? degree;
@@ -820,7 +888,7 @@ class Qualification {
   String? id;
   bool? isCurrent;
 
-  Qualification.fromJson(Map<String, dynamic> json){
+  Qualification.fromJson(Map<String, dynamic> json) {
     school = json['school'];
     degree = json['degree'] != null ? Degree.fromJson(json['degree']) : null;
     fieldOfStudy = json['fieldOfStudy'];
@@ -844,6 +912,7 @@ class Qualification {
     return _data;
   }
 }
+
 class Degree {
   Degree({
     this.code,
@@ -852,7 +921,7 @@ class Degree {
   String? code;
   String? id;
 
-  Degree.fromJson(Map<String, dynamic> json){
+  Degree.fromJson(Map<String, dynamic> json) {
     code = json['code'];
     id = json['_id'];
   }
@@ -874,7 +943,6 @@ class Experience {
     this.startDate,
     this.id,
     this.endDate,
-
   });
   String? title;
   String? employmentType;
@@ -884,7 +952,7 @@ class Experience {
   String? id;
   String? endDate;
 
-  Experience.fromJson(Map<String, dynamic> json){
+  Experience.fromJson(Map<String, dynamic> json) {
     title = json['title'];
     employmentType = json['employmentType'];
     employerName = json['employerName'];
@@ -919,7 +987,6 @@ class Documents {
     this.issueLocation,
     this.issueAuthority,
     this.issueComments,
-
   });
   String? type;
   String? documentName;
@@ -932,8 +999,7 @@ class Documents {
   String? issueAuthority;
   String? issueComments;
 
-
-  Documents.fromJson(Map<String, dynamic> json){
+  Documents.fromJson(Map<String, dynamic> json) {
     type = json['type'];
     documentName = json['documentName'];
     fromDate = json['fromDate'];
@@ -944,7 +1010,6 @@ class Documents {
     issueLocation = json['issueLocation'];
     issueAuthority = json['issueAuthority'];
     issueComments = json['issueComments'];
-
   }
 
   Map<String, dynamic> toJson() {
@@ -986,8 +1051,10 @@ class Address {
   String? street2;
   String? id;
 
-  Address.fromJson(Map<String, dynamic> json){
-    addressType = json['addressType'] != null ? AddressType.fromJson(json['addressType']) : null;
+  Address.fromJson(Map<String, dynamic> json) {
+    addressType = json['addressType'] != null
+        ? AddressType.fromJson(json['addressType'])
+        : null;
     country = json['country'];
     zipCode = json['zipCode'];
     state = json['state'];
@@ -1012,6 +1079,7 @@ class Address {
     return _data;
   }
 }
+
 class AddressType {
   AddressType({
     this.code,
@@ -1020,7 +1088,7 @@ class AddressType {
   String? code;
   String? id;
 
-  AddressType.fromJson(Map<String, dynamic> json){
+  AddressType.fromJson(Map<String, dynamic> json) {
     code = json['code'];
     id = json['_id'];
   }
