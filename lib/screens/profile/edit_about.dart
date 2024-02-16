@@ -109,6 +109,7 @@ class _EditAboutState extends State<EditAbout> {
   @override
   Widget build(BuildContext context) {
     final fileName = image != null ? Path.basename(proofTitle) : 'Upload';
+    print('namephoto@@ ${fileName}');
 
     return Consumer<UpdateProvider>(
         builder: (context,value,child){
@@ -185,10 +186,7 @@ class _EditAboutState extends State<EditAbout> {
                                 backgroundColor: Colors.white,
                                 child: Container(
                                     padding: const EdgeInsets.all(3),
-                                    decoration:const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: Colors.grey
-                                    ),
+                                    decoration:const BoxDecoration(shape: BoxShape.circle, color: Colors.grey),
                                     child: const Image(image: AssetImage('assets/profileIcons/upload.png'),height: 25,)
                                 )
                             ):
@@ -423,6 +421,8 @@ class _EditAboutState extends State<EditAbout> {
         'email': emailController.text,
         'mobileNumber': mobileController.text,
         'salutation': selectedSalutations?[1],
+        'photo': imageFileList[0],
+
       };
       updateEmployeeDetails(
           context,

@@ -38,10 +38,12 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
   late EmployeeDetailsModels  employeeData;
 
   late CountryDetailsModels  countryDetailsModels;
-  String? selectedCountry ;
-  List? selectedType;
-  List<String> identityCountry = [];
-  List<List<String>> identityType = [];
+
+  String selectedCountry = '';
+  String selectedType = '';
+
+  // List<List<String>> identityType = [];
+  // List<String> identityCountry = [];
   // List<String> identityType = [];
  // List<List<String>> countryList = [['id', 'name']];
   // Map<String, List> vadr = {'India': countryList};
@@ -53,17 +55,15 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
   void initState() {
     super.initState();
 
-
-
     getCountryDetails().then((value){
       // identityType.add(selectedType);
       //identityCountry.add(selectedCountry);
       countryDetailsModels = value;
-      for(int i=0; i<countryDetailsModels.nationalIdentifiers!.length; i++){
-       if(countryDetailsModels != null && countryDetailsModels!.nationalIdentifiers != null && countryDetailsModels!.nationalIdentifiers![i].sId != null) {
-        identityCountry.add(countryDetailsModels.nationalIdentifiers![i].sId!);
-       }
-      }
+      // for(int i=0; i<countryDetailsModels.nationalIdentifiers!.length; i++){
+      //  if(countryDetailsModels != null && countryDetailsModels!.nationalIdentifiers != null && countryDetailsModels!.nationalIdentifiers![i].sId != null) {
+      //   identityCountry.add(countryDetailsModels.nationalIdentifiers![i].sId!);
+      //  }
+      // }
       if(mounted) {
         setState(() {
         });
@@ -72,15 +72,17 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
 
   }
 
-  getIdType(selectedCountry) {
-    identityType = [];
+  // getIdType(selectedCountry) {
+    // identityType = [];
     //identityType.add(['Identity Type', 'Identity Type']);
    // identityType.add(selectedType);
-    for(var val in (countryDetailsModels.nationalIdentifiers ?? [])) {
-      for(var dd in val.docs){
-        identityType.add([dd.idType, dd.sId]);
-      }
-    }
+   //  for(var val in (countryDetailsModels.nationalIdentifiers ?? [])) {
+   //    for(var dd in val.docs){
+   //      identityType.add([dd.idType, dd.sId]);
+   //    }
+   //  }
+
+
 
     // for(var natnlIDen in (countryDetailsModels.nationalIdentifiers ?? [])) {
     //   if(natnlIDen.sId == selectedCountry) {
@@ -90,7 +92,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
     //     break;
     //   }
     // }
-  }
+  // }
 
 
   @override
@@ -108,7 +110,8 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                       idNumberController = TextEditingController();
                       issueDateController = TextEditingController();
                       expireDateController = TextEditingController();
-
+                      selectedCountry = countryDetailsModels.nationalIdentifiers![0].sId!;
+                      selectedType = getIDTypes()[0];
                       commonBottomSheet();
                     },
                     child: Align(
@@ -128,7 +131,6 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                       ),
                     ),
                   ),
-
                   Padding(
                     padding: const EdgeInsets.only(top: 15),
                     child:(value.employeeDetails?.staff?.nationalIdentifiers == null || value.employeeDetails?.staff?.nationalIdentifiers!.length == 0)
@@ -136,79 +138,80 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                         alignment: Alignment.center,
                         child: Text('Data is Empty',style: setTextStyle(13, FontWeight.w400),))
                         : ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: employeeData.staff?.nationalIdentifiers?.length,
-                      itemBuilder: (context, index){
-                        final identificationsItem = employeeData.staff?.nationalIdentifiers?[index];
-                        return  Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Container(
-                            width: double.infinity,
-                            decoration: containerBoader(),
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Flexible(
-                                          child: Text('${employeeData.staff?.userId?.fName} ${employeeData.staff?.userId?.lName}',
-                                            style: setTextStyle(13, FontWeight.w500),overflow: TextOverflow.ellipsis,)),
-                                      const Spacer(),
-                                      Container(
-                                        width: MediaQuery.of(context).size.width*.2,
-                                        decoration: containerWithBgBoader(context,fontColor: appColorYellow),
-                                        child: Padding(
-                                          padding: const EdgeInsets.only(top: 5,bottom: 5),
-                                          child: Text(identificationsItem!.idType.toString(),style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: employeeData.staff?.nationalIdentifiers?.length,
+                            itemBuilder: (context, index){
+                              final identificationsItem = employeeData.staff?.nationalIdentifiers?[index];
+                              return  Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: Container(
+                                  width: double.infinity,
+                                  decoration: containerBoader(),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Flexible(
+                                                child: Text('${employeeData.staff?.userId?.fName} ${employeeData.staff?.userId?.lName}',
+                                                  style: setTextStyle(13, FontWeight.w500),overflow: TextOverflow.ellipsis,)),
+                                            const Spacer(),
+                                            Container(
+                                              width: MediaQuery.of(context).size.width*.2,
+                                              decoration: containerWithBgBoader(context,fontColor: appColorYellow),
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(top: 5,bottom: 5),
+                                                child: Text(identificationsItem!.idType!,style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
+                                              ),
+                                            ),
+                                            Padding(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                              child: InkWell(
+                                                  onTap: (){
+                                                    idNumberController = TextEditingController(text:identificationsItem.idNumber.toString() );
+                                                    issueDateController = TextEditingController(text:DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.issueDate}')));
+                                                    expireDateController = TextEditingController(text:DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.expiryDate}')));
+                                                    selectedCountry = identificationsItem.country.toString();
+                                                    selectedType = identificationsItem.idType!;
+                                                   // selectedType = [identificationsItem.idType,identificationsItem.id];
+                                                    commonBottomSheet(edit: true,identityId: identificationsItem);
+                                                  },
+                                                  child: Image.asset('assets/profileIcons/edit.png')),
+                                            ),
+                                            InkWell(
+                                                onTap: (){
+                                                  deleteIdentity(identificationsItem);
+                                                },
+                                                child: Image.asset('assets/profileIcons/delete.png',color: appColorBlack,height: 15,)),
+                                          ],
                                         ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                                        child: InkWell(
-                                            onTap: (){
-                                              idNumberController = TextEditingController(text:identificationsItem.idNumber.toString() );
-                                              issueDateController = TextEditingController(text:DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.issueDate}')));
-                                              expireDateController = TextEditingController(text:DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.expiryDate}')));
-                                              selectedCountry = identificationsItem.country.toString();
-                                             selectedType = [identificationsItem.idType,identificationsItem.id];
-                                              commonBottomSheet(edit: true,item: identificationsItem);
-                                            },
-                                            child: Image.asset('assets/profileIcons/edit.png')),
-                                      ),
-                                      InkWell(
-                                          onTap: (){
-                                            deleteIdentity(identificationsItem);
-                                          },
-                                          child: Image.asset('assets/profileIcons/delete.png',color: appColorBlack,height: 15,)),
-                                    ],
+                                        Text(identificationsItem.idNumber.toString(), style: setTextStyle(13, FontWeight.w500),),
+                                        Text('${identificationsItem.country}', style: setTextStyle(13, FontWeight.w500),),
+                                        Row(
+                                          children: [
+                                            Text('Start Date:', style: setTextStyle(11, FontWeight.w500),),
+                                            Padding(
+                                              padding: const EdgeInsets.symmetric(horizontal: 5),
+                                              child: Text(DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.issueDate}')), style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
+                                            ),
+                                            Text('Expiry Date:', style: setTextStyle(11, FontWeight.w500),),
+                                            Padding(
+                                              padding: const EdgeInsets.symmetric(horizontal: 5),
+                                              child: Text(DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.expiryDate}')), style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  Text(identificationsItem.idNumber.toString(), style: setTextStyle(13, FontWeight.w500),),
-                                  Text('${identificationsItem.country}', style: setTextStyle(13, FontWeight.w500),),
-                                  Row(
-                                    children: [
-                                      Text('Start Date:', style: setTextStyle(11, FontWeight.w500),),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                                        child: Text(DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.issueDate}')), style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
-                                      ),
-                                      Text('Expiry Date:', style: setTextStyle(11, FontWeight.w500),),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                                        child: Text(DateFormat('dd-MMM-yyyy').format(DateTime.parse('${identificationsItem.expiryDate}')), style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      },
+                                ),
+                              );
+                            },
 
                     ),
                   ),
@@ -236,24 +239,19 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
     });
   }
 
-  commonBottomSheet({edit = false,item}){
+  commonBottomSheet({edit = false,identityId}){
 
     editAbout(){
       if(_identityFormKey.currentState!.validate()){
         var jsonUserEditData = {
           'country': selectedCountry,
-          'idType': selectedType?[0],
+          'idType': selectedType,
           'idNumber': idNumberController.text,
           'issueDate': issueDateController.text,
           'expiryDate': expireDateController.text,
           'tabName': 'nationalIdentifiers',
-          'editId': item.id
+          'editId': identityId.id
         };
-        // if(widget.edit){
-        //   jsonUserEditData.addAll({
-        //
-        //   });
-        // }
         updateEmployeeDetails(
             context,
             Constants.userIdValue,
@@ -310,8 +308,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                 children: [
                                   Container(
                                   decoration: containerBoader(),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(5),
+                                child: Padding(padding: const EdgeInsets.all(5),
                                   child:
                                   DropdownButton2(
                                     underline: Container(),
@@ -321,8 +318,9 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                     onChanged: (value) {
                                       setState(() {
                                         selectedCountry = value!;
+                                        selectedType = getIDTypes()[0];
                                       });
-                                      getIdType(selectedCountry);
+                                      getIDTypes();
                                     },
                                     buttonStyleData: const ButtonStyleData(
                                       padding: EdgeInsets.only(left: 0, right: 0),
@@ -347,16 +345,16 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                     menuItemStyleData:
                                     const MenuItemStyleData(height: 40, padding: EdgeInsets.only(left: 14, right: 14),
                                     ),
-                                    items: identityCountry.map(( item) =>
+                                    items: countryDetailsModels.nationalIdentifiers!.map((e) => //identityCountry.map(( item) =>
                                         DropdownMenuItem<String>(
-                                          value: item,
+                                          value: e.sId!,
                                           child: Text(
-                                            item, style: setTextStyle(14, FontWeight.w500),
+                                            e.sId!, style: setTextStyle(14, FontWeight.w500),
                                           ),
                                         )).toList(),
                                   ),
-                                )
-                            ),
+                                ),
+                                  ),
                                   textFieldTitle(title:'Country')
                                 ],
                               ),
@@ -377,10 +375,12 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                           hint: const Text('----'),
                                           value: selectedType,
                                           onChanged: (value) {
-                                            setState(() {
-                                              selectedType = value;
-                                           //  print('selected @@@${selectedType?[1]}');
-                                            });
+                                            if (value!=null){
+                                              setState(() {
+                                                selectedType = value;
+                                                //  print('selected @@@${selectedType?[1]}');
+                                              });
+                                            }
                                           },
                                           buttonStyleData: const ButtonStyleData(
                                             padding: EdgeInsets.only(left: 0, right: 0),
@@ -405,11 +405,11 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                           menuItemStyleData:
                                           const MenuItemStyleData(height: 40, padding: EdgeInsets.only(left: 14, right: 14),
                                           ),
-                                          items: identityType.map(( item) =>
+                                          items: getIDTypes().map((id) =>
                                               DropdownMenuItem(
-                                                value: item,
+                                                value: id,
                                                 child: Text(
-                                                  item[0], style: setTextStyle(14, FontWeight.w500),
+                                                  id, style: setTextStyle(14, FontWeight.w500),
                                                 ),
                                               )).toList(),
                                         ),
@@ -538,24 +538,29 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
               );
             })
     );
-
-
   }
+
+  List<String> getIDTypes(){
+    List<String> ids = <String> [];
+    for (var country in countryDetailsModels.nationalIdentifiers!){
+      if (country.sId == selectedCountry){
+        ids = List.generate(country.docs!.length, (index) => country.docs![index].idType!);
+      }
+    }
+    return ids;
+  }
+
   saveAbout(){
     if(_identityFormKey.currentState!.validate()){
       var jsonUserEditData = {
         'country': selectedCountry,
-        'idType': selectedType?[0],
+        'idType': selectedType,
         'idNumber': idNumberController.text,
         'issueDate': issueDateController.text,
         'expiryDate': expireDateController.text,
         'tabName': 'nationalIdentifiers',
       };
-      // if(widget.edit){
-      //   jsonUserEditData.addAll({
-      //     'editId': experienceData.id
-      //   });
-      // }
+
       updateEmployeeDetails(
           context,
           Constants.userIdValue,

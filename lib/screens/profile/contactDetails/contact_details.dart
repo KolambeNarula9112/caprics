@@ -33,6 +33,7 @@ class _ContactDetailsState extends State<ContactDetails> {
   personalDetailEdit(){
     nextScreen(context, EditContactDetails(employeeDetailsModels: employeeData,));
   }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<UpdateProvider>(

@@ -1,5 +1,4 @@
 import 'package:caprics/services/api/api_calls.dart';
-import 'package:caprics/services/api/api_path.dart';
 
 const constantPath = 'staff/updateByUserId';
 updateEmployeeDetails(context,id,jsonUpdateData, {path = constantPath}) async {

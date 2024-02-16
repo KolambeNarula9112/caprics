@@ -47,6 +47,7 @@ class Staff {
     this.contractStartDate,
     this.contractLastDate,
     this.gender,
+    this.skills,
     this.bloodGroup,
     this.nationality,
     this.maritalStatus,
@@ -83,6 +84,7 @@ class Staff {
   String? contractStartDate;
   String? contractLastDate;
   Gender? gender;
+  List<Skills>? skills;
   BloodGroup? bloodGroup;
   Nationality? nationality;
   MaritalStatus? maritalStatus;
@@ -125,6 +127,12 @@ class Staff {
     contractStartDate = json['contractStartDate'];
     contractLastDate = json['contractLastDate'];
     gender = json['gender'] != null ? Gender.fromJson(json['gender']) : null;
+    if (json['skills'] != null) {
+      skills = <Skills>[];
+      json['skills'].forEach((v) {
+        skills!.add(Skills.fromJson(v));
+      });
+    }
     bloodGroup = json['bloodGroup'] != null ? BloodGroup.fromJson(json['bloodGroup']) : null;
     nationality = json['nationality'] != null ? Nationality.fromJson(json['nationality']) : null;
     maritalStatus = json['maritalStatus'] != null ? MaritalStatus.fromJson(json['maritalStatus']) : null;
@@ -194,6 +202,7 @@ class Staff {
     _data['contractStartDate'] = contractStartDate;
     _data['contractLastDate'] = contractLastDate;
     _data['gender'] = gender!.toJson();
+    _data['skills'] = skills!.map((e)=>e.toJson()).toList();
     _data['bloodGroup'] = bloodGroup!.toJson();
     _data['nationality'] = nationality!.toJson();
     _data['maritalStatus'] = maritalStatus;
@@ -605,6 +614,27 @@ class BloodGroup {
   Map<String, dynamic> toJson() {
     final _data = <String, dynamic>{};
     _data['code'] = code;
+    _data['_id'] = id;
+    return _data;
+  }
+}
+class Skills {
+  Skills({
+    this.skillText,
+    this.id,
+  });
+  String? skillText;
+  String? id;
+
+
+  Skills.fromJson(Map<String, dynamic> json){
+    skillText = json['skillText'];
+    id = json['_id'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['skillText'] = skillText;
     _data['_id'] = id;
     return _data;
   }
