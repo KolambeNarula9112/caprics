@@ -10,6 +10,7 @@ import 'package:caprics/stateManagementProviders/course_progress_details_provide
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -244,11 +245,19 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                       return GestureDetector(
                         onTap: () {
                           //todo
-                          nextScreen(context, CourseDetails(
-                            getTappedCourseModel(widget.categories[tabController.index].courses?[index].id),
-                            getCategoryWidget(),
-
-                          ));
+                          var course = getTappedCourseModel(widget.categories[tabController.index].courses?[index].id);
+                          if(course == '404') {
+                            showSnackbar(context, 'Course Not Available!');
+                          } else {
+                            nextScreen(
+                                context,
+                                CourseDetails(
+                                    course,
+                                    getCategoryWidget(),
+                                    widget.categories[tabController.index].categoryId!
+                                ),
+                            );
+                          }
                         },
                         child: Card(
                           surfaceTintColor: Colors.white,

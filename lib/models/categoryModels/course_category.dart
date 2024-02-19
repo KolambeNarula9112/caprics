@@ -9,10 +9,10 @@ class CourseCategoryModel {
     required this.topicAliasPlural,
     required this.subTopicAliasSingular,
     required this.subTopicAliasPlural,
-    required this.createdBy,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.V,
+    // required this.createdBy,
+    // required this.createdAt,
+    // required this.updatedAt,
+    // required this.V,
     required this.colorCode,
     required this.courseAliasPlural,
     required this.courseAliasSingular,
@@ -26,10 +26,10 @@ class CourseCategoryModel {
   late final String topicAliasPlural;
   late final String subTopicAliasSingular;
   late final String subTopicAliasPlural;
-  late final String createdBy;
-  late final String createdAt;
-  late final String updatedAt;
-  late final int V;
+  // late final String createdBy;
+  // late final String createdAt;
+  // late final String updatedAt;
+  // late final int V;
   late final String colorCode;
   late final String courseAliasPlural;
   late final String courseAliasSingular;
@@ -45,10 +45,10 @@ class CourseCategoryModel {
     topicAliasPlural = json['topicAliasPlural'] ?? 'topicAliasPlural';
     subTopicAliasSingular = json['subTopicAliasSingular'] ?? 'subTopicAliasSingular';
     subTopicAliasPlural = json['subTopicAliasPlural'] ?? 'subTopicAliasPlural';
-    createdBy = json['createdBy'] ?? 'createdBy';
-    createdAt = json['createdAt'] ?? 'createdAt';
-    updatedAt = json['updatedAt'] ?? 'updatedAt';
-    V = json['__v'] ?? -1;
+    // createdBy = json['createdBy'] ?? 'createdBy';
+    // createdAt = json['createdAt'] ?? 'createdAt';
+    // updatedAt = json['updatedAt'] ?? 'updatedAt';
+    // V = json['__v'] ?? -1;
     colorCode = json['colorCode'] ?? '#FFFFFF';
     courseAliasPlural = json['courseAliasPlural'] ?? 'Courses';
     courseAliasSingular = json['courseAliasSingular'] ?? 'Course';
@@ -66,10 +66,10 @@ class CourseCategoryModel {
     data['topicAliasPlural'] = topicAliasPlural;
     data['subTopicAliasSingular'] = subTopicAliasSingular;
     data['subTopicAliasPlural'] = subTopicAliasPlural;
-    data['createdBy'] = createdBy;
-    data['createdAt'] = createdAt;
-    data['updatedAt'] = updatedAt;
-    data['__v'] = V;
+    // data['createdBy'] = createdBy;
+    // data['createdAt'] = createdAt;
+    // data['updatedAt'] = updatedAt;
+    // data['__v'] = V;
     data['colorCode'] = colorCode;
     data['courseAliasPlural'] = courseAliasPlural;
     data['courseAliasSingular'] = courseAliasSingular;
