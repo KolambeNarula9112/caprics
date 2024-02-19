@@ -80,7 +80,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
               borderRadius: BorderRadius.circular(100),
               child: Image.network(
                 Constants.capricsUploadsAPI +
-                    widget.categories[tabController.index].categoryId!.logo!,
+                    widget.categories[tabController.index].categoryId!.logo,
                 fit: BoxFit.cover,
                 height: 15,
               ),
@@ -88,7 +88,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
           ),
           const SizedBox(width: 3),
           Text(
-            widget.categories[tabController.index].categoryId!.name!,
+            widget.categories[tabController.index].categoryId!.name,
             style: setTextStyle(10, FontWeight.w500),
           ),
           const SizedBox(width: 5)
@@ -377,7 +377,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                           )
                                         ],
                                       ),
-                                      if (widget.categories[tabController.index].categoryId!.isAssignedToStudents!)
+                                      if (widget.categories[tabController.index].categoryId!.isAssignedToStudents)
                                         InkWell(
                                           onTap: () {
                                             showAssignToClassBottomSheet(context, widget.course.gradeId.id ,widget.categories[tabController.index].courses![index].id, widget.categories[tabController.index].courses![index].name);
