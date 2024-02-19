@@ -3,16 +3,15 @@ import 'package:caprics/helperFunctions/course_thumbnail_widget.dart';
 import 'package:caprics/helperFunctions/get_category_widget.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
-import 'package:caprics/models/student_by_course_model.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/classwise_assign_course_student_list.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/student_progress_view_details.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/studentProgress/get_course_progress.dart';
-import 'package:caprics/stateManagementProviders/student_progress_details_provider.dart';
+import 'package:caprics/services/studentProgress/get_students_by_course.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
+import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -22,7 +21,6 @@ import 'package:flutter_svg/svg.dart';
 import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:provider/provider.dart';
 
 class GradeDetails extends StatefulWidget {
   final GradeModel grade;
@@ -37,15 +35,19 @@ class GradeDetails extends StatefulWidget {
 
 class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMixin {
   late TabController tabController;
+  bool fetchedData = false;
   final List subjectList =[]; // = ['Subject'];
   String? selectedSubject;// = 'Subject';
   List<CourseProgressModel> courseProgressList = [];
   List<Map<String, List>> overallCourseProgress = [];
   late CourseCategoryModel currentCategory;
+  List<String> courseIdList = [];
+  List<CourseModel> filteredCourseList = [];
+  List<int> statusCount = [];
   @override
   void initState() {
     super.initState();
-    debugPrint('!#@@${widget.grade.sections[0].subject.name}');
+    // debugPrint('!#@@${widget.grade.sections[0].subject.name}');
     currentCategory = widget.uniqueCategories[0];
     tabController = TabController(length: widget.uniqueCategories.length, vsync: this);
     for(var subject in widget.grade.sections) {
@@ -54,6 +56,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
     if(subjectList.isNotEmpty) {
       selectedSubject = subjectList[0];
     }
+    filterCourses();
     Future.wait(
         widget.courses.map((e) => getCourseProgress(e.id)).
         toList()).then((value) {
@@ -68,42 +71,38 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
             overallCourseProgress.add({courseProgress.courseId!: progress});
           }
           // debugPrint('in then: $overallCourseProgress');
-
-          setState(() {});
     });
   }
 
-  getAssignedStudentCounts(courseId, sectionId) {
-    int count =0;
-    StudentProgressDetailsProvider studentProgressProvider = Provider.of<StudentProgressDetailsProvider>(context, listen: false);
-    studentProgressProvider.getStudents(courseId, sectionId).then((val) {
+  filterCourses() async {
+    courseIdList = [];
+    filteredCourseList = [];
+    statusCount = [];
+    for(CourseModel course in widget.courses) {
+      if(course.courseCategoryId == currentCategory.id &&
+          (/*selectedSubject == 'Subject' ||*/ course.subjectId.name == selectedSubject) ){
+        filteredCourseList.add(course);
+        courseIdList.add(course.id);
+        int count =0;
 
-      List<Map<StudentBySectionIdModel, bool>> studentList = studentProgressProvider.studentListGetter;
-      debugPrint('###student 0: $studentList');
-      for (Map<StudentBySectionIdModel, bool> student in studentList) {
-        debugPrint('###student1: ${student.keys.first.course}');
-        if ((student.keys.first.course?.isActive ?? false)) {
-          count++;
-        }
+        await getStudentsBySectionAndCourse(widget.grade.id, course.id).then((value) {
+          for(var element in value) {
+            if(element.course?.isActive ?? false){
+              count++;
+            }
+          }
+          statusCount.add(count);
+        });
       }
+    }
+    fetchedData = true;
+    setState(() {
+      debugPrint('### set status called!');
     });
-    debugPrint('###student 2: $count');
-    return count.toString();
-  }
-
-  filterCourses() {
-
   }
 
   @override
   Widget build(BuildContext context) {
-    List<CourseModel> filteredCourseList = []; //[...widget.courses];
-    for(CourseModel course in widget.courses) {
-      if(course.courseCategoryId == currentCategory.id &&
-          (selectedSubject == 'Subject' || course.subjectId.name == selectedSubject) ){
-        filteredCourseList.add(course);
-      }
-    }
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -113,7 +112,9 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
           [
             getBackButtonSliverAppBar(context, widget.grade.sectionName, search: false)
           ],
-          body: SingleChildScrollView(
+          body: !fetchedData?
+          Center(child: getCircularProgressIndicator()):
+          SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
@@ -153,6 +154,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                           onChanged: (changedSubject) {
                             setState(() {
                               selectedSubject = changedSubject as String;
+                              filterCourses();
                             });
                           },
                         ),
@@ -185,6 +187,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                           onTap: (index) {
                             setState(() {
                               currentCategory = widget.uniqueCategories[tabController.index];
+                              filterCourses();
                             });
                           },
                           tabs: [
@@ -198,12 +201,14 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                     padding: const EdgeInsets.all(20),
                     child: Text('No courses available!', style: setTextStyle(18, FontWeight.w500),),
                   )):
+                  (statusCount.isEmpty)?
+                  Center(child: getCircularProgressIndicator()):
                   ListView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: filteredCourseList.length,
-                    // itemExtent: 200,
                     itemBuilder: (context, index) {
+                      // debugPrint('### status: $statusCount');
                       List progress = [0,1];
                       for(Map<String, List> element in overallCourseProgress) {
                         if(element.keys.first == filteredCourseList[index].id) {
@@ -229,8 +234,8 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                       Padding(
                                         padding: const EdgeInsets.all(5.0),
                                         child: ClipRRect(
-                                          borderRadius: BorderRadius.circular(10),
-                                          child: courseThumbnailWidget(filteredCourseList[index].fileName.split('.').last, filteredCourseList[index].fileName, 16/9)
+                                            borderRadius: BorderRadius.circular(10),
+                                            child: courseThumbnailWidget(filteredCourseList[index].fileName.split('.').last, filteredCourseList[index].fileName, 16/9)
                                           // Image.network(
                                           //     Constants.capricsUploadsAPI + filteredCourseList[index].fileName,
                                           //     fit: BoxFit.fill,
@@ -300,8 +305,8 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                       ),
                                       Container(
                                         decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(26),
-                                            color: getColorFromHexString(filteredCourseList[index].subjectId.colorCode), //const Color.fromRGBO(141, 205, 251, 1)
+                                          borderRadius: BorderRadius.circular(26),
+                                          color: getColorFromHexString(filteredCourseList[index].subjectId.colorCode), //const Color.fromRGBO(141, 205, 251, 1)
                                         ),
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                         child: Text(filteredCourseList[index].subjectId.name, style: setTextStyle(12, FontWeight.w500),),
@@ -343,7 +348,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                                   color: appColorRed, // const Color.fromRGBO(141, 205, 251, 1)
                                                 ),
                                                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                                                child: Text(getAssignedStudentCounts(filteredCourseList[index].id, widget.grade.id), style: setTextStyle(12, FontWeight.w500, Colors.white),),
+                                                child: Text(statusCount[index].toString(), style: setTextStyle(12, FontWeight.w500, Colors.white),),
                                               ),
                                               const SizedBox(width: 3,),
                                               Text('Not Started', style: setTextStyle(10, FontWeight.w600),)
@@ -384,43 +389,43 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                       const SizedBox(height: 5,),
                                       if(currentCategory.isAssignedToStudents)
                                         Row(
-                                        // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          InkWell(
-                                            onTap: () {
-                                                      nextScreen(
-                                                          context,
-                                                          ClassAssignCourseStudentList(
-                                                            courseId: filteredCourseList[index].id,
-                                                            course: filteredCourseList[index],
-                                                            sectionId: widget.grade.id,
-                                                          ));
-                                                    },
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(20),
-                                                  color: Colors.black
+                                          children: [
+                                            InkWell(
+                                              onTap: () {
+                                                nextScreen(
+                                                    context,
+                                                    ClassAssignCourseStudentList(
+                                                      courseId: filteredCourseList[index].id,
+                                                      course: filteredCourseList[index],
+                                                      sectionId: widget.grade.id,
+                                                      assignedStudentsCallback: filterCourses,
+                                                    ));
+                                              },
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(20),
+                                                    color: Colors.black
+                                                ),
+                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                child: Text('Assign', style: setTextStyle(13, FontWeight.w500, Colors.white),),
                                               ),
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                              child: Text('Assign', style: setTextStyle(13, FontWeight.w500, Colors.white),),
                                             ),
-                                          ),
-                                          const Flexible(child: SizedBox(width: 10,)),
-                                          InkWell(
-                                            onTap: () {
-                                              nextScreen(context, StudentProgressViewDetails(courseId: filteredCourseList[index].id, course: filteredCourseList[index], grade: widget.grade,));
-                                            },
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(20),
-                                                  color: appColorYellow
+                                            const Flexible(child: SizedBox(width: 10,)),
+                                            InkWell(
+                                              onTap: () {
+                                                nextScreen(context, StudentProgressViewDetails(courseId: filteredCourseList[index].id, course: filteredCourseList[index], grade: widget.grade,));
+                                              },
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(20),
+                                                    color: appColorYellow
+                                                ),
+                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                child: Text('View Details', style: setTextStyle(13, FontWeight.w500),),
                                               ),
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                              child: Text('View Details', style: setTextStyle(13, FontWeight.w500),),
                                             ),
-                                          ),
-                                        ],
-                                      ),
+                                          ],
+                                        ),
                                     ],
                                   ),
                                 ),
@@ -431,6 +436,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                       );
                     },
                   )
+
                 ],
               ),
             ),

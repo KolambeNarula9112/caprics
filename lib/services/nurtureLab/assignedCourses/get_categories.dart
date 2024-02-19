@@ -10,10 +10,11 @@ Future getCategories() async {
   dynamic response = await apiCalls.getData(withHeader: true);
   // debugPrint('categories: $response');
   List<AssignedCoursesAllCategoriesModel> assignedCoursesAllCategoriesModel =
-      List.from(response['assignedCourses'])
+      List.from(response['assignedCourses'].where((element) => element["branch"] == Constants.currentBranchId).toList())
           .map((assignedCourse) =>
               AssignedCoursesAllCategoriesModel.fromJson(assignedCourse))
           .toList();
-  // debugPrint('courseCategories: ${assignedCoursesAllCategoriesModel.length}');
+  debugPrint('courseCategories: ${assignedCoursesAllCategoriesModel.length}');
   return assignedCoursesAllCategoriesModel;
 }
+//response['assignedCourses'].where((element) => element["branch"] == Constants.currentBranchId).toList()

@@ -9,8 +9,8 @@ class StudentProgressDetailsProvider extends ChangeNotifier {
 
   getStudents(courseId, sectionId) async {
     studentList = [];
-    await getStudentsByCourse(sectionId, courseId).then((value) {
-      debugPrint("VALUE : $value");
+    await getStudentsBySectionAndCourse(sectionId, courseId).then((value) {
+      // debugPrint("VALUE : $value");
       for (var element in value) {
         studentList.add({element: false});
         // if(element.studentSectionId == sectionId) {

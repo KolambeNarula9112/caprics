@@ -15,6 +15,7 @@ class ClassAssignCourseInstructions extends StatefulWidget {
   final CourseModel course;
   final List<Map<StudentBySectionIdModel, bool>> studentList;
   final bool selectAll;
+  final Function assignedStudentCallback;
 
   const ClassAssignCourseInstructions({
     required this.studentList,
@@ -22,6 +23,7 @@ class ClassAssignCourseInstructions extends StatefulWidget {
     required this.gradeId,
     required this.selectAll,
     required this.course,
+    required this.assignedStudentCallback,
     super.key
   });
 
@@ -140,6 +142,7 @@ class _ClassAssignCourseInstructionsState
                                   } else{
                                     await Future.delayed(const Duration(seconds: 1));
                                     await context.read<StudentProgressDetailsProvider>().getStudents(widget.courseId, widget.gradeId);
+                                    widget.assignedStudentCallback();
                                     Navigator.pop(context);
                                   }
                                 }

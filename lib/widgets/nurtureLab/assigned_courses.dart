@@ -35,8 +35,9 @@ class _AssignedCoursesState extends State<AssignedCourses> {
   @override
   void initState() {
     super.initState();
-    getCategoriesApiCall = getCategories();
     getGrades(context).then((value) => grades = value);
+    getCategoriesApiCall = getCategories();
+
   }
 
   @override
