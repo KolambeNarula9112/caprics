@@ -117,26 +117,21 @@ class _MyPublicationState extends State<MyPublication> {
                                   children: [
                                     InkWell(
                                       onTap: () {
-                                        titleController =
-                                            TextEditingController(
-                                                text:
-                                                    publisherItem?.title);
+                                        titleController = TextEditingController(
+                                            text: publisherItem?.title);
                                         publisherController =
                                             TextEditingController(
-                                                text:
-                                                    publisherItem?.publisher);
+                                                text: publisherItem?.publisher);
                                         publishDateController =
                                             TextEditingController(
                                                 text:
                                                     publisherItem?.publishDate);
                                         authorController =
                                             TextEditingController(
-                                                text:
-                                                    publisherItem?.author);
+                                                text: publisherItem?.author);
                                         descriptionController =
                                             TextEditingController(
-                                                text:
-                                                    publisherItem?.desc);
+                                                text: publisherItem?.desc);
 
                                         commonBottomSheet(
                                             edit: true,
@@ -202,14 +197,33 @@ class _MyPublicationState extends State<MyPublication> {
                                                     11, FontWeight.w600),
                                               ),
                                               Text(
-                                                DateFormat('dd-MM-yyyy').format(
-                                                    DateTime.parse(
-                                                        '${publisherItem?.publishDate}')),
-                                                // '${publisherItem?.publishDate}',
-                                                // '12-01-2023',
+                                                (() {
+                                                  try {
+                                                    final formattedDate = DateFormat(
+                                                            'dd-MMM-yyyy')
+                                                        .format(DateTime.parse(
+                                                            publisherItem!
+                                                                .publishDate!));
+                                                    return formattedDate;
+                                                  } catch (e) {
+                                                    print(
+                                                        'Error parsing date: $e');
+                                                    return 'Invalid date';
+                                                  }
+                                                })(),
                                                 style: setTextStyle(
                                                     11, FontWeight.w400),
                                               ),
+
+                                              // Text(
+                                              //   // // DateFormat('dd-MM-yyyy').format(
+                                              //   // DateFormat('dd-MMM-yyyy')
+                                              //   //     .format(  DateTime.parse(publisherItem?.publishDate ?? ''),),
+                                              //   // // '${publisherItem?.publishDate}',
+                                              //   // // '12-01-2023',
+                                              //   // style: setTextStyle(
+                                              //   //     11, FontWeight.w400),
+                                              // ),
                                             ],
                                           ),
                                           Row(
@@ -301,11 +315,11 @@ class _MyPublicationState extends State<MyPublication> {
         var jsonUserEditData = {
           'title': titleController.text,
           'publisher': publisherController.text, // Access text value
-          'punlisherdate': publishDateController.text,
+          'publishDate': publishDateController.text,
           'author': authorController.text,
-          'description': descriptionController.text,
+          'desc': descriptionController.text,
 
-          'tabName': 'nationalIdentifiers',
+          'tabName': 'publication',
           'editId': identityId.id
         };
         updateEmployeeDetails(context, Constants.userIdValue, jsonUserEditData,
@@ -501,11 +515,10 @@ class _MyPublicationState extends State<MyPublication> {
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 30, vertical: 20),
-                                child:
-                                yellowRoundedButton(
+                                child: yellowRoundedButton(
                                     edit == false ? saveFunction : editAbout,
                                     'Save'),
-                                    // yellowRoundedButton(saveFunction, 'Save'),
+                                // yellowRoundedButton(saveFunction, 'Save'),
                               ),
                             ),
                           ],
@@ -523,10 +536,10 @@ class _MyPublicationState extends State<MyPublication> {
       var jsonUserEditData = {
         'title': titleController.text,
         'publisher': publisherController.text, // Access text value
-        'punlisherdate': publishDateController.text,
+        'publishDate': publishDateController.text,
         'author': authorController.text,
-        'description': descriptionController.text,
-        'tabName': 'qualification',
+        'desc': descriptionController.text,
+        'tabName': 'publication',
       };
       updateEmployeeDetails(context, Constants.userIdValue, jsonUserEditData,
               path: APIPath.updateQualifications)
