@@ -256,6 +256,7 @@ class Publication {
     this.publisher,
     this.publishDate,
     this.author,
+    this.desc,
     this.id
   
   });
@@ -266,6 +267,7 @@ String ? publisher;
   String? author;
   String? score;
   String? id;
+  String? desc;
   bool? isCurrent;
 
   Publication.fromJson(Map<String, dynamic> json) {
@@ -276,6 +278,7 @@ String ? publisher;
     author = json['author'];
     score = json['score'];
     id = json['_id'];
+    desc = json['desc'];
     isCurrent = json['isCurrent'];
   }
 
@@ -287,6 +290,7 @@ String ? publisher;
     _data['author'] = author;
     _data['score'] = score;
     _data['_id'] =id;
+    _data['desc'] =desc;
     _data['isCurrent'] = isCurrent;
     return _data;
   }
