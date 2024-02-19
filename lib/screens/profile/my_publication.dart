@@ -15,12 +15,11 @@ import 'package:provider/provider.dart';
 
 class MyPublication extends StatefulWidget {
   final bool edit;
-  Qualification? qualificationDetails;
+  EmployeeDetailsModels? employeeDetailsModels;
   MyPublication({
-    this.qualificationDetails,
+    this.employeeDetailsModels,
     this.edit = false,
     super.key,
-    EmployeeDetailsModels? employeeDetailsModels,
   });
 
   @override
@@ -28,22 +27,22 @@ class MyPublication extends StatefulWidget {
 }
 
 class _MyPublicationState extends State<MyPublication> {
-  late Qualification qualificationData;
-  List publicationsList = [
-    {
-      'organization_name': 'Organization Name',
-      'desc': 'Lorem ipsum dolor sit amet consectetur. Orci molestie gravida sit quam velit gravida facilisi placerat mi.'
-          ' Lobortis enim diam purus dui faucibus orci a tristique laoreet. Sapien sit et eget in diam in malesuada pellentesque.'
-          ' Praesent faucibus lectus.'
-    },
-    {
-      'organization_name': 'Organization Name',
-      'desc': 'Lorem ipsum dolor sit amet consectetur. Orci molestie gravida sit quam velit gravida facilisi placerat mi.'
-          ' Lobortis enim diam purus dui faucibus orci a tristique laoreet. Sapien sit et eget in diam in malesuada pellentesque.'
-          ' Praesent faucibus lectus.'
-    },
-  ];
-  final _volunteerFormKey = GlobalKey<FormState>();
+  late Publication publication;
+  // List publicationsList = [
+  //   {
+  //     'organization_name': 'Organization Name',
+  //     'desc': 'Lorem ipsum dolor sit amet consectetur. Orci molestie gravida sit quam velit gravida facilisi placerat mi.'
+  //         ' Lobortis enim diam purus dui faucibus orci a tristique laoreet. Sapien sit et eget in diam in malesuada pellentesque.'
+  //         ' Praesent faucibus lectus.'
+  //   },
+  //   {
+  //     'organization_name': 'Organization Name',
+  //     'desc': 'Lorem ipsum dolor sit amet consectetur. Orci molestie gravida sit quam velit gravida facilisi placerat mi.'
+  //         ' Lobortis enim diam purus dui faucibus orci a tristique laoreet. Sapien sit et eget in diam in malesuada pellentesque.'
+  //         ' Praesent faucibus lectus.'
+  //   },
+  // ];
+  final _publisherformKey = GlobalKey<FormState>();
   late TextEditingController titleController,
       publisherController,
       publishDateController,
@@ -55,13 +54,11 @@ class _MyPublicationState extends State<MyPublication> {
   @override
   void initState() {
     super.initState();
-    if (widget.qualificationDetails == null) {
-      titleController = TextEditingController();
-      publisherController = TextEditingController();
-      publishDateController = TextEditingController();
-      authorController = TextEditingController();
-      descriptionController = TextEditingController();
-    }
+    titleController = TextEditingController();
+    publisherController = TextEditingController();
+    publishDateController = TextEditingController();
+    authorController = TextEditingController();
+    descriptionController = TextEditingController();
   }
 
   @override
@@ -71,11 +68,11 @@ class _MyPublicationState extends State<MyPublication> {
       appBar: getBackButtonAppBar(context, 'My Publication'),
       body: SafeArea(
           child: Consumer<UpdateProvider>(builder: (context, value, child) {
-            if(value.employeeDetails != null){
-        employeeData = value.employeeDetails!;
-        print("employeeData.staff");
-        print(employeeData.staff!.publication);
-            }
+        if (value.employeeDetails != null) {
+          employeeData = value.employeeDetails!;
+          // print("employeeData.staff");
+          // print(employeeData.staff!.publication);
+        }
         //if(value.employeeDetails != null)
         return SingleChildScrollView(
           child: Padding(
@@ -101,9 +98,10 @@ class _MyPublicationState extends State<MyPublication> {
                 ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: publicationsList.length,
+                  itemCount: employeeData.staff!.publication?.length,
                   itemBuilder: (context, index) {
-                    final volunteerItem = publicationsList[index];
+                    final publisherItem =
+                        employeeData.staff!.publication?[index];
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Container(
@@ -117,17 +115,40 @@ class _MyPublicationState extends State<MyPublication> {
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
-                                    Image.asset(
-                                      'assets/profileIcons/edit.png',
-                                      height: 12,
-                                      width: 12,
+                                    InkWell(
+                                      onTap: () {
+                                        titleController = TextEditingController(
+                                            text: publisherItem?.title);
+                                        publisherController =
+                                            TextEditingController(
+                                                text: publisherItem?.publisher);
+                                        publishDateController =
+                                            TextEditingController(
+                                                text:
+                                                    publisherItem?.publishDate);
+                                        authorController =
+                                            TextEditingController(
+                                                text: publisherItem?.author);
+                                        descriptionController =
+                                            TextEditingController(
+                                                text: publisherItem?.desc);
+
+                                        commonBottomSheet(
+                                            edit: true,
+                                            identityId: publisherItem);
+                                      },
+                                      child: Image.asset(
+                                        'assets/profileIcons/edit.png',
+                                        height: 12,
+                                        width: 12,
+                                      ),
                                     ),
                                     const SizedBox(
                                       width: 10,
                                     ),
                                     InkWell(
                                       onTap: () {
-                                        deleteIdentity(volunteerItem);
+                                        deleteIdentity(publisherItem);
                                       },
                                       child: Image.asset(
                                         'assets/profileIcons/delete.png',
@@ -157,12 +178,14 @@ class _MyPublicationState extends State<MyPublication> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'Title',
+                                            '${publisherItem?.title}',
+                                            //'Title',
                                             style: setTextStyle(
                                                 13, FontWeight.w600),
                                           ),
                                           Text(
-                                            'Publisher',
+                                            '${publisherItem?.publisher}',
+                                            // 'Publisher',
                                             style: setTextStyle(
                                                 13, FontWeight.w400),
                                           ),
@@ -174,10 +197,33 @@ class _MyPublicationState extends State<MyPublication> {
                                                     11, FontWeight.w600),
                                               ),
                                               Text(
-                                                '12-01-2023',
+                                                (() {
+                                                  try {
+                                                    final formattedDate = DateFormat(
+                                                            'dd-MMM-yyyy')
+                                                        .format(DateTime.parse(
+                                                            publisherItem!
+                                                                .publishDate!));
+                                                    return formattedDate;
+                                                  } catch (e) {
+                                                    print(
+                                                        'Error parsing date: $e');
+                                                    return 'Invalid date';
+                                                  }
+                                                })(),
                                                 style: setTextStyle(
                                                     11, FontWeight.w400),
                                               ),
+
+                                              // Text(
+                                              //   // // DateFormat('dd-MM-yyyy').format(
+                                              //   // DateFormat('dd-MMM-yyyy')
+                                              //   //     .format(  DateTime.parse(publisherItem?.publishDate ?? ''),),
+                                              //   // // '${publisherItem?.publishDate}',
+                                              //   // // '12-01-2023',
+                                              //   // style: setTextStyle(
+                                              //   //     11, FontWeight.w400),
+                                              // ),
                                             ],
                                           ),
                                           Row(
@@ -188,7 +234,8 @@ class _MyPublicationState extends State<MyPublication> {
                                                     11, FontWeight.w600),
                                               ),
                                               Text(
-                                                'Jack Jones',
+                                                '${publisherItem?.author}',
+                                                // 'Jack Jones',
                                                 style: setTextStyle(
                                                     11, FontWeight.w400),
                                               ),
@@ -198,7 +245,9 @@ class _MyPublicationState extends State<MyPublication> {
                                             padding: const EdgeInsets.symmetric(
                                                 vertical: 5),
                                             child: Text(
-                                              volunteerItem['desc'],
+                                              '${publisherItem?.desc}',
+                                              //publisherItem?['desc'],
+
                                               style: setTextStyle(
                                                   9, FontWeight.w400),
                                             ),
@@ -240,31 +289,37 @@ class _MyPublicationState extends State<MyPublication> {
     );
   }
 
-  deleteIdentity(identityItem) {
-    var jsonUserEditData = {
-      'tabName': 'nationalIdentifiers',
-      'delId': identityItem?.id,
-    };
-    updateEmployeeDetails(context, Constants.userIdValue, jsonUserEditData,
-            path: APIPath.updateQualifications)
-        .then((val) {
-      Provider.of<UpdateProvider>(context, listen: false).updateAbout(context);
-      showSnackbar(context, 'data has been deleted.');
-      // Navigator.pop(context);
-    });
+  deleteIdentity(publisherItem) {
+    if (publisherItem != null) {
+      print('Deleting item with ID: ${publisherItem.id}');
+      var jsonUserEditData = {
+        'tabName': 'publication',
+        'delId': publisherItem.id,
+      };
+      updateEmployeeDetails(context, Constants.userIdValue, jsonUserEditData,
+              path: APIPath.updateQualifications)
+          .then((val) {
+        Provider.of<UpdateProvider>(context, listen: false)
+            .updateAbout(context);
+        showSnackbar(context, 'data has been deleted.');
+        // Navigator.pop(context);
+      });
+    } else {
+      print('Error: Publisher item is null');
+    }
   }
 
   commonBottomSheet({edit = false, identityId}) {
     editAbout() {
-      if (_volunteerFormKey.currentState!.validate()) {
+      if (_publisherformKey.currentState!.validate()) {
         var jsonUserEditData = {
           'title': titleController.text,
           'publisher': publisherController.text, // Access text value
-          'punlisherdate': publishDateController.text,
+          'publishDate': publishDateController.text,
           'author': authorController.text,
-          'description': descriptionController.text,
+          'desc': descriptionController.text,
 
-          'tabName': 'nationalIdentifiers',
+          'tabName': 'publication',
           'editId': identityId.id
         };
         updateEmployeeDetails(context, Constants.userIdValue, jsonUserEditData,
@@ -309,7 +364,7 @@ class _MyPublicationState extends State<MyPublication> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                       child: Form(
-                        key: _volunteerFormKey,
+                        key: _publisherformKey,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
@@ -460,8 +515,10 @@ class _MyPublicationState extends State<MyPublication> {
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 30, vertical: 20),
-                                child:
-                                    yellowRoundedButton(saveFunction, 'Save'),
+                                child: yellowRoundedButton(
+                                    edit == false ? saveFunction : editAbout,
+                                    'Save'),
+                                // yellowRoundedButton(saveFunction, 'Save'),
                               ),
                             ),
                           ],
@@ -475,14 +532,14 @@ class _MyPublicationState extends State<MyPublication> {
   }
 
   saveFunction() {
-    if (_volunteerFormKey.currentState!.validate()) {
+    if (_publisherformKey.currentState!.validate()) {
       var jsonUserEditData = {
         'title': titleController.text,
         'publisher': publisherController.text, // Access text value
-        'punlisherdate': publishDateController.text,
+        'publishDate': publishDateController.text,
         'author': authorController.text,
-        'description': descriptionController.text,
-        'tabName': 'qualification',
+        'desc': descriptionController.text,
+        'tabName': 'publication',
       };
       updateEmployeeDetails(context, Constants.userIdValue, jsonUserEditData,
               path: APIPath.updateQualifications)

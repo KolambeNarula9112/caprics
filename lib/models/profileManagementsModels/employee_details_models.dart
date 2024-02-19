@@ -59,6 +59,7 @@ class Staff {
     this.emergencyContacts,
     this.qualification,
     this.publication,
+    this.volunteerExperience,
     this.experience,
     this.documents,
     this.createdAt,
@@ -99,6 +100,8 @@ class Staff {
   List<EmergencyContacts>? emergencyContacts;
   List<Qualification>? qualification;
   List<Publication>? publication;
+   List<VolunteerExperience>? volunteerExperience;
+
   List<Experience>? experience;
   List<Documents>? documents;
   String? createdAt;
@@ -210,6 +213,12 @@ class Staff {
         publication!.add(Publication.fromJson(v));
       });
     }
+     if (json['volunteerExperience'] != null) {
+      volunteerExperience = <VolunteerExperience>[];
+      json['volunteerExperience'].forEach((v) {
+        volunteerExperience!.add(VolunteerExperience.fromJson(v));
+      });
+    }
     if (json['documents'] != null) {
       documents = <Documents>[];
       json['documents'].forEach((v) {
@@ -271,6 +280,7 @@ class Publication {
     this.publisher,
     this.publishDate,
     this.author,
+    this.desc,
     this.id
   
   });
@@ -281,6 +291,7 @@ String ? publisher;
   String? author;
   String? score;
   String? id;
+  String? desc;
   bool? isCurrent;
 
   Publication.fromJson(Map<String, dynamic> json) {
@@ -291,6 +302,7 @@ String ? publisher;
     author = json['author'];
     score = json['score'];
     id = json['_id'];
+    desc = json['desc'];
     isCurrent = json['isCurrent'];
   }
 
@@ -302,6 +314,51 @@ String ? publisher;
     _data['author'] = author;
     _data['score'] = score;
     _data['_id'] =id;
+    _data['desc'] =desc;
+    _data['isCurrent'] = isCurrent;
+    return _data;
+  }
+}
+class VolunteerExperience {
+  VolunteerExperience({
+    this.organization,
+    this.role,
+    this.startDate,
+    this.endDate,
+    this.desc,
+    this.id, EmployeeDetailsModels? employeeDetailsModels
+  
+  });
+  String? organization;
+String ? role;
+
+  String? startDate;
+  String? endDate;
+  String? score;
+  String? id;
+  String? desc;
+  bool? isCurrent;
+
+  VolunteerExperience.fromJson(Map<String, dynamic> json) {
+    organization = json['organization'];
+    role = json['role'];
+    startDate = json['startDate'];
+    endDate = json['endDate'];
+    score = json['score'];
+    id = json['_id'];
+    desc = json['desc'];
+    isCurrent = json['isCurrent'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['organization'] = organization;
+    _data['role'] = role;
+    _data['startDate'] = startDate;
+    _data['endDate'] = endDate;
+    _data['score'] = score;
+    _data['_id'] =id;
+    _data['desc'] =desc;
     _data['isCurrent'] = isCurrent;
     return _data;
   }
