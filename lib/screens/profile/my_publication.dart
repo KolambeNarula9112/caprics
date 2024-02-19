@@ -178,8 +178,8 @@ class _MyPublicationState extends State<MyPublication> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            //'${publisherItem?.title}',
-                                            'Title',
+                                            '${publisherItem?.title}',
+                                            //'Title',
                                             style: setTextStyle(
                                                 13, FontWeight.w600),
                                           ),
