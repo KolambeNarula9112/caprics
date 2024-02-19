@@ -86,6 +86,8 @@ class Staff {
   String? contractLastDate;
   Gender? gender;
   List<Skills>? skills;
+  List<Certificate>? certificate;
+  List<Honours>? honours;
   BloodGroup? bloodGroup;
   Nationality? nationality;
   MaritalStatus? maritalStatus;
@@ -146,6 +148,18 @@ class Staff {
       skills = <Skills>[];
       json['skills'].forEach((v) {
         skills!.add(Skills.fromJson(v));
+      });
+    }
+    if (json['certificate'] != null) {
+      certificate = <Certificate>[];
+      json['certificate'].forEach((v) {
+        certificate!.add(Certificate.fromJson(v));
+      });
+    }
+    if (json['honours'] != null) {
+      honours = <Honours>[];
+      json['honours'].forEach((v) {
+        honours!.add(Honours.fromJson(v));
       });
     }
     bloodGroup = json['bloodGroup'] != null
@@ -230,12 +244,13 @@ class Staff {
     _data['contractLastDate'] = contractLastDate;
     _data['gender'] = gender!.toJson();
     _data['skills'] = skills!.map((e) => e.toJson()).toList();
+    _data['certificate'] = certificate!.map((e) => e.toJson()).toList();
+    _data['honours'] = honours!.map((e) => e.toJson()).toList();
     _data['bloodGroup'] = bloodGroup!.toJson();
     _data['nationality'] = nationality!.toJson();
     _data['maritalStatus'] = maritalStatus;
     _data['noOfChildren'] = noOfChildren;
-    _data['nationalIdentifiers'] =
-        nationalIdentifiers!.map((e) => e.toJson()).toList();
+    _data['nationalIdentifiers'] = nationalIdentifiers!.map((e) => e.toJson()).toList();
     _data['homePhone'] = homePhone;
     _data['address'] = address!.map((e) => e.toJson()).toList();
     _data['createdBy'] = createdBy;
@@ -702,6 +717,103 @@ class Skills {
   Map<String, dynamic> toJson() {
     final _data = <String, dynamic>{};
     _data['skillText'] = skillText;
+    _data['_id'] = id;
+    return _data;
+  }
+}
+class Certificate {
+  Certificate({
+    this.name,
+    this.organization,
+    this.year,
+    this.url,
+    this.doc,
+    this.id,
+  });
+  String? name;
+  String? organization;
+  String? year;
+  String? url;
+  String? doc;
+  String? id;
+
+  Certificate.fromJson(Map<String, dynamic> json) {
+    name = json['name'];
+    organization = json['organization'];
+    year = json['year'];
+    url = json['url'];
+    doc = json['doc'];
+    id = json['_id'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['name'] = name;
+    _data['organization'] = organization;
+    _data['year'] = year;
+    _data['url'] = url;
+    _data['doc'] = doc;
+    _data['_id'] = id;
+    return _data;
+  }
+}
+class Honours {
+  Honours({
+    this.title,
+    this.desc,
+    this.doc,
+    this.issuer,
+    this.issueDate,
+    this.id,
+  });
+  String? title;
+  String? desc;
+  List<Doc>? doc;
+  String? issuer;
+  String? issueDate;
+  String? id;
+
+  Honours.fromJson(Map<String, dynamic> json) {
+    title = json['title'];
+    desc = json['desc'];
+    if (json['doc'] != null) {
+      doc = <Doc>[];
+      json['doc'].forEach((v) {
+        doc!.add(Doc.fromJson(v));
+      });
+    }
+    issuer = json['issuer'];
+    issueDate = json['issueDate'];
+    id = json['_id'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['title'] = title;
+    _data['desc'] = desc;
+    _data['doc'] = doc!.map((e) => e.toJson()).toList();
+    _data['issuer'] = issuer;
+    _data['issueDate'] = issueDate;
+    _data['_id'] = id;
+    return _data;
+  }
+}
+class Doc {
+  Doc({
+    this.pic,
+    this.id,
+  });
+  String? pic;
+  String? id;
+
+  Doc.fromJson(Map<String, dynamic> json) {
+    pic = json['pic'];
+    id = json['_id'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final _data = <String, dynamic>{};
+    _data['pic'] = pic;
     _data['_id'] = id;
     return _data;
   }

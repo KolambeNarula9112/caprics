@@ -8,12 +8,13 @@ import 'package:http_parser/http_parser.dart';
 class APICalls {
   final String path;
   final Map<String, dynamic>? body;
+  List? listFile;
   File? file;
 
   late final http.Response? response;
   late final http.StreamedResponse? streamedResponse;
 
-  APICalls({required this.path, this.body, this.file});
+  APICalls({required this.path, this.body, this.file,this.listFile});
 
   Future<dynamic> getData({bool withHeader = false}) async {
     debugPrint(Constants.accessTokenValue);
@@ -61,6 +62,79 @@ class APICalls {
       {bool withHeader = false, required Map<String, String> multipartBody}) async {
     var request = http.MultipartRequest(
         'POST', Uri.parse(Constants.capricsBaseAPI + path));
+
+    request.files.add(http.MultipartFile(
+      'file',
+      file!.readAsBytes().asStream(),
+      file!.lengthSync(),
+      filename: file!.path,
+      contentType: MediaType('image', 'jpeg'),
+    ));
+
+    request.fields.addAll(multipartBody);
+    if (withHeader) {
+      Map<String, String> headers = {
+        "Authorization": "Bearer ${Constants.accessTokenValue}",
+        "Content-type": "multipart/form-data"
+      };
+      request.headers.addAll(headers);
+    }
+    streamedResponse = await request.send();
+    response = await http.Response.fromStream(streamedResponse!);
+    // debugPrint('### ${response!.body}');
+    return convert.jsonDecode((response!.body));
+  }
+
+
+  Future multipartPutListData(
+      {bool withHeader = false, required Map<String, String> multipartBody}) async {
+    var request = http.MultipartRequest(
+        'PUT', Uri.parse(Constants.capricsBaseAPI + path));
+
+    // listFile?.map((e) => request.files.add(http.MultipartFile(
+    //     'file',
+    //     e!.readAsBytes().asStream(),
+    //     e!.lengthSync(),
+    //     filename: e!.path,
+    //     contentType: MediaType('image', 'jpeg'),
+    //   )));
+
+    for(int i=0; i<listFile!.length; i++){
+      request.files.add(http.MultipartFile(
+            'file',
+        listFile?[i].readAsBytes().asStream(),
+        listFile?[i].lengthSync(),
+            filename:  listFile?[i].path,
+            contentType: MediaType('image', 'jpeg'),
+          ));
+    }
+
+    request.fields.addAll(multipartBody);
+    if (withHeader) {
+      Map<String, String> headers = {
+        "Authorization": "Bearer ${Constants.accessTokenValue}",
+        "Content-type": "multipart/form-data"
+      };
+      request.headers.addAll(headers);
+    }
+    streamedResponse = await request.send();
+    response = await http.Response.fromStream(streamedResponse!);
+    // debugPrint('### ${response!.body}');
+    return convert.jsonDecode((response!.body));
+  }
+
+  Future multipartPutData(
+      {bool withHeader = false, required Map<String, String> multipartBody}) async {
+    var request = http.MultipartRequest(
+        'PUT', Uri.parse(Constants.capricsBaseAPI + path));
+
+    // listFile?.map((e) => request.files.add(http.MultipartFile(
+    //     'file',
+    //     e!.readAsBytes().asStream(),
+    //     e!.lengthSync(),
+    //     filename: e!.path,
+    //     contentType: MediaType('image', 'jpeg'),
+    //   )));
 
     request.files.add(http.MultipartFile(
       'file',

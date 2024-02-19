@@ -121,6 +121,7 @@ class _SkillsProfileState extends State<SkillsProfile> {
                                                         InkWell(
                                                             onTap: (){
                                                               descriptionController = TextEditingController(text:skillsItem?.skillText);
+                                                              descriptionController = TextEditingController(text:skillsItem?.skillText);
                                                               commonBottomSheet(edit: true, aboutId: skillsItem);
                                                             },
                                                             child: Image.asset('assets/profileIcons/edit.png')),

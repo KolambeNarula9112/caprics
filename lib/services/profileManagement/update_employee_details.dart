@@ -18,6 +18,30 @@ updateEmployeeDetails(context,id,jsonUpdateData, {path = constantPath}) async {
 }
 
 
+
+updateEmployeeDetailsWithListImage(context,id,jsonUpdateData, {path = constantPath , filePath}) async {
+
+  APICalls apiCalls = APICalls(path: '$path/$id', listFile: filePath);
+  dynamic response = await apiCalls.multipartPutListData(withHeader: true, multipartBody: jsonUpdateData);
+  if(response["status"] == "success") {
+    return response;
+  } else {
+    return 'failed';
+  }
+}
+
+updateDetailsWithImage(context,id,jsonUpdateData, {path = constantPath , filePath}) async {
+
+  APICalls apiCalls = APICalls(path: '$path/$id', file: filePath);
+  dynamic response = await apiCalls.multipartPutData(withHeader: true, multipartBody: jsonUpdateData);
+  if(response["status"] == "success") {
+    return response;
+  } else {
+    return 'failed';
+  }
+}
+
+
 // updateQualificatinsDetails(context,id,jsonUpdateData) async {
 //   // var jsonUpdateAboutMe = {
 //   //   'aboutMe': aboutMe

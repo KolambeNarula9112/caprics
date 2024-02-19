@@ -491,7 +491,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     ),
                                     InkWell(
                                       onTap: (){
-                                        nextScreen(context, const HonoursAwards());
+                                        nextScreen(context, HonoursAwards(employeeDetailsModels: value.employeeDetails,));
                                       },
                                       child: detailsItems(
                                         'assets/profileIcons/honour.png',

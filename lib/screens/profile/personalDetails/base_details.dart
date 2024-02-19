@@ -111,9 +111,9 @@ class _BasicDetailsState extends State<BasicDetails> {
       for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
         genderList.add([val.code, val.sId]);
       }
-      for(var gender in genderList) {
-        if(gender[1] == employeeData.staff?.gender?.id) {
-          selectedGender = gender;
+      for(var genderGroup in genderList) {
+        if(genderGroup[1] == employeeData.staff?.gender?.id) {
+          selectedGender = genderGroup;
           break;
         }
       }
