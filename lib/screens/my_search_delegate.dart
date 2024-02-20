@@ -1,6 +1,6 @@
 import 'package:caprics/helperFunctions/course_thumbnail_widget.dart';
 import 'package:caprics/helperFunctions/get_category_widget.dart';
-import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';

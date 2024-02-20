@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/delta_json_to_list.dart';
+import 'package:caprics/models/createCourseModels/created_course_model.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_knowledge.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
@@ -8,11 +9,15 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'dart:convert' as convert;
+import 'package:html/parser.dart' show parse;
+import 'package:quill_delta/quill_delta.dart' as qd;
 
 
 class AddOutcome extends StatefulWidget {
   final Map courseDetails;
-  const AddOutcome({required this.courseDetails, super.key});
+  final bool isEdit;
+  CreatedCourseModel? createdCourse;
+  AddOutcome({required this.courseDetails, required this.isEdit, this.createdCourse, super.key});
 
   @override
   State<AddOutcome> createState() => _AddOutcomeState();
@@ -27,7 +32,25 @@ class _AddOutcomeState extends State<AddOutcome> {
   void initState() {
     super.initState();
     courseDetails = widget.courseDetails;
+    if(widget.isEdit){
+      // final delta = htmlToDelta(widget.createdCourse?.outcome ?? '');
+      // debugPrint('6666 $delta');
+      // debugPrint('6666 ${convert.jsonEncode(delta)}');
+      // quillController.document = Document.fromJson(convert.jsonEncode(delta) as List);
+    }
     // debugPrint('in outcome init: $courseDetails');
+  }
+
+  qd.Delta htmlToDelta(String html) {
+    final document = parse(html);
+    final nodes = document.body?.nodes;
+    final delta = qd.Delta();
+
+    for (var node in nodes!) {
+      delta.insert(node.text);
+    }
+
+    return delta;
   }
 
   @override
@@ -161,11 +184,13 @@ class _AddOutcomeState extends State<AddOutcome> {
                 padding:
                 const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                 child: yellowRoundedButton(() {
-                  if(!quillController.document.isEmpty()) {
+                  if(!quillController.document.isEmpty() || widget.isEdit) {
                     showError = false;
                     setState(() {});
-                    courseDetails['outcome'] = toList(convert.jsonEncode(quillController.document.toDelta()));
-                    nextScreenPushWithoutAnimation(context, AddKnowledge(courseDetails: courseDetails,));
+                    if(!quillController.document.isEmpty()) {
+                      courseDetails['outcome'] = toList(convert.jsonEncode(quillController.document.toDelta()));
+                    }
+                    nextScreenPushWithoutAnimation(context, AddKnowledge(courseDetails: courseDetails, createdCourse: widget.createdCourse, isEdit: widget.isEdit));
                   } else {
                     showError = true;
                     setState(() {});

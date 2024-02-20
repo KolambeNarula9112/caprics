@@ -11,7 +11,7 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/courseModels/course.dart';
 import 'package:provider/provider.dart';
 
 class SubTopicDetails extends StatefulWidget {

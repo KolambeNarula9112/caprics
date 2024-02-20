@@ -1,4 +1,6 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/courseModels/course_knowledge_gained.dart';
+import 'package:caprics/models/createCourseModels/created_course_model.dart';
 import 'package:caprics/services/nurtureLab/myCourses/create_course.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
@@ -7,7 +9,9 @@ import 'package:flutter/material.dart';
 
 class AddKnowledge extends StatefulWidget {
   final Map courseDetails;
-  const AddKnowledge({required this.courseDetails,  super.key});
+  CreatedCourseModel? createdCourse;
+  final bool isEdit;
+  AddKnowledge({required this.courseDetails, this.createdCourse, required this.isEdit, super.key});
 
   @override
   State<AddKnowledge> createState() => _AddKnowledgeState();
@@ -26,6 +30,14 @@ class _AddKnowledgeState extends State<AddKnowledge> {
     // debugPrint('##in knowledge init: $courseDetails');
     // debugPrint('in knowledge init: ${(QuillDeltaToHtmlConverter(courseDetails['outcome']).convert())}');
     knowledgeControllers.add([TextEditingController(), TextEditingController()]);
+    if(widget.isEdit) {
+      knowledgeControllers = [];
+      knowledge = [];
+      for(CourseKnowledgeGained knowledgePoint in (widget.createdCourse?.knowledgeGained??[])) {
+        knowledge.add([]);
+        knowledgeControllers.add([TextEditingController(text: knowledgePoint.name), TextEditingController(text: knowledgePoint.points.toString())]);
+      }
+    }
   }
 
 
@@ -230,7 +242,7 @@ class _AddKnowledgeState extends State<AddKnowledge> {
                         courseDetails['knowledgeGained'] = knowledgeGained;
                         // debugPrint('knowledge gained: $knowledgeGained');
                         // debugPrint('data: $courseDetails');
-                        createCourse(context, courseDetails);
+                        createCourse(context, courseDetails, widget.isEdit, widget.createdCourse?.id);
                       }
                       //
                     }, 'Save'),

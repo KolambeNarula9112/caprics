@@ -14,7 +14,7 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/student_grades_card_grid.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/courseModels/course.dart';
 
 class AssignedCourses extends StatefulWidget {
   final String currentBranchId;

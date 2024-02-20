@@ -19,24 +19,24 @@ var bottomSheetTextInputDecoration = InputDecoration(
   ),
   focusedBorder: OutlineInputBorder(
       borderSide: const BorderSide(color: Color.fromRGBO(26, 35, 47, 0.1), width: 1),
-      borderRadius: BorderRadius.circular(25.0)
+      borderRadius: BorderRadius.circular(10)
   ),
   errorBorder: OutlineInputBorder(
       borderSide: const BorderSide(color: Color.fromRGBO(26, 35, 47, 0.1), width: 1),
-      borderRadius: BorderRadius.circular(25.0)
+      borderRadius: BorderRadius.circular(10)
 
   ),
   focusedErrorBorder: OutlineInputBorder(
       borderSide: const BorderSide(color: Color.fromRGBO(26, 35, 47, 0.1), width: 1),
-      borderRadius: BorderRadius.circular(25.0)
+      borderRadius: BorderRadius.circular(10)
   ),
   enabledBorder: OutlineInputBorder(
       borderSide: const BorderSide(color: Color.fromRGBO(26, 35, 47, 0.1), width: 1),
-      borderRadius: BorderRadius.circular(25.0)
+      borderRadius: BorderRadius.circular(10)
   ),
   disabledBorder: OutlineInputBorder(
       borderSide: const BorderSide(color: Color.fromRGBO(26, 35, 47, 0.1), width: 1),
-      borderRadius: BorderRadius.circular(25.0)
+      borderRadius: BorderRadius.circular(10)
   ),
 );
 
@@ -48,23 +48,23 @@ var filterDropDownDecoration = InputDecoration(
   ),
   focusedBorder: OutlineInputBorder(
       borderSide: BorderSide(color: appColorYellow, width: 1),
-      borderRadius: BorderRadius.circular(50.0)
+      borderRadius: BorderRadius.circular(10)
   ),
   errorBorder: OutlineInputBorder(
       borderSide: BorderSide(color: appColorYellow, width: 1),
-      borderRadius: BorderRadius.circular(50.0)
+      borderRadius: BorderRadius.circular(10)
   ),
   focusedErrorBorder: OutlineInputBorder(
       borderSide: BorderSide(color: appColorYellow, width: 1),
-      borderRadius: BorderRadius.circular(50.0)
+      borderRadius: BorderRadius.circular(10)
   ),
   enabledBorder: OutlineInputBorder(
       borderSide: BorderSide(color: appColorYellow, width: 1),
-      borderRadius: BorderRadius.circular(50.0)
+      borderRadius: BorderRadius.circular(10)
   ),
   disabledBorder: OutlineInputBorder(
       borderSide: BorderSide(color: appColorYellow, width: 1),
-      borderRadius: BorderRadius.circular(50.0)
+      borderRadius: BorderRadius.circular(10)
   ),
 );
 
@@ -76,24 +76,24 @@ var textInputDecoration = InputDecoration(
   ),
   focusedBorder: OutlineInputBorder(
       borderSide: const BorderSide(color: Color.fromRGBO(26, 35, 47, 0.1), width: 1),
-      borderRadius: BorderRadius.circular(50.0)
+      borderRadius: BorderRadius.circular(10)
   ),
   errorBorder: OutlineInputBorder(
       borderSide: const BorderSide(color: Color.fromRGBO(26, 35, 47, 0.1), width: 1),
-      borderRadius: BorderRadius.circular(50.0)
+      borderRadius: BorderRadius.circular(10)
 
   ),
   focusedErrorBorder: OutlineInputBorder(
       borderSide: const BorderSide(color: Color.fromRGBO(26, 35, 47, 0.1), width: 1),
-      borderRadius: BorderRadius.circular(50.0)
+      borderRadius: BorderRadius.circular(10)
   ),
   enabledBorder: OutlineInputBorder(
       borderSide: const BorderSide(color: Color.fromRGBO(26, 35, 47, 0.1), width: 1),
-      borderRadius: BorderRadius.circular(50.0)
+      borderRadius: BorderRadius.circular(10)
   ),
   disabledBorder: OutlineInputBorder(
       borderSide: const BorderSide(color: Color.fromRGBO(26, 35, 47, 0.1), width: 1),
-      borderRadius: BorderRadius.circular(50.0)
+      borderRadius: BorderRadius.circular(10)
   ),
 );
 
@@ -106,23 +106,23 @@ var searchTextInputDecoration = InputDecoration(
   ),
   focusedBorder: OutlineInputBorder(
       borderSide: BorderSide(color: appColorYellow, width: 1),
-      borderRadius: BorderRadius.circular(50.0)
+      borderRadius: BorderRadius.circular(10)
   ),
   errorBorder: OutlineInputBorder(
       borderSide:  BorderSide(color: appColorYellow, width: 1),
-      borderRadius: BorderRadius.circular(50.0)
+      borderRadius: BorderRadius.circular(10)
   ),
   focusedErrorBorder: OutlineInputBorder(
       borderSide: BorderSide(color: appColorYellow, width: 1),
-      borderRadius: BorderRadius.circular(50.0)
+      borderRadius: BorderRadius.circular(10)
   ),
   enabledBorder: OutlineInputBorder(
       borderSide: BorderSide(color: appColorYellow, width: 1),
-      borderRadius: BorderRadius.circular(50.0)
+      borderRadius: BorderRadius.circular(10)
   ),
   disabledBorder: OutlineInputBorder(
       borderSide: BorderSide(color: appColorYellow, width: 1),
-      borderRadius: BorderRadius.circular(50.0)
+      borderRadius: BorderRadius.circular(10)
   ),
 );
 

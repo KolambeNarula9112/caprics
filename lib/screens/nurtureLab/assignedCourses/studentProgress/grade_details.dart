@@ -18,7 +18,7 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 
@@ -133,7 +133,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                               border: Border.all(
                                   color: appColorYellow,
                                   width: 1),
-                              borderRadius: BorderRadius.circular(50),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                           ),
                           iconStyleData: const IconStyleData(

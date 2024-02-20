@@ -1,4 +1,4 @@
-import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/services/studentProgress/get_course_progress.dart';
 import 'package:flutter/material.dart';

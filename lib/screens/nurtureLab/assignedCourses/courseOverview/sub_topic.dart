@@ -15,7 +15,7 @@ import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/courseOverviewModels/topic_level_model.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/bottomSheets/assign_to_class.dart';

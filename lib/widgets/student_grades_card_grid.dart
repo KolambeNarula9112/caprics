@@ -6,7 +6,7 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
-import '../models/categoryModels/course.dart';
+import '../models/courseModels/course.dart';
 import '../models/categoryModels/course_category.dart';
 
 class StudentGradesCardGrid extends StatefulWidget {

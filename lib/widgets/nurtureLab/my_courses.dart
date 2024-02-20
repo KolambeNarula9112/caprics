@@ -3,8 +3,10 @@ import 'package:caprics/helperFunctions/get_category_widget.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
+import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/createCourseModels/created_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_course.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
@@ -41,6 +43,10 @@ class _MyCoursesState extends State<MyCourses> {
     CreatedCourseProvider createdCourseProvider = Provider.of<CreatedCourseProvider>(context, listen: false);
     createdCourseProvider.getCreatedCourses();
     createdCourses = createdCourseProvider.createdCourseGetter;
+    for(var course in createdCourses) {
+      Map<String, dynamic> json = course.toJson();
+      debugPrint('### json $json');
+    }
     getCategories().then((value) {
       for (int i = 0; i < value.length; i++) {
         for (int j = 0; j < value[i].bundle.courseCategoryIds.length; j++) {
@@ -117,7 +123,7 @@ class _MyCoursesState extends State<MyCourses> {
                         crossAxisCount: 2,
                         crossAxisSpacing: 3,
                         mainAxisSpacing: 5,
-                        mainAxisExtent: 240
+                        mainAxisExtent: 260
                     ),
                     itemCount: createdCourses.length,
                     shrinkWrap: true,
@@ -151,7 +157,7 @@ class _MyCoursesState extends State<MyCourses> {
                                       ),
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                        child: Text(getGradeName(currentCourse.classId), style: setTextStyle(10, FontWeight.w500),),
+                                        child: Text(getGradeName(currentCourse.gradeId?.id), style: setTextStyle(10, FontWeight.w500),),
                                       ),
                                     ),
                                   ),
@@ -186,10 +192,10 @@ class _MyCoursesState extends State<MyCourses> {
                                           )
                                         ],
                                       ),
-                                      const SizedBox(height: 10,),
+                                      const SizedBox(height: 5),
                                       Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.center,
                                         children: [
                                           Row(
                                             children: [
@@ -201,6 +207,36 @@ class _MyCoursesState extends State<MyCourses> {
                                           getCircularPercentIndicatorWidget(0.5, "50%"),
                                         ],
                                       ),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          ElevatedButton(
+                                              style: ElevatedButton.styleFrom(
+                                                visualDensity: const VisualDensity(horizontal: -4, vertical: -2),
+                                                textStyle: setTextStyle(12, FontWeight.w500)
+                                              ),
+                                              onPressed: (){
+                                                nextScreen(context, AddCourse(categories: categories, isEdit: true,createdCourse: currentCourse,));
+                                              },
+                                              child: const Text('Edit')
+                                          ),
+                                          const Expanded(child: SizedBox()),
+                                          ElevatedButton(
+                                              style: ElevatedButton.styleFrom(
+                                                  visualDensity: const VisualDensity(horizontal: -4, vertical: -2),
+                                                  textStyle: setTextStyle(12, FontWeight.w500)
+                                              ),
+                                              onPressed: (){
+                                                Map<String, dynamic> courseModelJson = currentCourse.toJson();
+                                                courseModelJson['courseCategoryId'] = courseModelJson['courseCategoryId']['_id'];
+                                                CourseModel course = CourseModel.fromJson(courseModelJson);
+                                                nextScreen(context, CourseDetails(course, getCategoryWidget(currentCourse.courseCategoryId!.id, categories), currentCourse.courseCategoryId!));
+                                              },
+                                              child: const Text('View')
+                                          ),
+                                        ],
+                                      )
                                     ]
                                 )
                             ),
