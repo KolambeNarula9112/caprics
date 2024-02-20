@@ -214,7 +214,7 @@ class _EditAboutState extends State<EditAbout> {
                                       clipBehavior: Clip.none,
                                       children: [
                                         Container(
-                                            decoration: containerBoader(),
+                                            decoration: containerBorder(),
                                             child: Padding(
                                               padding: const EdgeInsets.all(5),
                                               child: DropdownButton2(
@@ -272,7 +272,7 @@ class _EditAboutState extends State<EditAbout> {
                                       clipBehavior: Clip.none,
                                       children: [
                                         Container(
-                                          decoration: containerBoader(),
+                                          decoration: containerBorder(),
                                           child: TextFormField(
                                             controller: firstNameController,
                                             cursorColor: Colors.black,
@@ -296,7 +296,7 @@ class _EditAboutState extends State<EditAbout> {
                                       clipBehavior: Clip.none,
                                       children: [
                                         Container(
-                                          decoration: containerBoader(),
+                                          decoration: containerBorder(),
                                           child: TextFormField(
                                             controller: lastNameController,
                                             cursorColor: Colors.black,
@@ -320,7 +320,7 @@ class _EditAboutState extends State<EditAbout> {
                                       clipBehavior: Clip.none,
                                       children: [
                                         Container(
-                                          decoration: containerBoader(),
+                                          decoration: containerBorder(),
                                           child: TextFormField(
                                             controller: emailController,
                                             cursorColor: Colors.black,
@@ -346,7 +346,7 @@ class _EditAboutState extends State<EditAbout> {
                                       clipBehavior: Clip.none,
                                       children: [
                                         Container(
-                                          decoration: containerBoader(),
+                                          decoration: containerBorder(),
                                           child:IntlPhoneField(
                                             controller: mobileController,
                                             initialCountryCode: 'IN',
@@ -414,20 +414,20 @@ class _EditAboutState extends State<EditAbout> {
 
   }
   editUpdate() {
-    if(_editFormKey.currentState!.validate()){
-      var jsonUserEditData = {
+    if(_editFormKey.currentState!.validate() && image != null){
+      Map<String,String> jsonUserEditData = {
         'fName': firstNameController.text,
         'lName': lastNameController.text,
         'email': emailController.text,
         'mobileNumber': mobileController.text,
         'salutation': selectedSalutations?[1],
-        'photo': imageFileList[0],
-
       };
-      updateEmployeeDetails(
+      updateDetailsWithImage(
           context,
           Constants.userIdValue,
-          jsonUserEditData
+          jsonUserEditData,
+          filePath: image,
+         imageFile: 'profilePic'
       ).then((val) {
         Provider.of<UpdateProvider>(context, listen: false).updateAbout(context);
         Navigator.pop(context);

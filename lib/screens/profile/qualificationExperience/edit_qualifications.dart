@@ -85,7 +85,7 @@ class _EditQualificationState extends State<EditQualification> {
                             clipBehavior: Clip.none,
                             children: [
                               Container(
-                                decoration: containerBoader(),
+                                decoration: containerBorder(),
                                 child: TextFormField(
                                   controller: expController,
                                   cursorColor: Colors.black,

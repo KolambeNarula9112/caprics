@@ -260,7 +260,7 @@ class _HonoursAwardsState extends State<HonoursAwards> {
                                       clipBehavior: Clip.none,
                                       children: [
                                         Container(
-                                          decoration: containerBoader(),
+                                          decoration: containerBorder(),
                                           child: TextFormField(
                                             controller: titleController,
                                             cursorColor: Colors.black,
@@ -282,7 +282,7 @@ class _HonoursAwardsState extends State<HonoursAwards> {
                                     clipBehavior: Clip.none,
                                     children: [
                                       Container(
-                                        decoration: containerBoader(),
+                                        decoration: containerBorder(),
                                         child: TextFormField(
                                           controller: issuerController,
                                           cursorColor: Colors.black,
@@ -305,7 +305,7 @@ class _HonoursAwardsState extends State<HonoursAwards> {
                                       clipBehavior: Clip.none,
                                       children: [
                                         Container(
-                                          decoration: containerBoader(),
+                                          decoration: containerBorder(),
                                           child: TextFormField(
                                             controller: issuerDateController,
                                             style: TextStyle(color: appColorBlack,),
@@ -343,7 +343,7 @@ class _HonoursAwardsState extends State<HonoursAwards> {
                                     clipBehavior: Clip.none,
                                     children: [
                                       Container(
-                                        decoration: containerBoader(),
+                                        decoration: containerBorder(),
                                         child: TextFormField(
                                           controller: descriptionController,
                                           cursorColor: Colors.black,

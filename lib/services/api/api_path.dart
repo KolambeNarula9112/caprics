@@ -57,4 +57,5 @@ class APIPath {
   static String updateQualifications = 'staff/updateArrByUserId';
   static String getCountryDetails = 'national-identifier-master/read';
   static String updateAwards = 'staff/updateAwardsByUserId';
+  static String updatePassword = 'staff/updatePassword';
 }

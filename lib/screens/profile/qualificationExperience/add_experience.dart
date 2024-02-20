@@ -122,7 +122,7 @@ class _AddExperienceState extends State<AddExperience> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: titleController,
                                       cursorColor: Colors.black,
@@ -144,7 +144,7 @@ class _AddExperienceState extends State<AddExperience> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: Padding(
                                       padding: const EdgeInsets.all(5),
                                       child: DropdownButton2(
@@ -200,7 +200,7 @@ class _AddExperienceState extends State<AddExperience> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: empNameController,
                                       cursorColor: Colors.black,
@@ -222,7 +222,7 @@ class _AddExperienceState extends State<AddExperience> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: TextFormField(
                                     controller: locationsController,
                                     cursorColor: Colors.black,
@@ -245,7 +245,7 @@ class _AddExperienceState extends State<AddExperience> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: startDateController,
                                       style: TextStyle(color: appColorBlack,),
@@ -283,7 +283,7 @@ class _AddExperienceState extends State<AddExperience> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: TextFormField(
                                     controller: endDateController,
                                     style: TextStyle(color: appColorBlack,),

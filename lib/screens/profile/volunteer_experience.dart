@@ -302,7 +302,7 @@ class _VolunteerPageState extends State<VolunteerPage> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: organizationController,
                                       cursorColor: Colors.black,
@@ -324,7 +324,7 @@ class _VolunteerPageState extends State<VolunteerPage> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: TextFormField(
                                     controller: positionController,
                                     cursorColor: Colors.black,
@@ -347,7 +347,7 @@ class _VolunteerPageState extends State<VolunteerPage> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: startDateController,
                                       style: TextStyle(
@@ -391,7 +391,7 @@ class _VolunteerPageState extends State<VolunteerPage> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: TextFormField(
                                     controller: endDateController,
                                     style: TextStyle(
@@ -436,7 +436,7 @@ class _VolunteerPageState extends State<VolunteerPage> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: descriptionController,
                                       cursorColor: Colors.black,

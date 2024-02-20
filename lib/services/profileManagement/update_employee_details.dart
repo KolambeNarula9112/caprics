@@ -1,6 +1,6 @@
 import 'package:caprics/services/api/api_calls.dart';
-
 const constantPath = 'staff/updateByUserId';
+const imageFile = 'file';
 updateEmployeeDetails(context,id,jsonUpdateData, {path = constantPath}) async {
   // var jsonUpdateAboutMe = {
   //   'aboutMe': aboutMe
@@ -10,14 +10,14 @@ updateEmployeeDetails(context,id,jsonUpdateData, {path = constantPath}) async {
   dynamic response = await apiCalls.putData(withHeader: true);
   //print(('updateME@@ ${response}'));
   if(response["status"] == "success") {
+   // showSnackbar(context, response['message']);
   return response;
 
   } else {
-  return 'failed';
+ //   showSnackbar(context, response['message']);
+    return 'failed';
   }
 }
-
-
 
 updateEmployeeDetailsWithListImage(context,id,jsonUpdateData, {path = constantPath , filePath}) async {
 
@@ -30,10 +30,10 @@ updateEmployeeDetailsWithListImage(context,id,jsonUpdateData, {path = constantPa
   }
 }
 
-updateDetailsWithImage(context,id,jsonUpdateData, {path = constantPath , filePath}) async {
+updateDetailsWithImage(context,id,jsonUpdateData, {path = constantPath , filePath,imageFile = imageFile}) async {
 
   APICalls apiCalls = APICalls(path: '$path/$id', file: filePath);
-  dynamic response = await apiCalls.multipartPutData(withHeader: true, multipartBody: jsonUpdateData);
+  dynamic response = await apiCalls.multipartPutData(withHeader: true, fileImage: imageFile, multipartBody: jsonUpdateData);
   if(response["status"] == "success") {
     return response;
   } else {

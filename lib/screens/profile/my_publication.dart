@@ -380,7 +380,7 @@ class _MyPublicationState extends State<MyPublication> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: titleController,
                                       cursorColor: Colors.black,
@@ -402,7 +402,7 @@ class _MyPublicationState extends State<MyPublication> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: TextFormField(
                                     controller: publisherController,
                                     cursorColor: Colors.black,
@@ -425,7 +425,7 @@ class _MyPublicationState extends State<MyPublication> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: publishDateController,
                                       style: TextStyle(
@@ -469,7 +469,7 @@ class _MyPublicationState extends State<MyPublication> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: TextFormField(
                                     controller: authorController,
                                     cursorColor: Colors.black,
@@ -492,7 +492,7 @@ class _MyPublicationState extends State<MyPublication> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: descriptionController,
                                       cursorColor: Colors.black,

@@ -43,17 +43,7 @@ class _CertificationState extends State<Certification> {
   final _certificateFormKey = GlobalKey<FormState>();
   late TextEditingController certificateNameController,organizationController,yearController,certificateUrlController;
 
-
   late EmployeeDetailsModels  employeeData;
-
-  @override
-  void initState() {
-    super.initState();
-   // data = widget.employeeDetailsModels!;
-
-
-
-  }
 
   // ImageUpload
   String? base64Image;
@@ -123,7 +113,7 @@ class _CertificationState extends State<Certification> {
                                         padding: const EdgeInsets.only(bottom: 10),
                                         child: Container(
                                           width: double.infinity,
-                                          decoration: containerBoader(),
+                                          decoration: containerBorder(),
                                           child: Padding(
                                             padding: const EdgeInsets.all(12),
                                             child: Row(
@@ -200,7 +190,7 @@ class _CertificationState extends State<Certification> {
   commonBottomSheet({edit = false,certificateId,fileName}){
 
     editAbout(){
-      if(_certificateFormKey.currentState!.validate()){
+      if(_certificateFormKey.currentState!.validate() && image != null){
         Map<String, String> jsonUserEditData = {
           'name': certificateNameController.text,
           'organization': organizationController.text,
@@ -264,7 +254,7 @@ class _CertificationState extends State<Certification> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: certificateNameController,
                                       cursorColor: Colors.black,
@@ -286,7 +276,7 @@ class _CertificationState extends State<Certification> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: TextFormField(
                                     controller: organizationController,
                                     cursorColor: Colors.black,
@@ -309,7 +299,7 @@ class _CertificationState extends State<Certification> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child:TextFormField(
                                       controller: yearController,
                                       style: TextStyle(color: appColorBlack,),
@@ -347,7 +337,7 @@ class _CertificationState extends State<Certification> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: TextFormField(
                                     controller: certificateUrlController,
                                     cursorColor: Colors.black,
@@ -413,7 +403,7 @@ class _CertificationState extends State<Certification> {
                                   children: [
                                     Container(
                                       width: double.infinity,
-                                      decoration: containerBoader(),
+                                      decoration: containerBorder(),
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(vertical: 15),
                                         child: Row(
@@ -465,7 +455,7 @@ class _CertificationState extends State<Certification> {
     });
   }
   addFunction(){
-    if(_certificateFormKey.currentState!.validate()){
+    if(_certificateFormKey.currentState!.validate() && image != null){
       var jsonUserEditData = {
         'name': certificateNameController.text,
         'organization': organizationController.text,

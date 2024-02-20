@@ -135,7 +135,7 @@ class _AddAddressState extends State<AddAddress> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: Padding(
                                       padding: const EdgeInsets.all(5),
                                       child: DropdownButton2(
@@ -190,7 +190,7 @@ class _AddAddressState extends State<AddAddress> {
                             clipBehavior: Clip.none,
                             children: [
                               Container(
-                                decoration: containerBoader(),
+                                decoration: containerBorder(),
                                 child: TextFormField(
                                   controller: zipCodeController,
                                   cursorColor: Colors.black,
@@ -213,7 +213,7 @@ class _AddAddressState extends State<AddAddress> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: TextFormField(
                                     controller: countryController,
                                     cursorColor: Colors.black,
@@ -235,7 +235,7 @@ class _AddAddressState extends State<AddAddress> {
                             clipBehavior: Clip.none,
                             children: [
                               Container(
-                                decoration: containerBoader(),
+                                decoration: containerBorder(),
                                 child: TextFormField(
                                   controller: cityController,
                                   cursorColor: Colors.black,
@@ -258,7 +258,7 @@ class _AddAddressState extends State<AddAddress> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: TextFormField(
                                     controller: stateController,
                                     cursorColor: Colors.black,
@@ -280,7 +280,7 @@ class _AddAddressState extends State<AddAddress> {
                             clipBehavior: Clip.none,
                             children: [
                               Container(
-                                decoration: containerBoader(),
+                                decoration: containerBorder(),
                                 child: TextFormField(
                                   controller: areaController,
                                   cursorColor: Colors.black,
@@ -303,7 +303,7 @@ class _AddAddressState extends State<AddAddress> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: TextFormField(
                                     controller: street1Controller,
                                     cursorColor: Colors.black,
@@ -325,7 +325,7 @@ class _AddAddressState extends State<AddAddress> {
                             clipBehavior: Clip.none,
                             children: [
                               Container(
-                                decoration: containerBoader(),
+                                decoration: containerBorder(),
                                 child: TextFormField(
                                   controller: street2Controller,
                                   cursorColor: Colors.black,

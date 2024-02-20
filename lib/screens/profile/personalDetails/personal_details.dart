@@ -157,7 +157,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                                   padding: const EdgeInsets.only(right: 20,left: 20,bottom: 10),
                                   child: Container(
                                     width: double.infinity,
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: Padding(
                                       padding: const EdgeInsets.all(8.0),
                                       child: Column(

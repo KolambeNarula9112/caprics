@@ -210,20 +210,16 @@ class _SkillsProfileState extends State<SkillsProfile> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const SizedBox(
-                              height: 20,
-                            ),
-                            Text("About Me",
-                                style: setTextStyle(20, FontWeight.w600)),
+                            const SizedBox(height: 20,),
+                            Text("About Me", style: setTextStyle(20, FontWeight.w600)),
                             Padding(
-                              padding:
-                                  const EdgeInsets.only(top: 15, bottom: 15),
+                              padding: const EdgeInsets.only(top: 15, bottom: 15),
                               child: Stack(
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
                                     height: 130,
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: descriptionController,
                                       cursorColor: Colors.black,

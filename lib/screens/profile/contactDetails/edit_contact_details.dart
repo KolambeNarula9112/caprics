@@ -61,7 +61,7 @@ class _EditContactDetailsState extends State<EditContactDetails> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: emailController,
                                       cursorColor: Colors.black,
@@ -85,7 +85,7 @@ class _EditContactDetailsState extends State<EditContactDetails> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: phoneNumberController,
                                       cursorColor: Colors.black,
@@ -109,7 +109,7 @@ class _EditContactDetailsState extends State<EditContactDetails> {
                                   clipBehavior: Clip.none,
                                   children: [
                                     Container(
-                                      decoration: containerBoader(),
+                                      decoration: containerBorder(),
                                       child: TextFormField(
                                         controller: homeNumberController,
                                         cursorColor: Colors.black,

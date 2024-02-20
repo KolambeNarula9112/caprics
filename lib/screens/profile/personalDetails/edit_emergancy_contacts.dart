@@ -283,7 +283,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
                             clipBehavior: Clip.none,
                             children: [
                               Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: Padding(
                                     padding: const EdgeInsets.all(5),
                                     child: DropdownButton2(
@@ -338,7 +338,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
                           clipBehavior: Clip.none,
                           children: [
                             Container(
-                              decoration: containerBoader(),
+                              decoration: containerBorder(),
                               child: TextFormField(
                                 controller: firstNameController,
                                 cursorColor: Colors.black,
@@ -361,7 +361,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
                             clipBehavior: Clip.none,
                             children: [
                               Container(
-                                decoration: containerBoader(),
+                                decoration: containerBorder(),
                                 child: TextFormField(
                                   controller: lastNameController,
                                   cursorColor: Colors.black,
@@ -383,7 +383,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
                           clipBehavior: Clip.none,
                           children: [
                             Container(
-                              decoration: containerBoader(),
+                              decoration: containerBorder(),
                               child: TextFormField(
                                 controller: occupationController,
                                 cursorColor: Colors.black,
@@ -406,7 +406,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
                             clipBehavior: Clip.none,
                             children: [
                               Container(
-                                decoration: containerBoader(),
+                                decoration: containerBorder(),
                                 child:IntlPhoneField(
                                   controller: mobileController,
                                   initialCountryCode: 'IN',
@@ -460,7 +460,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
                           clipBehavior: Clip.none,
                           children: [
                             Container(
-                                decoration: containerBoader(),
+                                decoration: containerBorder(),
                                 child: Padding(
                                   padding: const EdgeInsets.all(5),
                                   child: DropdownButton2(
@@ -517,7 +517,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
                             clipBehavior: Clip.none,
                             children: [
                               Container(
-                                decoration: containerBoader(),
+                                decoration: containerBorder(),
                                 child: TextFormField(
                                   controller: emailController,
                                   cursorColor: Colors.black,
@@ -581,8 +581,8 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
 
   }
   saveAbout() {
-    if(_emergencyFormKey.currentState!.validate()){
-      var jsonUserEditData = {
+    if(_emergencyFormKey.currentState!.validate() && image != null){
+      Map<String,String> jsonUserEditData = {
         'salutation': selectedSalutations?[1],
         'fName': firstNameController.text,
         'lName': lastNameController.text,
@@ -595,20 +595,20 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
       };
       if(widget.edit){
         jsonUserEditData.addAll({
-          'editId': employeeData.id
+          'editId': employeeData.id!
         });
       }
-      updateEmployeeDetails(
+      updateDetailsWithImage(
           context,
           Constants.userIdValue,
           jsonUserEditData,
-          path: APIPath.updateQualifications
+          path: APIPath.updateQualifications,
+          filePath: image,
       ).then((val) {
         Provider.of<UpdateProvider>(context, listen: false).updateAbout(context);
         showSnackbar(context, 'data has been Update.');
         Navigator.pop(context);
       });
-
     }
   }
 }

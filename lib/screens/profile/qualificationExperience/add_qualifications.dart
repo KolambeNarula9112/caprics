@@ -128,7 +128,7 @@ class _AddQualificationsState extends State<AddQualifications> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: schoolController,
                                       cursorColor: Colors.black,
@@ -150,7 +150,7 @@ class _AddQualificationsState extends State<AddQualifications> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: Padding(
                                       padding: const EdgeInsets.all(5),
                                       child: DropdownButton2(
@@ -206,7 +206,7 @@ class _AddQualificationsState extends State<AddQualifications> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: studyController,
                                       cursorColor: Colors.black,
@@ -228,7 +228,7 @@ class _AddQualificationsState extends State<AddQualifications> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: TextFormField(
                                     controller: startDateController,
                                     style: TextStyle(color: appColorBlack,),
@@ -267,7 +267,7 @@ class _AddQualificationsState extends State<AddQualifications> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: endDateController,
                                       style: TextStyle(color: appColorBlack,),
@@ -324,7 +324,7 @@ class _AddQualificationsState extends State<AddQualifications> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: scoreController,
                                       keyboardType: TextInputType.number,

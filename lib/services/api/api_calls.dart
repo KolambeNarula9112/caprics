@@ -123,10 +123,8 @@ class APICalls {
     return convert.jsonDecode((response!.body));
   }
 
-  Future multipartPutData(
-      {bool withHeader = false, required Map<String, String> multipartBody}) async {
-    var request = http.MultipartRequest(
-        'PUT', Uri.parse(Constants.capricsBaseAPI + path));
+  Future multipartPutData({bool withHeader = false, fileImage = 'file' , required Map<String, String> multipartBody}) async {
+    var request = http.MultipartRequest('PUT', Uri.parse(Constants.capricsBaseAPI + path));
 
     // listFile?.map((e) => request.files.add(http.MultipartFile(
     //     'file',
@@ -137,7 +135,9 @@ class APICalls {
     //   )));
 
     request.files.add(http.MultipartFile(
-      'file',
+      //'file',
+      fileImage,
+      // 'profilePic',
       file!.readAsBytes().asStream(),
       file!.lengthSync(),
       filename: file!.path,

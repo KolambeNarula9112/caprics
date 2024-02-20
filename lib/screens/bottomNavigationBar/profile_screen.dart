@@ -9,6 +9,7 @@ import 'package:caprics/screens/profile/my_publication.dart';
 import 'package:caprics/screens/profile/personalDetails/personal_details.dart';
 import 'package:caprics/screens/profile/qualificationExperience/qualification_details.dart';
 import 'package:caprics/screens/profile/skills.dart';
+import 'package:caprics/screens/profile/update_password.dart';
 import 'package:caprics/screens/profile/volunteer_experience.dart';
 import 'package:caprics/services/profileManagement/get_employee_details_service.dart';
 import 'package:caprics/services/profileManagement/update_employee_details.dart';
@@ -44,8 +45,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     expandableControllerList = ExpandableController();
     getEmployeeDetails(Constants.userIdValue).then((value) {
       employeeDetails = value;
-      Provider.of<UpdateProvider>(context, listen: false)
-          .updateAbout(context); //'${employeeDetails.staff?.aboutMe}'
+      Provider.of<UpdateProvider>(context, listen: false).updateAbout(context); //'${employeeDetails.staff?.aboutMe}'
       if (mounted) {
         setState(() {
           loading = true;
@@ -246,14 +246,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Container(
                             decoration: containerWithYellowBg(),
                             child: Padding(
-                              padding: const EdgeInsets.only(
-                                  left: 15, right: 15, top: 20, bottom: 10),
+                              padding: const EdgeInsets.only(left: 15, right: 15, top: 20, bottom: 10),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       CircleAvatar(
                                         radius: 35,
@@ -261,52 +259,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         child: CircleAvatar(
                                           radius: 33,
                                           backgroundColor: Colors.grey,
-                                          backgroundImage: NetworkImage(
-                                              Constants.capricsUploadsAPI +
-                                                  (employeeDetails
-                                                          .staff
-                                                          ?.userId!
-                                                          .profilePic ??
-                                                      '')),
+                                          backgroundImage: NetworkImage(Constants.capricsUploadsAPI + (value.employeeDetails?.staff?.userId!.profilePic ?? '')),
                                         ),
                                       ),
                                       Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10),
+                                        padding: const EdgeInsets.symmetric(horizontal: 10),
                                         child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                          crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               '${value.employeeDetails?.staff?.userId?.fName ?? 'FName'} ${value.employeeDetails?.staff?.userId?.lName ?? 'LName'}',
-                                              style: setTextStyle(
-                                                  16, FontWeight.w600),
+                                              style: setTextStyle(16, FontWeight.w600),
                                             ),
                                             Text(
-                                              value.employeeDetails?.staff
-                                                      ?.userId?.email ??
-                                                  'email',
-                                              style: setTextStyle(
-                                                  12, FontWeight.w400),
+                                              value.employeeDetails?.staff?.userId?.email ?? 'email',
+                                              style: setTextStyle(12, FontWeight.w400),
                                             ),
                                             Text(
                                                 '${value.employeeDetails?.staff?.userId?.mobileNumber ?? 'mobileNumber'}',
-                                                style: setTextStyle(
-                                                  10,
-                                                  FontWeight.w400,
-                                                )),
+                                                style: setTextStyle(10, FontWeight.w400,)),
                                           ],
                                         ),
                                       ),
                                       const Spacer(),
                                       InkWell(
                                           onTap: () {
-                                            nextScreen(
-                                                context,
-                                                EditAbout(
-                                                  employeeDetailsDetails:
-                                                      value.employeeDetails,
-                                                ));
+                                            nextScreen(context, EditAbout(employeeDetailsDetails: value.employeeDetails,));
                                           },
                                           child: Image.asset(
                                             'assets/profileIcons/edit.png',
@@ -314,14 +292,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           ))
                                     ],
                                   ),
-                                  const SizedBox(
-                                    height: 10,
-                                  ),
-                                  Text(
-                                      (value.employeeDetails?.staff?.aboutMe ??
-                                          'About me'),
-                                      style: setTextStyle(10, FontWeight.w400,
-                                          appColorBlack.withOpacity(.50))),
+                                  const SizedBox(height: 10,),
+                                  Text((value.employeeDetails?.staff?.aboutMe ?? 'About me'),
+                                      style: setTextStyle(10, FontWeight.w400, appColorBlack.withOpacity(.50))),
                                   InkWell(
                                     onTap: () {
                                       showModalBottomSheet(
@@ -338,108 +311,58 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                       right: 15,
                                                       child: InkWell(
                                                           onTap: () {
-                                                            Navigator.pop(
-                                                                context);
-                                                          },
-                                                          child: const Icon(
-                                                            Icons.close,
-                                                            size: 35,
-                                                            color: Colors.white,
+                                                            Navigator.pop(context);
+                                                            },
+                                                          child: const Icon(Icons.close, size: 35, color: Colors.white,
                                                           )),
                                                     ),
                                                     Container(
-                                                      decoration:
-                                                          const BoxDecoration(
+                                                      decoration: const BoxDecoration(
                                                         color: Colors.white,
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .vertical(
-                                                          top: Radius.circular(
-                                                              20),
+                                                        borderRadius: BorderRadius.vertical(top: Radius.circular(20),
                                                         ),
                                                       ),
                                                       child: Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal: 18),
+                                                        padding: const EdgeInsets.symmetric(horizontal: 18),
                                                         child: Form(
                                                           key: _aboutFormKey,
                                                           child: Column(
-                                                            crossAxisAlignment:
-                                                                CrossAxisAlignment
-                                                                    .start,
-                                                            mainAxisSize:
-                                                                MainAxisSize
-                                                                    .min,
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            mainAxisSize: MainAxisSize.min,
                                                             children: [
-                                                              const SizedBox(
-                                                                height: 20,
-                                                              ),
-                                                              Text("About Me",
-                                                                  style: setTextStyle(
-                                                                      20,
-                                                                      FontWeight
-                                                                          .w600)),
+                                                              const SizedBox(height: 20,),
+                                                              Text("About Me", style: setTextStyle(20, FontWeight.w600)),
                                                               Padding(
-                                                                padding:
-                                                                    const EdgeInsets
-                                                                        .only(
-                                                                        top: 15,
-                                                                        bottom:
-                                                                            15),
+                                                                padding: const EdgeInsets.only(top: 15, bottom: 15),
                                                                 child: Stack(
-                                                                  clipBehavior:
-                                                                      Clip.none,
+                                                                  clipBehavior: Clip.none,
                                                                   children: [
                                                                     Container(
-                                                                      height:
-                                                                          130,
-                                                                      decoration:
-                                                                          containerBoader(),
-                                                                      child:
-                                                                          TextFormField(
-                                                                        controller:
-                                                                            descriptionController,
-                                                                        cursorColor:
-                                                                            Colors.black,
-                                                                        maxLines:
-                                                                            5,
-                                                                        style: setTextStyle(
-                                                                            14,
-                                                                            FontWeight.w500),
-                                                                        decoration:
-                                                                            editInputDecoration,
-                                                                        validator:
-                                                                            (value) {
-                                                                          if (value!
-                                                                              .isEmpty) {
+                                                                      height: 130,
+                                                                      decoration: containerBorder(),
+                                                                      child: TextFormField(
+                                                                        controller: descriptionController,
+                                                                        cursorColor: Colors.black,
+                                                                        maxLines: 5,
+                                                                        style: setTextStyle(14, FontWeight.w500),
+                                                                        decoration: editInputDecoration,
+                                                                        validator: (value) {
+                                                                          if (value!.isEmpty) {
                                                                             return 'Please enter descriptions';
                                                                           }
                                                                           return null;
                                                                         },
                                                                       ),
                                                                     ),
-                                                                    textFieldTitle(
-                                                                        title:
-                                                                            'Description')
+                                                                    textFieldTitle(title: 'Description')
                                                                   ],
                                                                 ),
                                                               ),
                                                               Align(
-                                                                alignment:
-                                                                    Alignment
-                                                                        .center,
+                                                                alignment: Alignment.center,
                                                                 child: Padding(
-                                                                  padding: const EdgeInsets
-                                                                      .symmetric(
-                                                                      horizontal:
-                                                                          30,
-                                                                      vertical:
-                                                                          20),
-                                                                  child: yellowRoundedButton(
-                                                                      saveAbout,
-                                                                      'Save'),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+                                                                  child: yellowRoundedButton(saveAbout, 'Save'),
                                                                 ),
                                                               ),
                                                             ],
@@ -453,14 +376,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     },
                                     child: Row(
                                       children: [
-                                        Text(
-                                          'Edit About Me',
-                                          style:
-                                              setTextStyle(8, FontWeight.w400),
-                                        ),
-                                        const Icon(
-                                          Icons.arrow_right,
-                                          size: 18,
+                                        Text('Edit About Me', style: setTextStyle(8, FontWeight.w400),),
+                                        const Icon(Icons.arrow_right, size: 18,
                                         )
                                       ],
                                     ),
@@ -473,27 +390,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             child: Container(
-                              decoration: containerBoader(),
+                              decoration: containerBorder(),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 10),
                                 child: Row(
                                   children: [
                                     profileCircleItem(
-                                        image:
-                                            'assets/profileIcons/appUpdate.png'),
-                                    const SizedBox(
-                                      width: 10,
-                                    ),
+                                        image: 'assets/profileIcons/appUpdate.png'),
+                                    const SizedBox(width: 10,),
                                     Text(
                                       'App Update Available',
                                       style: setTextStyle(12, FontWeight.w500),
                                     ),
                                     const Spacer(),
-                                    Text(
-                                      'v 2.0.290.12',
-                                      style: setTextStyle(
-                                          10, FontWeight.w500, appColorDarkRed),
+                                    Text('v 2.0.290.12',
+                                      style: setTextStyle(10, FontWeight.w500, appColorDarkRed),
                                     ),
                                   ],
                                 ),
@@ -503,66 +415,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             child: Container(
-                              decoration: containerBoader(),
+                              decoration: containerBorder(),
                               child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 10),
+                                padding: const EdgeInsets.symmetric(vertical: 10),
                                 child: Column(
                                   children: [
-                                    indicatorWithTitle(
-                                        title: 'Professional Details'),
+                                    indicatorWithTitle(title: 'Professional Details'),
                                     InkWell(
                                       onTap: () {
-                                        nextScreen(
-                                            context,
-                                            EmploymentDetails(
-                                              employeeDetailsModels:
-                                                  value.employeeDetails,
-                                            ));
+                                        nextScreen(context, EmploymentDetails(employeeDetailsModels: value.employeeDetails,)
+                                        );
                                       },
-                                      child: detailsItems(
-                                          'assets/profileIcons/employeDetails.png',
-                                          'Employment Details'),
+                                      child: detailsItems('assets/profileIcons/employeDetails.png','Employment Details'),
                                     ),
                                     InkWell(
                                       onTap: () {
-                                        nextScreen(
-                                            context,
-                                            PersonalDetails(
-                                              employeeDetailsModels:
-                                                  value.employeeDetails,
-                                            ));
+                                        nextScreen(context, PersonalDetails(employeeDetailsModels: value.employeeDetails,)
+                                        );
                                       },
-                                      child: detailsItems(
-                                          'assets/profileIcons/personalDetails.png',
-                                          'Personal Details'),
+                                      child: detailsItems('assets/profileIcons/personalDetails.png', 'Personal Details'),
                                     ),
                                     InkWell(
                                       onTap: () {
-                                        nextScreen(
-                                            context,
-                                            ContactDetails(
-                                              employeeDetailsModels:
-                                                  value.employeeDetails,
-                                            ));
+                                        nextScreen(context, ContactDetails(employeeDetailsModels: value.employeeDetails,)
+                                        );
                                       },
-                                      child: detailsItems(
-                                          'assets/profileIcons/contactDetails.png',
-                                          'Contact Details'),
+                                      child: detailsItems('assets/profileIcons/contactDetails.png', 'Contact Details'),
                                     ),
                                     InkWell(
                                       onTap: () {
-                                        nextScreen(
-                                            context,
-                                            QualificationExperience(
-                                              employeeDetailsModels:
-                                                  value.employeeDetails,
-                                            ));
+                                        nextScreen(context, QualificationExperience(employeeDetailsModels: value.employeeDetails,)
+                                        );
                                       },
-                                      child: detailsItems(
-                                          'assets/profileIcons/qualifications.png',
-                                          'Qualification & Experience',
-                                          visibilty: false),
+                                      child: detailsItems('assets/profileIcons/qualifications.png', 'Qualification & Experience', visibilty: false),
                                     ),
                                   ],
                                 ),
@@ -572,73 +457,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             child: Container(
-                              decoration: containerBoader(),
+                              decoration: containerBorder(),
                               child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 10),
+                                padding: const EdgeInsets.symmetric(vertical: 10),
                                 child: Column(
                                   children: [
                                     indicatorWithTitle(title: 'Recognition'),
                                     InkWell(
                                       onTap: () {
-                                        nextScreen(
-                                            context,
-                                            SkillsProfile(
-                                              employeeDetailsModels:
-                                                  value.employeeDetails,
-                                            ));
+                                        nextScreen(context, SkillsProfile(employeeDetailsModels: value.employeeDetails,)
+                                        );
                                       },
-                                      child: detailsItems(
-                                          'assets/profileIcons/skills.png',
-                                          'Skills'),
+                                      child: detailsItems('assets/profileIcons/skills.png', 'Skills'),
                                     ),
                                     InkWell(
                                       onTap: () {
-                                        nextScreen(
-                                            context,
-                                            Certification(
-                                              employeeDetailsModels:
-                                                  value.employeeDetails,
-                                            ));
+                                        nextScreen(context, Certification(employeeDetailsModels: value.employeeDetails,)
+                                        );
                                       },
-                                      child: detailsItems(
-                                          'assets/profileIcons/certificate.png',
-                                          'Certificate'),
+                                      child: detailsItems('assets/profileIcons/certificate.png', 'Certificate'),
                                     ),
                                     InkWell(
                                       onTap: () {
-                                        nextScreen(
-                                            context,
-                                            VolunteerPage(
-                                              employeeDetailsModels:
-                                                  value.employeeDetails,
-                                            ));
+                                        nextScreen(context, VolunteerPage(employeeDetailsModels: value.employeeDetails,)
+                                        );
                                       },
-                                      child: detailsItems(
-                                          'assets/profileIcons/volunteer.png',
-                                          'Volunteer Experience'),
+                                      child: detailsItems('assets/profileIcons/volunteer.png', 'Volunteer Experience'),
                                     ),
                                     InkWell(
                                       onTap: () {
-                                        nextScreen(
-                                            context,
-                                            MyPublication(
-                                              employeeDetailsModels:
-                                                  value.employeeDetails,
-                                            ));
+                                        nextScreen(context, MyPublication(employeeDetailsModels: value.employeeDetails,)
+                                        );
                                       },
-                                      child: detailsItems(
-                                        'assets/profileIcons/publication.png',
-                                        'My Publication',
-                                      ),
+                                      child: detailsItems('assets/profileIcons/publication.png', 'My Publication',),
                                     ),
-                                    InkWell(
-                                      onTap: (){
-                                        nextScreen(context,  MyPublication(employeeDetailsModels: value.employeeDetails,));
-                                      },
-                                      child: detailsItems(
-                                        'assets/profileIcons/publication.png', 'My Publication',),
-                                    ),
+                                    // InkWell(
+                                    //   onTap: (){
+                                    //     nextScreen(context,  MyPublication(employeeDetailsModels: value.employeeDetails,));
+                                    //   },
+                                    //   child: detailsItems(
+                                    //     'assets/profileIcons/publication.png', 'My Publication',),
+                                    // ),
                                     InkWell(
                                       onTap: (){
                                         nextScreen(context, HonoursAwards(employeeDetailsModels: value.employeeDetails,));
@@ -663,10 +522,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             child: Container(
-                              decoration: containerBoader(),
+                              decoration: containerBorder(),
                               child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 10),
+                                padding: const EdgeInsets.symmetric(vertical: 10),
                                 child: Column(
                                   children: [
                                     indicatorWithTitle(title: 'More'),
@@ -677,29 +535,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           'Languages'),
                                     ),
                                     InkWell(
-                                      onTap: () {},
+                                      onTap: () {
+                                        nextScreen(context, const UpdatePassword());
+                                      },
                                       child: detailsItems(
                                           'assets/profileIcons/password.png',
                                           'Update Password'),
                                     ),
                                     InkWell(
                                       onTap: () {},
-                                      child: detailsItems(
-                                          'assets/profileIcons/help.png',
-                                          'Help & Support'),
+                                      child: detailsItems('assets/profileIcons/help.png', 'Help & Support'),
                                     ),
                                     InkWell(
                                       onTap: () {},
-                                      child: detailsItems(
-                                        'assets/profileIcons/setting.png',
-                                        'Settings',
-                                      ),
+                                      child: detailsItems('assets/profileIcons/setting.png', 'Settings',),
                                     ),
                                     InkWell(
-                                      onTap: () {},
-                                      child: detailsItems(
-                                        'assets/profileIcons/logout.png',
-                                        'Logout',
+                                      onTap: () {
+                                        Constants.singOut(context);
+                                      },
+                                      child: detailsItems('assets/profileIcons/logout.png', 'Logout',
                                       ),
                                     ),
                                     InkWell(
@@ -1148,11 +1003,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   editFunctions() {
     if (_aboutFormKey.currentState!.validate()) {
       var jsonUpdateAboutMe = {'aboutMe': descriptionController.text};
-      // AboutMeProvider.updateAbout();
-      updateEmployeeDetails(context, Constants.userIdValue, jsonUpdateAboutMe)
-          .then((val) {
-        Provider.of<UpdateProvider>(context, listen: false)
-            .updateAbout(context);
+      updateEmployeeDetails(context, Constants.userIdValue, jsonUpdateAboutMe).then((val) {
+        Provider.of<UpdateProvider>(context, listen: false).updateAbout(context);
       });
       Navigator.pop(context);
     }

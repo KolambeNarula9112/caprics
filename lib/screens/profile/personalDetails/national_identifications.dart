@@ -117,7 +117,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: Container(
                                   width: double.infinity,
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: Padding(
                                     padding: const EdgeInsets.all(8.0),
                                     child: Column(
@@ -277,7 +277,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                 child: Padding(padding: const EdgeInsets.all(5),
                                   child:
                                   DropdownButton2(
@@ -335,7 +335,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                      decoration: containerBoader(),
+                                      decoration: containerBorder(),
                                       child: Padding(
                                         padding: const EdgeInsets.all(5),
                                         child:
@@ -395,7 +395,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: idNumberController,
                                       cursorColor: Colors.black,
@@ -419,7 +419,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: issueDateController,
                                       style: TextStyle(color: appColorBlack,),
@@ -459,7 +459,7 @@ class _NationalIdentificationsState extends State<NationalIdentifications> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: expireDateController,
                                       style: TextStyle(color: appColorBlack,),
