@@ -18,9 +18,10 @@ import 'package:provider/provider.dart';
 class ClassAssignCourseStudentList extends StatefulWidget {
   final String courseId, sectionId;
   final CourseModel course;
+  final Function assignedStudentsCallback;
 
   const ClassAssignCourseStudentList(
-      {required this.courseId, required this.course, required this.sectionId, super.key});
+      {required this.courseId, required this.course, required this.assignedStudentsCallback, required this.sectionId, super.key});
 
   @override
   State<ClassAssignCourseStudentList> createState() =>
@@ -46,10 +47,10 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
   @override
   Widget build(BuildContext context) {
     studentList = context.watch<StudentProgressDetailsProvider>().studentListGetter;
-    debugPrint('###student list: $studentList');
+    // debugPrint('###student list: $studentList');
     List<Map<StudentBySectionIdModel, bool>> filteredStudentList = [];
     for (Map<StudentBySectionIdModel, bool> student in studentList) {
-      debugPrint('###student: ${student.keys.first.course}');
+      // debugPrint('###student: ${student.keys.first.course}');
       if ((student.keys.first.course?.isActive ?? false) && currentTab == 0) {
         filteredStudentList.add(student);
       } else if (!(student.keys.first.course?.isActive ?? false) &&
@@ -57,7 +58,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
         filteredStudentList.add(student);
       }
     }
-    debugPrint('filtered stud: $filteredStudentList');
+    // debugPrint('filtered stud: $filteredStudentList');
 
     return Consumer<StudentProgressDetailsProvider>(
         builder: (context, value, child) {
@@ -288,6 +289,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                     } else{
                                       await Future.delayed(const Duration(seconds: 1));
                                       await context.read<StudentProgressDetailsProvider>().getStudents(widget.courseId, widget.sectionId);
+                                      widget.assignedStudentsCallback();
                                     }
                                   }
                                   else{
@@ -312,6 +314,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                         gradeId: widget.sectionId,
                                         course: widget.course,
                                         selectAll: unassignedSelectAll,
+                                        assignedStudentCallback: widget.assignedStudentsCallback,
                                       )
                                   ) :
                                   showSnackbar(context, 'Please select at least one student!');

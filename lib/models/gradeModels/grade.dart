@@ -33,7 +33,7 @@ class GradeModel{
     sectionName = json['sectionName'];
     classTeacherId = json['classTeacherId'];
     V = json['__v'];
-    studentCount = json['studentCount'];
+    studentCount = json['studentCount'] ?? 0;
     sections = List.from(json['sections']).map((e) => SectionModel.fromJson(e)).toList();
     // instituteId = json['instituteId'];
     gradeName = json['className'];

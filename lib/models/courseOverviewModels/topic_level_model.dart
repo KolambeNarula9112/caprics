@@ -1,3 +1,5 @@
+import 'package:caprics/models/categoryModels/course_category.dart';
+
 class TopicLevelModel {
   TopicId? topicId;
   List<Categories>? categories;
@@ -68,7 +70,7 @@ class TopicId {
 }
 
 class Categories {
-  CategoryId? categoryId;
+  CourseCategoryModel? categoryId;
   List<Courses>? courses;
   String? id;
 
@@ -76,7 +78,7 @@ class Categories {
 
   Categories.fromJson(Map<String, dynamic> json) {
     categoryId = json['categoryId'] != null
-        ? CategoryId.fromJson(json['categoryId'])
+        ? CourseCategoryModel.fromJson(json['categoryId'])
         : null;
     if (json['courses'] != null) {
       courses = <Courses>[];
@@ -100,66 +102,66 @@ class Categories {
   }
 }
 
-class CategoryId {
-  String? sId;
-  String? name;
-  String? status;
-  String? topicAliasSingular;
-  String? topicAliasPlural;
-  String? subTopicAliasSingular;
-  String? subTopicAliasPlural;
-  String? courseAliasSingular;
-  String? courseAliasPlural;
-  String? colorCode;
-  String? logo;
-  bool? isAssignedToStudents;
-
-  CategoryId(
-      {this.sId,
-      this.name,
-      this.status,
-      this.topicAliasSingular,
-      this.topicAliasPlural,
-      this.subTopicAliasSingular,
-      this.subTopicAliasPlural,
-      this.courseAliasSingular,
-      this.courseAliasPlural,
-      this.colorCode,
-      this.isAssignedToStudents,
-      this.logo});
-
-  CategoryId.fromJson(Map<String, dynamic> json) {
-    sId = json['_id'];
-    name = json['name'];
-    status = json['status'];
-    topicAliasSingular = json['topicAliasSingular'];
-    topicAliasPlural = json['topicAliasPlural'];
-    subTopicAliasSingular = json['subTopicAliasSingular'];
-    subTopicAliasPlural = json['subTopicAliasPlural'];
-    courseAliasSingular = json['courseAliasSingular'];
-    courseAliasPlural = json['courseAliasPlural'];
-    colorCode = json['colorCode'];
-    logo = json['logo'];
-    isAssignedToStudents = json['isAssignedToStudents'];
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['_id'] = sId;
-    data['name'] = name;
-    data['status'] = status;
-    data['topicAliasSingular'] = topicAliasSingular;
-    data['topicAliasPlural'] = topicAliasPlural;
-    data['subTopicAliasSingular'] = subTopicAliasSingular;
-    data['subTopicAliasPlural'] = subTopicAliasPlural;
-    data['courseAliasSingular'] = courseAliasSingular;
-    data['courseAliasPlural'] = courseAliasPlural;
-    data['colorCode'] = colorCode;
-    data['logo'] = logo;
-    data['isAssignedToStudents'] = isAssignedToStudents;
-    return data;
-  }
-}
+// class CategoryId {
+//   String? sId;
+//   String? name;
+//   String? status;
+//   String? topicAliasSingular;
+//   String? topicAliasPlural;
+//   String? subTopicAliasSingular;
+//   String? subTopicAliasPlural;
+//   String? courseAliasSingular;
+//   String? courseAliasPlural;
+//   String? colorCode;
+//   String? logo;
+//   bool? isAssignedToStudents;
+//
+//   CategoryId(
+//       {this.sId,
+//       this.name,
+//       this.status,
+//       this.topicAliasSingular,
+//       this.topicAliasPlural,
+//       this.subTopicAliasSingular,
+//       this.subTopicAliasPlural,
+//       this.courseAliasSingular,
+//       this.courseAliasPlural,
+//       this.colorCode,
+//       this.isAssignedToStudents,
+//       this.logo});
+//
+//   CategoryId.fromJson(Map<String, dynamic> json) {
+//     sId = json['_id'];
+//     name = json['name'];
+//     status = json['status'];
+//     topicAliasSingular = json['topicAliasSingular'];
+//     topicAliasPlural = json['topicAliasPlural'];
+//     subTopicAliasSingular = json['subTopicAliasSingular'];
+//     subTopicAliasPlural = json['subTopicAliasPlural'];
+//     courseAliasSingular = json['courseAliasSingular'];
+//     courseAliasPlural = json['courseAliasPlural'];
+//     colorCode = json['colorCode'];
+//     logo = json['logo'];
+//     isAssignedToStudents = json['isAssignedToStudents'];
+//   }
+//
+//   Map<String, dynamic> toJson() {
+//     final Map<String, dynamic> data = <String, dynamic>{};
+//     data['_id'] = sId;
+//     data['name'] = name;
+//     data['status'] = status;
+//     data['topicAliasSingular'] = topicAliasSingular;
+//     data['topicAliasPlural'] = topicAliasPlural;
+//     data['subTopicAliasSingular'] = subTopicAliasSingular;
+//     data['subTopicAliasPlural'] = subTopicAliasPlural;
+//     data['courseAliasSingular'] = courseAliasSingular;
+//     data['courseAliasPlural'] = courseAliasPlural;
+//     data['colorCode'] = colorCode;
+//     data['logo'] = logo;
+//     data['isAssignedToStudents'] = isAssignedToStudents;
+//     return data;
+//   }
+// }
 
 class Courses {
   String? id;

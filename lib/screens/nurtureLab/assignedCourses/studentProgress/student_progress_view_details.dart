@@ -27,7 +27,7 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
   @override
   void initState() {
     super.initState();
-    getStudentsByCourse(widget.grade.id, widget.courseId).then((value) {
+    getStudentsBySectionAndCourse(widget.grade.id, widget.courseId).then((value) {
       for (var element in value) {
         if((element.course?.isActive) ?? false){
           studentsList.add(element);

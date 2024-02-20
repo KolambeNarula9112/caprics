@@ -143,6 +143,7 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
                     GridView.builder(
                         shrinkWrap: true,
                         itemCount: courses.length,
+                        physics: const NeverScrollableScrollPhysics(),
                         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
                             crossAxisSpacing: 4,

@@ -54,39 +54,12 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
   grades = await getGrades(context);
   grades = grades.where((element) => element.gradeId == gradeId).toList();
   for(var grade in grades) {
-    await getStudentsByCourse(grade.id, courseId).then((value) {
+    await getStudentsBySectionAndCourse(grade.id, courseId).then((value) {
       if(value.isNotEmpty) {
         sectionCards.add([false, grade.id, grade.sectionName, value]);
       }
     });
   }
-  // await Future.wait(grades.map((e) => getStudentsByCourse(e.id, courseId)).toList()).then((value) {
-  //   debugPrint('value $value');
-  //   for(var item in value) {
-  //     studentList.addAll(item);
-  //   }
-  //   debugPrint('value after $studentList');
-  // });
-  // await getStudentsByCourse(sectionId, courseId).then((value) {
-  //   for(var student in value){
-  //     if(!uniqueSectionIds.contains(student.studentDetailsModel)) {
-  //       uniqueSectionIds.add(student.studentDetailsModel);
-  //     }
-  //   }
-  //
-  //   for(var grade in grades) {
-  //     List<StudentBySectionIdModel> studentList = [];
-  //     for(var student in value) {
-  //       studentList.add(student);
-  //       // if(grade.id == student.studentSectionId) {
-  //       //
-  //       // }
-  //     }
-  //     if(uniqueSectionIds.contains(grade.id)){
-  //       sectionCards.add([false, grade.id, grade.sectionName, studentList]);
-  //     }
-  //   }
-  // });
   debugPrint('sectionCards  // $sectionCards');
   debugPrint('grades $grades');
   Navigator.pop(context);
@@ -214,17 +187,37 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
                                                         width: 10,
                                                       ),
                                                       Container(
-                                                        decoration: BoxDecoration(
-                                                          shape: BoxShape.circle,
-                                                          color: index%2==0? const Color.fromRGBO(169, 249, 192, 1): const Color.fromRGBO(157, 214, 255, 1)
-                                                        ),
-                                                        child: Padding(
-                                                          padding: const EdgeInsets.all(8.0),
-                                                          child: Text(sectionCards[index][2], style: setTextStyle(13, FontWeight.w600),),
-                                                        ),
-                                                      )
+                                                          decoration: BoxDecoration(
+                                                              borderRadius: BorderRadius.circular(10),
+                                                              color: index%2==0? const Color.fromRGBO(169, 249, 192, 1): const Color.fromRGBO(157, 214, 255, 1),
+                                                              boxShadow: [
+                                                                BoxShadow(
+                                                                    color: Colors.grey.withOpacity(0.4),
+                                                                    offset: const Offset(0, 1),
+                                                                    blurRadius: 20,
+                                                                    spreadRadius: 1
+                                                                )
+                                                              ]
+                                                          ),
+                                                          padding: const EdgeInsets.all(6),
+                                                          child: Text(
+                                                            sectionCards[index][2],
+                                                            textAlign: TextAlign.center,
+                                                            style: setTextStyle(13, FontWeight.w600),
+                                                          )),
+                                                      // Container(
+                                                      //   decoration: BoxDecoration(
+                                                      //     shape: BoxShape.circle,
+                                                      //     color: index%2==0? const Color.fromRGBO(169, 249, 192, 1): const Color.fromRGBO(157, 214, 255, 1)
+                                                      //   ),
+                                                      //   child: Padding(
+                                                      //     padding: const EdgeInsets.all(8.0),
+                                                      //     child: Text(sectionCards[index][2], style: setTextStyle(13, FontWeight.w600),),
+                                                      //   ),
+                                                      // )
                                                     ],
                                                   ),
+
                                                   Text('${sectionCards[index][3].length} ${sectionCards[index][3].length>1? 'Students': 'Student'}', style: setTextStyle(17, FontWeight.w400),),
                                                   const SizedBox(height: 10,),
                                                   Container(

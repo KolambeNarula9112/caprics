@@ -1,9 +1,16 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
+import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/stateManagementProviders/course_progress_details_provider.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +19,7 @@ import 'package:caprics/models/categoryModels/course.dart';
 import 'package:caprics/models/courseOverviewModels/topic_level_model.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/bottomSheets/assign_to_class.dart';
+import 'package:provider/provider.dart';
 
 
 class SubTopic extends StatefulWidget {
@@ -29,12 +37,31 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
   TextStyle selectedStyle = setTextStyle(14, FontWeight.w600, appColorYellow),
       unselectedStyle = setTextStyle(14, FontWeight.w600);
   List<GradeModel> grades = [];
+  List<CourseModel> allCourses = [];
+  List<CourseProgressModel> courseProgressList = [];
+  List<Map<String, List>> overallCourseProgress = [];
+  late CourseProgressDetailsProvider courseProgressDetailsModel;
+
 
   @override
   void initState() {
     super.initState();
     getGrades(context).then((value) {
       grades = value;
+      // setState(() {});
+    });
+    getCategories().then((value) {
+      for(AssignedCoursesAllCategoriesModel elem in value) {
+        for(CourseModel course in elem.bundle.courses) {
+          if (!allCourses.contains(course)) {
+            allCourses.add(course);
+          }
+        }
+      }
+      setState(() {});
+      courseProgressDetailsModel = Provider.of<CourseProgressDetailsProvider>(context, listen: false);
+      courseProgressDetailsModel.addCourses(allCourses);
+      courseProgressDetailsModel.getProgressOfCourse();
     });
     tabController = TabController(length: widget.categories.length, vsync: this, initialIndex: widget.initialIndex);
   }
@@ -53,7 +80,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
               borderRadius: BorderRadius.circular(100),
               child: Image.network(
                 Constants.capricsUploadsAPI +
-                    widget.categories[tabController.index].categoryId!.logo!,
+                    widget.categories[tabController.index].categoryId!.logo,
                 fit: BoxFit.cover,
                 height: 15,
               ),
@@ -61,13 +88,27 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
           ),
           const SizedBox(width: 3),
           Text(
-            widget.categories[tabController.index].categoryId!.name!,
+            widget.categories[tabController.index].categoryId!.name,
             style: setTextStyle(10, FontWeight.w500),
           ),
           const SizedBox(width: 5)
         ],
       ),
     );
+  }
+
+  getGradeName(courseId) {
+    for(var course in allCourses) {
+      if(course.id == courseId) {
+        for(var grade in grades) {
+          if(grade.gradeId == course.gradeId.id) {
+            return grade.gradeName;
+          }
+        }
+        break;
+      }
+    }
+    return 'Grade-Name';
   }
 
   getSectionId(gradeId) {
@@ -78,15 +119,35 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
     }
   }
 
+  getTappedCourseModel(courseId) {
+    for(var course in allCourses) {
+      if(course.id == courseId) {
+        return course;
+      }
+    }
+    return '404';
+  }
+
   @override
   Widget build(BuildContext context) {
+
+    courseProgressList = context.watch<CourseProgressDetailsProvider>().courseProgressListGetter;
+    for(CourseProgressModel courseProgress in courseProgressList) {
+      List progress = [0,0];
+      for(int i=0; i<(courseProgress.courseProgress?.length ?? 0); i++) {
+        progress[0] += courseProgress.courseProgress?[i].progress?[0];
+        progress[1] += courseProgress.courseProgress?[i].progress?[1];
+      }
+      overallCourseProgress.add({courseProgress.courseId!: progress});
+      setState(() {});
+    }
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
         child: NestedScrollView(
           floatHeaderSlivers: true,
           headerSliverBuilder: (context, innerBoxIsScrolled) =>
-              [getBackButtonSliverAppBar(context, widget.course.name)],
+          [getBackButtonSliverAppBar(context, widget.course.name)],
           body: SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -144,7 +205,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                         color: appColorYellow.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(100)),
                     child: TabBar(
-                        // tabAlignment: TabAlignment.center,
+                      // tabAlignment: TabAlignment.center,
                         controller: tabController,
                         isScrollable: true,
                         splashFactory: NoSplash.splashFactory,
@@ -175,10 +236,28 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                     itemCount: widget.categories[tabController.index].courses!.length,
                     itemExtent: 140,
                     itemBuilder: (context, index) {
+                      List progress = [0,1];
+                      for(Map<String, List> element in overallCourseProgress) {
+                        if(element.keys.first == widget.categories[tabController.index].courses![index].id) {
+                          progress = element[element.keys.first]!;
+                        }
+                      }
                       return GestureDetector(
                         onTap: () {
                           //todo
-                          // nextScreen(context, CourseDetails());
+                          var course = getTappedCourseModel(widget.categories[tabController.index].courses?[index].id);
+                          if(course == '404') {
+                            showSnackbar(context, 'Course Not Available!');
+                          } else {
+                            nextScreen(
+                                context,
+                                CourseDetails(
+                                    course,
+                                    getCategoryWidget(),
+                                    widget.categories[tabController.index].categoryId!
+                                ),
+                            );
+                          }
                         },
                         child: Card(
                           surfaceTintColor: Colors.white,
@@ -195,14 +274,14 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                       padding: const EdgeInsets.all(5.0),
                                       child: ClipRRect(
                                         borderRadius:
-                                              BorderRadius.circular(10),
+                                        BorderRadius.circular(10),
                                         child: widget.categories[tabController.index]
                                             .courses![index].fileName != null
-                                              ? Image.network(
-                                                  Constants.capricsUploadsAPI + widget.categories[tabController.index].courses![index].fileName!,
-                                                  fit: BoxFit.fill,
-                                                )
-                                              : Image.asset('assets/images/stMarySchool.png', fit: BoxFit.fill,),
+                                            ? Image.network(
+                                          Constants.capricsUploadsAPI + widget.categories[tabController.index].courses![index].fileName!,
+                                          fit: BoxFit.fill,
+                                        )
+                                            : Image.asset('assets/images/stMarySchool.png', fit: BoxFit.fill,),
                                       ),
                                     ),
                                     Positioned(
@@ -216,7 +295,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                           child: Text(
                                             // 'Grade 1',
-                                            widget.course.gradeId.name,
+                                            getGradeName(widget.categories[tabController.index].courses![index].id),
                                             style: setTextStyle(
                                                 10, FontWeight.w500),
                                           ),
@@ -229,7 +308,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                       child: Container(
                                         decoration: BoxDecoration(
                                             borderRadius:
-                                                BorderRadius.circular(40),
+                                            BorderRadius.circular(40),
                                             color: getColorFromHexString(widget
                                                 .categories[tabController.index]
                                                 .categoryId!
@@ -237,21 +316,6 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                         child: Row(
                                           children: [
                                             getCategoryWidget(),
-                                            // const SizedBox(
-                                            //   width: 3,
-                                            // ),
-                                            // Text(
-                                            //   widget
-                                            //       .categories[
-                                            //           tabController.index]
-                                            //       .categoryId!
-                                            //       .name!,
-                                            //   style: setTextStyle(
-                                            //       10, FontWeight.w500),
-                                            // ),
-                                            // const SizedBox(
-                                            //   width: 5,
-                                            // )
                                           ],
                                         ),
                                       ),
@@ -271,18 +335,19 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                         children: [
                                           Row(
                                             // mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
                                               Flexible(
                                                   child: Text(
                                                     widget.categories[tabController.index].courses![index].name!,
-                                                    maxLines: 1,
+                                                    maxLines: 2,
                                                     overflow: TextOverflow.ellipsis,
                                                     style: setTextStyle(15, FontWeight.w600),
                                                   )
                                               ),
                                               const SizedBox(width: 5),
-                                              getCircularPercentIndicatorWidget(0.5, "50%"),
+                                              getCircularPercentIndicatorWidget(progress[0]/(progress[1]==0?1:progress[1]), '${(progress[0]/(progress[1]==0?1:progress[1])*100).toInt()}%'),
                                             ],
                                           ),
                                           const SizedBox(height: 4),
@@ -312,10 +377,10 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                           )
                                         ],
                                       ),
-                                      if (widget.categories[tabController.index].categoryId!.isAssignedToStudents!)
+                                      if (widget.categories[tabController.index].categoryId!.isAssignedToStudents)
                                         InkWell(
                                           onTap: () {
-                                            showAssignToClassBottomSheet(context, 'grade-id',widget.categories[tabController.index].courses![index].id, widget.categories[tabController.index].courses![index].name);
+                                            showAssignToClassBottomSheet(context, widget.course.gradeId.id ,widget.categories[tabController.index].courses![index].id, widget.categories[tabController.index].courses![index].name);
                                           },
                                           child: Container(
                                             decoration: BoxDecoration(
