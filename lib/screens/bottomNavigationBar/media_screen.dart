@@ -1,0 +1,641 @@
+import 'package:caprics/colors/colors.dart';
+import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+
+class MediaScreen extends StatefulWidget {
+  const MediaScreen({super.key});
+
+  @override
+  State<MediaScreen> createState() => _MediaScreenState();
+}
+
+class _MediaScreenState extends State<MediaScreen> {
+  List tagList = [
+    {
+      'tagItem': "Child",
+      'selected': false
+    },
+    {
+      'tagItem': "Animal",
+      'selected': false
+    },
+    {
+      'tagItem': "Care",
+      'selected': false
+    },
+    {
+      'tagItem': "Friendship",
+      'selected': false
+    },
+    {
+      'tagItem': "Friendship",
+      'selected': false
+    },
+
+  ];
+  List deepakList = [
+    {
+      'titleImage': 'assets/images/media1.png',
+      'dec': "Poem on my school | My Pride | Proficient Poet ",
+    },
+    {
+      'titleImage': 'assets/images/media1.png',
+      'dec': "Poem on my school | My Pride | Proficient Poet",
+    },
+    {
+      'titleImage': 'assets/images/media1.png',
+      'dec': "Poem on my school | My Pride | Proficient Poet",
+    },
+  ];
+  List playList = [
+    {
+      'titleImage': 'assets/images/media1.png',
+      'dec': "Poems",
+    },
+    {
+      'titleImage': 'assets/images/media1.png',
+      'dec': "Maths",
+    },
+    {
+      'titleImage': 'assets/images/media1.png',
+      'dec': "Poems",
+    },
+    {
+      'titleImage': 'assets/images/media1.png',
+      'dec': "Maths",
+    },
+  ];
+  List gradeList = [
+    {
+      'titleImage': 'assets/images/media1.png',
+      'soundImage': 'assets/icons/playVideo.png',
+      'dec': "Maths",
+    },
+    {
+      'titleImage': 'assets/images/media2.png',
+      'soundImage': 'assets/icons/playMusic.png',
+      'dec': "Poems",
+    },
+    {
+      'titleImage': 'assets/images/media1.png',
+      'soundImage': 'assets/icons/playVideo.png',
+      'dec': "Maths",
+    },
+  ];
+  List classList = [
+  {
+  'class': "Class 1",
+  'selected': false
+  },
+  {
+    'class': "Class 2",
+  'selected': false
+  },
+  {
+    'class': "Class 3",
+  'selected': false
+  },
+  {
+    'class': "Class 4",
+  'selected': false
+  },
+  {
+    'class': "Class 5",
+  'selected': false
+  },
+    {
+      'class': "Class 6",
+      'selected': false
+    },
+    {
+      'class': "Class 7",
+      'selected': false
+    },
+    {
+      'class': "Class 8",
+      'selected': false
+    },
+
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: getBackButtonAppBar(context, 'Media', filter: true, filterFunction: filterFunction, cast: true, search: true, ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.only(left: 15,right: 15),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 50,
+                  child: Row(
+                    children: [
+                      Text('TAGS',style: setTextStyle(13, FontWeight.w500),),
+                      Flexible(
+                        child: ListView.builder(
+                            shrinkWrap: true,
+                            scrollDirection: Axis.horizontal,
+                            itemCount: tagList.length,
+                            itemBuilder: (context, index) {
+                              final tagItem = tagList[index];
+                              return Padding(
+                                padding: const EdgeInsets.only(left: 10, right: 5, top: 10, bottom: 10),
+                                child: InkWell(
+                                  onTap: (){
+                                    setState(() {
+                                      tagItem['selected'] = !tagItem['selected'];
+                                    });
+                                  },
+                                  child: Container(
+                                      decoration: BoxDecoration(
+                                        color: !tagItem['selected']
+                                          ? appColorYellow.withOpacity(.20)
+                                          : appColorYellow,
+                                        border: Border.all(
+                                            color: appColorYellow,
+                                            width: 1
+                                        ),
+                                        borderRadius: BorderRadius.circular(10)
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(left: 8,right: 8,top: 5,bottom: 5),
+                                        child: Text(tagItem['tagItem'], style: setTextStyle(12, FontWeight.w500),),
+                                      )),
+                                ),
+                              );
+                            }),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Continue for Deepak',style: setTextStyle(15, FontWeight.w600),),
+                      InkWell(
+                          onTap: (){
+
+                          },
+                          child: Text('View all',style: setTextStyle(13, FontWeight.w500),)),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  height: 145,
+                  child: ListView.builder(
+                      shrinkWrap: true,
+                      scrollDirection: Axis.horizontal,
+                      itemCount: deepakList.length,
+                      itemExtent: /*MediaQuery.of(context).size.width-*/160,
+                      itemBuilder: (context, index) {
+                        final deepakItem = deepakList[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(left: 10, right: 5, top: 10, bottom: 10),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                clipBehavior: Clip.antiAlias,
+                                decoration: const BoxDecoration(
+                                  borderRadius: BorderRadius.all(Radius.circular(10)),
+                                ),
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Image.asset(deepakItem['titleImage'], fit: BoxFit.fill,),
+                                    Positioned(
+                                        child:  Image.asset('assets/icons/playVideo.png', height: 28,),
+                                    )
+                                  ],
+                                )
+
+
+                              ),
+                              Text(deepakItem['dec'],style: setTextStyle(10, FontWeight.w500), softWrap: true,maxLines: 3,),
+                            ],
+                          ),
+                        );
+                      }),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Playlists',style: setTextStyle(15, FontWeight.w600),),
+                      InkWell(
+                          onTap: (){
+
+                          },
+                          child: Text('View all',style: setTextStyle(13, FontWeight.w500),)),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  height: 110,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: ListView.builder(
+                            shrinkWrap: true,
+                            scrollDirection: Axis.horizontal,
+                            itemCount: playList.length,
+                            itemExtent: /*MediaQuery.of(context).size.width-*/130,
+                            itemBuilder: (context, index) {
+                              final deepakItem = playList[index];
+                              return Padding(
+                                padding: const EdgeInsets.only(left: 5, right: 5, top: 10, bottom: 0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Stack(
+                                      alignment: Alignment.center,
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        Positioned(
+                                          top: -3,
+                                          child: Container(
+                                            height: 50,
+                                              width: 110,
+                                              // clipBehavior: Clip.antiAlias,
+                                              decoration: BoxDecoration(
+                                                color: appColorYellow.withOpacity(.80),
+                                                borderRadius: const BorderRadius.all(Radius.circular(12)),
+                                              ),
+                                          ),
+                                        ),
+                                        Container(
+                                            clipBehavior: Clip.antiAlias,
+                                            decoration: const BoxDecoration(
+                                              borderRadius: BorderRadius.all(Radius.circular(12)),
+                                            ),
+                                            child: Image.asset(deepakItem['titleImage'], fit: BoxFit.fill,)
+                                        ),
+                                        Positioned(
+                                            child: Container(
+                                              width: 130,
+                                                height: 70,
+                                                clipBehavior: Clip.antiAlias,
+                                                decoration: BoxDecoration(
+                                                  borderRadius: const BorderRadius.all(Radius.circular(12)),
+                                                  color: appColorBlack.withOpacity(.70)
+                                                ),
+                                              child: Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Image.asset('assets/icons/clock.png',height: 20,),
+                                                  const SizedBox(height: 5,),
+                                                  Text('20 Videos',style: setTextStyle(10, FontWeight.w400,Colors.white),)
+                                                ],
+                                              ),
+                                            ),
+                                        )
+                                      ],
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 5,vertical: 5),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(deepakItem['dec'],style: setTextStyle(12, FontWeight.w500), softWrap: true,),
+                                          InkWell(
+                                              onTap: (){
+                                              },
+                                              child: Image.asset('assets/icons/more.png', height: 15,)),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }),
+                      ),
+                      const SizedBox(width: 10,),
+                      Container(
+                        decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: appColorYellow.withOpacity(.30)
+                        ),
+                        child: const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: Icon(Icons.add),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: gradeList.length,
+                     itemExtent: /*MediaQuery.of(context).size.width-*/220,
+                      itemBuilder: (context, index) {
+                        final gradeItem = gradeList[index];
+                        return Card(
+                          surfaceTintColor: Colors.white,
+                          color: Colors.white,
+                          elevation: 4,
+                          child: Column(
+                            children: [
+                              Flexible(
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.all(0),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: Image.asset(gradeItem['titleImage'],fit: BoxFit.fill,),
+                                      ),
+                                    ),
+                                    Image.asset(gradeItem['soundImage'], scale: 1.5,),
+                                    Positioned(
+                                      top: 10,
+                                      left: 10,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(40),
+                                            color: appColorYellow
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                          child: Text('Grade', style: setTextStyle(10, FontWeight.w500),),
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                        bottom: 10,
+                                        left: 10,
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(40),
+                                              color: appColorSkyBlue
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                            child: Text('Math', style: setTextStyle(10, FontWeight.w500),),
+                                          ),
+                                        ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Flexible(child: Text('Poem on my school | My Pride | Proficient Poet', maxLines: 2, overflow: TextOverflow.ellipsis, style: setTextStyle(12, FontWeight.w500,appColorBlack.withOpacity(.80)),)),
+                                            const SizedBox(width: 10,),
+                                            InkWell(
+                                                onTap: (){
+                                                  menuBottomSheet();
+                                                },
+                                                child: Image.asset('assets/icons/more.png', height: 15,)),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 5,),
+                                        Flexible(child: Text('Lorem ipsum dolor sit amet consecrate Lorem ipsum dolor sit amet consectetur.', style: setTextStyle(12, FontWeight.w400))),
+                                      ]
+                                  ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                ),
+
+              ],
+            ),
+          ),
+        )
+      ),
+    );
+  }
+  filterFunction(){
+    filterBottomSheet();
+  }
+  menuBottomSheet() {
+    return showModalBottomSheet(
+       // isScrollControlled: true,
+        backgroundColor: Colors.white,
+        context: context,
+        builder: (context) => StatefulBuilder(builder: (context, setState) {
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: -45,
+                right: 15,
+                child: InkWell(
+                    onTap: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Icon(
+                      Icons.close,
+                      size: 35,
+                      color: Colors.white,
+                    )),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 20,right: 10,top: 25,bottom: 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    InkWell(
+                      onTap: (){
+
+                      },
+                      child: Row(
+                        children: [
+                          Image.asset('assets/icons/play_next.png',height: 25,),
+                          const SizedBox(width: 15,),
+                          Text('Play next in queue',style: setTextStyle(16, FontWeight.w500),)
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
+                      child: InkWell(
+                        onTap: (){
+
+                        },
+                        child: Row(
+                          children: [
+                            Image.asset('assets/icons/save_playlist.png',height: 25,),
+                            const SizedBox(width: 15,),
+                            Text('Save to playlist',style: setTextStyle(16, FontWeight.w500),)
+                          ],
+                        ),
+                      ),
+                    ),
+                    InkWell(
+                      onTap: (){
+
+                      },
+                      child: Row(
+                        children: [
+                          Image.asset('assets/icons/download_video.png',height: 25,),
+                          const SizedBox(width: 15,),
+                          Text('Download Video',style: setTextStyle(16, FontWeight.w500),)
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+
+        }));
+  }
+  filterBottomSheet() {
+    return showModalBottomSheet(
+      // isScrollControlled: true,
+        backgroundColor: Colors.white,
+        context: context,
+        builder: (context) => StatefulBuilder(builder: (context, setState) {
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: -45,
+                right: 15,
+                child: InkWell(
+                    onTap: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Icon(
+                      Icons.close,
+                      size: 35,
+                      color: Colors.white,
+                    )),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 25,bottom: 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(left: 10, right: 15),
+                      child: Row(
+                        children: [
+                          IconButton(
+                            visualDensity: const VisualDensity(horizontal: -4,vertical: -4),
+                            onPressed: () {
+                              if (Navigator.of(context).canPop()) {
+                                Navigator.pop(context);
+                              } else {
+                                // nextScreenReplacement(
+                                //     context,
+                                //     const LandingScreen(
+                                //       landingIndex: 0,
+                                //     ));
+                              }
+                            },
+                            // onPressed: (){Navigator.pop(context);},
+                            icon: SvgPicture.asset(
+                              'assets/icons/backArrow.svg',
+                              height: 12,
+                            ),
+                          ),
+                          const SizedBox(width: 10,),
+                          Text('Filter',style: setTextStyle(18, FontWeight.w600),),
+                          const Spacer(),
+                          Text('Reset',style: setTextStyle(18, FontWeight.w400),),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Divider(color: Colors.black.withOpacity(.30), thickness: .50, height: 1,),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 15),
+                      child: Text('Class',style: setTextStyle(20, FontWeight.w600),),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: SizedBox(
+                        height: 100,
+                        child: GridView.builder(
+                            scrollDirection: Axis.vertical,
+                            shrinkWrap: true,
+                            itemCount: classList.length,
+                            // The length Of the array
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 4,
+                              crossAxisSpacing: 5,
+                              childAspectRatio: 2,
+                              mainAxisSpacing: 2,
+                            ),
+                            // The size of the grid box
+                            itemBuilder: (context, index) {
+                              final classItem = classList[index];
+                              print('printValue@${classItem['selected']}');
+                              return Padding(
+                                padding: const EdgeInsets.only(left: 5, right: 5, top: 5, bottom: 5),
+                                child: InkWell(
+                                  onTap: (){
+                                    setState(() {
+                                      classItem['selected'] = !classItem['selected'];
+                                    });
+                                  },
+                                  child: Container(
+                                      decoration: BoxDecoration(
+                                          color: !classItem['selected']
+                                              ? appColorYellow.withOpacity(.20)
+                                              : appColorYellow,
+                                          border: Border.all(
+                                              color: appColorYellow,
+                                              width: 1
+                                          ),
+                                          borderRadius: BorderRadius.circular(10)
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(left: 8,right: 8,top: 2,bottom: 2),
+                                        child: Align(
+                                            alignment: Alignment.center,
+                                            child: Text(classItem['class'], style: setTextStyle(12, FontWeight.w500),)),
+                                      )),
+                                ),
+                              );
+                            }),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Divider(color: Colors.black.withOpacity(.30), thickness: .50, height: 1,),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 15),
+                      child: Text('Category',style: setTextStyle(20, FontWeight.w600),),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+
+        }));
+  }
+}

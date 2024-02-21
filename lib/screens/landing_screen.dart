@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/bottomNavigationBar/home_screen.dart';
+import 'package:caprics/screens/bottomNavigationBar/media_screen.dart';
 import 'package:caprics/screens/bottomNavigationBar/nurture_lab_screen.dart';
 import 'package:caprics/screens/bottomNavigationBar/profile_screen.dart';
 import 'package:caprics/screens/bottomNavigationBar/school_screen.dart';
@@ -29,7 +30,8 @@ class _LandingScreenState extends State<LandingScreen> {
   static List<dynamic> navigationScreens = [
     const HomeScreen(),
     const NurtureLabScreen(),
-    const SchoolScreen(),
+    // const SchoolScreen(),
+    const MediaScreen(),
     const ProfileScreen()
   ];
   TextStyle selectedStyle = setTextStyle(14, FontWeight.w700), unselectedStyle = setTextStyle(13, FontWeight.w400);
@@ -66,7 +68,8 @@ class _LandingScreenState extends State<LandingScreen> {
                 children: [
                   bottomNavbarTitle(9, 0, 'Home'),
                   bottomNavbarTitle(11, 1, 'Nurture Lab'),
-                  bottomNavbarTitle(11, 2, 'School'),
+                 // bottomNavbarTitle(11, 2, 'School'),
+                  bottomNavbarTitle(11, 2, 'Media'),
                   bottomNavbarTitle(9, 3, 'Profile'),
                 ],
               ),
@@ -81,7 +84,8 @@ class _LandingScreenState extends State<LandingScreen> {
                   children: [
                     bottomNavbarIcon(9, 0, 'assets/bottomNavbar/home.png'),
                     bottomNavbarIcon(11, 1, 'assets/bottomNavbar/nurtureLab.png'),
-                    bottomNavbarIcon(11, 2, 'assets/bottomNavbar/school.png'),
+                  //  bottomNavbarIcon(11, 2, 'assets/bottomNavbar/school.png'),
+                    bottomNavbarIcon(11, 2, 'assets/bottomNavbar/media.png'),
                     bottomNavbarIcon(9, 3, 'assets/bottomNavbar/profile.png'),
                   ]
                 ),
