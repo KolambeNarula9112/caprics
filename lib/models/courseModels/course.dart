@@ -1,4 +1,6 @@
-import 'package:caprics/models/categoryModels/course_knowledge_gained.dart';
+import 'package:caprics/models/courseModels/course_knowledge_gained.dart';
+import 'package:caprics/models/courseModels/grade.dart';
+import 'package:caprics/models/courseModels/subject.dart';
 import 'package:flutter/material.dart';
 
 class CourseModel {
@@ -28,8 +30,8 @@ class CourseModel {
   });
   late final String id;
   late final String boardId;
-  late final GradeId gradeId;
-  late final SubjectId subjectId;
+  late final CourseGradeId gradeId;
+  late final CourseSubjectId subjectId;
   late final String courseCategoryId;
   late final String versionId;
   late final String name;
@@ -53,8 +55,8 @@ class CourseModel {
     // debugPrint('enter 3');
     id = json['_id'] ?? 'id';
     boardId = json['boardId'] ?? 'boardId';
-    gradeId = GradeId.fromJson(json['classId']);
-    subjectId = SubjectId.fromJson(json['subjectId'] ?? {});
+    gradeId = CourseGradeId.fromJson(json['classId']);
+    subjectId = CourseSubjectId.fromJson(json['subjectId'] ?? {});
     courseCategoryId = json['courseCategoryId'] ?? 'courseCategoryId';
     versionId = json['versionId'] ?? 'versionId';
     name = json['name'] ?? 'name';
@@ -106,53 +108,4 @@ class CourseModel {
   }
 }
 
-class GradeId {
-  late final String id;
-  late final String name;
 
-  GradeId({required this.id, required this.name});
-
-  GradeId.fromJson(Map<String, dynamic> json) {
-    // debugPrint('enter 3.1');
-    id = json['_id'] ?? 'id';
-    name = json['name'] ?? 'name';
-    // debugPrint('exit 3.1');
-  }
-
-  Map<String, dynamic> toJson() {
-    final data = <String, dynamic>{};
-    data['_id'] = id;
-    data['name'] = name;
-    return data;
-  }
-}
-
-class SubjectId {
-  late final String id;
-  late final String name;
-  late final String subjectCode;
-  late final String colorCode;
-
-  SubjectId({
-    required this.id,
-    required this.name,
-    required this.subjectCode,
-    required this.colorCode
-  });
-
-  SubjectId.fromJson(Map<String, dynamic> json) {
-    // debugPrint('enter 3.2');
-    id = json['_id'] ?? 'id';
-    name = json['name'] ?? 'name';
-    subjectCode = json['subjectCode'] ?? 'subjectCode';
-    colorCode = json['colorCode'] ?? 'colorCode';
-    // debugPrint('exit 3.2');
-  }
-
-  Map<String, dynamic> toJson() {
-    final data = <String, dynamic>{};
-    data['_id'] = id;
-    data['name'] = name;
-    return data;
-  }
-}

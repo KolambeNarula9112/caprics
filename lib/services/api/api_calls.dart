@@ -85,6 +85,7 @@ class APICalls {
     return convert.jsonDecode((response!.body));
   }
 
+// <<<<<<< HEAD
 
   Future multipartPutListData(
       {bool withHeader = false, required Map<String, String> multipartBody}) async {
@@ -145,6 +146,32 @@ class APICalls {
     ));
 
     request.fields.addAll(multipartBody);
+    if (withHeader) {
+      Map<String, String> headers = {
+        "Authorization": "Bearer ${Constants.accessTokenValue}",
+        "Content-type": "multipart/form-data"
+      };
+      request.headers.addAll(headers);
+    }
+    streamedResponse = await request.send();
+    response = await http.Response.fromStream(streamedResponse!);
+    // debugPrint('### ${response!.body}');
+    return convert.jsonDecode((response!.body));}
+// =======
+  Future multipartPatchData(
+      {bool withHeader = false, required Map<String, String> multipartBody}) async {
+    var request = http.MultipartRequest(
+        'PATCH', Uri.parse(Constants.capricsBaseAPI + path));
+    request.fields.addAll(multipartBody);
+    if(file != null) {
+      request.files.add(http.MultipartFile(
+        'file',
+        file!.readAsBytes().asStream(),
+        file!.lengthSync(),
+        filename: file!.path,
+        contentType: MediaType('image', 'jpeg'),
+      ));
+    }
     if (withHeader) {
       Map<String, String> headers = {
         "Authorization": "Bearer ${Constants.accessTokenValue}",

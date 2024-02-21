@@ -19,7 +19,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
@@ -247,7 +247,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                             border: Border.all(
                                 color: appColorYellow,
                                 width: 1),
-                            borderRadius: BorderRadius.circular(50),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                           padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
                       ),
@@ -292,7 +292,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                             border: Border.all(
                                 color: appColorYellow,
                                 width: 1),
-                            borderRadius: BorderRadius.circular(50),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                           padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
                       ),

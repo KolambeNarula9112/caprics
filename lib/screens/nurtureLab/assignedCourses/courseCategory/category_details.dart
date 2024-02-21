@@ -2,7 +2,7 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/course_thumbnail_widget.dart';
 import 'package:caprics/helperFunctions/get_category_widget.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
-import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
@@ -164,7 +164,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                   border: Border.all(
                                       color: appColorYellow,
                                       width: 1),
-                                  borderRadius: BorderRadius.circular(50),
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                                 padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
                             ),
@@ -209,7 +209,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                   border: Border.all(
                                       color: appColorYellow,
                                       width: 1),
-                                  borderRadius: BorderRadius.circular(50),
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                                 padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
                             ),

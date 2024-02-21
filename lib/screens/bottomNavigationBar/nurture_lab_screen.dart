@@ -17,7 +17,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
 import 'package:caprics/models/branchModels/branch.dart';
 import 'package:caprics/services/nurtureLab/get_branches.dart';
-import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/courseModels/course.dart';
 
 class NurtureLabScreen extends StatefulWidget {
   const NurtureLabScreen({super.key});

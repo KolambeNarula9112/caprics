@@ -1,6 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
-import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/course_details_model.dart';
@@ -157,7 +157,7 @@ class _CourseOverviewState extends State<CourseOverview> {
                                     border: Border.all(
                                         color: appColorYellow,
                                         width: 1),
-                                    borderRadius: BorderRadius.circular(50),
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
                                   padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
                               ),
@@ -202,7 +202,7 @@ class _CourseOverviewState extends State<CourseOverview> {
                                     border: Border.all(
                                         color: appColorYellow,
                                         width: 1),
-                                    borderRadius: BorderRadius.circular(50),
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
                                   padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
                               ),
@@ -274,7 +274,7 @@ class _CourseOverviewState extends State<CourseOverview> {
                                               expandableControllerList[index].expanded
                                                   ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
                                                   : BorderRadius.circular(10),
-                                              color: Colors.red,
+                                              color: appColorCream,
                                             ),
                                             child: Padding(
                                               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),

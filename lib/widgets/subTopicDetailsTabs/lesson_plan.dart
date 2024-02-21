@@ -22,7 +22,7 @@ import 'package:caprics/models/lessonPlanModel/content_model.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/models/lessonPlanModel/domain_model.dart';
 import 'package:caprics/models/lessonPlanModel/taxanomy_model.dart';
-import 'package:caprics/models/categoryModels/course.dart';
+import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';

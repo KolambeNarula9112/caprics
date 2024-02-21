@@ -73,6 +73,8 @@ class CourseCategoryModel {
     data['colorCode'] = colorCode;
     data['courseAliasPlural'] = courseAliasPlural;
     data['courseAliasSingular'] = courseAliasSingular;
+    data['logo'] = logo;
+    data['isAssignedToStudents'] = isAssignedToStudents;
     return data;
   }
 }

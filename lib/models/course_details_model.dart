@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:caprics/models/courseModels/methodologies.dart';
 import 'package:caprics/models/courseModels/skills.dart';
 
-import 'categoryModels/course_knowledge_gained.dart';
+import 'courseModels/course_knowledge_gained.dart';
 
 class CourseDetailsModel {
   CourseDetailsModel({

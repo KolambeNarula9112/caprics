@@ -1,6 +1,6 @@
 import 'dart:io';
-
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/createCourseModels/created_course_model.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_outcome.dart';
 import 'package:caprics/screens/view_image_in_fullscreen.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_boards.dart';
@@ -17,7 +17,9 @@ import 'package:image_picker/image_picker.dart';
 
 class AddDuration extends StatefulWidget {
   final Map courseDetails;
-  const AddDuration({super.key, required this.courseDetails});
+  final bool isEdit;
+  CreatedCourseModel? createdCourse;
+  AddDuration({super.key, required this.courseDetails, required this.isEdit, this.createdCourse});
 
   @override
   State<AddDuration> createState() => _AddDurationState();
@@ -33,18 +35,54 @@ class _AddDurationState extends State<AddDuration> {
       accessibilityList = ["School", "Teacher", "Student"],
       durationUnitList =  ["Days", "Hours", "Periods", "Minutes"];
   bool showError = false;
+  CreatedCourseModel? createdCourse;
   @override
   void initState() {
     super.initState();
+    createdCourse = widget.createdCourse;
     courseDetails = widget.courseDetails;
     getBoards().then((value) {
       boardList =value;
-      setState(() {});
+      setState(() {
+        if(widget.isEdit) {
+          initializeFields();
+        }
+      });
     });
     getVersions().then((value) {
       versionList = value;
-      setState(() {});
+      setState(() {
+        if(widget.isEdit) {
+          initializeFields();
+        }
+      });
     });
+
+  }
+
+  fetchDropDownData() async{
+
+  }
+
+
+
+  initializeFields() {
+    for(var version in versionList) {
+      if(version[1] == createdCourse?.versionId) {
+        selectedVersion = version;
+        break;
+      }
+    }
+    for(var board in boardList) {
+      if(board[1] == createdCourse?.boardId) {
+        selectedBoard = board;
+        break;
+      }
+    }
+    selectedAccessibility = createdCourse?.accessibility;
+    durationValueController = TextEditingController(text: createdCourse?.durationValue.toString());
+    selectedDurationUnit = createdCourse?.durationUnit;
+    proofTitle = createdCourse?.fileName;
   }
 
   File? image;
@@ -302,8 +340,10 @@ class _AddDurationState extends State<AddDuration> {
                     padding: const EdgeInsets.only(top: 40, bottom: 10),
                     child: GestureDetector(
                       onTap: () {
-                        if(image == null) {
+                        if(image == null && proofTitle == 'Thumbnail') {
                           showSnackbar(context, 'Please select a thumbnail!');
+                        } else if(widget.isEdit && image == null){
+                          nextScreen(context, ViewImageInFullScreen(filePath: createdCourse!.fileName!, source: 'network'));
                         } else {
                           nextScreen(context, ViewImageInFullScreen(filePath: image!.path, source: 'local'));
                         }
@@ -329,7 +369,7 @@ class _AddDurationState extends State<AddDuration> {
                     child: yellowRoundedButton((){
                       if(
                       selectedVersion.isEmpty || selectedBoard.isEmpty || selectedAccessibility == null ||
-                      durationValueController.text.isEmpty || selectedDurationUnit == null || proofTitle == 'Thumbnail'
+                      durationValueController.text.isEmpty || selectedDurationUnit == null || proofTitle == 'Thumbnail' || (image == null && createdCourse == null)
                       ) {
                         showError = true;
                         setState(() {});
@@ -341,8 +381,10 @@ class _AddDurationState extends State<AddDuration> {
                         courseDetails['accessibility'] = selectedAccessibility;
                         courseDetails['durationValue'] = durationValueController.text;
                         courseDetails['durationUnit'] = selectedDurationUnit;
-                        courseDetails['thumbnail'] = image;
-                        nextScreenPushWithoutAnimation(context, AddOutcome(courseDetails: courseDetails,));
+                        if(image != null) {
+                          courseDetails['thumbnail'] = image;
+                        }
+                        nextScreenPushWithoutAnimation(context, AddOutcome(courseDetails: courseDetails, isEdit: widget.isEdit, createdCourse: createdCourse));
                       }
                     }, 'Next'),
                   ),

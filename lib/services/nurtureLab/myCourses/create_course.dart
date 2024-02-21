@@ -11,11 +11,8 @@ import 'dart:convert' as convert;
 
 import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
 
-createCourse(context, courseDetails) async{
+createCourse(context, courseDetails, isEdit, courseId) async{
 
-  // debugPrint('123 ${(courseDetails)}');
-  // debugPrint('123 ${convert.jsonEncode(courseDetails['knowledgeGained'])}');
-  // debugPrint('123 ${convert.jsonDecode(convert.jsonEncode(courseDetails['knowledgeGained']))}');
   Map<String, String> createCourseJsonBody = {
     'classId': courseDetails['classId'],
     'subjectId': courseDetails['subjectId'],
@@ -29,19 +26,48 @@ createCourse(context, courseDetails) async{
     'accessibility': courseDetails['accessibility'],
     'durationValue': courseDetails['durationValue'],
     'durationUnit': courseDetails['durationUnit'],
-    'outcome': QuillDeltaToHtmlConverter(courseDetails['outcome']).convert(),
     'knowledgeGained': convert.jsonEncode(courseDetails['knowledgeGained']),
   };
-  // debugPrint('post body:${courseDetails['knowledgeGained']} $createCourseJsonBody');
+  if(courseDetails['outcome'] != null){
+    createCourseJsonBody.addAll({
+      'outcome': QuillDeltaToHtmlConverter(courseDetails['outcome']).convert(),
+    });
+  }
+  // debugPrint('post body: $createCourseJsonBody');
+  APICalls apiCalls;
+  dynamic response;
+  if(isEdit) {
+    if(courseDetails['thumbnail'] != null) {
+      apiCalls = APICalls(path: '${APIPath.updateCourse}/$courseId', file: courseDetails['thumbnail']);
+    } else {
+      apiCalls = APICalls(path: '${APIPath.updateCourse}/$courseId');
+    }
+  } else {
+    apiCalls = APICalls(path: APIPath.createCourse,  file: courseDetails['thumbnail']);
+  }
 
-  APICalls apiCalls = APICalls(path: APIPath.createCourse, file: courseDetails['thumbnail']);
-  dynamic response = await apiCalls.multipartPostData(withHeader: true, multipartBody: createCourseJsonBody);
+  if(isEdit) {
+    response = await apiCalls.multipartPatchData(withHeader: true, multipartBody: createCourseJsonBody);
+  } else {
+    response = await apiCalls.multipartPostData(withHeader: true, multipartBody: createCourseJsonBody);
+  }
   // debugPrint('response of create course: $response');
   if(response['status'] == 'success') {
     Provider.of<CreatedCourseProvider>(context, listen: false).getCreatedCourses();
-    NewCourseModel newCourse = NewCourseModel.fromJson(response['newCourse']);
+    NewCourseModel newCourse;
+
+    if(!isEdit) {
+       newCourse = NewCourseModel.fromJson(response['newCourse']);
+    } else {
+      newCourse = NewCourseModel.fromJson(response['updatedCourse']);
+    }
     nextScreenReplacement(context, TopicsView(newCourse: newCourse));
+
   } else {
-    showSnackbar(context, 'Course creation failed, please try again!');
+    if(isEdit) {
+      showSnackbar(context, 'Course update failed, please try again!');
+    } else {
+      showSnackbar(context, 'Course creation failed, please try again!');
+    }
   }
 }

@@ -1,7 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
+import 'package:caprics/models/createCourseModels/created_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/models/subject_model.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_duration.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
@@ -14,13 +14,16 @@ import 'package:flutter/material.dart';
 
 class AddCourse extends StatefulWidget {
   final List<CourseCategoryModel> categories;
-  const AddCourse({required this.categories, super.key});
+  CreatedCourseModel? createdCourse;
+  final bool isEdit;
+  AddCourse({required this.categories, this.isEdit = false ,super.key, this.createdCourse});
 
   @override
   State<AddCourse> createState() => _AddCourseState();
 }
 
 class _AddCourseState extends State<AddCourse> {
+  CreatedCourseModel? createdCourse;
   TextEditingController courseNameController = TextEditingController();
   TextEditingController languageController = TextEditingController();
   String? selectedModeOfDelivery, selectedLevel;
@@ -33,6 +36,7 @@ class _AddCourseState extends State<AddCourse> {
   @override
   void initState() {
     super.initState();
+    createdCourse = widget.createdCourse;
     for(var category in widget.categories) {
       categoryList.add([category.name, category.id]);
     }
@@ -44,15 +48,47 @@ class _AddCourseState extends State<AddCourse> {
           gradeList.add([grade.gradeName, grade.gradeId]);
         }
       }
-      // debugPrint('value: $value // ${Constants.currentBranchId}');
-      setState(() {});
-    });
-    getSubjects().then((value) {
-      for(SubjectModel subject in value) {
-        subjectList.add([subject.name, subject.id]);
+      if(widget.isEdit) {
+        initializeFields();
       }
       setState(() {});
     });
+    getSubjects().then((value) {
+      for(var subject in value) {
+        subjectList.add([subject.name, subject.id]);
+      }
+      setState(() {
+        if(widget.isEdit) {
+          initializeFields();
+        }
+      });
+    });
+  }
+
+  initializeFields() {
+    for(var grade in gradeList) {
+      if(grade[1] == createdCourse?.gradeId?.id) {
+        selectedGrade = grade;
+        setState(() {});
+        break;
+      }
+    }
+    for(var subject in subjectList) {
+      if(subject[1] == createdCourse?.subjectId?.id) {
+        selectedSubject = subject;
+        break;
+      }
+    }
+    courseNameController = TextEditingController(text: createdCourse?.name);
+    selectedModeOfDelivery = createdCourse?.modeOfDelivery;
+    languageController = TextEditingController(text: createdCourse?.language);
+    selectedLevel = createdCourse?.level;
+    for(var category in categoryList) {
+      if(category[1] == createdCourse?.courseCategoryId?.id){
+        selectedCategory = category;
+        break;
+      }
+    }
   }
 
   @override
@@ -350,6 +386,8 @@ class _AddCourseState extends State<AddCourse> {
                             context,
                             AddDuration(
                               courseDetails: courseDetails,
+                              isEdit: widget.isEdit,
+                              createdCourse: createdCourse,
                             ));
                       }
                     }, 'Next'),
