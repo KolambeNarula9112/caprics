@@ -16,6 +16,11 @@ class Constants {
       lessonPlanCategoryId = '',
       currentBranchId = '';
 
+  static bool isCapricsOffered = false;
+  static List<Map<String, bool>> assignCourseAccess = [];
+  static List<Map<String, bool>> viewCourseAccess = [];
+  static List<Map<String, bool>> updateProgressAccess = [];
+
   static singOut(context) async {
     SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
     sharedPreferences.setBool(Constants.userLoggedInKey, false);

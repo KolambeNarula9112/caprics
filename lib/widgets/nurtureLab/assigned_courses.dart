@@ -17,16 +17,16 @@ import 'package:flutter/material.dart';
 import 'package:caprics/models/courseModels/course.dart';
 
 class AssignedCourses extends StatefulWidget {
-  final String currentBranchId;
 
-  const AssignedCourses(this.currentBranchId, {super.key});
+  const AssignedCourses({super.key,});
+
 
   @override
   State<AssignedCourses> createState() => _AssignedCoursesState();
 }
 
 class _AssignedCoursesState extends State<AssignedCourses> {
-  late Future getCategoriesApiCall;
+  // late Future<List<AssignedCoursesAllCategoriesModel>> getCategoriesApiCall;
   CourseCategoryModel? lessonPlanCategory;
   List<CourseCategoryModel> categories = [];
   List<CourseModel> courses = [];
@@ -35,9 +35,8 @@ class _AssignedCoursesState extends State<AssignedCourses> {
   @override
   void initState() {
     super.initState();
-    getGrades(context).then((value) => grades = value);
-    getCategoriesApiCall = getCategories();
-
+    // getCategoriesApiCall = getCategories();
+    getGrades().then((value) => grades = value);
   }
 
   @override
@@ -45,19 +44,19 @@ class _AssignedCoursesState extends State<AssignedCourses> {
     return SingleChildScrollView(
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 20),
-        child: FutureBuilder(
-          future: getCategoriesApiCall,
+        child: FutureBuilder<List<AssignedCoursesAllCategoriesModel>>(
+          future: getCategories(),
           builder: (context, snapshot) {
             if (snapshot.hasError) {
               return const Center(child: Text('Failed to load categories!'),);
-            } else if (!snapshot.hasData) {
+            } else if (snapshot.connectionState == ConnectionState.waiting) {
               return Center(child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 20),
                 child: CircularProgressIndicator(color: appColorYellow,),
               ),);
-            } else {
-              List<AssignedCoursesAllCategoriesModel>
-              assignedCoursesAllCategoriesModel = snapshot.data;
+            }
+            else if (snapshot.hasData) {
+              List<AssignedCoursesAllCategoriesModel> assignedCoursesAllCategoriesModel = snapshot.data!;
               categories = [];
               List uniqueCategories = [];
               courses = [];
@@ -108,7 +107,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                 CourseOverview(
                                   courseList: listCourses,
                                   lessonPlanCategory: lessonPlanCategory!,
-                                  currentBranchId: widget.currentBranchId,
+                                  currentBranchId: Constants.currentBranchId,
                                   grades: grades,
                                 ));
                           },
@@ -159,7 +158,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                 UpdateProgress(
                                   courseList: listCourses,
                                   lessonPlanCategory: lessonPlanCategory!,
-                                  currentBranchId: widget.currentBranchId,
+                                  currentBranchId: Constants.currentBranchId,
                                   grades: grades,
                                 ));
                           },
@@ -282,13 +281,14 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                   const SizedBox(height: 20),
                   StudentGradesCardGrid(
                     title: 'Student Progress',
-                    currentBranchId: widget.currentBranchId,
+                    currentBranchId: Constants.currentBranchId,
                     uniqueCategories: categories,
                     courses: courses,
                   ),
                 ],
               );
             }
+            return const Center(child: Text('Failed to load categories!'),);
           },
         ),
       ),

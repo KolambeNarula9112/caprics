@@ -36,7 +36,7 @@ class _AddOrUpdateSubtopicState extends State<AddOrUpdateSubtopic> {
   void initState() {
     super.initState();
     newCourse = widget.newCourse;
-    getGrades(context).then((value) {
+    getGrades().then((value) {
       for(GradeModel grade in value) {
         if(grade.gradeId == newCourse.classId){
           gradeName = grade.gradeName;

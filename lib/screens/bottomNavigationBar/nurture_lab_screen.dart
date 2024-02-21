@@ -1,10 +1,12 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/screens/my_search_delegate.dart';
 import 'package:caprics/screens/nurtureLab/qrScan/qr_scanner.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/utility/constants.dart';
+import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';
 import 'package:caprics/widgets/nurtureLab/my_courses.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -41,38 +43,59 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
 
   @override
   void initState() {
+    super.initState();
     courses = [];
     categories = [];
-    List<String> uniqueCategories = [];
     getBranches(context).then((list) {
       branchList = list;
       branchesFetched = true;
       selectedBranch = branchList[currentBranch].name;
       Constants.currentBranchId = branchList[currentBranch].id;
+      Constants.isCapricsOffered = branchList[currentBranch].isCapricsOffered;
+      tabController = TabController(
+        length: branchList[currentBranch].isCapricsOffered? 2: 1,
+        vsync: this,
+      );
+      getCoursesForSearchDelegate();
       // debugPrint("BRANCHES: $branchList $branchesFetched");
-      getCategories().then((value) {
-        for(var assignedCourse in value) {
-          for (var category in assignedCourse.bundle.courseCategoryIds) {
-            if (!uniqueCategories.contains(category.id)) {
-              categories.add(category);
-              uniqueCategories.add(category.id);
-            }
-          }
-          for(var course in assignedCourse.bundle.courses) {
-            if(!courses.contains(course)) {
-              courses.add(course);
-            }
-          }
-        }
-      });
       setState(() {});
     });
-    super.initState();
-    tabController = TabController(
-      length: 2,
-      vsync: this,
-    );
   }
+
+  getCoursesForSearchDelegate() {
+    List<String> uniqueCategories = [];
+    categories = [];
+    courses = [];
+    getCategories().then((value) {
+      for(var assignedCourse in value) {
+        for (var category in assignedCourse.bundle.courseCategoryIds) {
+          if (!uniqueCategories.contains(category.id)) {
+            categories.add(category);
+            uniqueCategories.add(category.id);
+          }
+        }
+        for(var course in assignedCourse.bundle.courses) {
+          if(!courses.contains(course)) {
+            courses.add(course);
+          }
+        }
+        Constants.assignCourseAccess = [];
+        Constants.viewCourseAccess = [];
+        Constants.updateProgressAccess = [];
+        List uniqueSectionIds = [];
+        for(SectionAccessModel section in (assignedCourse.sectionsAccess ?? [])) {
+          Map<String, bool> map = {section.sectionId!: section.assignCourse!};
+          if(!uniqueSectionIds.contains(section.sectionId)) {
+            Constants.assignCourseAccess.add(map);
+            Constants.viewCourseAccess.add(map);
+            Constants.updateProgressAccess.add(map);
+            uniqueSectionIds.add(section.sectionId);
+          }
+        }
+      }
+    });
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -170,10 +193,15 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                                 ),
                               )),
                           onSelected: (val) {
-                            setState(() {
                               selectedBranch = val;
                               Constants.currentBranchId = branchList[currentBranch].id;
-                            });
+                              Constants.isCapricsOffered = branchList[currentBranch].isCapricsOffered;
+                              tabController = TabController(
+                                length: branchList[currentBranch].isCapricsOffered? 2: 1,
+                                vsync: this,
+                              );
+                              getCoursesForSearchDelegate();
+                              setState(() {});
                           },
                           itemBuilder: (context) {
                             return branchList.map((branch) {
@@ -185,8 +213,9 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                                   style: setTextStyle(14.0, FontWeight.w400),
                                 ),
                                 onTap: () {
+                                  currentBranch = branchList.indexOf(branch);
                                   setState(() {
-                                    currentBranch = branchList.indexOf(branch);
+
                                   });
                                   // debugPrint('current branch: $currentBranch');
                                 },
@@ -221,7 +250,6 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                         child: TabBar(
                             // tabAlignment: TabAlignment.center,
                             controller: tabController,
-                            // isScrollable: true,
                             splashFactory: NoSplash.splashFactory,
                             dividerColor: Colors.transparent,
                             indicatorColor: Colors.transparent,
@@ -238,42 +266,40 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                             onTap: (index) {
                               setState(() {});
                             },
-                            tabs: [
-                              // Tab(
-                              //   child: Padding(
-                              //     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              //     child: Text('Assigned Courses', textAlign: TextAlign.center,),
-                              //   ),
-                              // ),
-                              // Tab(
-                              //   child: Padding(
-                              //     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              //     child: Text('My Courses', textAlign: TextAlign.center,),
-                              //   ),
-                              // ),
+                            tabs: Constants.isCapricsOffered?
+                            [
                               tabBarText('Assigned Courses', 0, tabController.index),
                               tabBarText('My Courses', 1, tabController.index),
-                              // tabBarText('Purchased Courses', 2, tabController.index),
-                            ]),
+                            ]:
+                            [
+                              tabBarText('My Courses', 0, tabController.index),
+                            ]
+                        ),
                       ),
                     ),
                     Flexible(
                       child: TabBarView(
                         controller: tabController,
                         physics: const NeverScrollableScrollPhysics(),
-                        children: [
-                          AssignedCourses(branchList[currentBranch].id),
-                          const MyCourses(),
+                        children: Constants.isCapricsOffered?
+                        [
+                          AssignedCourses(),
+                          MyCourses(),
+                        ]:
+                        [
+                          MyCourses(),
                         ],
                       ),
                     )
                   ],
                 )
-              : Center(child: CircularProgressIndicator(color: appColorYellow,),),
+              : Center(child: getCircularProgressIndicator()),
         ),
       ),
     );
   }
+
+
 
   @override
   void dispose() {

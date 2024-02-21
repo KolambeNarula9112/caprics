@@ -79,7 +79,7 @@ class _AddDurationState extends State<AddDuration> {
         break;
       }
     }
-    selectedAccessibility = createdCourse?.accessibility;
+    selectedAccessibility = createdCourse?.accessibility?[0];
     durationValueController = TextEditingController(text: createdCourse?.durationValue.toString());
     selectedDurationUnit = createdCourse?.durationUnit;
     proofTitle = createdCourse?.fileName;

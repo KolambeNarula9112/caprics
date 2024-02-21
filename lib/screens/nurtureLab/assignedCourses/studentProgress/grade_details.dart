@@ -96,9 +96,10 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
       }
     }
     fetchedData = true;
-    setState(() {
-      debugPrint('### set status called!');
-    });
+    if(mounted) {
+      setState(() {
+      });
+    }
   }
 
   @override
@@ -213,6 +214,12 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                       for(Map<String, List> element in overallCourseProgress) {
                         if(element.keys.first == filteredCourseList[index].id) {
                           progress = element[element.keys.first]!;
+                        }
+                      }
+                      bool? isAssignAccess;
+                      for(var assignAccess in Constants.assignCourseAccess) {
+                        if(assignAccess.keys.first == widget.grade.id) {
+                          isAssignAccess = assignAccess[assignAccess.keys.first];
                         }
                       }
                       return GestureDetector(
@@ -387,7 +394,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                         ],
                                       ),
                                       const SizedBox(height: 5,),
-                                      if(currentCategory.isAssignedToStudents)
+                                      if(currentCategory.isAssignedToStudents && (isAssignAccess ?? false))
                                         Row(
                                           children: [
                                             InkWell(

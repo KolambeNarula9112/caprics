@@ -3,6 +3,7 @@ import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/grade_details.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
@@ -34,7 +35,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
   @override
   void initState() {
     super.initState();
-    getGradesApiCall = getGrades(context);
+    getGradesApiCall = getGrades();
   }
 
   @override
@@ -102,7 +103,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
         ),
         const SizedBox(height: 10),
         FutureBuilder(
-            future: getGradesApiCall, // getGrades(context, widget.currentBranchId),
+            future: getGrades(), // getGrades(context, widget.currentBranchId),
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return const Center(
@@ -113,7 +114,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                   child: CircularProgressIndicator(color: appColorYellow,),
                 );
               } else {
-                List<GradeModel> gradesList = snapshot.data;
+                List<GradeModel> gradesList = snapshot.data!;
                 List<GradeModel> filteredList = [...gradesList];
                 // debugPrint('grades list length: ${gradesList.length} // ${snapshot.data.length}');
                 if (selectedGrade != 'All') {
@@ -145,9 +146,13 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                               assignedCategories.add(category);
                             }
                           }
-                          nextScreen(
+                          if(assignedCategories.isNotEmpty) {
+                            nextScreen(
                               context,
                               GradeDetails(grade, uniqueCategories: assignedCategories, courses: widget.courses,));
+                          } else {
+                            showSnackbar(context, 'No category is assigned for the following section!');
+                          }
                         },
                         child: Container(
                           decoration: BoxDecoration(

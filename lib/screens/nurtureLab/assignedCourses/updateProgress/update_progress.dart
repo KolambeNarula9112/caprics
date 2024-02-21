@@ -111,7 +111,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
   }
 
   getGradesAndStaffProgressData() async {
-    allGrades =  await getGrades(context);
+    allGrades =  await getGrades();
     staffProgressResponse = await getStaffProgress();
   }
 

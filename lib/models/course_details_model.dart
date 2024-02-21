@@ -19,7 +19,7 @@ class CourseDetailsModel {
   late final String name;
   late final String fileName;
   late final String modeOfDelivery;
-  late final String accessibility;
+  late final List<String> accessibility;
   late final String language;
   late final String level;
   late final String durationUnit;
@@ -38,7 +38,11 @@ class CourseDetailsModel {
     name = json['name'];
     fileName = json['fileName'] ?? "";
     modeOfDelivery = json['modeOfDelivery'];
-    accessibility = json['accessibility'];
+    if(json['accessibility'] != null) {
+      accessibility = List<String>.from(json['accessibility'].map((e) => e)).toList();
+    } else {
+      accessibility = [];
+    }
     language = json['language'];
     level = json['level'];
     durationUnit = json['durationUnit'];

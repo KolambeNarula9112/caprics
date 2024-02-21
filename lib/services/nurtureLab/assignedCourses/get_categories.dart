@@ -4,7 +4,7 @@ import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:flutter/material.dart';
 
-Future getCategories() async {
+Future<List<AssignedCoursesAllCategoriesModel>> getCategories() async {
   APICalls apiCalls =
       APICalls(path: '${APIPath.getCategories}/${Constants.userIdValue}');
   dynamic response = await apiCalls.getData(withHeader: true);
@@ -14,7 +14,7 @@ Future getCategories() async {
           .map((assignedCourse) =>
               AssignedCoursesAllCategoriesModel.fromJson(assignedCourse))
           .toList();
-  debugPrint('courseCategories: ${assignedCoursesAllCategoriesModel.length}');
+  // debugPrint('courseCategories: ${assignedCoursesAllCategoriesModel.length}');
   return assignedCoursesAllCategoriesModel;
 }
 //response['assignedCourses'].where((element) => element["branch"] == Constants.currentBranchId).toList()

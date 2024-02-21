@@ -2,6 +2,7 @@ import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseModels/course_knowledge_gained.dart';
 import 'package:caprics/models/courseModels/grade.dart';
 import 'package:caprics/models/courseModels/subject.dart';
+import 'package:flutter/material.dart';
 
 class CreatedCourseModel {
   String? id;
@@ -16,7 +17,7 @@ class CreatedCourseModel {
   String? filePath;
   String? status;
   String? modeOfDelivery;
-  String? accessibility;
+  List<String>? accessibility;
   String? language;
   String? level;
   String? durationUnit;
@@ -64,7 +65,11 @@ class CreatedCourseModel {
     filePath = json['filePath'];
     status = json['status'];
     modeOfDelivery = json['modeOfDelivery'];
-    accessibility = json['accessibility'];
+    if(json['accessibility'] != null) {
+      accessibility = List<String>.from(json['accessibility'].map((e) => e)).toList();
+    } else {
+      accessibility = [];
+    }
     language = json['language'];
     level = json['level'];
     durationUnit = json['durationUnit'];

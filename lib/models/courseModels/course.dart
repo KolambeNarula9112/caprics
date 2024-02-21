@@ -40,7 +40,7 @@ class CourseModel {
   late final String filePath;
   late final String status;
   late final String modeOfDelivery;
-  late final String accessibility;
+  late final List<String> accessibility;
   late final String language;
   late final String level;
   late final String durationUnit;
@@ -65,7 +65,11 @@ class CourseModel {
     filePath = json['filePath'] ?? 'File Path';
     status = json['status'] ?? 'status';
     modeOfDelivery = json['modeOfDelivery'] ?? 'modeOfDelivery';
-    accessibility = json['accessibility'] ?? 'accessibility';
+    if(json['accessibility'] != null) {
+      accessibility = List<String>.from(json['accessibility'].map((e) => e)).toList();
+    } else {
+      accessibility = [];
+    }
     language = json['language'] ?? 'language';
     level = json['level'] ?? 'level';
     durationUnit = json['durationUnit'] ?? 'durationUnit';
