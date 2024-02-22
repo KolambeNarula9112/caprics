@@ -7,17 +7,25 @@ class AssignedCoursesAllCategoriesModel{
     required this.id,
     required this.branch,
     required this.bundle,
+    this.sectionsAccess
   });
 
   late final String id;
   late final String branch;
   late final BundleModel bundle;
+  List<SectionAccessModel>? sectionsAccess;
 
   AssignedCoursesAllCategoriesModel.fromJson(Map<String, dynamic> json) {
     // debugPrint('enter 1');
     id = json['_id'];
     branch = json['branch'];
     bundle = BundleModel.fromJson(json['bundle']);
+    if (json['sections'] != null) {
+      sectionsAccess = <SectionAccessModel>[];
+      json['sections'].forEach((v) {
+        sectionsAccess!.add(SectionAccessModel.fromJson(v));
+      });
+    }
     // debugPrint('exit 1');
   }
 }
@@ -42,6 +50,39 @@ class BundleModel{
     courses = List.from(json['courses']).map((e) => CourseModel.fromJson(e)).toList();
     courseCategoryIds = List.from(json['courseCategoryId']).map((e) => CourseCategoryModel.fromJson(e)).toList();
     // debugPrint('exit 2');
+  }
+}
+
+class SectionAccessModel {
+  String? sectionId;
+  String? teacherId;
+  bool? viewCourse;
+  bool? assignCourse;
+  bool? updateProgress;
+
+  SectionAccessModel(
+      {this.sectionId,
+        this.teacherId,
+        this.viewCourse,
+        this.assignCourse,
+        this.updateProgress});
+
+  SectionAccessModel.fromJson(Map<String, dynamic> json) {
+    sectionId = json['sectionId'];
+    teacherId = json['teacherId'];
+    viewCourse = json['viewCourse'];
+    assignCourse = json['assignCourse'];
+    updateProgress = json['updateProgess'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['sectionId'] = sectionId;
+    data['teacherId'] = teacherId;
+    data['viewCourse'] = viewCourse;
+    data['assignCourse'] = assignCourse;
+    data['updateProgess'] = updateProgress;
+    return data;
   }
 }
 

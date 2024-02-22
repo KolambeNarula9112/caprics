@@ -4,12 +4,14 @@ import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseModels/course.dart';
+import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/createCourseModels/created_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_course.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/stateManagementProviders/course_progress_details_provider.dart';
 import 'package:caprics/stateManagementProviders/created_course_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
@@ -35,18 +37,17 @@ class _MyCoursesState extends State<MyCourses> {
   bool categoriesFetched = false, coursesFetched = false;
   late List<GradeModel> grades;
   List<CreatedCourseModel> createdCourses = [];
+  List<CourseProgressModel> courseProgressList = [];
+  List<Map<String, List>> overallCourseProgress = [];
+
 
   @override
   void initState() {
     super.initState();
     // coursesFuture = getAllCreatedCourses();
+    debugPrint('### json ');
     CreatedCourseProvider createdCourseProvider = Provider.of<CreatedCourseProvider>(context, listen: false);
     createdCourseProvider.getCreatedCourses();
-    createdCourses = createdCourseProvider.createdCourseGetter;
-    for(var course in createdCourses) {
-      Map<String, dynamic> json = course.toJson();
-      debugPrint('### json $json');
-    }
     getCategories().then((value) {
       for (int i = 0; i < value.length; i++) {
         for (int j = 0; j < value[i].bundle.courseCategoryIds.length; j++) {
@@ -60,12 +61,28 @@ class _MyCoursesState extends State<MyCourses> {
         setState(() {});
       }
     });
-    getGrades(context).then((value) {
+    getGrades().then((value) {
       grades = value;
       if(mounted) {
         setState(() {});
       }
     });
+  }
+
+  getCourseProgress() {
+    CourseProgressDetailsProvider courseProgressDetailsModel;
+    List<CourseModel> courses = [];
+    for(var course in createdCourses) {
+      Map<String, dynamic> json = course.toJson();
+      // debugPrint('### json // $json');
+      json['courseCategoryId'] = json['courseCategoryId']['_id'];
+      courses.add(CourseModel.fromJson(json));
+    }
+    // debugPrint('@@@ in $courses');
+    courseProgressDetailsModel = Provider.of<CourseProgressDetailsProvider>(context, listen: false);
+    courseProgressDetailsModel.addCourses(courses);
+    courseProgressDetailsModel.getProgressOfCourse();
+    // debugPrint('@@@ out $courses');
   }
 
   getGradeName(gradeId) {
@@ -79,9 +96,19 @@ class _MyCoursesState extends State<MyCourses> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CreatedCourseProvider>(
-      builder: (context, value, child) {
-        createdCourses = value.createdCourseGetter;
+    getCourseProgress();
+    return Consumer2<CreatedCourseProvider, CourseProgressDetailsProvider>(
+      builder: (context, createdCoursesProvider, courseProgressProvider, child) {
+        courseProgressList = courseProgressProvider.courseProgressListGetter;
+        for(CourseProgressModel courseProgress in courseProgressList) {
+          List progress = [0,0];
+          for(int i=0; i<(courseProgress.courseProgress?.length ?? 0); i++) {
+            progress[0] += courseProgress.courseProgress?[i].progress?[0];
+            progress[1] += courseProgress.courseProgress?[i].progress?[1];
+          }
+          overallCourseProgress.add({courseProgress.courseId!: progress});
+        }
+        createdCourses = createdCoursesProvider.createdCourseGetter;
         return SingleChildScrollView(
           child: categoriesFetched?
           Padding(
@@ -129,6 +156,13 @@ class _MyCoursesState extends State<MyCourses> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemBuilder: (context, index) {
+                      List progress = [0,1];
+                      for(Map<String, List> element in overallCourseProgress) {
+                        if(element.keys.first == createdCourses[index].id) {
+                          progress = element[element.keys.first]!;
+                          break;
+                        }
+                      }
                       var currentCourse = createdCourses[index];
                       return Card(
                         surfaceTintColor: Colors.white,
@@ -204,7 +238,7 @@ class _MyCoursesState extends State<MyCourses> {
                                               Text('${currentCourse.durationValue} ${currentCourse.durationUnit}', style: setTextStyle(12, FontWeight.w400)),
                                             ],
                                           ),
-                                          getCircularPercentIndicatorWidget(0.5, "50%"),
+                                          getCircularPercentIndicatorWidget(progress[0]/(progress[1]==0?1:progress[1]), '${(progress[0]/(progress[1]==0?1:progress[1])*100).toInt()}%'),
                                         ],
                                       ),
                                       const SizedBox(height: 4),

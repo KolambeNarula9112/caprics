@@ -18,6 +18,7 @@ class CourseProgressDetailsProvider extends ChangeNotifier {
         courses.map((e) => getCourseProgress(e.id)).
         toList()).then((value) {
       courseProgressList = value;
+      // debugPrint('inside course progress : $courseProgressList');
       notifyListeners();
     });
   }

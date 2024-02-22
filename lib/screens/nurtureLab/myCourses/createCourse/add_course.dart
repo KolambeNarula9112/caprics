@@ -40,7 +40,7 @@ class _AddCourseState extends State<AddCourse> {
     for(var category in widget.categories) {
       categoryList.add([category.name, category.id]);
     }
-    getGrades(context).then((value) {
+    getGrades().then((value) {
       List classIds = [];
       for(GradeModel grade in value) {
         if(!classIds.contains(grade.gradeId)){

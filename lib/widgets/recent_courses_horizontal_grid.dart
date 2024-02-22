@@ -59,8 +59,9 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
     await courseProgressDetailsModel.addCourses(widget.courses);
     await courseProgressDetailsModel.getProgressOfCourse();
     recentCoursesFetched = true;
-    setState(() {});
-
+    if(mounted) {
+      setState(() {});
+    }
   }
 
   getRecentCoursesDetails() {

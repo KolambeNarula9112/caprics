@@ -24,6 +24,8 @@ class CourseSubjectId {
     final data = <String, dynamic>{};
     data['_id'] = id;
     data['name'] = name;
+    data['subjectCode'] = subjectCode;
+    data['colorCode'] = colorCode;
     return data;
   }
 }

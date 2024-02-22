@@ -87,7 +87,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
       }
     }
     searchController.clear();
-    debugPrint('##### $selectedGrade $gradeList // len ${gradeList.length}');
+    // debugPrint('##### $selectedGrade $gradeList // len ${gradeList.length}');
     setState(() {});
   }
 
@@ -269,6 +269,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                               for(Map<String, List> element in overallCourseProgress) {
                                 if(element.keys.first == filteredCourses[index].id) {
                                   progress = element[element.keys.first]!;
+                                  break;
                                 }
                               }
                               return GestureDetector(

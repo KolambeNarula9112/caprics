@@ -10,7 +10,7 @@ class NewCourseModel {
   String? filePath;
   String? status;
   String? modeOfDelivery;
-  String? accessibility;
+  List<String>? accessibility;
   String? language;
   String? level;
   String? durationUnit;
@@ -61,7 +61,11 @@ class NewCourseModel {
     filePath = json['filePath'];
     status = json['status'];
     modeOfDelivery = json['modeOfDelivery'];
-    accessibility = json['accessibility'];
+    if(json['accessibility'] != null) {
+      accessibility = List<String>.from(json['accessibility'].map((e) => e)).toList();
+    } else {
+      accessibility = [];
+    }
     language = json['language'];
     level = json['level'];
     durationUnit = json['durationUnit'];

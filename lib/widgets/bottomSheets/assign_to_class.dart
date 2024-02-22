@@ -51,7 +51,7 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
         ),
       )
   );
-  grades = await getGrades(context);
+  grades = await getGrades();
   grades = grades.where((element) => element.gradeId == gradeId).toList();
   for(var grade in grades) {
     await getStudentsBySectionAndCourse(grade.id, courseId).then((value) {

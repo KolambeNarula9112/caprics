@@ -63,7 +63,7 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
       }
      setState(() {});
     });
-    getGrades(context).then((value) {
+    getGrades().then((value) {
       gradeList = value;
       setState(() {});
     });

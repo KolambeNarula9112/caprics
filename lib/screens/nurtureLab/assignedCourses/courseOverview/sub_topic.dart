@@ -46,7 +46,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    getGrades(context).then((value) {
+    getGrades().then((value) {
       grades = value;
       // setState(() {});
     });
