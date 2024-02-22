@@ -19,6 +19,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'stateManagementProviders/new_video_playlist_provider.dart';
+
 class MyHttpOverrides extends HttpOverrides{
   // @override
   // HttpClient createHttpClient(SecurityContext? context){
@@ -65,6 +67,9 @@ class _MyAppState extends State<MyApp> {
         ),
         ChangeNotifierProvider(
           create: (context) => UpdateProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => UpdateSaveListProvider(),
         ),
       ],
       child: MaterialApp(
