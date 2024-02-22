@@ -5,7 +5,7 @@ import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/stateManagementProviders/course_progress_details_provider.dart';
 import 'package:caprics/stateManagementProviders/recent_courses_provider.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:caprics/widgets/subTopicDetailsTabs/lesson_plan.dart';
+import 'package:caprics/widgets/subTopicContent/lesson_plan.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';

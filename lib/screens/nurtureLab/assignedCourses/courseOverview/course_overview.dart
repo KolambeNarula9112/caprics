@@ -5,7 +5,7 @@ import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/sub_topic.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/course_overview_related_courses.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/topic_screen.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
@@ -117,10 +117,12 @@ class _CourseOverviewState extends State<CourseOverview> {
                         padding: const EdgeInsets.only(left: 15, right:15, bottom: 10),
                         child: TextFormField(
                           onChanged: (searchInput){
-                            filteredCourses = widget.courseList.where((course) => course.name.toLowerCase().contains(searchInput.toLowerCase())).toList();
+                            filteredCourses = widget.courseList.where((course) =>
+                                (course.name.toLowerCase().contains(searchInput.toLowerCase()) && course.gradeId.id == selectedGrade[1] && course.subjectId.name == selectedSubject)
+                            ).toList();
                             filteredCourseDetailsList = courseDetailsList.where((course) {
                               int index = courseDetailsList.indexOf(course);
-                              return widget.courseList[index].name.toLowerCase().contains(searchInput.toLowerCase());
+                              return (widget.courseList[index].name.toLowerCase().contains(searchInput.toLowerCase()) && widget.courseList[index].gradeId.id == selectedGrade[1] && widget.courseList[index].subjectId.name == selectedSubject);
                             }).toList();
                             setState(() {});
                           },
@@ -360,7 +362,7 @@ class _CourseOverviewState extends State<CourseOverview> {
                                                                   int index = courseOverview?.courseLevel?.indexOf(e) ?? 0;
                                                                   nextScreen(
                                                                       context,
-                                                                      SubTopic(courseOverview!.courseLevel!, filteredCourses[index], index));
+                                                                      CourseOverviewRelatedCourses(courseOverview!.courseLevel!, filteredCourses[index], index));
                                                                   },
                                                                 child:
                                                                 Container(
@@ -454,7 +456,7 @@ class _CourseOverviewState extends State<CourseOverview> {
                                                                                             ?.map((e) => GestureDetector(
                                                                                           onTap: () {
                                                                                             int index = courseOverview?.topicLevel?[i].categories?.indexOf(e) ?? 0;
-                                                                                            nextScreen(context, SubTopic(courseOverview!.topicLevel![i].categories!, filteredCourses[index], index));
+                                                                                            nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.topicLevel![i].categories!, filteredCourses[index], index));
                                                                                           },
                                                                                           child: Container(
                                                                                             decoration: BoxDecoration(

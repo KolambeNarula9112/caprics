@@ -5,7 +5,7 @@ import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
-import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/sub_topic.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/course_overview_related_courses.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';
@@ -705,7 +705,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                 if ((courseOverview?.topicLevel?[k].topicId?.id == courseDetails.topics[i].id) && courseOverview!.topicLevel![k].categories!.isNotEmpty)
                                                   GestureDetector(
                                                     onTap: (){
-                                                      nextScreen(context, SubTopic(courseOverview!.topicLevel![k].categories!, widget.course, 0));
+                                                      nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.topicLevel![k].categories!, widget.course, 0));
                                                     },
                                                     child: const ImageIcon(
                                                       AssetImage('assets/icons/link.png'),
@@ -845,7 +845,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                                         if (courseOverview?.subtopicLevel?[l].subTopicId?.id == courseDetails.topics[i].subTopics[j].id)
                                                                           GestureDetector(
                                                                             onTap: () {
-                                                                              nextScreen(context, SubTopic(courseOverview!.subtopicLevel![l].categories!, widget.course, 0));
+                                                                              nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.subtopicLevel![l].categories!, widget.course, 0));
                                                                             },
                                                                             child: const ImageIcon(
                                                                               AssetImage('assets/icons/link.png'),

@@ -8,6 +8,7 @@ import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/stateManagementProviders/course_progress_details_provider.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/assign_to_class.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
@@ -100,6 +101,15 @@ class _CategoryDetailsState extends State<CategoryDetails> {
     return 'Grade Name';
   }
 
+  getSectionId(gradeId) {
+    for(var grade in widget.grades) {
+      if(grade.gradeId == gradeId) {
+        return grade.id;
+      }
+    }
+    return 'Section-Id';
+  }
+
   @override
   Widget build(BuildContext context) {
 
@@ -128,7 +138,9 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                           padding: const EdgeInsets.only(left: 15, right:15, bottom: 10),
                           child: TextFormField(
                             onChanged: (searchInput){
-                              filteredCourses = courses.where((course) => course.name.toLowerCase().contains(searchInput.toLowerCase())).toList();
+                              filteredCourses = courses.where((course) =>
+                                  (course.name.toLowerCase().contains(searchInput.toLowerCase()) && course.gradeId.id == selectedGrade[1] && course.subjectId.name == selectedSubject)
+                              ).toList();
                               setState(() {});
                             },
                             controller: searchController,
@@ -272,6 +284,13 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                   break;
                                 }
                               }
+                              bool? isAssignAccess;
+                              for(var assignAccess in Constants.assignCourseAccess) {
+                                if(assignAccess.keys.first == getSectionId(filteredCourses[index].gradeId.id)) {
+                                  isAssignAccess = assignAccess[assignAccess.keys.first];
+                                }
+                                debugPrint('in category $isAssignAccess');
+                              }
                               return GestureDetector(
                                 onTap: () {
                                   nextScreen(
@@ -394,7 +413,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                 ),
                                               ],
                                             ),
-                                            if(widget.currentCategory.isAssignedToStudents)
+                                            if(widget.currentCategory.isAssignedToStudents && (isAssignAccess ?? false))
                                               Padding(
                                                 padding: const EdgeInsets.only(top: 10, bottom: 5),
                                                 child: Row(

@@ -73,14 +73,31 @@ class _LessonPlanState extends State<LessonPlan> {
     getGradesAndProgress();
   }
 
+  Future<bool> updateProgressAccess(sectionId) async{
+    for(var ele in Constants.updateProgressAccess) {
+      if(ele.containsKey(sectionId)) {
+        return ele.values.last;
+      }
+    }
+    return false;
+  }
+
   getGradesAndProgress() async {
     await getGrades().then((value) async {
       // gradesList = value;
       gradesList = [];
-      await getStaffProgress().then((val) {
+      await getStaffProgress().then((val) async{
         // print("staff progress $val ");
         // print("subtopic ${widget.subtopicId} ");
+
         for (int j = 0; j < value.length; j++) {
+          bool updateProgressAccessStatus = false;
+          await updateProgressAccess(value[j].id).then((value) {
+            updateProgressAccessStatus = value;
+          });
+          if(!updateProgressAccessStatus) {
+            continue;
+          }
           Map<GradeModel, CompleteStatus> map = {
             value[j]: CompleteStatus.None
           };

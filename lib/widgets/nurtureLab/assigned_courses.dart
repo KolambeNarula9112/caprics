@@ -47,9 +47,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
         child: FutureBuilder<List<AssignedCoursesAllCategoriesModel>>(
           future: getCategories(),
           builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return const Center(child: Text('Failed to load categories!'),);
-            } else if (snapshot.connectionState == ConnectionState.waiting) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
               return Center(child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 20),
                 child: CircularProgressIndicator(color: appColorYellow,),
@@ -207,6 +205,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                     style: setTextStyle(20, FontWeight.w600),
                   ),
                   const SizedBox(height: 20),
+                  categories.isNotEmpty?
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -275,7 +274,8 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                         ),
                       );
                     },
-                  ),
+                  ):
+                  const Center(child: Text('No categories available!')),
                   const SizedBox(height: 20),
                   RecentCoursesHorizontalGrid(title: 'Recent Courses', categories: categories, courses: courses, grades: grades),
                   const SizedBox(height: 20),

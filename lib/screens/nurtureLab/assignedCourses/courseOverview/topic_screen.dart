@@ -2,7 +2,7 @@ import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
-import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/sub_topic.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/course_overview_related_courses.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -282,7 +282,7 @@ class _TopicScreenState extends State<TopicScreen> {
                                                       GestureDetector(
                                                         onTap: () {
                                                           int index = courseOverview?.subtopicLevel?[i].categories?.indexOf(e) ?? 0;
-                                                          nextScreen(context, SubTopic(courseOverview!.subtopicLevel![i].categories!, widget.course, index));
+                                                          nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.subtopicLevel![i].categories!, widget.course, index));
                                                         },
                                                         child: Container(
                                                           decoration: BoxDecoration(

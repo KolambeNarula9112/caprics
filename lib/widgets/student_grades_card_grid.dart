@@ -121,7 +121,9 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                   filteredList.removeWhere(
                       (element) => element.gradeName != selectedGrade);
                 }
-                return GridView.builder(
+                return 
+                  filteredList.isNotEmpty?
+                  GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: filteredList.length,
@@ -214,7 +216,8 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                           ),
                         ),
                       );
-                    });
+                    }):
+                  const Text('No grades available!');
               }
             }),
       ],

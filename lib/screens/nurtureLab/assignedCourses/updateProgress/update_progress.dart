@@ -2,7 +2,7 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
-import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/sub_topic.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/course_overview_related_courses.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/topic_screen.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/lessonPlanOverview/lesson_plan_overview.dart';
@@ -206,10 +206,12 @@ class _UpdateProgressState extends State<UpdateProgress> {
                 padding: const EdgeInsets.only(left: 15, right:15, bottom: 10),
                 child: TextFormField(
                   onChanged: (searchInput){
-                    filteredCourses = widget.courseList.where((course) => course.name.toLowerCase().contains(searchInput.toLowerCase())).toList();
+                    filteredCourses = widget.courseList.where((course) =>
+                        (course.name.toLowerCase().contains(searchInput.toLowerCase())  && course.gradeId.id == selectedGrade[1] && course.subjectId.name == selectedSubject)
+                    ).toList();
                     filteredCourseDetailsList = courseDetailsList.where((course) {
                       int index = courseDetailsList.indexOf(course);
-                      return widget.courseList[index].name.toLowerCase().contains(searchInput.toLowerCase());
+                      return (widget.courseList[index].name.toLowerCase().contains(searchInput.toLowerCase())  && widget.courseList[index].gradeId.id == selectedGrade[1] && widget.courseList[index].subjectId.name == selectedSubject);
                     }).toList();
                     getCompletionStatusForAllCourses();
                     setState(() {});
@@ -503,7 +505,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                             if ((courseOverview?.topicLevel?[k].topicId?.id == filteredCourseDetailsList[i].topics[j].id) && courseOverview!.topicLevel![k].categories!.isNotEmpty)
                                                               GestureDetector(
                                                                 onTap: (){
-                                                                  nextScreen(context, SubTopic(courseOverview!.topicLevel![k].categories!, filteredCourses[i], 0));
+                                                                  nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.topicLevel![k].categories!, filteredCourses[i], 0));
                                                                 },
                                                                 child: const ImageIcon(
                                                                   AssetImage('assets/icons/link.png'),
@@ -606,7 +608,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                       if (courseOverview?.subtopicLevel?[l].subTopicId?.id == filteredCourseDetailsList[i].topics[j].subTopics[k].id)
                                                                         GestureDetector(
                                                                           onTap: () {
-                                                                            nextScreen(context, SubTopic(courseOverview!.subtopicLevel![l].categories!, filteredCourses[i], 0));
+                                                                            nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.subtopicLevel![l].categories!, filteredCourses[i], 0));
                                                                           },
                                                                           child: const ImageIcon(
                                                                             AssetImage('assets/icons/link.png'),
@@ -699,10 +701,26 @@ class _UpdateProgressState extends State<UpdateProgress> {
     return status;
   }
 
-  Future<List> getGradesAndProgress(subtopicIdList, classId) async{
+  Future<bool> updateProgressAccess(gradeInd) async{
+    for(var ele in Constants.updateProgressAccess) {
+      if(ele.containsKey(allGrades[gradeInd].id)) {
+        return ele.values.last;
+      }
+    }
+    return false;
+  }
+
+  Future<List> getGradesAndProgress(subtopicIdList, classId) async {
     List filteredList = [];
     grades = [];
     for (int gradeInd = 0; gradeInd < allGrades.length; gradeInd++) {
+      bool updateProgressAccessStatus = false;
+      await updateProgressAccess(gradeInd).then((value) {
+        updateProgressAccessStatus = value;
+      });
+      if(!updateProgressAccessStatus) {
+        continue;
+      }
       Map<GradeModel, CompleteStatus> map = {
         allGrades[gradeInd]: CompleteStatus.None
       };

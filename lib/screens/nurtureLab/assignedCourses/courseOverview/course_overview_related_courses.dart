@@ -22,17 +22,17 @@ import 'package:caprics/widgets/bottomSheets/assign_to_class.dart';
 import 'package:provider/provider.dart';
 
 
-class SubTopic extends StatefulWidget {
+class CourseOverviewRelatedCourses extends StatefulWidget {
   final List<Categories> categories;
   final CourseModel course;
   final int initialIndex;
-  const SubTopic(this.categories, this.course, this.initialIndex, {super.key});
+  const CourseOverviewRelatedCourses(this.categories, this.course, this.initialIndex, {super.key});
 
   @override
-  State<SubTopic> createState() => _SubTopicState();
+  State<CourseOverviewRelatedCourses> createState() => _CourseOverviewRelatedCoursesState();
 }
 
-class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
+class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCourses> with TickerProviderStateMixin {
   late TabController tabController;
   TextStyle selectedStyle = setTextStyle(14, FontWeight.w600, appColorYellow),
       unselectedStyle = setTextStyle(14, FontWeight.w600);
@@ -111,12 +111,18 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
     return 'Grade-Name';
   }
 
-  getSectionId(gradeId) {
-    for(var grade in grades) {
-      if(grade.gradeId == gradeId){
-        return grade.id;
+  getSectionId(courseId) {
+    for(var course in allCourses) {
+      if(course.id == courseId) {
+        for(var grade in grades) {
+          if(grade.gradeId == course.gradeId.id) {
+            return grade.id;
+          }
+        }
+        break;
       }
     }
+    return 'Section-id';
   }
 
   getTappedCourseModel(courseId) {
@@ -242,9 +248,14 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                           progress = element[element.keys.first]!;
                         }
                       }
+                      bool? isAssignAccess;
+                      for(var assignAccess in Constants.assignCourseAccess) {
+                        if(assignAccess.keys.first == getSectionId(widget.categories[tabController.index].courses![index].id)) {
+                          isAssignAccess = assignAccess[assignAccess.keys.first];
+                        }
+                      }
                       return GestureDetector(
                         onTap: () {
-                          //todo
                           var course = getTappedCourseModel(widget.categories[tabController.index].courses?[index].id);
                           if(course == '404') {
                             showSnackbar(context, 'Course Not Available!');
@@ -377,7 +388,7 @@ class _SubTopicState extends State<SubTopic> with TickerProviderStateMixin {
                                           )
                                         ],
                                       ),
-                                      if (widget.categories[tabController.index].categoryId!.isAssignedToStudents)
+                                      if (widget.categories[tabController.index].categoryId!.isAssignedToStudents && (isAssignAccess ?? false))
                                         InkWell(
                                           onTap: () {
                                             showAssignToClassBottomSheet(context, widget.course.gradeId.id ,widget.categories[tabController.index].courses![index].id, widget.categories[tabController.index].courses![index].name);

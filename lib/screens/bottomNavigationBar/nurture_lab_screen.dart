@@ -66,6 +66,10 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
     List<String> uniqueCategories = [];
     categories = [];
     courses = [];
+    List uniqueSectionIds = [];
+    Constants.assignCourseAccess = [];
+    Constants.viewCourseAccess = [];
+    Constants.updateProgressAccess = [];
     getCategories().then((value) {
       for(var assignedCourse in value) {
         for (var category in assignedCourse.bundle.courseCategoryIds) {
@@ -79,10 +83,8 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
             courses.add(course);
           }
         }
-        Constants.assignCourseAccess = [];
-        Constants.viewCourseAccess = [];
-        Constants.updateProgressAccess = [];
-        List uniqueSectionIds = [];
+
+
         for(SectionAccessModel section in (assignedCourse.sectionsAccess ?? [])) {
           Map<String, bool> map = {section.sectionId!: section.assignCourse!};
           if(!uniqueSectionIds.contains(section.sectionId)) {
@@ -92,6 +94,9 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
             uniqueSectionIds.add(section.sectionId);
           }
         }
+        // debugPrint('### 1 ${Constants.assignCourseAccess}');
+        // debugPrint('### 2 ${Constants.viewCourseAccess}');
+        // debugPrint('### 3 ${Constants.updateProgressAccess}');
       }
     });
   }
