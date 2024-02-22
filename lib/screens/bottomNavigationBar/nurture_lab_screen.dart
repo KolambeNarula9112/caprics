@@ -46,7 +46,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
     super.initState();
     courses = [];
     categories = [];
-    getBranches(context).then((list) {
+    getBranches().then((list) {
       branchList = list;
       branchesFetched = true;
       selectedBranch = branchList[currentBranch].name;

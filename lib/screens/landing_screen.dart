@@ -1,14 +1,13 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/branchModels/branch.dart';
 import 'package:caprics/screens/bottomNavigationBar/home_screen.dart';
 import 'package:caprics/screens/bottomNavigationBar/media_screen.dart';
 import 'package:caprics/screens/bottomNavigationBar/nurture_lab_screen.dart';
 import 'package:caprics/screens/bottomNavigationBar/profile_screen.dart';
-import 'package:caprics/screens/bottomNavigationBar/school_screen.dart';
-import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/services/nurtureLab/get_branches.dart';
+import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class LandingScreen extends StatefulWidget {
   final dynamic landingIndex;
@@ -21,26 +20,77 @@ class LandingScreen extends StatefulWidget {
 class _LandingScreenState extends State<LandingScreen> {
 
   int _selectedIndex = 0;
+  bool showNurtureLab =false, branchesFetched = false;
+
+
+  static List<Widget> navBarTitles = [];
+  static List<Widget> navBarTitlesWithoutNurtureLab = [];
+  static List<Widget> navBarIcons = [];
+  static List<Widget> navBarIconsWithoutNurtureLab = [];
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     _selectedIndex = widget.landingIndex;
+    getBranches().then((branches) {
+      for(Branch branch in branches) {
+        if(branch.erpModules.contains('LMS')) {
+          showNurtureLab = true;
+          break;
+        }
+      }
+      branchesFetched = true;
+      setState(() {});
+    });
   }
+
   static List<dynamic> navigationScreens = [
     const HomeScreen(),
     const NurtureLabScreen(),
-    // const SchoolScreen(),
+    const MediaScreen(),
+    const ProfileScreen()
+  ];
+
+  static List<dynamic> navigationScreensWithoutNurtureLab = [
+    const HomeScreen(),
     const MediaScreen(),
     const ProfileScreen()
   ];
   TextStyle selectedStyle = setTextStyle(14, FontWeight.w700), unselectedStyle = setTextStyle(13, FontWeight.w400);
   @override
   Widget build(BuildContext context) {
+    debugPrint('in build');
+    navBarTitles = [
+      bottomNavbarTitle(9, 0, 'Home'),
+      bottomNavbarTitle(11, 1, 'Nurture Lab'),
+      bottomNavbarTitle(11, 2, 'Media'),
+      bottomNavbarTitle(9, 3, 'Profile'),
+    ];
+    navBarTitlesWithoutNurtureLab = [
+      bottomNavbarTitle(10, 0, 'Home'),
+      bottomNavbarTitle(10, 1, 'Media'),
+      bottomNavbarTitle(10, 2, 'Profile'),
+    ];
+
+    navBarIcons = [
+      bottomNavbarIcon(9, 0, 'assets/bottomNavbar/home.png'),
+      bottomNavbarIcon(11, 1, 'assets/bottomNavbar/nurtureLab.png'),
+      bottomNavbarIcon(11, 2, 'assets/bottomNavbar/media.png'),
+      bottomNavbarIcon(9, 3, 'assets/bottomNavbar/profile.png'),
+    ];
+    navBarIconsWithoutNurtureLab = [
+      bottomNavbarIcon(10, 0, 'assets/bottomNavbar/home.png'),
+      bottomNavbarIcon(10, 1, 'assets/bottomNavbar/media.png'),
+      bottomNavbarIcon(10, 2, 'assets/bottomNavbar/profile.png'),
+    ];
     return Scaffold(
       backgroundColor: Colors.white,
       body: Center(
-        child: navigationScreens.elementAt(_selectedIndex),
+        child: branchesFetched? (showNurtureLab
+                  ? navigationScreens.elementAt(_selectedIndex)
+                  : navigationScreensWithoutNurtureLab.elementAt(_selectedIndex))
+              : getCircularProgressIndicator(),
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -65,13 +115,7 @@ class _LandingScreenState extends State<LandingScreen> {
                 ),
               child: Row(
                 // crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  bottomNavbarTitle(9, 0, 'Home'),
-                  bottomNavbarTitle(11, 1, 'Nurture Lab'),
-                 // bottomNavbarTitle(11, 2, 'School'),
-                  bottomNavbarTitle(11, 2, 'Media'),
-                  bottomNavbarTitle(9, 3, 'Profile'),
-                ],
+                children: showNurtureLab? navBarTitles: navBarTitlesWithoutNurtureLab,
               ),
             ),
             Positioned(
@@ -81,13 +125,7 @@ class _LandingScreenState extends State<LandingScreen> {
               child: SizedBox(
                 height: 65,
                 child: Row(
-                  children: [
-                    bottomNavbarIcon(9, 0, 'assets/bottomNavbar/home.png'),
-                    bottomNavbarIcon(11, 1, 'assets/bottomNavbar/nurtureLab.png'),
-                  //  bottomNavbarIcon(11, 2, 'assets/bottomNavbar/school.png'),
-                    bottomNavbarIcon(11, 2, 'assets/bottomNavbar/media.png'),
-                    bottomNavbarIcon(9, 3, 'assets/bottomNavbar/profile.png'),
-                  ]
+                  children: showNurtureLab? navBarIcons: navBarIconsWithoutNurtureLab
                 ),
               ),
             ),
@@ -186,9 +224,12 @@ class _LandingScreenState extends State<LandingScreen> {
         flex: flex,
         child: GestureDetector(
             onTap: (){
+              debugPrint('on tap: $_selectedIndex // $position');
+              _selectedIndex = position;
               setState(() {
-                _selectedIndex = position;
+
               });
+              debugPrint('on tap: $_selectedIndex // $position');
             },
             child: Text(title, textAlign: TextAlign.center,style: _selectedIndex==position?selectedStyle: unselectedStyle,)
         )
