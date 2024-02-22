@@ -4,7 +4,6 @@ import 'package:caprics/stateManagementProviders/new_video_playlist_provider.dar
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
-import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -158,6 +157,7 @@ class _MediaScreenState extends State<MediaScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: getBackButtonAppBar(context, 'Media', filter: true, filterFunction: filterFunction, cast: true, search: true,searchFunction: searchFunction),
+
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -245,7 +245,7 @@ class _MediaScreenState extends State<MediaScreen> {
                                   children: [
                                     Image.asset(deepakItem['titleImage'], fit: BoxFit.fill,),
                                     Positioned(
-                                        child:  Image.asset('assets/icons/playVideo.png', height: 28,),
+                                        child: Image.asset('assets/icons/playVideo.png', height: 28,),
                                     )
                                   ],
                                 )
@@ -312,7 +312,7 @@ class _MediaScreenState extends State<MediaScreen> {
                                             decoration: const BoxDecoration(
                                               borderRadius: BorderRadius.all(Radius.circular(12)),
                                             ),
-                                            child: Image.asset(deepakItem['titleImage'], fit: BoxFit.fill,)
+                                            child: Image.asset(deepakItem['titleImage'], fit: BoxFit.cover,)
                                         ),
                                         Positioned(
                                             child: Container(
@@ -391,7 +391,7 @@ class _MediaScreenState extends State<MediaScreen> {
                                       padding: const EdgeInsets.all(0),
                                       child: ClipRRect(
                                         borderRadius: BorderRadius.circular(10),
-                                        child: Image.asset(gradeItem['titleImage'],fit: BoxFit.fill,),
+                                        child: Image.asset(gradeItem['titleImage'],fit: BoxFit.cover,),
                                       ),
                                     ),
                                     Image.asset(gradeItem['soundImage'], scale: 1.5,),
@@ -934,7 +934,10 @@ class _MediaScreenState extends State<MediaScreen> {
 
   searchFunction(){
     showSearch(
-        context: context, delegate: MediaSearchDelegate());
+      context: context,
+      delegate: MediaSearchDelegate(),
+
+    );
   }
 
 }

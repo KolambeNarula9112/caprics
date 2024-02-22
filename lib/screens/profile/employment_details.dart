@@ -37,7 +37,7 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
               builder: (context,value,child){
                 if(value.employeeDetails != null) {
                   data = value.employeeDetails!;
-                  return  Column(
+                  return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
@@ -80,7 +80,8 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
                       ),
                       Padding(
                           padding: const EdgeInsets.only(top: 15, bottom: 20),
-                          child: employDetailsRacks('Date of Joining', DateFormat('dd-MMM-yyyy').format(DateTime.parse('${data.staff?.doj}')))
+                          child: employDetailsRacks('Date of Joining',( data.staff?.doj != null)  ?  DateFormat('dd-MMM-yyyy').format(DateTime.parse('${data.staff?.doj}')) : 'null',
+                          )
                       ),
                       Padding(
                           padding: const EdgeInsets.only(bottom: 20),
@@ -118,9 +119,14 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: Text('Managers',style: setTextStyle(16, FontWeight.w700),),
                       ),
+
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
-                        child: GridView.builder(
+                        padding: const EdgeInsets.only(top: 15),
+                        child:(value.employeeDetails?.staff?.manager == null || value.employeeDetails?.staff?.manager!.length == 0)
+                            ? Align(
+                            alignment: Alignment.center,
+                            child: Text('manager Data is Empty',style: setTextStyle(13, FontWeight.w400),))
+                            : GridView.builder(
                             scrollDirection: Axis.vertical,
                             physics: const NeverScrollableScrollPhysics(),
                             shrinkWrap: true,
@@ -158,6 +164,46 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
                               );
                             }),
                       ),
+                      // Padding(
+                      //   padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
+                      //   child: GridView.builder(
+                      //       scrollDirection: Axis.vertical,
+                      //       physics: const NeverScrollableScrollPhysics(),
+                      //       shrinkWrap: true,
+                      //       itemCount: data.staff?.manager?.length,
+                      //       // The length Of the array
+                      //       gridDelegate:
+                      //       const SliverGridDelegateWithFixedCrossAxisCount(
+                      //         crossAxisCount: 3,
+                      //         crossAxisSpacing: 15,
+                      //         childAspectRatio: 1,
+                      //         mainAxisSpacing: 10,
+                      //       ),
+                      //       // The size of the grid box
+                      //       itemBuilder: (context, index) {
+                      //         final item = data.staff?.manager?[index];
+                      //
+                      //         return Container(
+                      //           decoration: BoxDecoration(
+                      //               border: Border.all(color: appColorYellow),
+                      //               borderRadius: BorderRadius.circular(12)
+                      //           ),
+                      //           child: Column(
+                      //             mainAxisAlignment: MainAxisAlignment.center,
+                      //             children: [
+                      //               CircleAvatar(
+                      //                 radius: 25,
+                      //                 backgroundColor: Colors.grey,
+                      //                 //backgroundImage: NetworkImage(Constants.capricsUploadsAPI+ (data.staff?.userId!.profilePic ?? '')),
+                      //               ),
+                      //               const SizedBox(height: 5,),
+                      //               Text('${item!.manager}',style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
+                      //               Text('${item.managerType?.code}',style: setTextStyle(10, FontWeight.w500,Colors.black.withOpacity(.50)),),
+                      //             ],
+                      //           ),
+                      //         );
+                      //       }),
+                      // ),
                     ],
                   );
                 }
