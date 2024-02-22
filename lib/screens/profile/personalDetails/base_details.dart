@@ -111,9 +111,9 @@ class _BasicDetailsState extends State<BasicDetails> {
       for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
         genderList.add([val.code, val.sId]);
       }
-      for(var gender in genderList) {
-        if(gender[1] == employeeData.staff?.gender?.id) {
-          selectedGender = gender;
+      for(var genderGroup in genderList) {
+        if(genderGroup[1] == employeeData.staff?.gender?.id) {
+          selectedGender = genderGroup;
           break;
         }
       }
@@ -266,7 +266,7 @@ class _BasicDetailsState extends State<BasicDetails> {
                             clipBehavior: Clip.none,
                             children: [
                               Container(
-                                decoration: containerBoader(),
+                                decoration: containerBorder(),
                                 child: TextFormField(
                                   controller: dobController,
                                   style: TextStyle(color: appColorBlack,),
@@ -329,7 +329,7 @@ class _BasicDetailsState extends State<BasicDetails> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: Padding(
                                       padding: const EdgeInsets.all(5),
                                       child: DropdownButton2(
@@ -384,7 +384,7 @@ class _BasicDetailsState extends State<BasicDetails> {
                             clipBehavior: Clip.none,
                             children: [
                               Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: Padding(
                                     padding: const EdgeInsets.all(5),
                                     child: DropdownButton2(
@@ -440,7 +440,7 @@ class _BasicDetailsState extends State<BasicDetails> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: Padding(
                                       padding: const EdgeInsets.all(5),
                                       child: DropdownButton2(
@@ -495,7 +495,7 @@ class _BasicDetailsState extends State<BasicDetails> {
                             clipBehavior: Clip.none,
                             children: [
                               Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: Padding(
                                     padding: const EdgeInsets.all(5),
                                     child:   DropdownButton2(
@@ -551,7 +551,7 @@ class _BasicDetailsState extends State<BasicDetails> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: TextFormField(
                                     controller: childreenController,
                                     cursorColor: Colors.black,
@@ -580,19 +580,21 @@ class _BasicDetailsState extends State<BasicDetails> {
         });
   }
   nextFunction() {
-    if(_editFormKey.currentState!.validate()){
-      var jsonUserEditData = {
+    if(_editFormKey.currentState!.validate() && image != null){
+      Map<String,String> jsonUserEditData = {
         'dob': dobController.text,
-        'gender': selectedGender?[1],
+       // 'gender': selectedGender?[1],
         'bloodGroup': selectedBloodGroup?[1],
         'nationality': selectedNationality?[1],
         'maritalStatus': selectedMarital?[1],
         'noOfChildren': childreenController.text,
       };
-      updateEmployeeDetails(
+      updateDetailsWithImage(
           context,
           Constants.userIdValue,
-          jsonUserEditData
+          jsonUserEditData,
+          filePath: image,
+          imageFile: 'profilePic'
       ).then((val) {
         Provider.of<UpdateProvider>(context, listen: false).updateAbout(context);
         Navigator.pop(context);

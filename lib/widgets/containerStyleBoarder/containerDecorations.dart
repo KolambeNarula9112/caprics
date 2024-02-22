@@ -15,7 +15,7 @@ containerWithYellowBg(){
   );
 }
 
-containerBoader({radius = 10.0}){
+containerBorder({radius = 10.0}){
   return  BoxDecoration(
       borderRadius: BorderRadius.all(Radius.circular(radius)),
       border: Border.all(color: Colors.grey),

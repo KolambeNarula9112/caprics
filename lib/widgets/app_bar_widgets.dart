@@ -15,7 +15,15 @@ AppBar appBar = AppBar(
   scrolledUnderElevation: 0,
 );
 
-getBackButtonAppBar(context, title, {edit = false,editFunction = func,}) {
+getBackButtonAppBar(
+    context,
+    title, {
+      edit = false, editFunction = func,
+      search = false, searchFunction = func,
+      filter = false, filterFunction = func,
+      cast = false,   castFunction = func,
+
+    }) {
   return AppBar(
     backgroundColor: Colors.white,
     automaticallyImplyLeading: false,
@@ -60,6 +68,68 @@ getBackButtonAppBar(context, title, {edit = false,editFunction = func,}) {
           ],
         ),
       ),
+      Visibility(
+        visible: cast,
+        child: Row(
+          children: [
+            IconButton(
+              visualDensity: const VisualDensity(
+                horizontal: -4.0,
+              ),
+              onPressed: castFunction,
+              icon: Image.asset(
+                'assets/icons/casts.png',
+                // color: Colors.black,
+                height: 22,
+                scale: 1.8,
+              ),
+            ),
+          ],
+        ),
+      ),
+      Visibility(
+        visible: filter,
+        child: Row(
+          children: [
+            IconButton(
+              visualDensity: const VisualDensity(
+                horizontal: -4.0,
+              ),
+              onPressed: filterFunction,
+              icon: Image.asset(
+                'assets/icons/filter_border.png',
+                // color: Colors.black,
+                height: 22,
+                scale: 1.8,
+              ),
+            ),
+          ],
+        ),
+      ),
+      Visibility(
+        visible: search,
+        child: Row(
+          children: [
+            IconButton(
+              visualDensity: const VisualDensity(
+                horizontal: -4.0,
+              ),
+              onPressed: searchFunction,
+              icon: Image.asset(
+                'assets/icons/search.png',
+                height: 22,
+                scale: 1.8,
+              ),
+
+            ),
+            if (edit == false)
+              const SizedBox(
+                width: 10,
+              )
+          ],
+        ),
+      ),
+
     ],
   );
 }

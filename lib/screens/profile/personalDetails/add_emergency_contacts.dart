@@ -253,7 +253,7 @@ class _AddEmergencyContactsState extends State<AddEmergencyContacts> {
                       clipBehavior: Clip.none,
                       children: [
                         Container(
-                            decoration: containerBoader(),
+                            decoration: containerBorder(),
                             child: Padding(
                               padding: const EdgeInsets.all(5),
                               child: DropdownButton2(
@@ -308,7 +308,7 @@ class _AddEmergencyContactsState extends State<AddEmergencyContacts> {
                     clipBehavior: Clip.none,
                     children: [
                       Container(
-                        decoration: containerBoader(),
+                        decoration: containerBorder(),
                         child: TextFormField(
                           controller: firstNameController,
                           cursorColor: Colors.black,
@@ -331,7 +331,7 @@ class _AddEmergencyContactsState extends State<AddEmergencyContacts> {
                       clipBehavior: Clip.none,
                       children: [
                         Container(
-                          decoration: containerBoader(),
+                          decoration: containerBorder(),
                           child: TextFormField(
                             controller: lastNameController,
                             cursorColor: Colors.black,
@@ -353,7 +353,7 @@ class _AddEmergencyContactsState extends State<AddEmergencyContacts> {
                     clipBehavior: Clip.none,
                     children: [
                       Container(
-                        decoration: containerBoader(),
+                        decoration: containerBorder(),
                         child: TextFormField(
                           controller: occupationController,
                           cursorColor: Colors.black,
@@ -376,7 +376,7 @@ class _AddEmergencyContactsState extends State<AddEmergencyContacts> {
                       clipBehavior: Clip.none,
                       children: [
                         Container(
-                          decoration: containerBoader(),
+                          decoration: containerBorder(),
                           child:IntlPhoneField(
                             controller: mobileController,
                             initialCountryCode: 'IN',
@@ -430,7 +430,7 @@ class _AddEmergencyContactsState extends State<AddEmergencyContacts> {
                     clipBehavior: Clip.none,
                     children: [
                       Container(
-                          decoration: containerBoader(),
+                          decoration: containerBorder(),
                           child: Padding(
                             padding: const EdgeInsets.all(5),
                             child: DropdownButton2(
@@ -487,7 +487,7 @@ class _AddEmergencyContactsState extends State<AddEmergencyContacts> {
                       clipBehavior: Clip.none,
                       children: [
                         Container(
-                          decoration: containerBoader(),
+                          decoration: containerBorder(),
                           child: TextFormField(
                             controller: emailController,
                             cursorColor: Colors.black,

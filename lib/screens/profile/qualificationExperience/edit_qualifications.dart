@@ -73,7 +73,7 @@ class _EditQualificationState extends State<EditQualification> {
           body: SafeArea(
               child: SingleChildScrollView(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.only(top:10,bottom: 70,left: 20,right: 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -85,7 +85,7 @@ class _EditQualificationState extends State<EditQualification> {
                             clipBehavior: Clip.none,
                             children: [
                               Container(
-                                decoration: containerBoader(),
+                                decoration: containerBorder(),
                                 child: TextFormField(
                                   controller: expController,
                                   cursorColor: Colors.black,
@@ -263,7 +263,7 @@ class _EditQualificationState extends State<EditQualification> {
           ),
           floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
           floatingActionButton: Padding(
-            padding: const EdgeInsets.only(top:0,bottom: 10,left: 40,right: 40),
+            padding: const EdgeInsets.only(top:20,bottom: 20,left: 40,right: 40),
             child:  yellowRoundedButton(saveData, 'Save'),
           ),
     );

@@ -1,5 +1,6 @@
 import 'package:caprics/models/profileManagementsModels/address_type_details_models.dart';
 import 'package:caprics/models/profileManagementsModels/blood_details_models.dart';
+import 'package:caprics/models/profileManagementsModels/country_details_models.dart';
 import 'package:caprics/models/profileManagementsModels/degree_details_models.dart';
 import 'package:caprics/models/profileManagementsModels/emergency_details_models.dart';
 import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
@@ -79,5 +80,13 @@ Future<AddressTypeDetailsModels> getAddressTypeDetails() async {
   dynamic response = await apiCalls.getData(withHeader: true,);
   AddressTypeDetailsModels addressTypeDetailsModels = AddressTypeDetailsModels.fromJson(response);
   return addressTypeDetailsModels;
+}
+
+Future<CountryDetailsModels> getCountryDetails() async {
+  APICalls apiCalls = APICalls(path: APIPath.getCountryDetails, body: {});
+  dynamic response = await apiCalls.getData(withHeader: true,);
+  CountryDetailsModels countryDetails = CountryDetailsModels.fromJson(response);
+  // print('response@@ ${response}');
+  return countryDetails;
 }
 

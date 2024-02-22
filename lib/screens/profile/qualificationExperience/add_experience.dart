@@ -9,6 +9,7 @@ import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
@@ -121,7 +122,7 @@ class _AddExperienceState extends State<AddExperience> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: titleController,
                                       cursorColor: Colors.black,
@@ -143,7 +144,7 @@ class _AddExperienceState extends State<AddExperience> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: Padding(
                                       padding: const EdgeInsets.all(5),
                                       child: DropdownButton2(
@@ -199,7 +200,7 @@ class _AddExperienceState extends State<AddExperience> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: empNameController,
                                       cursorColor: Colors.black,
@@ -221,7 +222,7 @@ class _AddExperienceState extends State<AddExperience> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: TextFormField(
                                     controller: locationsController,
                                     cursorColor: Colors.black,
@@ -244,7 +245,7 @@ class _AddExperienceState extends State<AddExperience> {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Container(
-                                    decoration: containerBoader(),
+                                    decoration: containerBorder(),
                                     child: TextFormField(
                                       controller: startDateController,
                                       style: TextStyle(color: appColorBlack,),
@@ -282,7 +283,7 @@ class _AddExperienceState extends State<AddExperience> {
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  decoration: containerBoader(),
+                                  decoration: containerBorder(),
                                   child: TextFormField(
                                     controller: endDateController,
                                     style: TextStyle(color: appColorBlack,),
@@ -352,6 +353,7 @@ class _AddExperienceState extends State<AddExperience> {
           path: APIPath.updateQualifications
       ).then((val) {
         Provider.of<UpdateProvider>(context, listen: false).updateAbout(context);
+        showSnackbar(context, 'data has been Update.');
         Navigator.pop(context);
       });
 

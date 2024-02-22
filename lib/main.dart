@@ -10,6 +10,7 @@ import 'package:caprics/stateManagementProviders/get_subtopics_by_topic_provider
 import 'package:caprics/stateManagementProviders/get_topics_by_course_provider.dart';
 import 'package:caprics/stateManagementProviders/recent_courses_provider.dart';
 import 'package:caprics/stateManagementProviders/student_progress_details_provider.dart';
+import 'package:caprics/temp.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -17,6 +18,8 @@ import 'package:caprics/widgets/snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'stateManagementProviders/new_video_playlist_provider.dart';
 
 class MyHttpOverrides extends HttpOverrides{
   // @override
@@ -65,6 +68,9 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(
           create: (context) => UpdateProvider(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => UpdateSaveListProvider(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -72,7 +78,7 @@ class _MyAppState extends State<MyApp> {
           // colorScheme: ColorScheme.fromSeed(seedColor: Colors.white),
           useMaterial3: true,
         ),
-
+      //  home: MyHomePage(title: 'sa',),
         home: const Caprics(),
       ),
     );
