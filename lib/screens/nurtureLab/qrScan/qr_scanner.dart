@@ -67,7 +67,7 @@ class _QRScannerState extends State<QRScanner> {
                   else
                     GestureDetector(
                         onTap: () {
-                          nextScreenReplacement(context, const QRDetails(qrCodeId: 'IiM9N0'));
+                          // nextScreenReplacement(context, const QRDetails(qrCodeId: 'IiM9N0'));
                         },
                         child: const Text('Scan a code')
                     ),

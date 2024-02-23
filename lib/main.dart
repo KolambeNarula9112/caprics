@@ -11,8 +11,8 @@ import 'package:caprics/stateManagementProviders/nurtureLab/myCourse/get_topics_
 import 'package:caprics/stateManagementProviders/nurtureLab/assignedCourses/recent_courses_provider.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/student_progress_details_provider.dart';
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
-import 'package:caprics/temp.dart';
 import 'package:caprics/utility/constants.dart';
+import 'package:caprics/utility/providers.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
@@ -47,24 +47,13 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (context) => StudentProgressDetailsProvider()),
-        ChangeNotifierProvider(create: (context) => CourseProgressDetailsProvider()),
-        ChangeNotifierProvider(create: (context) => RecentCoursesProvider()),
-        ChangeNotifierProvider(create: (context) => TopicsByCourseProvider()),
-        ChangeNotifierProvider(create: (context) => SubtopicsByTopicProvider()),
-        ChangeNotifierProvider(create: (context) => CreatedCourseProvider()),
-        ChangeNotifierProvider(create: (context) => UpdateProvider()),
-        ChangeNotifierProvider(create: (context) => UpdateSaveListProvider()),
-        ChangeNotifierProvider(create: (context) => FloatingPlayerWidgetProvider())
-      ],
+      providers: providers,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           // colorScheme: ColorScheme.fromSeed(seedColor: Colors.white),
           useMaterial3: true,
         ),
-      //  home: MyHomePage(title: 'sa',),
         home: const Caprics(),
       ),
     );
@@ -112,7 +101,7 @@ class _CapricsState extends State<Caprics> {
             return Scaffold(
               backgroundColor: Colors.white,
               body: Center(
-                child: CircularProgressIndicator(color: appColorYellow,),
+                child: CircularProgressIndicator(color: appColorYellow),
               ),
             );
           }
