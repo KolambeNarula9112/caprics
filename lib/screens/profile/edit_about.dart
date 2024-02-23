@@ -5,11 +5,11 @@ import 'package:caprics/models/profileManagementsModels/emergency_details_models
 import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
 import 'package:caprics/services/profileManagement/get_employee_details_service.dart';
 import 'package:caprics/services/profileManagement/update_employee_details.dart';
-import 'package:caprics/stateManagementProviders/about_me_provider.dart';
+import 'package:caprics/stateManagementProviders/profile/about_me_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
-import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
+import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
 import 'package:path/path.dart' as Path;
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';

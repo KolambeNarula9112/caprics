@@ -5,9 +5,11 @@ import 'package:caprics/screens/bottomNavigationBar/media_screen.dart';
 import 'package:caprics/screens/bottomNavigationBar/nurture_lab_screen.dart';
 import 'package:caprics/screens/bottomNavigationBar/profile_screen.dart';
 import 'package:caprics/services/nurtureLab/get_branches.dart';
+import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class LandingScreen extends StatefulWidget {
   final dynamic landingIndex;
@@ -144,6 +146,9 @@ class _LandingScreenState extends State<LandingScreen> {
         child: GestureDetector(
             onTap: (){
               _selectedIndex = position;
+              if(position != (navBarTitles.length/2)) {
+                Provider.of<FloatingPlayerWidgetProvider>(context, listen: false).setBottomPlayerVisibilityStatus(false);
+              }
               setState(() {
 
               });

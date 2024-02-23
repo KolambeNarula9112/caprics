@@ -1,6 +1,6 @@
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/topic/subtopic/content/add_content.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/content/create_get_delete_tab.dart';
-import 'package:caprics/stateManagementProviders/created_course_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/myCourse/created_course_provider.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';

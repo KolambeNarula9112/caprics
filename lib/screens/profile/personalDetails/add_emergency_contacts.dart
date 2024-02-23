@@ -7,7 +7,7 @@ import 'package:caprics/models/profileManagementsModels/relatationship_details_m
 import 'package:caprics/services/profileManagement/get_employee_details_service.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
-import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
+import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';

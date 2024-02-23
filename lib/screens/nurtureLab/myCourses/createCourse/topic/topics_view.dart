@@ -8,7 +8,7 @@ import 'package:caprics/screens/nurtureLab/myCourses/createCourse/topic/subtopic
 import 'package:caprics/services/nurtureLab/myCourses/topic/delete_topic.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_methodologies.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_skills.dart';
-import 'package:caprics/stateManagementProviders/get_topics_by_course_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/myCourse/get_topics_by_course_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/custom_popup_menu_item.dart';

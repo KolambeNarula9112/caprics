@@ -5,7 +5,7 @@ import 'package:caprics/services/profileManagement/update_employee_details.dart'
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
-import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
+import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';

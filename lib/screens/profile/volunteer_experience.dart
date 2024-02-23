@@ -2,7 +2,7 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
-import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
+import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +11,7 @@ import 'package:provider/provider.dart';
 
 import '../../models/profileManagementsModels/employee_details_models.dart';
 import '../../services/profileManagement/update_employee_details.dart';
-import '../../stateManagementProviders/about_me_provider.dart';
+import '../../stateManagementProviders/profile/about_me_provider.dart';
 import '../../utility/constants.dart';
 
 class VolunteerPage extends StatefulWidget {

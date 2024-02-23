@@ -3,7 +3,7 @@ import 'package:pod_player/pod_player.dart';
 
 initializePodPlayer(source, videoPath, autoPlay) {
   switch(source) {
-    case 'Youtube':
+    case PodPlayerVideoSource.youtube:
       return PodPlayerController(
           playVideoFrom: PlayVideoFrom.youtube(
               videoPath),
@@ -12,7 +12,7 @@ initializePodPlayer(source, videoPath, autoPlay) {
               videoQualityPriority: [1080, 720, 360]
           )
       )..initialise();
-    case 'Vimeo':
+    case PodPlayerVideoSource.vimeo:
       return PodPlayerController(
           playVideoFrom: PlayVideoFrom.vimeo(
               videoPath),

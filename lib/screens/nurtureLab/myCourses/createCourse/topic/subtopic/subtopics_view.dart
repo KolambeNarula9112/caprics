@@ -3,7 +3,7 @@ import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/topic/subtopic/add_or_update_subtopic.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/topic/subtopic/content/add_tabs.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/delete_subtopic.dart';
-import 'package:caprics/stateManagementProviders/get_subtopics_by_topic_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/myCourse/get_subtopics_by_topic_provider.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/custom_popup_menu_item.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';

@@ -7,7 +7,8 @@ class VideoPlayerView extends StatefulWidget {
   final String url;
   final double aspectRatio;
   final DataSourceType dataSourceType;
-  const VideoPlayerView({super.key, required this.url, required this.aspectRatio, required this.dataSourceType});
+  final bool autoPlay;
+  const VideoPlayerView({super.key, required this.url, required this.aspectRatio, required this.dataSourceType, this.autoPlay = false});
 
   @override
   State<VideoPlayerView> createState() => _VideoPlayerViewState();
@@ -27,7 +28,7 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
     chewieController = ChewieController(
         showControlsOnInitialize: false,
         showControls: false,
-        autoPlay: false,
+        autoPlay: widget.autoPlay,
         autoInitialize: true,
         allowedScreenSleep: false,
         startAt: const Duration(milliseconds: 900),

@@ -11,7 +11,7 @@ import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
-import 'package:caprics/widgets/bottomSheets/knowledge.dart';
+import 'package:caprics/widgets/bottomSheets/nurtureLab/knowledge.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -66,8 +66,8 @@ class _CourseDetailsState extends State<CourseDetails> {
       getGradesByCourse();
     });
     podPlayerController = widget.course.fileName.split('.').last == 'mp4'?
-        initializePodPlayer('Network', widget.course.fileName, false):
-        initializePodPlayer('Youtube', 'https://youtu.be/FU4zMv1i4mg?si=hlAwCRcPKe98EkY0', false);
+        initializePodPlayer(PodPlayerVideoSource.network, widget.course.fileName, false):
+        initializePodPlayer(PodPlayerVideoSource.youtube, 'https://youtu.be/FU4zMv1i4mg?si=hlAwCRcPKe98EkY0', false);
     courseOutcome = (widget.course.outcome.isNotEmpty && widget.course.outcome.length>150)? widget.course.outcome.substring(0, 150): widget.course.outcome;
     // debugPrint('### ${}');
   }

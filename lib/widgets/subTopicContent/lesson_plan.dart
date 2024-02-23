@@ -351,7 +351,7 @@ class _LessonPlanState extends State<LessonPlan> {
         {
           // debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
           contentWidget = PodVideoPlayerWidget(
-              podPlayerController: initializePodPlayer('source', jsonDecode(page.content)['file'], false),
+              podPlayerController: initializePodPlayer(PodPlayerVideoSource.network, jsonDecode(page.content)['file'], false),
           );
           break;
         }

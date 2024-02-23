@@ -3,9 +3,9 @@ import 'package:caprics/models/profileManagementsModels/employee_details_models.
 import 'package:caprics/screens/profile/personalDetails/edit_emergancy_contacts.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/services/profileManagement/update_employee_details.dart';
-import 'package:caprics/stateManagementProviders/about_me_provider.dart';
+import 'package:caprics/stateManagementProviders/profile/about_me_provider.dart';
 import 'package:caprics/utility/constants.dart';
-import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
+import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';

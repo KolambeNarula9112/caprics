@@ -118,11 +118,17 @@ class _CourseOverviewState extends State<CourseOverview> {
                         child: TextFormField(
                           onChanged: (searchInput){
                             filteredCourses = widget.courseList.where((course) =>
-                                (course.name.toLowerCase().contains(searchInput.toLowerCase()) && course.gradeId.id == selectedGrade[1] && course.subjectId.name == selectedSubject)
+                                (course.name.toLowerCase().contains(searchInput.toLowerCase())
+                                    && (course.gradeId.id == selectedGrade[1] || selectedGrade[1] == 'Class')
+                                    && (course.subjectId.name == selectedSubject || selectedSubject == 'Subject')
+                                )
                             ).toList();
                             filteredCourseDetailsList = courseDetailsList.where((course) {
                               int index = courseDetailsList.indexOf(course);
-                              return (widget.courseList[index].name.toLowerCase().contains(searchInput.toLowerCase()) && widget.courseList[index].gradeId.id == selectedGrade[1] && widget.courseList[index].subjectId.name == selectedSubject);
+                              return (widget.courseList[index].name.toLowerCase().contains(searchInput.toLowerCase())
+                                  && (widget.courseList[index].gradeId.id == selectedGrade[1] || selectedGrade[1] == 'Class')
+                                  && (widget.courseList[index].subjectId.name == selectedSubject || selectedSubject == 'Subject')
+                              );
                             }).toList();
                             setState(() {});
                           },

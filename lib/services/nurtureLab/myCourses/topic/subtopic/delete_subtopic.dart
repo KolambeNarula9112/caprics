@@ -1,6 +1,6 @@
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
-import 'package:caprics/stateManagementProviders/get_subtopics_by_topic_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/myCourse/get_subtopics_by_topic_provider.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';

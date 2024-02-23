@@ -1,9 +1,9 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
 import 'package:caprics/screens/profile/contactDetails/edit_contact_details.dart';
-import 'package:caprics/stateManagementProviders/about_me_provider.dart';
+import 'package:caprics/stateManagementProviders/profile/about_me_provider.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
-import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
+import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';

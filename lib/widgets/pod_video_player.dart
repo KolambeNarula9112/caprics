@@ -24,7 +24,6 @@ class _PodVideoPlayerWidgetState extends State<PodVideoPlayerWidget> {
 
   @override
   void dispose() {
-    debugPrint('!@#in pod dispose');
     widget.podPlayerController.dispose();
     super.dispose();
   }

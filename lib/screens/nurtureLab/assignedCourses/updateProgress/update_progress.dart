@@ -211,7 +211,10 @@ class _UpdateProgressState extends State<UpdateProgress> {
                     ).toList();
                     filteredCourseDetailsList = courseDetailsList.where((course) {
                       int index = courseDetailsList.indexOf(course);
-                      return (widget.courseList[index].name.toLowerCase().contains(searchInput.toLowerCase())  && widget.courseList[index].gradeId.id == selectedGrade[1] && widget.courseList[index].subjectId.name == selectedSubject);
+                      return (widget.courseList[index].name.toLowerCase().contains(searchInput.toLowerCase())
+                          && (widget.courseList[index].gradeId.id == selectedGrade[1] || selectedGrade[1] == 'Class')
+                          && (widget.courseList[index].subjectId.name == selectedSubject || selectedSubject == 'Subject')
+                      );
                     }).toList();
                     getCompletionStatusForAllCourses();
                     setState(() {});

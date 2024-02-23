@@ -1,7 +1,7 @@
 import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/student_by_course_model.dart';
 import 'package:caprics/services/studentProgress/get_students_by_course.dart';
-import 'package:caprics/stateManagementProviders/student_progress_details_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/student_progress_details_provider.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/snackbar.dart';

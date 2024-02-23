@@ -3,13 +3,14 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/auth/login_screen.dart';
 import 'package:caprics/screens/intro_slides.dart';
 import 'package:caprics/screens/landing_screen.dart';
-import 'package:caprics/stateManagementProviders/about_me_provider.dart';
-import 'package:caprics/stateManagementProviders/course_progress_details_provider.dart';
-import 'package:caprics/stateManagementProviders/created_course_provider.dart';
-import 'package:caprics/stateManagementProviders/get_subtopics_by_topic_provider.dart';
-import 'package:caprics/stateManagementProviders/get_topics_by_course_provider.dart';
-import 'package:caprics/stateManagementProviders/recent_courses_provider.dart';
-import 'package:caprics/stateManagementProviders/student_progress_details_provider.dart';
+import 'package:caprics/stateManagementProviders/profile/about_me_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/myCourse/created_course_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/myCourse/get_subtopics_by_topic_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/myCourse/get_topics_by_course_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/assignedCourses/recent_courses_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/student_progress_details_provider.dart';
+import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
 import 'package:caprics/temp.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -19,7 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'stateManagementProviders/new_video_playlist_provider.dart';
+import 'stateManagementProviders/profile/new_video_playlist_provider.dart';
 
 class MyHttpOverrides extends HttpOverrides{
   // @override
@@ -47,30 +48,15 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (context) => StudentProgressDetailsProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => CourseProgressDetailsProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => RecentCoursesProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => TopicsByCourseProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => SubtopicsByTopicProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => CreatedCourseProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => UpdateProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => UpdateSaveListProvider(),
-        ),
+        ChangeNotifierProvider(create: (context) => StudentProgressDetailsProvider()),
+        ChangeNotifierProvider(create: (context) => CourseProgressDetailsProvider()),
+        ChangeNotifierProvider(create: (context) => RecentCoursesProvider()),
+        ChangeNotifierProvider(create: (context) => TopicsByCourseProvider()),
+        ChangeNotifierProvider(create: (context) => SubtopicsByTopicProvider()),
+        ChangeNotifierProvider(create: (context) => CreatedCourseProvider()),
+        ChangeNotifierProvider(create: (context) => UpdateProvider()),
+        ChangeNotifierProvider(create: (context) => UpdateSaveListProvider()),
+        ChangeNotifierProvider(create: (context) => FloatingPlayerWidgetProvider())
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

@@ -1,4 +1,5 @@
 import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -35,7 +36,7 @@ class _QRContentState extends State<QRContent> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   PodVideoPlayerWidget(
-                      podPlayerController: initializePodPlayer(qrContentItem['contentId']['videoType'], qrContentItem['contentId']['contentUrl'], true),
+                      podPlayerController: initializePodPlayer(PodPlayerVideoSource.network, qrContentItem['contentId']['contentUrl'], true),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(20),

@@ -11,8 +11,8 @@ import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_course.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
-import 'package:caprics/stateManagementProviders/course_progress_details_provider.dart';
-import 'package:caprics/stateManagementProviders/created_course_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/myCourse/created_course_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';

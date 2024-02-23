@@ -1,8 +1,8 @@
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/topic/subtopic/subtopics_view.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
-import 'package:caprics/stateManagementProviders/created_course_provider.dart';
-import 'package:caprics/stateManagementProviders/get_topics_by_course_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/myCourse/created_course_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/myCourse/get_topics_by_course_provider.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:flutter/material.dart';

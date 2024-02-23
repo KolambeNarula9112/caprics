@@ -675,7 +675,7 @@ class _AddContentState extends State<AddContent> {
                               {
                                 // debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
                                 contentDataWidget = PodVideoPlayerWidget(
-                                  podPlayerController: initializePodPlayer('source', content['content']['file'], false),
+                                  podPlayerController: initializePodPlayer(PodPlayerVideoSource.network, content['content']['file'], false),
                                 );
                                 break;
                               }

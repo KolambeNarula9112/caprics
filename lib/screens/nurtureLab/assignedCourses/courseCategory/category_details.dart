@@ -7,10 +7,10 @@ import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
-import 'package:caprics/stateManagementProviders/course_progress_details_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
-import 'package:caprics/widgets/bottomSheets/assign_to_class.dart';
+import 'package:caprics/widgets/bottomSheets/nurtureLab/assign_to_class.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -139,7 +139,10 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                           child: TextFormField(
                             onChanged: (searchInput){
                               filteredCourses = courses.where((course) =>
-                                  (course.name.toLowerCase().contains(searchInput.toLowerCase()) && course.gradeId.id == selectedGrade[1] && course.subjectId.name == selectedSubject)
+                                  (course.name.toLowerCase().contains(searchInput.toLowerCase())
+                                      && (course.gradeId.id == selectedGrade[1] || selectedGrade[1] == 'ClassId')
+                                      && (course.subjectId.name == selectedSubject || selectedSubject == 'Subject')
+                                  )
                               ).toList();
                               setState(() {});
                             },
