@@ -11,6 +11,7 @@ import 'package:caprics/services/nurtureLab/myCourses/topic/get_topic_details.da
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
+import 'package:caprics/widgets/drop_down_button_style.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
@@ -211,16 +212,13 @@ class _AddOrUpdateTopicState extends State<AddOrUpdateTopic> {
                         style: setTextStyle(16, FontWeight.w400, Colors.grey,),
                       ),
                       buttonIcon: const Icon(Icons.keyboard_arrow_down_rounded),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: const Color.fromRGBO(26, 35, 47, 0.1), width: 1),
-                        borderRadius: BorderRadius.circular(50),
-                      ),
+                      decoration: multiSelectDropdownStyle,
                       selectedItemsTextStyle: setTextStyle(16.0, FontWeight.w400),
                       items: skillList.map((e) => MultiSelectItem(e[1], e[0])).toList(),
                       listType: MultiSelectListType.CHIP,
                       onConfirm: (values) {
                         selectedSkill = values;
-                        debugPrint('###skills: $selectedSkill');
+                        // debugPrint('###skills: $selectedSkill');
                       },
                     ),
                     const SizedBox(height: 15,),
@@ -235,16 +233,13 @@ class _AddOrUpdateTopicState extends State<AddOrUpdateTopic> {
                       ),
                       initialValue: selectedMethodology,
                       buttonIcon: const Icon(Icons.keyboard_arrow_down_rounded),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: const Color.fromRGBO(26, 35, 47, 0.1), width: 1),
-                        borderRadius: BorderRadius.circular(50),
-                      ),
+                      decoration: multiSelectDropdownStyle,
                       selectedItemsTextStyle: setTextStyle(16.0, FontWeight.w400),
                       items: methodologyList.map((e) => MultiSelectItem(e[1], e[0])).toList(),
                       listType: MultiSelectListType.CHIP,
                       onConfirm: (values) {
                         selectedMethodology = values;
-                        // debugPrint('methodos: $selectedMethodology');
+                        // debugPrint('methods: $selectedMethodology');
                       },
                     ),
                     const SizedBox(height: 15,),

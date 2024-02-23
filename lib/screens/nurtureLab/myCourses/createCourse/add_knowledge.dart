@@ -9,9 +9,9 @@ import 'package:flutter/material.dart';
 
 class AddKnowledge extends StatefulWidget {
   final Map courseDetails;
-  CreatedCourseModel? createdCourse;
+  final CreatedCourseModel? createdCourse;
   final bool isEdit;
-  AddKnowledge({required this.courseDetails, this.createdCourse, required this.isEdit, super.key});
+  const AddKnowledge({required this.courseDetails, this.createdCourse, required this.isEdit, super.key});
 
   @override
   State<AddKnowledge> createState() => _AddKnowledgeState();

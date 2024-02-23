@@ -65,77 +65,6 @@ class _TopicsViewState extends State<TopicsView> {
           backgroundColor: Colors.white,
           body: CustomScrollView(
             slivers: [
-              // SliverAppBar(
-              //   automaticallyImplyLeading: false,
-              //   floating: true,
-              //   scrolledUnderElevation: 0,
-              //   backgroundColor: Colors.white,
-              //   systemOverlayStyle: const SystemUiOverlayStyle(
-              //       statusBarColor: Colors.white,
-              //       statusBarIconBrightness: Brightness.dark),
-              //   leading: Padding(
-              //     padding: const EdgeInsets.all(0),
-              //     child: IconButton(
-              //       onPressed: () {
-              //
-              //       },
-              //       icon: SvgPicture.asset(
-              //         'assets/icons/backArrow.svg',
-              //         height: 18,
-              //       ),
-              //     ),
-              //   ),
-              //   titleSpacing: 0,
-              //   title: Row(
-              //     children: [
-              //       Expanded(
-              //         flex: 3,
-              //         child: SingleChildScrollView(
-              //           scrollDirection: Axis.horizontal,
-              //           child: Text(
-              //             widget.newCourse.name!,
-              //             style: setTextStyle(19.0, FontWeight.w600),
-              //           ),
-              //         ),
-              //       ),
-              //       const SizedBox(
-              //         width: 20,
-              //       ),
-              //     ],
-              //   ),
-              //   actions: [
-              //     Padding(
-              //       padding: const EdgeInsets.only(right: 8),
-              //       child: GestureDetector(
-              //         onTap: () {
-              //           nextScreen(
-              //               context, AddOrUpdateTopic(newCourse: widget.newCourse));
-              //         },
-              //         child: Container(
-              //           padding: const EdgeInsets.all(5),
-              //           decoration: BoxDecoration(
-              //             color: appColorYellow,
-              //             borderRadius: BorderRadius.circular(30),
-              //           ),
-              //           child: Row(
-              //             children: [
-              //               const Icon(
-              //                 Icons.add,
-              //                 color: Colors.black,
-              //                 size: 20,
-              //               ),
-              //               Text(
-              //                 'Add Topic',
-              //                 style: setTextStyle(
-              //                     11, FontWeight.w500, Colors.black),
-              //               ),
-              //             ],
-              //           ),
-              //         ),
-              //       ),
-              //     )
-              //   ],
-              // ),
               getBackButtonSliverAppBar(context, widget.newCourse.name, addYellowActionableButton: true, addYellowButtonOnTap: () {
                     nextScreen(
                         context, AddOrUpdateTopic(newCourse: widget.newCourse));
@@ -199,6 +128,7 @@ class _TopicsViewState extends State<TopicsView> {
                                         position: PopupMenuPosition.under,
                                         itemBuilder: (context) {
                                           return moreItemList.map((e) {
+                                            int index = moreItemList.indexOf(e);
                                             onDelete() {
                                               deleteTopic(context, widget.newCourse.id, currentTopic.id);
                                               Navigator.pop(context);
@@ -206,7 +136,6 @@ class _TopicsViewState extends State<TopicsView> {
 
                                             onEdit() {
                                               nextScreenReplacement(context, AddOrUpdateTopic(newCourse: widget.newCourse, topicId: currentTopic.id, isPatch: true,));
-
                                             }
 
                                             onViewContent() {
@@ -216,6 +145,8 @@ class _TopicsViewState extends State<TopicsView> {
                                             return CustomPopupMenuItem(
                                               e,
                                               onTap: e == 'Delete'? onDelete: (e == 'Edit'? onEdit: onViewContent),
+                                              index: index,
+                                              length: moreItemList.length,
                                             );
                                           }).toList();
                                         },

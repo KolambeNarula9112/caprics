@@ -82,6 +82,7 @@ class _SubtopicsViewState extends State<SubtopicsView> {
                                             position: PopupMenuPosition.under,
                                             itemBuilder: (context) {
                                               return moreItemList.map((e) {
+                                                int index = moreItemList.indexOf(e);
                                                 onDelete() {
                                                   deleteSubtopic(context, widget.topicId, currentSubtopic.id);
                                                   Navigator.pop(context);
@@ -100,6 +101,8 @@ class _SubtopicsViewState extends State<SubtopicsView> {
                                                 return CustomPopupMenuItem(
                                                   e,
                                                   onTap: e == 'Delete'? onDelete: (e == 'Edit'? onEdit: onViewContent),
+                                                  index: index,
+                                                  length: moreItemList.length,
                                                 );
                                               }).toList();
                                             },

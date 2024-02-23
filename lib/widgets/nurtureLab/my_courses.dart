@@ -16,6 +16,7 @@ import 'package:caprics/stateManagementProviders/created_course_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
+import 'package:caprics/widgets/custom_popup_menu_item.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +31,7 @@ class MyCourses extends StatefulWidget {
 }
 
 class _MyCoursesState extends State<MyCourses> {
+  List moreItemList = ['View', 'Edit'];
   late Future coursesFuture;
   List<AssignedCoursesAllCategoriesModel> allCategories = [];
   List<CourseCategoryModel> categories = [];
@@ -150,7 +152,7 @@ class _MyCoursesState extends State<MyCourses> {
                         crossAxisCount: 2,
                         crossAxisSpacing: 3,
                         mainAxisSpacing: 5,
-                        mainAxisExtent: 260
+                        mainAxisExtent: 230
                     ),
                     itemCount: createdCourses.length,
                     shrinkWrap: true,
@@ -168,112 +170,148 @@ class _MyCoursesState extends State<MyCourses> {
                         surfaceTintColor: Colors.white,
                         color: Colors.white,
                         elevation: 4,
-                        child: Column(
+                        child: Stack(
                           children: [
-                            Flexible(
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.all(5.0),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(10),
-                                      child: Image.network(Constants.capricsUploadsAPI + (currentCourse.fileName ?? ''), fit: BoxFit.cover),
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: 10,
-                                    left: 10,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(40),
-                                          color: appColorYellow
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                        child: Text(getGradeName(currentCourse.gradeId?.id), style: setTextStyle(10, FontWeight.w500),),
-                                      ),
-                                    ),
-                                  ),
-                                  Positioned(
-                                      bottom: 10,
-                                      left: 10,
-                                      child: getCategoryWidget(currentCourse.courseCategoryId!.id, categories)
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 5),
-                                child: Column(
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                            Column(
+                              children: [
+                                Flexible(
+                                  child: Stack(
+                                    fit: StackFit.expand,
                                     children: [
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Flexible(child: Text(currentCourse.name ?? '', style: setTextStyle(15, FontWeight.w600),)),
-                                          const SizedBox(width: 5),
-                                          Container(
-                                            decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(26),
-                                                color: getColorFromHexString(currentCourse.subjectId?.colorCode)
-                                            ),
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                            child: Text(currentCourse.subjectId?.name ?? 'Subject-Name', style: setTextStyle(11, FontWeight.w500),),
-                                          )
-                                        ],
+                                      Padding(
+                                        padding: const EdgeInsets.all(5.0),
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(10),
+                                          child: Image.network(Constants.capricsUploadsAPI + (currentCourse.fileName ?? ''), fit: BoxFit.cover),
+                                        ),
                                       ),
-                                      const SizedBox(height: 5),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                      Positioned(
+                                        top: 10,
+                                        left: 10,
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(40),
+                                              color: appColorYellow
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                            child: Text(getGradeName(currentCourse.gradeId?.id), style: setTextStyle(10, FontWeight.w500),),
+                                          ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                          bottom: 10,
+                                          left: 10,
+                                          child: getCategoryWidget(currentCourse.courseCategoryId!.id, categories)
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 5),
+                                    child: Column(
+                                        crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                         children: [
                                           Row(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
-                                              SvgPicture.asset('assets/icons/duration.svg', height: 18,),
-                                              const SizedBox(width: 5,),
-                                              Text('${currentCourse.durationValue} ${currentCourse.durationUnit}', style: setTextStyle(12, FontWeight.w400)),
+                                              Flexible(child: Text(currentCourse.name ?? '', style: setTextStyle(15, FontWeight.w600),)),
+                                              const SizedBox(width: 5),
+                                              Container(
+                                                decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(26),
+                                                    color: getColorFromHexString(currentCourse.subjectId?.colorCode)
+                                                ),
+                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                child: Text(currentCourse.subjectId?.name ?? 'Subject-Name', style: setTextStyle(11, FontWeight.w500),),
+                                              )
                                             ],
                                           ),
-                                          getCircularPercentIndicatorWidget(progress[0]/(progress[1]==0?1:progress[1]), '${(progress[0]/(progress[1]==0?1:progress[1])*100).toInt()}%'),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          ElevatedButton(
-                                              style: ElevatedButton.styleFrom(
-                                                visualDensity: const VisualDensity(horizontal: -4, vertical: -2),
-                                                textStyle: setTextStyle(12, FontWeight.w500)
+                                          const SizedBox(height: 5),
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            crossAxisAlignment: CrossAxisAlignment.center,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  SvgPicture.asset('assets/icons/duration.svg', height: 18,),
+                                                  const SizedBox(width: 5,),
+                                                  Text('${currentCourse.durationValue} ${currentCourse.durationUnit}', style: setTextStyle(12, FontWeight.w400)),
+                                                ],
                                               ),
-                                              onPressed: (){
-                                                nextScreen(context, AddCourse(categories: categories, isEdit: true,createdCourse: currentCourse,));
-                                              },
-                                              child: const Text('Edit')
+                                              getCircularPercentIndicatorWidget(progress[0]/(progress[1]==0?1:progress[1]), '${(progress[0]/(progress[1]==0?1:progress[1])*100).toInt()}%'),
+                                            ],
                                           ),
-                                          const Expanded(child: SizedBox()),
-                                          ElevatedButton(
-                                              style: ElevatedButton.styleFrom(
-                                                  visualDensity: const VisualDensity(horizontal: -4, vertical: -2),
-                                                  textStyle: setTextStyle(12, FontWeight.w500)
-                                              ),
-                                              onPressed: (){
-                                                Map<String, dynamic> courseModelJson = currentCourse.toJson();
-                                                courseModelJson['courseCategoryId'] = courseModelJson['courseCategoryId']['_id'];
-                                                CourseModel course = CourseModel.fromJson(courseModelJson);
-                                                nextScreen(context, CourseDetails(course, getCategoryWidget(currentCourse.courseCategoryId!.id, categories), currentCourse.courseCategoryId!));
-                                              },
-                                              child: const Text('View')
-                                          ),
-                                        ],
-                                      )
-                                    ]
-                                )
+                                          const SizedBox(height: 4),
+                                          // Row(
+                                          //   mainAxisSize: MainAxisSize.min,
+                                          //   children: [
+                                          //     ElevatedButton(
+                                          //         style: ElevatedButton.styleFrom(
+                                          //             visualDensity: const VisualDensity(horizontal: -4, vertical: -2),
+                                          //             textStyle: setTextStyle(12, FontWeight.w500)
+                                          //         ),
+                                          //         onPressed: (){
+                                          //           nextScreen(context, AddCourse(categories: categories, isEdit: true,createdCourse: currentCourse,));
+                                          //         },
+                                          //         child: const Text('Edit')
+                                          //     ),
+                                          //     const Expanded(child: SizedBox()),
+                                          //     ElevatedButton(
+                                          //         style: ElevatedButton.styleFrom(
+                                          //             visualDensity: const VisualDensity(horizontal: -4, vertical: -2),
+                                          //             textStyle: setTextStyle(12, FontWeight.w500)
+                                          //         ),
+                                          //         onPressed: (){
+                                          //           Map<String, dynamic> courseModelJson = currentCourse.toJson();
+                                          //           courseModelJson['courseCategoryId'] = courseModelJson['courseCategoryId']['_id'];
+                                          //           CourseModel course = CourseModel.fromJson(courseModelJson);
+                                          //           nextScreen(context, CourseDetails(course, getCategoryWidget(currentCourse.courseCategoryId!.id, categories), currentCourse.courseCategoryId!));
+                                          //         },
+                                          //         child: const Text('View')
+                                          //     ),
+                                          //   ],
+                                          // )
+                                        ]
+                                    )
+                                ),
+                              ],
                             ),
+                            Positioned(
+                                right: -5,
+                                top: -5,
+                                child:PopupMenuButton(
+                                  surfaceTintColor: Colors.white,
+                                  enableFeedback: false,
+                                  color: Colors.white,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  position: PopupMenuPosition.under,
+                                  itemBuilder: (context) {
+                                    return moreItemList.map((e) {
+                                      int index = moreItemList.indexOf(e);
+                                      onEdit() {
+                                        nextScreenReplacement(context, AddCourse(categories: categories, isEdit: true,createdCourse: currentCourse,));                                        }
+
+                                      onView() {
+                                        Map<String, dynamic> courseModelJson = currentCourse.toJson();
+                                        courseModelJson['courseCategoryId'] = courseModelJson['courseCategoryId']['_id'];
+                                        CourseModel course = CourseModel.fromJson(courseModelJson);
+                                        nextScreenReplacement(context, CourseDetails(course, getCategoryWidget(currentCourse.courseCategoryId!.id, categories), currentCourse.courseCategoryId!));
+                                      }
+
+                                      return CustomPopupMenuItem(
+                                        e,
+                                        onTap: e == 'View'? onView: onEdit,
+                                        index: index,
+                                        length: moreItemList.length,
+                                      );
+                                    }).toList();
+                                  },
+                                ),
+                            )
                           ],
                         ),
                       );

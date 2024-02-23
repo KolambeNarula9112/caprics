@@ -7,6 +7,7 @@ import 'package:caprics/services/nurtureLab/myCourses/get_boards.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_versions.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
+import 'package:caprics/widgets/drop_down_button_style.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -18,8 +19,8 @@ import 'package:image_picker/image_picker.dart';
 class AddDuration extends StatefulWidget {
   final Map courseDetails;
   final bool isEdit;
-  CreatedCourseModel? createdCourse;
-  AddDuration({super.key, required this.courseDetails, required this.isEdit, this.createdCourse});
+  final CreatedCourseModel? createdCourse;
+  const AddDuration({super.key, required this.courseDetails, required this.isEdit, this.createdCourse});
 
   @override
   State<AddDuration> createState() => _AddDurationState();
@@ -170,15 +171,7 @@ class _AddDurationState extends State<AddDuration> {
                     isExpanded: true,
                     underline: Container(),
                     value: selectedVersion.isNotEmpty? selectedVersion: null,
-                    buttonStyleData: ButtonStyleData(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                              color: const Color.fromRGBO(26, 35, 47, 0.1),
-                              width: 1),
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        padding: const EdgeInsets.only(right: 10)
-                    ),
+                    buttonStyleData: buttonStyleData,
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(
@@ -204,15 +197,7 @@ class _AddDurationState extends State<AddDuration> {
                     isExpanded: true,
                     underline: Container(),
                     value: selectedBoard.isNotEmpty? selectedBoard: null,
-                    buttonStyleData: ButtonStyleData(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                              color: const Color.fromRGBO(26, 35, 47, 0.1),
-                              width: 1),
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        padding: const EdgeInsets.only(right: 10)
-                    ),
+                    buttonStyleData: buttonStyleData,
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(
@@ -238,15 +223,7 @@ class _AddDurationState extends State<AddDuration> {
                     isExpanded: true,
                     underline: Container(),
                     value: selectedAccessibility,
-                    buttonStyleData: ButtonStyleData(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                              color: const Color.fromRGBO(26, 35, 47, 0.1),
-                              width: 1),
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        padding: const EdgeInsets.only(right: 10)
-                    ),
+                    buttonStyleData: buttonStyleData,
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(
@@ -284,15 +261,7 @@ class _AddDurationState extends State<AddDuration> {
                     isExpanded: true,
                     underline: Container(),
                     value: selectedDurationUnit,
-                    buttonStyleData: ButtonStyleData(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                              color: const Color.fromRGBO(26, 35, 47, 0.1),
-                              width: 1),
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        padding: const EdgeInsets.only(right: 10)
-                    ),
+                    buttonStyleData: buttonStyleData,
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(

@@ -7,6 +7,7 @@ import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
+import 'package:caprics/widgets/drop_down_button_style.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
@@ -14,9 +15,9 @@ import 'package:flutter/material.dart';
 
 class AddCourse extends StatefulWidget {
   final List<CourseCategoryModel> categories;
-  CreatedCourseModel? createdCourse;
+  final CreatedCourseModel? createdCourse;
   final bool isEdit;
-  AddCourse({required this.categories, this.isEdit = false ,super.key, this.createdCourse});
+  const AddCourse({required this.categories, this.isEdit = false ,super.key, this.createdCourse});
 
   @override
   State<AddCourse> createState() => _AddCourseState();
@@ -159,15 +160,7 @@ class _AddCourseState extends State<AddCourse> {
                     isExpanded: true,
                     underline: Container(),
                     value: selectedGrade.isNotEmpty? selectedGrade: null,
-                    buttonStyleData: ButtonStyleData(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                              color: const Color.fromRGBO(26, 35, 47, 0.1),
-                              width: 1),
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        padding: const EdgeInsets.only(right: 10)
-                    ),
+                    buttonStyleData: buttonStyleData,
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(
@@ -194,15 +187,7 @@ class _AddCourseState extends State<AddCourse> {
                     isExpanded: true,
                     underline: Container(),
                     value: selectedSubject.isNotEmpty? selectedSubject: null,
-                    buttonStyleData: ButtonStyleData(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                              color: const Color.fromRGBO(26, 35, 47, 0.1),
-                              width: 1),
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        padding: const EdgeInsets.only(right: 10)
-                    ),
+                    buttonStyleData: buttonStyleData,
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(
@@ -244,15 +229,7 @@ class _AddCourseState extends State<AddCourse> {
                     isExpanded: true,
                     underline: Container(),
                     value: selectedModeOfDelivery,
-                    buttonStyleData: ButtonStyleData(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                              color: const Color.fromRGBO(26, 35, 47, 0.1),
-                              width: 1),
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        padding: const EdgeInsets.only(right: 10)
-                    ),
+                    buttonStyleData: buttonStyleData,
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(
@@ -293,15 +270,7 @@ class _AddCourseState extends State<AddCourse> {
                     isExpanded: true,
                     underline: Container(),
                     value: selectedLevel,
-                    buttonStyleData: ButtonStyleData(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                              color: const Color.fromRGBO(26, 35, 47, 0.1),
-                              width: 1),
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        padding: const EdgeInsets.only(right: 10)
-                    ),
+                    buttonStyleData: buttonStyleData,
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(
@@ -327,15 +296,7 @@ class _AddCourseState extends State<AddCourse> {
                     isExpanded: true,
                     underline: Container(),
                     value: selectedCategory.isNotEmpty? selectedCategory: null,
-                    buttonStyleData: ButtonStyleData(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                              color: const Color.fromRGBO(26, 35, 47, 0.1),
-                              width: 1),
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        padding: const EdgeInsets.only(right: 10)
-                    ),
+                    buttonStyleData: buttonStyleData,
                     iconStyleData: const IconStyleData(
                         icon: Icon(Icons.keyboard_arrow_down_rounded)),
                     hint: Text(

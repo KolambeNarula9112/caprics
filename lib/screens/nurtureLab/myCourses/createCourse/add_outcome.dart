@@ -16,8 +16,8 @@ import 'package:quill_delta/quill_delta.dart' as qd;
 class AddOutcome extends StatefulWidget {
   final Map courseDetails;
   final bool isEdit;
-  CreatedCourseModel? createdCourse;
-  AddOutcome({required this.courseDetails, required this.isEdit, this.createdCourse, super.key});
+  final CreatedCourseModel? createdCourse;
+  const AddOutcome({required this.courseDetails, required this.isEdit, this.createdCourse, super.key});
 
   @override
   State<AddOutcome> createState() => _AddOutcomeState();

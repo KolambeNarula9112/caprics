@@ -4,16 +4,17 @@ import 'package:flutter/material.dart';
 const double kCustomPopupMenuItemHeight = 15;
 class CustomPopupMenuItem extends PopupMenuEntry {
   final dynamic value;
+  final int index, length;
   final VoidCallback onTap;
 
-  const CustomPopupMenuItem(this.value,{required this.onTap, super.key});
+  const CustomPopupMenuItem(this.value,{required this.onTap, required this.index, required this.length, super.key});
 
   @override
   double get height => kCustomPopupMenuItemHeight;
 
   @override
-  bool represents(v) {
-    return value == v;
+  bool represents(value) {
+    return this.value == value;
   }
 
   @override
@@ -39,7 +40,7 @@ class _CustomPopupMenuItemState extends State<CustomPopupMenuItem> {
               ],
             )
         ),
-        if(widget.value != 'View Content')
+        if(widget.index != widget.length-1)
           const Divider(height: 0,)
       ],
     );
