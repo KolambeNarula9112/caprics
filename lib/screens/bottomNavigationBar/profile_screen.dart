@@ -491,13 +491,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       },
                                       child: detailsItems('assets/profileIcons/publication.png', 'My Publication',),
                                     ),
-                                    // InkWell(
-                                    //   onTap: (){
-                                    //     nextScreen(context,  MyPublication(employeeDetailsModels: value.employeeDetails,));
-                                    //   },
-                                    //   child: detailsItems(
-                                    //     'assets/profileIcons/publication.png', 'My Publication',),
-                                    // ),
                                     InkWell(
                                       onTap: (){
                                         nextScreen(context, HonoursAwards(employeeDetailsModels: value.employeeDetails,));

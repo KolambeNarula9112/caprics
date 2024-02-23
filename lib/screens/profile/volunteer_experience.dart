@@ -64,150 +64,168 @@ class _VolunteerPageState extends State<VolunteerPage> {
       backgroundColor: Colors.white,
       appBar: getBackButtonAppBar(context, 'Volunteer Experience'),
       body: SafeArea(
-          child: Consumer<UpdateProvider>(builder: (context, value, child) {
-        if (value.employeeDetails != null) {
-          employeeData = value.employeeDetails!;
-          // print("employeeData.staff");
-          // print(employeeData.staff!.publication);
-        }
-        //if(value.employeeDetails != null)
-        return SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              children: [
-                InkWell(
-                  onTap: () {
-                    organizationController = TextEditingController();
-                    positionController = TextEditingController();
-                    startDateController = TextEditingController();
-                    endDateController = TextEditingController();
-                    descriptionController = TextEditingController();
-                    commonBottomSheet();
-                  },
-                  child: Align(
-                      alignment: Alignment.center,
-                      child: addButtonWithCenter(context: context)),
-                ),
-                const SizedBox(
-                  height: 20,
-                ),
-                ListView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: employeeData.staff!.volunteerExperience?.length,
-                  itemBuilder: (context, index) {
-                    final volunteerItem =
-                        employeeData.staff!.volunteerExperience?[index];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Container(
-                        width: double.infinity,
-                        decoration: containerWithYellowBg(),
-                        child: Padding(
-                            padding: const EdgeInsets.only(
-                                left: 10, right: 10, top: 10, bottom: 15),
-                            child: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    InkWell(
-                                      onTap: () {
-                                        organizationController =
-                                            TextEditingController(
-                                                text: volunteerItem
-                                                    ?.organization);
-                                        positionController =
-                                            TextEditingController(
-                                                text: volunteerItem?.role);
-                                        startDateController =
-                                            TextEditingController(
-                                                text: volunteerItem?.startDate);
-                                        endDateController =
-                                            TextEditingController(
-                                                text: volunteerItem?.endDate);
-                                        descriptionController =
-                                            TextEditingController(
-                                                text: volunteerItem?.desc);
+          child:SingleChildScrollView(
+            child: Consumer<UpdateProvider>(
+                builder: (context,value,child){
+                  if(value.employeeDetails != null) {
+                    employeeData = value.employeeDetails!;
+                    return  Column(
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            organizationController = TextEditingController();
+                            positionController = TextEditingController();
+                            startDateController = TextEditingController();
+                            endDateController = TextEditingController();
+                            descriptionController = TextEditingController();
+                            commonBottomSheet();
+                          },
+                          child: Align(
+                              alignment: Alignment.center,
+                              child: addButtonWithCenter(context: context)),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          child: (value.employeeDetails?.staff?.volunteerExperience == null || value.employeeDetails?.staff?.volunteerExperience!.length == 0)
+                              ? Align(
+                              alignment: Alignment.center,
+                              child: Text('VolunteerExperience Data is Empty', style: setTextStyle(13, FontWeight.w400),))
+                              :  ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: employeeData.staff!.volunteerExperience?.length,
+                                  itemBuilder: (context, index) {
+                                    final volunteerItem =
+                                    employeeData.staff!.volunteerExperience?[index];
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 10),
+                                      child: Container(
+                                        width: double.infinity,
+                                        decoration: containerWithYellowBg(),
+                                        child: Padding(
+                                            padding: const EdgeInsets.only(
+                                                left: 10, right: 10, top: 10, bottom: 15),
+                                            child: Column(
+                                              children: [
+                                                Row(
+                                                  mainAxisAlignment: MainAxisAlignment.end,
+                                                  children: [
+                                                    InkWell(
+                                                      onTap: () {
+                                                        organizationController =
+                                                            TextEditingController(
+                                                                text: volunteerItem
+                                                                    ?.organization);
+                                                        positionController =
+                                                            TextEditingController(
+                                                                text: volunteerItem?.role);
+                                                        startDateController =
+                                                            TextEditingController(
+                                                                text: volunteerItem?.startDate);
+                                                        endDateController =
+                                                            TextEditingController(
+                                                                text: volunteerItem?.endDate);
+                                                        descriptionController =
+                                                            TextEditingController(
+                                                                text: volunteerItem?.desc);
 
-                                        commonBottomSheet(
-                                            edit: true,
-                                            identityId: volunteerItem);
-                                      },
-                                      child: Image.asset(
-                                        'assets/profileIcons/edit.png',
-                                        height: 12,
+                                                        commonBottomSheet(
+                                                            edit: true,
+                                                            identityId: volunteerItem);
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/profileIcons/edit.png',
+                                                        height: 12,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(
+                                                      width: 10,
+                                                    ),
+                                                    InkWell(
+                                                      onTap: () {
+                                                        deleteIdentity(volunteerItem);
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/profileIcons/delete.png',
+                                                        color: appColorBlack,
+                                                        height: 12,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                Row(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Container(
+                                                      height: 8,
+                                                      width: 8,
+                                                      decoration: BoxDecoration(
+                                                          shape: BoxShape.circle,
+                                                          color: appColorYellow),
+                                                    ),
+                                                    const SizedBox(
+                                                      width: 8,
+                                                    ),
+                                                    Flexible(
+                                                      child: Column(
+                                                        crossAxisAlignment:
+                                                        CrossAxisAlignment.start,
+                                                        children: [
+                                                          Text(
+                                                            '${volunteerItem?.organization}',
+                                                            //volunteerItem['organization_name'],
+                                                            style: setTextStyle(
+                                                                13, FontWeight.w600),
+                                                          ),
+                                                          Text(
+                                                            '${volunteerItem?.role ?? ''}, ${DateFormat('yyyy').format(DateTime.parse(volunteerItem?.startDate ?? ''))}-${DateFormat('yyyy').format(DateTime.parse(volunteerItem?.endDate ?? ''))}',
+                                                            // '${volunteerItem?.role ?? ''}, ${volunteerItem?.startDate ?? ''}-${volunteerItem?.endDate ?? ''}',
+                                                            // 'Title , 2023-2024',
+                                                            style: setTextStyle(
+                                                                13, FontWeight.w600),
+                                                          ),
+                                                          Text(
+                                                            '${volunteerItem?.desc}',
+                                                            //volunteerItem['desc'],
+                                                            style: setTextStyle(
+                                                                12, FontWeight.w400),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    )
+                                                  ],
+                                                ),
+                                              ],
+                                            )),
                                       ),
-                                    ),
-                                    const SizedBox(
-                                      width: 10,
-                                    ),
-                                    InkWell(
-                                      onTap: () {
-                                        deleteIdentity(volunteerItem);
-                                      },
-                                      child: Image.asset(
-                                        'assets/profileIcons/delete.png',
-                                        color: appColorBlack,
-                                        height: 12,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      height: 8,
-                                      width: 8,
-                                      decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: appColorYellow),
-                                    ),
-                                    const SizedBox(
-                                      width: 8,
-                                    ),
-                                    Flexible(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            '${volunteerItem?.organization}',
-                                            //volunteerItem['organization_name'],
-                                            style: setTextStyle(
-                                                13, FontWeight.w600),
-                                          ),
-                                          Text(
-                                              '${volunteerItem?.role ?? ''}, ${DateFormat('yyyy').format(DateTime.parse(volunteerItem?.startDate ?? ''))}-${DateFormat('yyyy').format(DateTime.parse(volunteerItem?.endDate ?? ''))}',
-                                            // '${volunteerItem?.role ?? ''}, ${volunteerItem?.startDate ?? ''}-${volunteerItem?.endDate ?? ''}',
-                                            // 'Title , 2023-2024',
-                                            style: setTextStyle(
-                                                13, FontWeight.w600),
-                                          ),
-                                          Text(
-                                            '${volunteerItem?.desc}',
-                                            //volunteerItem['desc'],
-                                            style: setTextStyle(
-                                                12, FontWeight.w400),
-                                          ),
-                                        ],
-                                      ),
-                                    )
-                                  ],
-                                ),
-                              ],
-                            )),
-                      ),
+                                    );
+                                  },
+                          ),
+                        ),
+
+                      ],
                     );
-                  },
-                ),
-              ],
+                  }
+                  return Center(child: CircularProgressIndicator(color: appColorYellow,),);
+                }
             ),
           ),
-        );
-      })),
+      ),
+
+      //     Consumer<UpdateProvider>(builder: (context, value, child) {
+      //   if (value.employeeDetails != null) {
+      //     employeeData = value.employeeDetails!;
+      //     // print("employeeData.staff");
+      //     // print(employeeData.staff!.publication);
+      //   }
+      //   //if(value.employeeDetails != null)
+      //   return SingleChildScrollView(
+      //     child: Padding(
+      //       padding: const EdgeInsets.symmetric(horizontal: 20),
+      //       child:
+      //     ),
+      //   );
+      // })),
     );
   }
 

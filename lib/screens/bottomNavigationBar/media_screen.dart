@@ -4,7 +4,6 @@ import 'package:caprics/stateManagementProviders/new_video_playlist_provider.dar
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/containerStyleBoarder/containerDecorations.dart';
-import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -152,12 +151,12 @@ class _MediaScreenState extends State<MediaScreen> {
     titleController = TextEditingController();
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: getBackButtonAppBar(context, 'Media', filter: true, filterFunction: filterFunction, cast: true, search: true,searchFunction: searchFunction),
+
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -245,7 +244,7 @@ class _MediaScreenState extends State<MediaScreen> {
                                   children: [
                                     Image.asset(deepakItem['titleImage'], fit: BoxFit.fill,),
                                     Positioned(
-                                        child:  Image.asset('assets/icons/playVideo.png', height: 28,),
+                                        child: Image.asset('assets/icons/playVideo.png', height: 28,),
                                     )
                                   ],
                                 )
@@ -312,7 +311,7 @@ class _MediaScreenState extends State<MediaScreen> {
                                             decoration: const BoxDecoration(
                                               borderRadius: BorderRadius.all(Radius.circular(12)),
                                             ),
-                                            child: Image.asset(deepakItem['titleImage'], fit: BoxFit.fill,)
+                                            child: Image.asset(deepakItem['titleImage'], fit: BoxFit.cover,)
                                         ),
                                         Positioned(
                                             child: Container(
@@ -391,7 +390,7 @@ class _MediaScreenState extends State<MediaScreen> {
                                       padding: const EdgeInsets.all(0),
                                       child: ClipRRect(
                                         borderRadius: BorderRadius.circular(10),
-                                        child: Image.asset(gradeItem['titleImage'],fit: BoxFit.fill,),
+                                        child: Image.asset(gradeItem['titleImage'],fit: BoxFit.cover,),
                                       ),
                                     ),
                                     Image.asset(gradeItem['soundImage'], scale: 1.5,),
@@ -713,115 +712,117 @@ class _MediaScreenState extends State<MediaScreen> {
         builder: (context) => StatefulBuilder(builder: (context, setState) {
           return Consumer<UpdateSaveListProvider>(
               builder: (context,value,child){
-                print("UpdateSaveListProvider");
-                print(value);
                   return  Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // Positioned(
-              //   top: -35,
-              //   right: 15,
-              //   child: InkWell(
-              //       onTap: () {
-              //         Navigator.pop(context);
-              //       },
-              //       child: const Icon(
-              //         Icons.close,
-              //         size: 35,
-              //         color: Colors.white,
-              //       )),
-              // ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 15),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: Row(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 10),
-                                child: IconButton(
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                  },
-                                  icon: SvgPicture.asset(
-                                    'assets/icons/backArrow.svg',
-                                    height: 18,
+                    clipBehavior: Clip.none,
+                    children: [
+                      // Positioned(
+                      //   top: -35,
+                      //   right: 15,
+                      //   child: InkWell(
+                      //       onTap: () {
+                      //         Navigator.pop(context);
+                      //       },
+                      //       child: const Icon(
+                      //         Icons.close,
+                      //         size: 35,
+                      //         color: Colors.white,
+                      //       )),
+                      // ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 15),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Flexible(
+                                  child: Row(
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                                        child: IconButton(
+                                          onPressed: () {
+                                            Navigator.pop(context);
+                                          },
+                                          icon: SvgPicture.asset(
+                                            'assets/icons/backArrow.svg',
+                                            height: 18,
+                                          ),
+                                        ),
+                                      ),
+                                      Flexible(
+                                        child: Text(
+                                          'Save video to playlist',
+                                          style: setTextStyle(18, FontWeight.w600),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  'Save video to playlist',
-                                  style: setTextStyle(18, FontWeight.w600),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(left:30,right: 20.0),
-                          child: InkWell(
-                            onTap: (){
-                              Navigator.pop(context);
-                              newPlayListBottomSheet();
-                            },
-                            child: Text(
-                              '+ New playlist',
-                              style: setTextStyle(14, FontWeight.w400,appColorYellow),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Divider(),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 15,right: 15,bottom: 10),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (int i = 0; i < value.videoPlayList.length; i++)
-                            Row(
-                              children: [
-                                Checkbox(
-                                    value: value.videoPlayList[i]['value'],
-                                    activeColor: appColorYellow,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(5),
+                                Padding(
+                                  padding: const EdgeInsets.only(left:30,right: 20.0),
+                                  child: InkWell(
+                                    onTap: (){
+                                      Navigator.pop(context);
+                                      newPlayListBottomSheet();
+                                    },
+                                    child: Text(
+                                      '+ New playlist',
+                                      style: setTextStyle(14, FontWeight.w400,appColorYellow),
                                     ),
-                                    materialTapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap,
-                                    visualDensity:
-                                    const VisualDensity(horizontal: -4.0),
-                                    onChanged: (val) {
-                                      setState(() {
-                                        value.videoPlayList[i]['value'] = val;
-                                      });
-                                    }),
-                                const SizedBox(
-                                  width: 10,
+                                  ),
                                 ),
-                                Text(
-                                  value.videoPlayList[i]['title'],
-                                  style: setTextStyle(17, FontWeight.w500),
-                                )
                               ],
-                            )
-                        ],
+                            ),
+                            const Divider(),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 15,right: 15,bottom: 10),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (int i = 0; i < value.videoPlayList.length; i++)
+                                    GestureDetector(
+                                      onTap: () {
+                                        value.videoPlayList[i]['value'] = !value.videoPlayList[i]['value'];
+                                        setState((){});
+                                      },
+                                      child: Row(
+                                        children: [
+                                          Checkbox(
+                                              value: value.videoPlayList[i]['value'],
+                                              activeColor: appColorYellow,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(5),
+                                              ),
+                                              materialTapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                              visualDensity:
+                                              const VisualDensity(horizontal: -4.0),
+                                              onChanged: (val) {
+                                                setState(() {
+                                                  value.videoPlayList[i]['value'] = val; //!value.videoPlayList[i]['value'];
+                                                });
+                                              }),
+                                          const SizedBox(width: 10,),
+                                          Text(
+                                            value.videoPlayList[i]['title'],
+                                            style: setTextStyle(17, FontWeight.w500),
+                                          )
+                                        ],
+                                      ),
+                                    )
+                                ],
+                              ),
+                            ),
+                            bottomSheetsButton(context, 'Apply', () { }),
+                          ],
+                        ),
                       ),
-                    ),
-                    bottomSheetsButton(context, 'Apply', () { }),
-                  ],
-                ),
-              ),
-            ],
+                    ],
           ); });
 
         }));
@@ -934,7 +935,10 @@ class _MediaScreenState extends State<MediaScreen> {
 
   searchFunction(){
     showSearch(
-        context: context, delegate: MediaSearchDelegate());
+      context: context,
+      delegate: MediaSearchDelegate(),
+
+    );
   }
 
 }

@@ -67,225 +67,462 @@ class _MyPublicationState extends State<MyPublication> {
       backgroundColor: Colors.white,
       appBar: getBackButtonAppBar(context, 'My Publication'),
       body: SafeArea(
-          child: Consumer<UpdateProvider>(builder: (context, value, child) {
-        if (value.employeeDetails != null) {
-          employeeData = value.employeeDetails!;
-          // print("employeeData.staff");
-          // print(employeeData.staff!.publication);
-        }
-        //if(value.employeeDetails != null)
-        return SingleChildScrollView(
+        child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              children: [
-                InkWell(
-                  onTap: () {
-                    titleController = TextEditingController();
-                    publisherController = TextEditingController();
-                    publishDateController = TextEditingController();
-                    authorController = TextEditingController();
-                    descriptionController = TextEditingController();
-                    commonBottomSheet();
-                  },
-                  child: Align(
-                      alignment: Alignment.center,
-                      child: addButtonWithCenter(context: context)),
-                ),
-                const SizedBox(
-                  height: 20,
-                ),
-                ListView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: employeeData.staff!.publication?.length,
-                  itemBuilder: (context, index) {
-                    final publisherItem =
-                        employeeData.staff!.publication?[index];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Container(
-                        width: double.infinity,
-                        decoration: containerWithYellowBg(),
-                        child: Padding(
-                            padding: const EdgeInsets.only(
-                                left: 10, right: 10, top: 10, bottom: 15),
-                            child: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    InkWell(
-                                      onTap: () {
-                                        titleController = TextEditingController(
-                                            text: publisherItem?.title);
-                                        publisherController =
-                                            TextEditingController(
-                                                text: publisherItem?.publisher);
-                                        publishDateController =
-                                            TextEditingController(
-                                                text:
-                                                    publisherItem?.publishDate);
-                                        authorController =
-                                            TextEditingController(
-                                                text: publisherItem?.author);
-                                        descriptionController =
-                                            TextEditingController(
-                                                text: publisherItem?.desc);
+            padding: const EdgeInsets.only(left: 20, right: 20, top: 10),
+            child: Consumer<UpdateProvider>(
+                builder: (context,value,child){
+                  if(value.employeeDetails != null) {
+                    employeeData = value.employeeDetails!;
+                    return Column(
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            titleController = TextEditingController();
+                            publisherController = TextEditingController();
+                            publishDateController = TextEditingController();
+                            authorController = TextEditingController();
+                            descriptionController = TextEditingController();
+                            commonBottomSheet();
+                          },
+                          child: Align(
+                              alignment: Alignment.center,
+                              child: addButtonWithCenter(context: context)),
+                        ),
+                        const SizedBox(
+                          height: 20,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          child: (value.employeeDetails?.staff?.publication == null || value.employeeDetails?.staff?.publication!.length == 0)
+                              ? Align(
+                              alignment: Alignment.center,
+                              child: Text('MyPublication Data is Empty', style: setTextStyle(13, FontWeight.w400),))
+                              : ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: employeeData.staff!.publication?.length,
+                                  itemBuilder: (context, index) {
+                                    final publisherItem =
+                                    employeeData.staff!.publication?[index];
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 10),
+                                      child: Container(
+                                        width: double.infinity,
+                                        decoration: containerWithYellowBg(),
+                                        child: Padding(
+                                            padding: const EdgeInsets.only(
+                                                left: 10, right: 10, top: 10, bottom: 15),
+                                            child: Column(
+                                              children: [
+                                                Row(
+                                                  mainAxisAlignment: MainAxisAlignment.end,
+                                                  children: [
+                                                    InkWell(
+                                                      onTap: () {
+                                                        titleController = TextEditingController(
+                                                            text: publisherItem?.title);
+                                                        publisherController =
+                                                            TextEditingController(
+                                                                text: publisherItem?.publisher);
+                                                        publishDateController =
+                                                            TextEditingController(
+                                                                text:
+                                                                publisherItem?.publishDate);
+                                                        authorController =
+                                                            TextEditingController(
+                                                                text: publisherItem?.author);
+                                                        descriptionController =
+                                                            TextEditingController(
+                                                                text: publisherItem?.desc);
 
-                                        commonBottomSheet(
-                                            edit: true,
-                                            identityId: publisherItem);
-                                      },
-                                      child: Image.asset(
-                                        'assets/profileIcons/edit.png',
-                                        height: 12,
-                                        width: 12,
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      width: 10,
-                                    ),
-                                    InkWell(
-                                      onTap: () {
-                                        deleteIdentity(publisherItem);
-                                      },
-                                      child: Image.asset(
-                                        'assets/profileIcons/delete.png',
-                                        color: appColorBlack,
-                                        height: 12,
-                                        width: 12,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      height: 8,
-                                      width: 8,
-                                      decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: appColorYellow),
-                                    ),
-                                    const SizedBox(
-                                      width: 8,
-                                    ),
-                                    Flexible(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            '${publisherItem?.title}',
-                                            //'Title',
-                                            style: setTextStyle(
-                                                13, FontWeight.w600),
-                                          ),
-                                          Text(
-                                            '${publisherItem?.publisher}',
-                                            // 'Publisher',
-                                            style: setTextStyle(
-                                                13, FontWeight.w400),
-                                          ),
-                                          Row(
-                                            children: [
-                                              Text(
-                                                'Date:',
-                                                style: setTextStyle(
-                                                    11, FontWeight.w600),
-                                              ),
-                                              Text(
-                                                (() {
-                                                  try {
-                                                    final formattedDate = DateFormat(
-                                                            'dd-MMM-yyyy')
-                                                        .format(DateTime.parse(
-                                                            publisherItem!
-                                                                .publishDate!));
-                                                    return formattedDate;
-                                                  } catch (e) {
-                                                    print(
-                                                        'Error parsing date: $e');
-                                                    return 'Invalid date';
-                                                  }
-                                                })(),
-                                                style: setTextStyle(
-                                                    11, FontWeight.w400),
-                                              ),
+                                                        commonBottomSheet(
+                                                            edit: true,
+                                                            identityId: publisherItem);
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/profileIcons/edit.png',
+                                                        height: 12,
+                                                        width: 12,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(
+                                                      width: 10,
+                                                    ),
+                                                    InkWell(
+                                                      onTap: () {
+                                                        deleteIdentity(publisherItem);
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/profileIcons/delete.png',
+                                                        color: appColorBlack,
+                                                        height: 12,
+                                                        width: 12,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                Row(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Container(
+                                                      height: 8,
+                                                      width: 8,
+                                                      decoration: BoxDecoration(
+                                                          shape: BoxShape.circle,
+                                                          color: appColorYellow),
+                                                    ),
+                                                    const SizedBox(
+                                                      width: 8,
+                                                    ),
+                                                    Flexible(
+                                                      child: Column(
+                                                        crossAxisAlignment:
+                                                        CrossAxisAlignment.start,
+                                                        children: [
+                                                          Text(
+                                                            '${publisherItem?.title}',
+                                                            //'Title',
+                                                            style: setTextStyle(
+                                                                13, FontWeight.w600),
+                                                          ),
+                                                          Text(
+                                                            '${publisherItem?.publisher}',
+                                                            // 'Publisher',
+                                                            style: setTextStyle(
+                                                                13, FontWeight.w400),
+                                                          ),
+                                                          Row(
+                                                            children: [
+                                                              Text(
+                                                                'Date:',
+                                                                style: setTextStyle(
+                                                                    11, FontWeight.w600),
+                                                              ),
+                                                              Text(
+                                                                (() {
+                                                                  try {
+                                                                    final formattedDate = DateFormat(
+                                                                        'dd-MMM-yyyy')
+                                                                        .format(DateTime.parse(
+                                                                        publisherItem!
+                                                                            .publishDate!));
+                                                                    return formattedDate;
+                                                                  } catch (e) {
+                                                                    print(
+                                                                        'Error parsing date: $e');
+                                                                    return 'Invalid date';
+                                                                  }
+                                                                })(),
+                                                                style: setTextStyle(
+                                                                    11, FontWeight.w400),
+                                                              ),
 
-                                              // Text(
-                                              //   // // DateFormat('dd-MM-yyyy').format(
-                                              //   // DateFormat('dd-MMM-yyyy')
-                                              //   //     .format(  DateTime.parse(publisherItem?.publishDate ?? ''),),
-                                              //   // // '${publisherItem?.publishDate}',
-                                              //   // // '12-01-2023',
-                                              //   // style: setTextStyle(
-                                              //   //     11, FontWeight.w400),
-                                              // ),
-                                            ],
-                                          ),
-                                          Row(
-                                            children: [
-                                              Text(
-                                                'Author:',
-                                                style: setTextStyle(
-                                                    11, FontWeight.w600),
-                                              ),
-                                              Text(
-                                                '${publisherItem?.author}',
-                                                // 'Jack Jones',
-                                                style: setTextStyle(
-                                                    11, FontWeight.w400),
-                                              ),
-                                            ],
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                                vertical: 5),
-                                            child: Text(
-                                              '${publisherItem?.desc}',
-                                              //publisherItem?['desc'],
+                                                              // Text(
+                                                              //   // // DateFormat('dd-MM-yyyy').format(
+                                                              //   // DateFormat('dd-MMM-yyyy')
+                                                              //   //     .format(  DateTime.parse(publisherItem?.publishDate ?? ''),),
+                                                              //   // // '${publisherItem?.publishDate}',
+                                                              //   // // '12-01-2023',
+                                                              //   // style: setTextStyle(
+                                                              //   //     11, FontWeight.w400),
+                                                              // ),
+                                                            ],
+                                                          ),
+                                                          Row(
+                                                            children: [
+                                                              Text(
+                                                                'Author:',
+                                                                style: setTextStyle(
+                                                                    11, FontWeight.w600),
+                                                              ),
+                                                              Text(
+                                                                '${publisherItem?.author}',
+                                                                // 'Jack Jones',
+                                                                style: setTextStyle(
+                                                                    11, FontWeight.w400),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                          Padding(
+                                                            padding: const EdgeInsets.symmetric(
+                                                                vertical: 5),
+                                                            child: Text(
+                                                              '${publisherItem?.desc}',
+                                                              //publisherItem?['desc'],
 
-                                              style: setTextStyle(
-                                                  9, FontWeight.w400),
-                                            ),
-                                          ),
-                                          Align(
-                                            alignment: Alignment.centerRight,
-                                            child: Container(
-                                              padding: const EdgeInsets.only(
-                                                  left: 14,
-                                                  right: 14,
-                                                  top: 2,
-                                                  bottom: 2),
-                                              decoration: containerWithBgBoader(
-                                                  context,
-                                                  fontColor: appColorYellow),
-                                              child: Text(
-                                                'View',
-                                                style: setTextStyle(
-                                                    12, FontWeight.w500),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                                                              style: setTextStyle(
+                                                                  9, FontWeight.w400),
+                                                            ),
+                                                          ),
+                                                          Align(
+                                                            alignment: Alignment.centerRight,
+                                                            child: Container(
+                                                              padding: const EdgeInsets.only(
+                                                                  left: 14,
+                                                                  right: 14,
+                                                                  top: 2,
+                                                                  bottom: 2),
+                                                              decoration: containerWithBgBoader(
+                                                                  context,
+                                                                  fontColor: appColorYellow),
+                                                              child: Text(
+                                                                'View',
+                                                                style: setTextStyle(
+                                                                    12, FontWeight.w500),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    )
+                                                  ],
+                                                ),
+                                              ],
+                                            )),
                                       ),
-                                    )
-                                  ],
-                                ),
-                              ],
-                            )),
-                      ),
+                                    );
+                                  },
+                          ),
+                        ),
+
+
+                      ],
                     );
-                  },
-                ),
-              ],
+                  }
+                  return Center(child: CircularProgressIndicator(color: appColorYellow,),);
+                }
             ),
           ),
-        );
-      })),
+        ),
+      ),
+
+      // SafeArea(
+      //     child: Consumer<UpdateProvider>(builder: (context, value, child) {
+      //   if (value.employeeDetails != null) {
+      //     employeeData = value.employeeDetails!;
+      //   }
+      //   return SingleChildScrollView(
+      //     child: Padding(
+      //       padding: const EdgeInsets.symmetric(horizontal: 20),
+      //       child: Column(
+      //         children: [
+      //           InkWell(
+      //             onTap: () {
+      //               titleController = TextEditingController();
+      //               publisherController = TextEditingController();
+      //               publishDateController = TextEditingController();
+      //               authorController = TextEditingController();
+      //               descriptionController = TextEditingController();
+      //               commonBottomSheet();
+      //             },
+      //             child: Align(
+      //                 alignment: Alignment.center,
+      //                 child: addButtonWithCenter(context: context)),
+      //           ),
+      //           const SizedBox(
+      //             height: 20,
+      //           ),
+      //           Padding(
+      //             padding: const EdgeInsets.symmetric(vertical: 15),
+      //             child: (value.employeeDetails?.staff?.skills == null || value.employeeDetails?.staff?.skills!.length == 0)
+      //                 ? Align(
+      //                 alignment: Alignment.center,
+      //                 child: Text('MyPublication Data is Empty', style: setTextStyle(13, FontWeight.w400),))
+      //                 : ListView.builder(
+      //                     shrinkWrap: true,
+      //                     physics: const NeverScrollableScrollPhysics(),
+      //                     itemCount: employeeData.staff!.publication?.length,
+      //                     itemBuilder: (context, index) {
+      //                       final publisherItem =
+      //                       employeeData.staff!.publication?[index];
+      //                       return Padding(
+      //                         padding: const EdgeInsets.only(bottom: 10),
+      //                         child: Container(
+      //                           width: double.infinity,
+      //                           decoration: containerWithYellowBg(),
+      //                           child: Padding(
+      //                               padding: const EdgeInsets.only(
+      //                                   left: 10, right: 10, top: 10, bottom: 15),
+      //                               child: Column(
+      //                                 children: [
+      //                                   Row(
+      //                                     mainAxisAlignment: MainAxisAlignment.end,
+      //                                     children: [
+      //                                       InkWell(
+      //                                         onTap: () {
+      //                                           titleController = TextEditingController(
+      //                                               text: publisherItem?.title);
+      //                                           publisherController =
+      //                                               TextEditingController(
+      //                                                   text: publisherItem?.publisher);
+      //                                           publishDateController =
+      //                                               TextEditingController(
+      //                                                   text:
+      //                                                   publisherItem?.publishDate);
+      //                                           authorController =
+      //                                               TextEditingController(
+      //                                                   text: publisherItem?.author);
+      //                                           descriptionController =
+      //                                               TextEditingController(
+      //                                                   text: publisherItem?.desc);
+      //
+      //                                           commonBottomSheet(
+      //                                               edit: true,
+      //                                               identityId: publisherItem);
+      //                                         },
+      //                                         child: Image.asset(
+      //                                           'assets/profileIcons/edit.png',
+      //                                           height: 12,
+      //                                           width: 12,
+      //                                         ),
+      //                                       ),
+      //                                       const SizedBox(
+      //                                         width: 10,
+      //                                       ),
+      //                                       InkWell(
+      //                                         onTap: () {
+      //                                           deleteIdentity(publisherItem);
+      //                                         },
+      //                                         child: Image.asset(
+      //                                           'assets/profileIcons/delete.png',
+      //                                           color: appColorBlack,
+      //                                           height: 12,
+      //                                           width: 12,
+      //                                         ),
+      //                                       ),
+      //                                     ],
+      //                                   ),
+      //                                   Row(
+      //                                     crossAxisAlignment: CrossAxisAlignment.start,
+      //                                     children: [
+      //                                       Container(
+      //                                         height: 8,
+      //                                         width: 8,
+      //                                         decoration: BoxDecoration(
+      //                                             shape: BoxShape.circle,
+      //                                             color: appColorYellow),
+      //                                       ),
+      //                                       const SizedBox(
+      //                                         width: 8,
+      //                                       ),
+      //                                       Flexible(
+      //                                         child: Column(
+      //                                           crossAxisAlignment:
+      //                                           CrossAxisAlignment.start,
+      //                                           children: [
+      //                                             Text(
+      //                                               '${publisherItem?.title}',
+      //                                               //'Title',
+      //                                               style: setTextStyle(
+      //                                                   13, FontWeight.w600),
+      //                                             ),
+      //                                             Text(
+      //                                               '${publisherItem?.publisher}',
+      //                                               // 'Publisher',
+      //                                               style: setTextStyle(
+      //                                                   13, FontWeight.w400),
+      //                                             ),
+      //                                             Row(
+      //                                               children: [
+      //                                                 Text(
+      //                                                   'Date:',
+      //                                                   style: setTextStyle(
+      //                                                       11, FontWeight.w600),
+      //                                                 ),
+      //                                                 Text(
+      //                                                   (() {
+      //                                                     try {
+      //                                                       final formattedDate = DateFormat(
+      //                                                           'dd-MMM-yyyy')
+      //                                                           .format(DateTime.parse(
+      //                                                           publisherItem!
+      //                                                               .publishDate!));
+      //                                                       return formattedDate;
+      //                                                     } catch (e) {
+      //                                                       print(
+      //                                                           'Error parsing date: $e');
+      //                                                       return 'Invalid date';
+      //                                                     }
+      //                                                   })(),
+      //                                                   style: setTextStyle(
+      //                                                       11, FontWeight.w400),
+      //                                                 ),
+      //
+      //                                                 // Text(
+      //                                                 //   // // DateFormat('dd-MM-yyyy').format(
+      //                                                 //   // DateFormat('dd-MMM-yyyy')
+      //                                                 //   //     .format(  DateTime.parse(publisherItem?.publishDate ?? ''),),
+      //                                                 //   // // '${publisherItem?.publishDate}',
+      //                                                 //   // // '12-01-2023',
+      //                                                 //   // style: setTextStyle(
+      //                                                 //   //     11, FontWeight.w400),
+      //                                                 // ),
+      //                                               ],
+      //                                             ),
+      //                                             Row(
+      //                                               children: [
+      //                                                 Text(
+      //                                                   'Author:',
+      //                                                   style: setTextStyle(
+      //                                                       11, FontWeight.w600),
+      //                                                 ),
+      //                                                 Text(
+      //                                                   '${publisherItem?.author}',
+      //                                                   // 'Jack Jones',
+      //                                                   style: setTextStyle(
+      //                                                       11, FontWeight.w400),
+      //                                                 ),
+      //                                               ],
+      //                                             ),
+      //                                             Padding(
+      //                                               padding: const EdgeInsets.symmetric(
+      //                                                   vertical: 5),
+      //                                               child: Text(
+      //                                                 '${publisherItem?.desc}',
+      //                                                 //publisherItem?['desc'],
+      //
+      //                                                 style: setTextStyle(
+      //                                                     9, FontWeight.w400),
+      //                                               ),
+      //                                             ),
+      //                                             Align(
+      //                                               alignment: Alignment.centerRight,
+      //                                               child: Container(
+      //                                                 padding: const EdgeInsets.only(
+      //                                                     left: 14,
+      //                                                     right: 14,
+      //                                                     top: 2,
+      //                                                     bottom: 2),
+      //                                                 decoration: containerWithBgBoader(
+      //                                                     context,
+      //                                                     fontColor: appColorYellow),
+      //                                                 child: Text(
+      //                                                   'View',
+      //                                                   style: setTextStyle(
+      //                                                       12, FontWeight.w500),
+      //                                                 ),
+      //                                               ),
+      //                                             ),
+      //                                           ],
+      //                                         ),
+      //                                       )
+      //                                     ],
+      //                                   ),
+      //                                 ],
+      //                               )),
+      //                         ),
+      //                       );
+      //                     },
+      //             ),
+      //           ),
+      //
+      //
+      //         ],
+      //       ),
+      //     ),
+      //   );
+      // })),
     );
   }
 
