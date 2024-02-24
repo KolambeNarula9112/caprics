@@ -59,4 +59,8 @@ class APIPath {
   static String getCountryDetails = 'national-identifier-master/read';
   static String updateAwards = 'staff/updateAwardsByUserId';
   static String updatePassword = 'staff/updatePassword';
+  static String getContentViewLog = 'school-admin/contentViewLog/read';
+  static String createContentViewLog = 'school-admin/contentViewLog/create';
+  static String getPlayList = 'school-admin/playlist/read';
+  static String createPlayList = 'school-admin/playlist/create';
 }
