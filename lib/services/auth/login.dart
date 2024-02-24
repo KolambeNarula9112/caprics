@@ -24,11 +24,11 @@ login(context, email, password) async{
     sharedPreferences.setString(Constants.userId, response['user']['_id']);
     Constants.accessTokenValue = response['accessToken'];
     Constants.userIdValue = response['user']['_id'];
-    if(response['user']['usertype'] == 'Staff') {
+    // if(response['user']['usertype'] == 'Staff') {
       nextScreenReplacement(context, const LandingScreen());
-    } else {
-      showSnackbar(context, 'Only staff can login to the app!');
-    }
+    // } else {
+    //   showSnackbar(context, 'Only staff can login to the app!');
+    // }
     // debugPrint('user id: ${Constants.userIdValue}');
 
   }

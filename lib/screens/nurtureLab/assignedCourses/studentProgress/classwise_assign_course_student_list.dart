@@ -112,7 +112,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                           ),
                         ),
                         filteredStudentList.isEmpty ?
-                        const Center(child: Text('No students available!'),) :
+                        Center(child: Text('No students available!', style: setTextStyle(15, FontWeight.w400))) :
                         Column(
                           children: [
                             Padding(

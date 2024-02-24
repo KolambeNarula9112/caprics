@@ -4,6 +4,7 @@ import 'package:caprics/models/student_by_course_model.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/sectionwise_students_for_assign_course.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/studentProgress/get_students_by_course.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -54,11 +55,17 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
   grades = await getGrades();
   grades = grades.where((element) => element.gradeId == gradeId).toList();
   for(var grade in grades) {
-    await getStudentsBySectionAndCourse(grade.id, courseId).then((value) {
-      if(value.isNotEmpty) {
-        sectionCards.add([false, grade.id, grade.sectionName, value]);
+    for(var assign in Constants.assignCourseAccess) {
+      if(assign.keys.first == grade.id && assign.values.first) {
+        await getStudentsBySectionAndCourse(grade.id, courseId).then((value) {
+          if(value.isNotEmpty) {
+            sectionCards.add([false, grade.id, grade.sectionName, value]);
+          }
+        });
+        break;
       }
-    });
+    }
+
   }
   debugPrint('sectionCards  // $sectionCards');
   debugPrint('grades $grades');

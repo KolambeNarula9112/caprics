@@ -309,131 +309,116 @@ class _MediaScreenState extends State<MediaScreen> with TickerProviderStateMixin
                       SizedBox(
                         height: 110,
                         child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: ListView.builder(
-                              shrinkWrap: true,
-                              scrollDirection: Axis.horizontal,
-                              itemCount: playList.length,
-                              itemExtent: /*MediaQuery.of(context).size.width-*/
-                                  130,
-                              itemBuilder: (context, index) {
-                                final deepakItem = playList[index];
-                                return Padding(
-                                  padding: const EdgeInsets.only(
-                                      left: 5, right: 5, top: 10, bottom: 0),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Stack(
-                                        alignment: Alignment.center,
-                                        clipBehavior: Clip.none,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: ListView.builder(
+                                  shrinkWrap: true,
+                                  scrollDirection: Axis.horizontal,
+                                  itemCount: playList.length,
+                                  itemExtent: 130,
+                                  itemBuilder: (context, index) {
+                                    final deepakItem = playList[index];
+                                    return Padding(
+                                      padding: const EdgeInsets.only(left: 5, right: 5, top: 10, bottom: 0),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Positioned(
-                                            top: -3,
-                                            child: Container(
-                                              height: 50,
-                                              width: 110,
-                                              // clipBehavior: Clip.antiAlias,
-                                              decoration: BoxDecoration(
-                                                color: appColorYellow
-                                                    .withOpacity(.80),
-                                                borderRadius:
-                                                    const BorderRadius.all(
-                                                        Radius.circular(12)),
+                                          Stack(
+                                            alignment: Alignment.center,
+                                            clipBehavior: Clip.none,
+                                            children: [
+                                              Positioned(
+                                                top: -3,
+                                                child: Container(
+                                                  height: 50,
+                                                  width: 110,
+                                                  decoration: BoxDecoration(
+                                                    color: appColorYellow.withOpacity(.80),
+                                                    borderRadius: const BorderRadius.all(Radius.circular(12)),
+                                                  ),
+                                                ),
                                               ),
+                                              Container(
+                                                  clipBehavior: Clip.antiAlias,
+                                                  decoration: const BoxDecoration(
+                                                    borderRadius: BorderRadius.all(
+                                                    Radius.circular(12)
+                                                    ),
+                                                  ),
+                                                  child: Image.asset(
+                                                    deepakItem['titleImage'],
+                                                    fit: BoxFit.cover,
+                                                  )
+                                              ),
+                                              Positioned(
+                                                child: Container(
+                                                  width: 130,
+                                                  height: 70,
+                                                  clipBehavior: Clip.antiAlias,
+                                                  decoration: BoxDecoration(
+                                                      borderRadius:
+                                                      const BorderRadius.all(Radius.circular(12)),
+                                                      color: appColorBlack.withOpacity(.70)
+                                                  ),
+                                                  child: Column(
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    children: [
+                                                      Image.asset(
+                                                        'assets/icons/clock.png',
+                                                        height: 20,
+                                                      ),
+                                                      const SizedBox(height: 5),
+                                                      Text(
+                                                        '20 Videos',
+                                                        style: setTextStyle(10, FontWeight.w400, Colors.white),
+                                                      )
+                                                    ],
+                                                  ),
+                                                ),
+                                              )
+                                            ],
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text(
+                                                  deepakItem['dec'],
+                                                  style: setTextStyle(12, FontWeight.w500),
+                                                  softWrap: true,
+                                                ),
+                                                InkWell(
+                                                onTap: () {},
+                                                    child: Image.asset(
+                                                      'assets/icons/more.png',
+                                                      height: 15,
+                                                    ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                          Container(
-                                              clipBehavior: Clip.antiAlias,
-                                              decoration: const BoxDecoration(
-                                                borderRadius: BorderRadius.all(
-                                                    Radius.circular(12)),
-                                              ),
-                                              child: Image.asset(
-                                                deepakItem['titleImage'],
-                                                fit: BoxFit.cover,
-                                              )),
-                                          Positioned(
-                                            child: Container(
-                                              width: 130,
-                                              height: 70,
-                                              clipBehavior: Clip.antiAlias,
-                                              decoration: BoxDecoration(
-                                                  borderRadius:
-                                                      const BorderRadius.all(
-                                                          Radius.circular(12)),
-                                                  color: appColorBlack
-                                                      .withOpacity(.70)),
-                                              child: Column(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  Image.asset(
-                                                    'assets/icons/clock.png',
-                                                    height: 20,
-                                                  ),
-                                                  const SizedBox(
-                                                    height: 5,
-                                                  ),
-                                                  Text(
-                                                    '20 Videos',
-                                                    style: setTextStyle(
-                                                        10,
-                                                        FontWeight.w400,
-                                                        Colors.white),
-                                                  )
-                                                ],
-                                              ),
-                                            ),
-                                          )
                                         ],
                                       ),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 5, vertical: 5),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text(
-                                              deepakItem['dec'],
-                                              style: setTextStyle(
-                                                  12, FontWeight.w500),
-                                              softWrap: true,
-                                            ),
-                                            InkWell(
-                                                onTap: () {},
-                                                child: Image.asset(
-                                                  'assets/icons/more.png',
-                                                  height: 15,
-                                                )),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }),
+                                    );
+                                  },
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Container(
+                              decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: appColorYellow.withOpacity(.30)),
+                              child: const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: Icon(Icons.add),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(
-                          width: 10,
-                        ),
-                        Container(
-                          decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: appColorYellow.withOpacity(.30)),
-                          child: const Padding(
-                            padding: EdgeInsets.all(12),
-                            child: Icon(Icons.add),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                      ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         child: ListView.builder(
@@ -458,7 +443,8 @@ class _MediaScreenState extends State<MediaScreen> with TickerProviderStateMixin
                                   //       return const PlayerBottomSheet();
                                   //     },
                                   //     anchorPoint: const Offset(0, 200),
-                                  //     transitionAnimationController: animationController).whenComplete(() {
+                                  //     transitionAnimationController: animationController).
+                                  // whenComplete(() {
                                   //       Provider.of<FloatingPlayerWidgetProvider>(context, listen: false).setHeightOfBottomSheet(MediaQuery.of(context).size.height*0.1);
                                   //     },
                                   // );
@@ -500,92 +486,78 @@ class _MediaScreenState extends State<MediaScreen> with TickerProviderStateMixin
                                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                                   child: Text(
                                                     'Grade',
-                                                    style: setTextStyle(10, FontWeight.w500
-                                                    ),
+                                                    style: setTextStyle(10, FontWeight.w500),
+                                                  ),
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                        ),
-                                        Positioned(
-                                          bottom: 10,
-                                          left: 10,
-                                          child: Container(
-                                            decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(40),
-                                                color: appColorSkyBlue),
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: 8,
-                                                      vertical: 3),
-                                              child: Text(
-                                                'Math',
-                                                style: setTextStyle(
-                                                    10, FontWeight.w500),
+                                            Positioned(
+                                              bottom: 10,
+                                              left: 10,
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(40),
+                                                    color: appColorSkyBlue),
+                                                child: Padding(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                  child: Text(
+                                                    'Math',
+                                                    style: setTextStyle(10, FontWeight.w500),
+                                                  ),
+                                                ),
                                               ),
                                             ),
-                                          ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 12, vertical: 5),
-                                    child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                                        child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Flexible(
+                                                      child: Text(
+                                                        'Poem on my school | My Pride | Proficient Poet',
+                                                        maxLines: 2,
+                                                        overflow: TextOverflow.ellipsis,
+                                                        style: setTextStyle(12, FontWeight.w500, appColorBlack.withOpacity(.80)),
+                                                      ),
+                                                  ),
+                                                  const SizedBox(width: 10),
+                                                  InkWell(
+                                                      onTap: () {
+                                                        menuBottomSheet();
+                                                        },
+                                                      child: Image.asset(
+                                                        'assets/icons/more.png',
+                                                        height: 15,
+                                                      ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 5),
                                               Flexible(
                                                   child: Text(
-                                                'Poem on my school | My Pride | Proficient Poet',
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: setTextStyle(
-                                                    12,
-                                                    FontWeight.w500,
-                                                    appColorBlack
-                                                        .withOpacity(.80)),
-                                              )),
-                                              const SizedBox(
-                                                width: 10,
-                                              ),
-                                              InkWell(
-                                                  onTap: () {
-                                                    menuBottomSheet();
-                                                  },
-                                                  child: Image.asset(
-                                                    'assets/icons/more.png',
-                                                    height: 15,
-                                                  )),
+                                                      'Lorem ipsum dolor sit amet consecrate Lorem ipsum dolor sit amet consectetur.',
+                                                      style: setTextStyle(12, FontWeight.w400))),
                                             ],
-                                          ),
-                                          const SizedBox(
-                                            height: 5,
-                                          ),
-                                          Flexible(
-                                              child: Text(
-                                                  'Lorem ipsum dolor sit amet consecrate Lorem ipsum dolor sit amet consectetur.',
-                                                  style: setTextStyle(
-                                                      12, FontWeight.w400))),
-                                        ]),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
-                          );
-                        }),
+                                ),
+                              );},
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-          )),
+                ),
+              )
+          ),
           bottomSheet: DraggableBottomSheet(),
 
         );

@@ -8,7 +8,6 @@ import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
-import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/nurtureLab/assign_to_class.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
@@ -287,13 +286,6 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                   break;
                                 }
                               }
-                              bool? isAssignAccess;
-                              for(var assignAccess in Constants.assignCourseAccess) {
-                                if(assignAccess.keys.first == getSectionId(filteredCourses[index].gradeId.id)) {
-                                  isAssignAccess = assignAccess[assignAccess.keys.first];
-                                }
-                                debugPrint('in category $isAssignAccess');
-                              }
                               return GestureDetector(
                                 onTap: () {
                                   nextScreen(
@@ -416,7 +408,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                 ),
                                               ],
                                             ),
-                                            if(widget.currentCategory.isAssignedToStudents && (isAssignAccess ?? false))
+                                            if(widget.currentCategory.isAssignedToStudents)
                                               Padding(
                                                 padding: const EdgeInsets.only(top: 10, bottom: 5),
                                                 child: Row(

@@ -62,9 +62,14 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                     children: [
                       Flexible(child: Text(widget.course.name  , style: setTextStyle(18, FontWeight.w500), maxLines: 2, overflow: TextOverflow.ellipsis,)),
                       const SizedBox(width: 30,),
-                      Text(widget.course.gradeId.name, style: setTextStyle(18, FontWeight.w500, appColorYellow),)
+                      Text(widget.grade.gradeName, style: setTextStyle(18, FontWeight.w500, appColorYellow),)
                     ],
                   ),
+                  studentsList.isEmpty?
+                  Center(child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text('No students assigned!', style: setTextStyle(15, FontWeight.w400)),
+                  ),):
                   Column(
                       children: studentsList.map((student) {
                         return Padding(

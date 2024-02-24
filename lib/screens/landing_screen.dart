@@ -147,7 +147,7 @@ class _LandingScreenState extends State<LandingScreen> {
             onTap: (){
               _selectedIndex = position;
               if(position != (navBarTitles.length/2)) {
-                Provider.of<FloatingPlayerWidgetProvider>(context, listen: false).setBottomPlayerVisibilityStatus(false);
+                Provider.of<FloatingPlayerWidgetProvider>(context, listen: false).setHeightOfBottomSheet(0);
               }
               setState(() {
 
