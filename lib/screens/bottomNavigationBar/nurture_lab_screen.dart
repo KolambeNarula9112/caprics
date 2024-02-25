@@ -94,12 +94,14 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
             uniqueSectionIds.add(section.sectionId);
           }
         }
-        debugPrint('### 1 ${Constants.assignCourseAccess}');
-        debugPrint('### 2 ${Constants.viewCourseAccess}');
-        debugPrint('### 3 ${Constants.updateProgressAccess}');
+        // debugPrint('### 1 ${Constants.assignCourseAccess}');
+        // debugPrint('### 2 ${Constants.viewCourseAccess}');
+        // debugPrint('### 3 ${Constants.updateProgressAccess}');
       }
     });
   }
+
+
 
 
   @override

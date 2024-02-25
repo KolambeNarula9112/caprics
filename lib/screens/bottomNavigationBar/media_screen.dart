@@ -1,20 +1,14 @@
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/screens/media/media_search.dart';
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
 import 'package:caprics/stateManagementProviders/profile/new_video_playlist_provider.dart';
-import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/media/draggable_bottom_sheet.dart';
-import 'package:caprics/widgets/bottomSheets/media/player_bottom_sheet.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
-import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:caprics/widgets/video_player_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:pod_player/pod_player.dart';
 import 'package:provider/provider.dart';
 
 class MediaScreen extends StatefulWidget {
@@ -24,7 +18,7 @@ class MediaScreen extends StatefulWidget {
   State<MediaScreen> createState() => _MediaScreenState();
 }
 
-class _MediaScreenState extends State<MediaScreen> with TickerProviderStateMixin {
+class _MediaScreenState extends State<MediaScreen>  {
   List tagList = [
     {
       'tagItem': "Child",
@@ -152,9 +146,6 @@ class _MediaScreenState extends State<MediaScreen> with TickerProviderStateMixin
   @override
   void initState() {
     super.initState();
-    animationController = AnimationController(vsync: this);
-    animationController.duration = const Duration(milliseconds: 500);
-    animationController.animateTo(50);
     titleController = TextEditingController();
   }
 
@@ -430,7 +421,7 @@ class _MediaScreenState extends State<MediaScreen> with TickerProviderStateMixin
                               return GestureDetector(
                                 onTap: () {
                                   value.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
-                                  // value.setBottomPlayerVisibilityStatus(true);
+                                  value.setBottomPlayerVisibilityStatus(true);
                                   // showModalBottomSheet(
                                   //     context: context,
                                   //     backgroundColor: Colors.transparent,
@@ -558,7 +549,9 @@ class _MediaScreenState extends State<MediaScreen> with TickerProviderStateMixin
                 ),
               )
           ),
-          bottomSheet: DraggableBottomSheet(),
+          bottomSheet: value.getBottomPlayerVisibilityStatus?
+          DraggableBottomSheet():
+          SizedBox.shrink(),
 
         );
       },
