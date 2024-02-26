@@ -1,0 +1,213 @@
+import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/bottomNavigationBar/media_screen.dart';
+import 'package:caprics/screens/digitalLibrary/documents.dart';
+import 'package:caprics/screens/digitalLibrary/preparatory_notes.dart';
+import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/subTopicContent/lesson_plan.dart';
+import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:flutter/material.dart';
+
+class DigitalLibrary extends StatefulWidget {
+  const DigitalLibrary({super.key});
+
+  @override
+  State<DigitalLibrary> createState() => _DigitalLibraryState();
+}
+
+class _DigitalLibraryState extends State<DigitalLibrary> {
+
+
+  final List<String> selectedBranch = ['Branch1', 'Branch2',];
+  final List<String> selectedClass = ['class1', 'class2',];
+  String? branchSelectedStateValue,classSelected;
+
+
+  List digitalLibList = [
+    {
+      'tital': "Document",
+      'image': "assets/icons/pdf_icon.png"
+    },
+    {
+      'tital': "Planner",
+      'image': "assets/icons/document.png"
+    },
+    {
+      'tital': "Media",
+      'image': "assets/icons/media_icon.png"
+    },
+    {
+      'tital': "Preparatory\nNotes",
+      'image': "assets/icons/document.png"
+    },
+
+  ];
+
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: getBackButtonAppBar(context, 'Digital Library', back: true, search: true, searchFunction: searchFunction),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: 12,
+                        child: DropdownButton2(
+                          isExpanded: true,
+                          underline: Container(),
+                          value: branchSelectedStateValue,
+                          buttonStyleData: ButtonStyleData(
+                              decoration: BoxDecoration(
+                                border: Border.all(color: appColorYellow, width: 1),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
+                          ),
+                          iconStyleData: const IconStyleData(icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                          dropdownStyleData: DropdownStyleData(
+                              maxHeight: 200,
+                              scrollbarTheme: ScrollbarThemeData(
+                                  thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
+                              )
+                          ),
+                          menuItemStyleData: const MenuItemStyleData(height: 40),
+                          hint: Text('-- select --', style: setTextStyle(12.0, FontWeight.w700, Colors.grey),),
+                          items: selectedBranch.map((grade) {
+                            return DropdownMenuItem(
+                                value: grade,
+                                child: Text(grade, style: setTextStyle(14.0, FontWeight.w400),)
+                            );
+                          }).toList(),
+                          onChanged: (changedGrade) {
+                            setState(() {
+                              branchSelectedStateValue = changedGrade ;
+                            });
+                          },
+                        ),
+                      ),
+                      const Expanded(flex: 1, child: SizedBox()),
+                      Expanded(
+                        flex: 12,
+                        child: DropdownButton2(
+                          isExpanded: true,
+                          underline: Container(),
+                          value: classSelected,
+                          buttonStyleData: ButtonStyleData(
+                              decoration: BoxDecoration(
+                                border: Border.all(color: appColorYellow, width: 1),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
+                          ),
+                          iconStyleData: const IconStyleData(
+                              icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                          dropdownStyleData: DropdownStyleData(
+                              maxHeight: 200,
+                              scrollbarTheme: ScrollbarThemeData(
+                                  thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
+                              )
+                          ),
+                          menuItemStyleData: const MenuItemStyleData(
+                              height: 40
+                          ),
+                          hint: Text(
+                            '-- select --',
+                            style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
+                          ),
+                          items: selectedClass.map((subject) {
+                            return DropdownMenuItem(
+                                value: subject,
+                                child: Text(subject,
+                                  style: setTextStyle(14.0, FontWeight.w400),
+                                ));
+                          }).toList(),
+                          onChanged: (changedSubject) {
+                            setState(() {
+                              classSelected = changedSubject;
+                            });
+                          },
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+                GridView.builder(
+                    shrinkWrap: true,
+                    itemCount: digitalLibList.length,
+                    // The length Of the array
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 15,
+                      childAspectRatio: 11/8,
+                      mainAxisSpacing: 10,
+                    ),
+                    itemBuilder: (context, index) {
+                      final libItem = digitalLibList[index];
+                      return Padding(
+                        padding: const EdgeInsets.only(left: 5, right: 5, top: 5, bottom: 5),
+                        child: InkWell(
+                          onTap: (){
+                            switch(index){
+                              case 0:
+                                navigateTo(const Document());
+                                break;
+                              case 1:
+                              //  navigateTo(LessonPlan());
+                                break;
+
+                              case 2:
+                                navigateTo(const MediaScreen());
+                                break;
+
+                              case 3:
+                                navigateTo(const PreparatoryNotes());
+                                break;
+                            }
+                          },
+                          child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                color: appColorYellow.withOpacity(.10)
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 8,right: 8,top: 10,bottom: 10),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Image.asset(libItem['image'],height: 30,),
+                                    Text(libItem['tital'], style: setTextStyle(14, FontWeight.w600),textAlign: TextAlign.center,),
+                                    Text('20 document', style: setTextStyle(10, FontWeight.w400,appColorBlack.withOpacity(.50)),),
+                                  ],
+                                ),
+                              )
+                          ),
+                        ),
+                      );
+                    }),
+              ],
+            ),
+          ),
+        ),
+      ),
+
+    );
+  }
+
+  navigateTo(page) {
+    nextScreen(context, page);
+  }
+
+  searchFunction(){
+
+  }
+}

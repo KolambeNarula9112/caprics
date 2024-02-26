@@ -5,15 +5,18 @@ import 'package:caprics/models/mediaModels/playlist_models.dart';
 import 'package:caprics/screens/media/media_search.dart';
 import 'package:caprics/services/mediaService/get_content_view.dart';
 import 'package:caprics/services/mediaService/get_playlist.dart';
+import 'package:caprics/services/mediaService/new_playlist.dart';
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
 import 'package:caprics/stateManagementProviders/profile/new_video_playlist_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/media/draggable_bottom_sheet.dart';
+import 'package:caprics/widgets/bottomSheets/media/newplay_listbottom_sheet.dart';
 import 'package:caprics/widgets/bottomSheets/media/player_bottom_sheet.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
 import 'package:caprics/widgets/pod_video_player.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:caprics/widgets/video_player_view.dart';
 import 'package:flutter/material.dart';
@@ -303,10 +306,7 @@ class _MediaScreenState extends State<MediaScreen> with TickerProviderStateMixin
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'Playlists',
-                              style: setTextStyle(15, FontWeight.w600),
-                            ),
+                            Text('Playlists', style: setTextStyle(15, FontWeight.w600),),
                             InkWell(
                                 onTap: () {},
                                 child: Text(
@@ -387,12 +387,12 @@ class _MediaScreenState extends State<MediaScreen> with TickerProviderStateMixin
                                                               ),
                                                               Container(
                                                                   clipBehavior: Clip.antiAlias,
-                                                                  decoration: const BoxDecoration(
-                                                                    borderRadius: BorderRadius.all(Radius.circular(12)),),
-                                                                  child:Image.network(
-                                                                    Constants.capricsUploadsAPI + (playListItem.contents?[0].thumbnail?.fileName ?? '') ,
-                                                                    fit: BoxFit.cover,
-                                                                  ),
+                                                                  decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(12)),),
+                                                                  child: playListItem.contents!.isNotEmpty
+                                                                      ?  Image.network(
+                                                                    Constants.capricsUploadsAPI + (playListItem.contents?[0].thumbnail?.fileName ?? 'assets/images/media1.png') ,
+                                                                    fit: BoxFit.cover,)
+                                                                      : Image.asset('assets/images/media1.png',fit: BoxFit.cover)
                                                               ),
                                                               Positioned(
                                                                 child: Container(
@@ -421,8 +421,14 @@ class _MediaScreenState extends State<MediaScreen> with TickerProviderStateMixin
                                                             child: Row(
                                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                               children: [
-                                                                Text(
-                                                                  '${playListItem?.contents?[0].description}',
+                                                                playListItem.contents!.isNotEmpty
+                                                                ? Text(
+                                                                  '${playListItem.contents?[0].description}',
+                                                                  style: setTextStyle(12, FontWeight.w500),
+                                                                  softWrap: true,
+                                                                )
+                                                                : Text(
+                                                                  'playList',
                                                                   style: setTextStyle(12, FontWeight.w500),
                                                                   softWrap: true,
                                                                 ),
@@ -466,13 +472,18 @@ class _MediaScreenState extends State<MediaScreen> with TickerProviderStateMixin
                                 }),
                           ),
                           const SizedBox(width: 10,),
-                          Container(
-                            decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: appColorYellow.withOpacity(.30)),
-                            child: const Padding(
-                              padding: EdgeInsets.all(12),
-                              child: Icon(Icons.add),
+                          InkWell(
+                            onTap: (){
+                              addPlayListBottomSheet(context);
+                            },
+                            child: Container(
+                              decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: appColorYellow.withOpacity(.30)),
+                              child: const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: Icon(Icons.add),
+                              ),
                             ),
                           ),
                         ],
@@ -855,10 +866,8 @@ class _MediaScreenState extends State<MediaScreen> with TickerProviderStateMixin
                               childAspectRatio: 2,
                               mainAxisSpacing: 2,
                             ),
-                            // The size of the grid box
                             itemBuilder: (context, index) {
                               final classItem = classList[index];
-                            //  print('printValue@${classItem['selected']}');
                               return Padding(
                                 padding: const EdgeInsets.only(left: 5, right: 5, top: 5, bottom: 5),
                                 child: InkWell(
@@ -905,9 +914,7 @@ class _MediaScreenState extends State<MediaScreen> with TickerProviderStateMixin
                                 Checkbox(
                                     value: filters[i][1],
                                     activeColor: appColorYellow,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5),),
                                     materialTapTargetSize:
                                     MaterialTapTargetSize.shrinkWrap,
                                     visualDensity:
@@ -917,9 +924,7 @@ class _MediaScreenState extends State<MediaScreen> with TickerProviderStateMixin
                                         filters[i][1] = val!;
                                       });
                                     }),
-                                const SizedBox(
-                                  width: 10,
-                                ),
+                                const SizedBox(width: 10,),
                                 Text(
                                   filters[i][0],
                                   style: setTextStyle(17, FontWeight.w500),
