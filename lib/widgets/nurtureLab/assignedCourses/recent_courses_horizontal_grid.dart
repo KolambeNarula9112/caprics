@@ -12,13 +12,10 @@ import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_deta
 import 'package:caprics/stateManagementProviders/nurtureLab/assignedCourses/recent_courses_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
-import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:caprics/widgets/video_player_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:pod_player/pod_player.dart';
 import 'package:provider/provider.dart';
 
 class RecentCoursesHorizontalGrid extends StatefulWidget {

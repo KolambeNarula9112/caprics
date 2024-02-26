@@ -111,8 +111,8 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.end,
                                       children: [
-                                        Text('Assigned on: ${DateFormat('yyyy-MM-dd').format(DateTime.parse(student.course?.assignedAt ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
-                                        Text('Due date: ${DateFormat('yyyy-MM-dd').format(DateTime.parse(student.course?.dueDate ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
+                                        Text('Assigned on: ${DateFormat('dd-MM-yyyy').format(DateTime.parse(student.course?.assignedAt ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
+                                        Text('Due date: ${DateFormat('dd-MM-yyyy').format(DateTime.parse(student.course?.dueDate ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
                                       ],
                                     )
                                   ],

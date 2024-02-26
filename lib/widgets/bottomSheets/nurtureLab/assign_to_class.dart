@@ -14,6 +14,7 @@ import 'package:intl/intl.dart';
 
 DateTime? selectedDueDate;
 TextEditingController dueDateController = TextEditingController();
+TextEditingController viewDateController = TextEditingController();
 
 
 Future<DateTime?> _selectDate(BuildContext context) async {
@@ -33,6 +34,7 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
   List sectionCards = [];
   List selectedStudentList = [];
   dueDateController.text = '';
+  viewDateController.text = '';
   final formKey = GlobalKey<FormState>();
   bool atLeastOneStudentSelected = true;
   TextEditingController teachersInstructionsController = TextEditingController();
@@ -256,7 +258,7 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
                                     Text('Select at least one student from above grades', style: setTextStyle(12, FontWeight.w400, const Color.fromRGBO(240, 41, 41, 1)),),
                                   const SizedBox(height: 15,),
                                   TextFormField(
-                                    controller: dueDateController,
+                                    controller: viewDateController,
                                     readOnly: true,
                                     decoration: bottomSheetTextInputDecoration.copyWith(
                                       suffixIcon: const Padding(
@@ -272,6 +274,7 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
                                     onTap: ()async{
                                       await _selectDate(context).then((date){
                                         if (date!= null){
+                                          viewDateController.text = DateFormat('dd-MM-yyyy').format(date);
                                           dueDateController.text = DateFormat('yyyy-MM-dd').format(date);
                                           selectedDueDate = date;
                                         }

@@ -36,6 +36,7 @@ class _ClassAssignCourseInstructionsState
     extends State<ClassAssignCourseInstructions> {
   DateTime? selectedCheckInDate;
   TextEditingController dueDateController = TextEditingController();
+  TextEditingController viewDateController = TextEditingController();
   TextEditingController teachersInstructionsController = TextEditingController();
 
   Future<DateTime?> _selectDate(BuildContext context) async {
@@ -68,7 +69,7 @@ class _ClassAssignCourseInstructionsState
                           height: 15,
                         ),
                         TextFormField(
-                          controller: dueDateController,
+                          controller: viewDateController,
                           readOnly: true,
                           decoration: bottomSheetTextInputDecoration.copyWith(
                               suffixIcon: const Padding(
@@ -85,6 +86,7 @@ class _ClassAssignCourseInstructionsState
                           onTap: () async {
                             await _selectDate(context).then((date) {
                               if (date != null) {
+                                viewDateController.text = DateFormat('dd-MM-yyyy').format(date);
                                 dueDateController.text = DateFormat('yyyy-MM-dd').format(date);
                                 selectedCheckInDate = date;
                               }

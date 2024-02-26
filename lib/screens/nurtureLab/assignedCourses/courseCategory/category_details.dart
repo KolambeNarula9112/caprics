@@ -39,11 +39,9 @@ class _CategoryDetailsState extends State<CategoryDetails> {
   late final List<CourseModel> courses;
   ExpandableController expandableController = ExpandableController();
   TextEditingController searchController = TextEditingController();
-  List<String> selectedGrade = ['Class', 'ClassId'];
-  String selectedSubject = 'Subject';
-  List<String> uniqueGradeIds = [];
-  List<List<String>> gradeList = [['Class', 'ClassId']];
-  List<String> subjectList = ['Subject'];
+  List<String>? selectedGrade, selectedSubject ;
+  List<String> uniqueGradeIds = [], uniqueSubjectIds = [];
+  List<List<String>> gradeList = [], subjectList = [];
   List<CourseProgressModel> courseProgressList = [];
   List<Map<String, List>> overallCourseProgress = [];
   List<CourseModel> filteredCourses = [];
@@ -62,15 +60,17 @@ class _CategoryDetailsState extends State<CategoryDetails> {
         gradeList.add([grade.gradeName, grade.gradeId]);
         uniqueGradeIds.add(grade.gradeId);
       }
-    }
 
-    for (int i = 0; i < courses.length; i++) {
-      if (!subjectList.contains(courses[i].subjectId.name)) {
-        subjectList.add(courses[i].subjectId.name);
+      for(var subject in grade.sections) {
+        if(!uniqueSubjectIds.contains(subject.subject.subjectId)){
+          subjectList.add([subject.subject.name, subject.subject.subjectId]);
+          uniqueSubjectIds.add(subject.subject.subjectId);
+        }
       }
     }
-    selectedGrade = (gradeList.length>1)? gradeList[1] : selectedGrade;
-    selectedSubject = (subjectList.length!=1)? subjectList[1] : 'Subject';
+
+    selectedGrade = (gradeList.isNotEmpty)? gradeList[0] : selectedGrade;
+    selectedSubject = (subjectList.isNotEmpty)? subjectList[0] : selectedSubject;
     filterCourses();
     setState(() {});
   }
@@ -78,10 +78,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
   filterCourses() {
     filteredCourses = [];
     for (int i = 0; i < courses.length; i++) {
-      if (selectedGrade[0] == 'Class' ||
-          courses[i].gradeId.id == selectedGrade[1]) {
-        if (selectedSubject == 'Subject' ||
-            courses[i].subjectId.name == selectedSubject) {
+      if (courses[i].gradeId.id == selectedGrade?[1]) {
+        if (courses[i].subjectId.id == selectedSubject?[1]) {
           filteredCourses.add(courses[i]);
         }
       }
@@ -139,8 +137,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                             onChanged: (searchInput){
                               filteredCourses = courses.where((course) =>
                                   (course.name.toLowerCase().contains(searchInput.toLowerCase())
-                                      && (course.gradeId.id == selectedGrade[1] || selectedGrade[1] == 'ClassId')
-                                      && (course.subjectId.name == selectedSubject || selectedSubject == 'Subject')
+                                      && (course.gradeId.id == selectedGrade?[1])
+                                      && (course.subjectId.name == selectedSubject?[1])
                                   )
                               ).toList();
                               setState(() {});
@@ -246,12 +244,12 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                               return DropdownMenuItem(
                                   value: subject,
                                   child: Text(
-                                    subject,
+                                    subject[0],
                                     style: setTextStyle(14.0, FontWeight.w400),
                                   ));
                             }).toList(),
                             onChanged: (changedSubject) {
-                              selectedSubject = changedSubject as String;
+                              selectedSubject = changedSubject as List<String>;
                               filterCourses();
                             },
                           ),

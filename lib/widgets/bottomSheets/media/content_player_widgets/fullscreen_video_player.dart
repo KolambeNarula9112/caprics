@@ -17,16 +17,18 @@ class FullScreenVideoPlayer extends StatefulWidget {
 
 class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
   late PodPlayerController podPlayerController;
+  late FloatingPlayerWidgetProvider provider;
   bool showTooltip = false;
 
   @override
   void initState() {
     super.initState();
+    provider = Provider.of<FloatingPlayerWidgetProvider>(context, listen: false);
     getController();
   }
 
   getController() {
-    podPlayerController = initializePodPlayer(PodPlayerVideoSource.youtube, 'https://youtu.be/FU4zMv1i4mg?si=hlAwCRcPKe98EkY0', true);
+    podPlayerController = initializePodPlayer(PodPlayerVideoSource.network, provider.videoQueueGetter[0], true);
   }
 
   @override

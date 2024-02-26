@@ -36,8 +36,8 @@ class GradeDetails extends StatefulWidget {
 class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMixin {
   late TabController tabController;
   bool fetchedData = false;
-  final List subjectList =[]; // = ['Subject'];
-  String? selectedSubject;// = 'Subject';
+  final List<List<String>> subjectList =[]; // = ['Subject'];
+  List<String>? selectedSubject;// = 'Subject';
   List<CourseProgressModel> courseProgressList = [];
   List<Map<String, List>> overallCourseProgress = [];
   late CourseCategoryModel currentCategory;
@@ -51,7 +51,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
     currentCategory = widget.uniqueCategories[0];
     tabController = TabController(length: widget.uniqueCategories.length, vsync: this);
     for(var subject in widget.grade.sections) {
-      subjectList.add(subject.subject.name);
+      subjectList.add([subject.subject.name, subject.subject.subjectId]);
     }
     if(subjectList.isNotEmpty) {
       selectedSubject = subjectList[0];
@@ -80,7 +80,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
     statusCount = [];
     for(CourseModel course in widget.courses) {
       if(course.courseCategoryId == currentCategory.id &&
-          (/*selectedSubject == 'Subject' ||*/ course.subjectId.name == selectedSubject) ){
+          (/*selectedSubject == 'Subject' ||*/ course.subjectId.id == selectedSubject?[1]) ){
         filteredCourseList.add(course);
         courseIdList.add(course.id);
         int count =0;
@@ -148,13 +148,13 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                             return DropdownMenuItem(
                                 value: subject,
                                 child: Text(
-                                  subject,
+                                  subject[0],
                                   style: setTextStyle(14.0, FontWeight.w400),
                                 ));
                           }).toList(),
                           onChanged: (changedSubject) {
                             setState(() {
-                              selectedSubject = changedSubject as String;
+                              selectedSubject = changedSubject as List<String>;
                               filterCourses();
                             });
                           },

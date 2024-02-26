@@ -68,11 +68,10 @@ class DraggableBottomSheetState extends State<DraggableBottomSheet> {
               child: Container(
                 // height: 60,
                 width: double.maxFinite,
-                color: Colors.red,
+                // color: Colors.red,
                 alignment: AlignmentDirectional.centerStart,
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  // mainAxisAlignment: MainAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     SizedBox(
                         width: 100,
@@ -81,6 +80,7 @@ class DraggableBottomSheetState extends State<DraggableBottomSheet> {
                             aspectRatio: 1.4,
                             dataSourceType: DataSourceType.network,
                             autoPlay: true)),
+                    const SizedBox(width: 10),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -90,11 +90,14 @@ class DraggableBottomSheetState extends State<DraggableBottomSheet> {
                             style: setTextStyle(12, FontWeight.w500))
                       ],
                     ),
+                    Expanded(child: SizedBox()),
                     IconButton(
                       onPressed: () {
                         value.setBottomPlayerVisibilityStatus(false);
+                        value.flushQueue(true);
                       },
-                      icon: Icon(Icons.close),
+                      alignment: AlignmentDirectional.center,
+                      icon: Icon(Icons.close, size: 30,),
                     )
                   ],
                 ),
