@@ -5,13 +5,15 @@ class SectionModel {
     required this.id,
     required this.sectionName,
   });
-  late final Subject subject;
+  Subject? subject;
   // late final TeacherId teacherId;
   late final String id;
   late final String sectionName;
 
   SectionModel.fromJson(Map<String, dynamic> json) {
-    subject = Subject.fromJson(json['subjectId']);
+    if((json['subjectId']!=null)) {
+      subject =  Subject.fromJson(json['subjectId']);
+    }
     // teacherId = TeacherId.fromJson(json['teacherId']);
     id = json['id'];
     sectionName = json['sectionName'];
@@ -19,7 +21,7 @@ class SectionModel {
 
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
-    data['subjectId'] = subject.toJson();
+    data['subjectId'] = subject?.toJson();
     // data['teacherId'] = teacherId.toJson();
     data['id'] = id;
     data['sectionName'] = sectionName;

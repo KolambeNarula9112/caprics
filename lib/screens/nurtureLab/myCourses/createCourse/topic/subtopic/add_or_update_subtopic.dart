@@ -46,7 +46,7 @@ class _AddOrUpdateSubtopicState extends State<AddOrUpdateSubtopic> {
       // debugPrint('value: $value // ${Constants.currentBranchId}');
       setState(() {});
     });
-    getSubjects().then((value) {
+    getMasterSubjects().then((value) {
       for(var subject in value) {
         if(subject.id == newCourse.subjectId){
           subjectName = subject.name!;

@@ -55,6 +55,7 @@ dependencies:
   photo_view: ^0.14.0
   vimeo_player_flutter: ^0.1.0
   quill_delta:
+  flutter_animate: ^4.5.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

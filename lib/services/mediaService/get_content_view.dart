@@ -1,11 +1,14 @@
-import 'package:caprics/models/mediaModels/content_view_models.dart';
+import 'package:caprics/models/mediaModels/recent_viewed_content__models.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
 
-Future<ContentViewLogModels> getContentViewLog() async {
-  APICalls apiCalls = APICalls(path: APIPath.getContentViewLog, body: {});
+Future<List<RecentViewedContentModel>> getContentViewLog() async {
+  List<RecentViewedContentModel> viewLog = [];
+  APICalls apiCalls = APICalls(path: APIPath.recentViewedContent, body: {});
   dynamic response = await apiCalls.getData(withHeader: true,);
   //print('response@${response}');
-  ContentViewLogModels contentViewLogModels = ContentViewLogModels.fromJson(response);
-  return contentViewLogModels;
+  if(response['status'] == 'success') {
+     viewLog = List<RecentViewedContentModel>.from(response['data'].map((e) => RecentViewedContentModel.fromJson(e))).toList();
+  }
+  return viewLog;
 }

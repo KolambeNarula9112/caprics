@@ -7,7 +7,7 @@ import 'package:caprics/screens/nurtureLab/qrScan/qr_scanner.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
-import 'package:caprics/widgets/nurtureLab/assigned_courses.dart';
+import 'package:caprics/widgets/nurtureLab/assignedCourses/assigned_courses.dart';
 import 'package:caprics/widgets/nurtureLab/my_courses.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
@@ -100,6 +100,8 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
       }
     });
   }
+
+
 
 
   @override
@@ -201,6 +203,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                               selectedBranch = val;
                               Constants.currentBranchId = branchList[currentBranch].id;
                               Constants.isCapricsOffered = branchList[currentBranch].isCapricsOffered;
+                              branchList[currentBranch].erpModules.contains('LMS');
                               tabController = TabController(
                                 length: branchList[currentBranch].isCapricsOffered? 2: 1,
                                 vsync: this,
@@ -242,62 +245,89 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
             )
           ],
           body: branchesFetched
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: appColorYellow.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(100),
-                        ),
-                        child: TabBar(
-                            // tabAlignment: TabAlignment.center,
-                            controller: tabController,
-                            splashFactory: NoSplash.splashFactory,
-                            dividerColor: Colors.transparent,
-                            indicatorColor: Colors.transparent,
-                            indicatorWeight: 0.1,
-                            padding: const EdgeInsets.all(5),
-                            labelPadding: const EdgeInsets.symmetric(horizontal: 0),
-                            labelColor: Colors.black,
-                            labelStyle: setTextStyle(12, FontWeight.w600),
-                            unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
-                            indicatorSize: TabBarIndicatorSize.tab,
-                            indicator: BoxDecoration(
-                                color: appColorYellow,
-                                borderRadius: BorderRadius.circular(100)),
-                            onTap: (index) {
-                              setState(() {});
-                            },
-                            tabs: Constants.isCapricsOffered?
-                            [
-                              tabBarText('Assigned Courses', 0, tabController.index),
-                              tabBarText('My Courses', 1, tabController.index),
-                            ]:
-                            [
-                              tabBarText('My Courses', 0, tabController.index),
-                            ]
-                        ),
-                      ),
-                    ),
-                    Flexible(
-                      child: TabBarView(
-                        controller: tabController,
-                        physics: const NeverScrollableScrollPhysics(),
-                        children: Constants.isCapricsOffered?
-                        [
-                          AssignedCourses(),
-                          MyCourses(),
-                        ]:
-                        [
-                          MyCourses(),
-                        ],
-                      ),
-                    )
+              ? (
+          branchList[currentBranch].erpModules.contains('LMS')?
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: appColorYellow.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  child: TabBar(
+                    // tabAlignment: TabAlignment.center,
+                      controller: tabController,
+                      splashFactory: NoSplash.splashFactory,
+                      dividerColor: Colors.transparent,
+                      indicatorColor: Colors.transparent,
+                      indicatorWeight: 0.1,
+                      padding: const EdgeInsets.all(5),
+                      labelPadding: const EdgeInsets.symmetric(horizontal: 0),
+                      labelColor: Colors.black,
+                      labelStyle: setTextStyle(12, FontWeight.w600),
+                      unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      indicator: BoxDecoration(
+                          color: appColorYellow,
+                          borderRadius: BorderRadius.circular(100)),
+                      onTap: (index) {
+                        setState(() {});
+                      },
+                      tabs: Constants.isCapricsOffered?
+                      [
+                        tabBarText('Assigned Courses', 0, tabController.index),
+                        tabBarText('My Courses', 1, tabController.index),
+                      ]:
+                      [
+                        tabBarText('My Courses', 0, tabController.index),
+                      ]
+                  ),
+                ),
+              ),
+              Flexible(
+                child: TabBarView(
+                  controller: tabController,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: Constants.isCapricsOffered?
+                  [
+                    AssignedCourses(),
+                    MyCourses(),
+                  ]:
+                  [
+                    MyCourses(),
                   ],
-                )
+                ),
+              )
+            ],
+          ):
+              Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 50),
+                    child: RichText(
+                      textAlign: TextAlign.center,
+                      text: TextSpan(
+                        text: 'You do not have access to the ',
+                        style: setTextStyle(18, FontWeight.w600),
+                        children: [
+                          TextSpan(
+                            text: '"LMS module". ',
+                            style: setTextStyle(18, FontWeight.w600).copyWith(fontStyle: FontStyle.italic)
+                          ),
+                          TextSpan(
+                            text: 'Please contact you branch for the access.',
+                            style: setTextStyle(18, FontWeight.w600)
+                          )
+                        ]
+                      ),
+
+                    ),
+                  )
+              )
+          )
+
               : Center(child: getCircularProgressIndicator()),
         ),
       ),

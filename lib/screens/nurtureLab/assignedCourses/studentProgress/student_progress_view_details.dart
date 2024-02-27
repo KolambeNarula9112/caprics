@@ -62,9 +62,14 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                     children: [
                       Flexible(child: Text(widget.course.name  , style: setTextStyle(18, FontWeight.w500), maxLines: 2, overflow: TextOverflow.ellipsis,)),
                       const SizedBox(width: 30,),
-                      Text(widget.course.gradeId.name, style: setTextStyle(18, FontWeight.w500, appColorYellow),)
+                      Text(widget.grade.gradeName, style: setTextStyle(18, FontWeight.w500, appColorYellow),)
                     ],
                   ),
+                  studentsList.isEmpty?
+                  Center(child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text('No students assigned!', style: setTextStyle(15, FontWeight.w400)),
+                  ),):
                   Column(
                       children: studentsList.map((student) {
                         return Padding(
@@ -106,8 +111,8 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.end,
                                       children: [
-                                        Text('Assigned on: ${DateFormat('yyyy-MM-dd').format(DateTime.parse(student.course?.assignedAt ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
-                                        Text('Due date: ${DateFormat('yyyy-MM-dd').format(DateTime.parse(student.course?.dueDate ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
+                                        Text('Assigned on: ${DateFormat('dd-MM-yyyy').format(DateTime.parse(student.course?.assignedAt ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
+                                        Text('Due date: ${DateFormat('dd-MM-yyyy').format(DateTime.parse(student.course?.dueDate ?? '1990-01-01'))}', style: setTextStyle(12, FontWeight.w500),),
                                       ],
                                     )
                                   ],

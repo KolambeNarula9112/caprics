@@ -248,12 +248,6 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
                           progress = element[element.keys.first]!;
                         }
                       }
-                      bool? isAssignAccess;
-                      for(var assignAccess in Constants.assignCourseAccess) {
-                        if(assignAccess.keys.first == getSectionId(widget.categories[tabController.index].courses![index].id)) {
-                          isAssignAccess = assignAccess[assignAccess.keys.first];
-                        }
-                      }
                       return GestureDetector(
                         onTap: () {
                           var course = getTappedCourseModel(widget.categories[tabController.index].courses?[index].id);
@@ -388,7 +382,7 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
                                           )
                                         ],
                                       ),
-                                      if (widget.categories[tabController.index].categoryId!.isAssignedToStudents && (isAssignAccess ?? false))
+                                      if (widget.categories[tabController.index].categoryId!.isAssignedToStudents)
                                         InkWell(
                                           onTap: () {
                                             showAssignToClassBottomSheet(context, widget.course.gradeId.id ,widget.categories[tabController.index].courses![index].id, widget.categories[tabController.index].courses![index].name);

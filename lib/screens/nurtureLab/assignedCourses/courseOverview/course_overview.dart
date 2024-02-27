@@ -38,14 +38,11 @@ class CourseOverview extends StatefulWidget {
 class _CourseOverviewState extends State<CourseOverview> {
   TextEditingController searchController = TextEditingController();
   List<ExpandableController> expandableControllerList = [];
-  List<String> selectedGrade = ['Class', 'Class'];
-  String selectedSubject = 'Subject';
-  List<String> uniqueGradeIds = [];
-  List<List<String>> gradeList = [['Class', 'Class']];
-  List<String> subjectList = ['Subject'];
+  List<String>? selectedGrade, selectedSubject;
+  List<String> uniqueGradeIds = [], uniqueSubjectIds = [];
+  List<List<String>> gradeList = [], subjectList = [];
   List<CourseModel> filteredCourses = [];
-  List<CourseDetailsModel> courseDetailsList = [];
-  List<CourseDetailsModel> filteredCourseDetailsList = [];
+  List<CourseDetailsModel> courseDetailsList = [], filteredCourseDetailsList = [];
   bool courseDetailsFetched = false;
   late final List<GradeModel> grades;
 
@@ -70,15 +67,19 @@ class _CourseOverviewState extends State<CourseOverview> {
           gradeList.add([grade.gradeName, grade.gradeId]);
           uniqueGradeIds.add(grade.gradeId);
         }
-      }
 
-      for (int i = 0; i < widget.courseList.length; i++) {
-        if (!subjectList.contains(widget.courseList[i].subjectId.name)) {
-          subjectList.add(widget.courseList[i].subjectId.name);
+        for(var subject in grade.sections) {
+          if(subject.subject != null) {
+            if(!uniqueSubjectIds.contains(subject.subject?.subjectId)){
+              subjectList.add([subject.subject!.name, subject.subject!.subjectId]);
+              uniqueSubjectIds.add(subject.subject!.subjectId);
+            }
+          }
         }
       }
-      selectedGrade = (gradeList.length>1)? gradeList[1] : selectedGrade;
-      selectedSubject = (subjectList.length!=1)? subjectList[1] : 'Subject';
+
+      selectedGrade = (gradeList.isNotEmpty)? gradeList[0] : selectedGrade;
+      selectedSubject = (subjectList.isNotEmpty)? subjectList[0] : selectedSubject;
       filteredCourses = widget.courseList;
       filterCourses();
       setState(() {});
@@ -89,10 +90,8 @@ class _CourseOverviewState extends State<CourseOverview> {
     filteredCourses = [];
     filteredCourseDetailsList = [];
     for (int i = 0; i < widget.courseList.length; i++) {
-      if (selectedGrade[0] == 'Class' ||
-          widget.courseList[i].gradeId.id == selectedGrade[1]) {
-        if (selectedSubject == 'Subject' ||
-            widget.courseList[i].subjectId.name == selectedSubject) {
+      if (widget.courseList[i].gradeId.id == selectedGrade?[1]) {
+        if (widget.courseList[i].subjectId.id == selectedSubject?[1]) {
           filteredCourses.add(widget.courseList[i]);
           filteredCourseDetailsList.add(courseDetailsList[i]);
         }
@@ -119,15 +118,15 @@ class _CourseOverviewState extends State<CourseOverview> {
                           onChanged: (searchInput){
                             filteredCourses = widget.courseList.where((course) =>
                                 (course.name.toLowerCase().contains(searchInput.toLowerCase())
-                                    && (course.gradeId.id == selectedGrade[1] || selectedGrade[1] == 'Class')
-                                    && (course.subjectId.name == selectedSubject || selectedSubject == 'Subject')
+                                    && (course.gradeId.id == selectedGrade?[1])
+                                    && (course.subjectId.id == selectedSubject?[1])
                                 )
                             ).toList();
                             filteredCourseDetailsList = courseDetailsList.where((course) {
                               int index = courseDetailsList.indexOf(course);
                               return (widget.courseList[index].name.toLowerCase().contains(searchInput.toLowerCase())
-                                  && (widget.courseList[index].gradeId.id == selectedGrade[1] || selectedGrade[1] == 'Class')
-                                  && (widget.courseList[index].subjectId.name == selectedSubject || selectedSubject == 'Subject')
+                                  && (widget.courseList[index].gradeId.id == selectedGrade?[1])
+                                  && (widget.courseList[index].subjectId.id == selectedSubject?[1])
                               );
                             }).toList();
                             setState(() {});
@@ -233,12 +232,12 @@ class _CourseOverviewState extends State<CourseOverview> {
                                 return DropdownMenuItem(
                                     value: subject,
                                     child: Text(
-                                      subject,
+                                      subject[0],
                                       style: setTextStyle(14.0, FontWeight.w400),
                                     ));
                               }).toList(),
                               onChanged: (changedSubject) {
-                                selectedSubject = changedSubject as String;
+                                selectedSubject = changedSubject as List<String>;
                                 filterCourses();
                               },
                             ),

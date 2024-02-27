@@ -1,30 +1,5 @@
-class ContentViewLogModels {
-  String? status;
-  List<Data>? data;
 
-  ContentViewLogModels({this.status, this.data});
-
-  ContentViewLogModels.fromJson(Map<String, dynamic> json) {
-    status = json['status'];
-    if (json['data'] != null) {
-      data = <Data>[];
-      json['data'].forEach((v) {
-        data!.add(Data.fromJson(v));
-      });
-    }
-  }
-
-  Map<String, dynamic> toJson() {
-    final data = <String, dynamic>{};
-    data['status'] = status;
-    if (this.data != null) {
-      data['data'] = this.data!.map((v) => v.toJson()).toList();
-    }
-    return data;
-  }
-}
-
-class Data {
+class RecentViewedContentModel {
   String? sId;
   String? userId;
   ContentId? contentId;
@@ -32,17 +7,16 @@ class Data {
   String? endDate;
   int? lastPositionInSec;
 
-  Data(
-      {
-        this.sId,
-        this.userId,
-        this.contentId,
-        this.startDateTime,
-        this.endDate,
-        this.lastPositionInSec,
-      });
+  RecentViewedContentModel({
+    this.sId,
+    this.userId,
+    this.contentId,
+    this.startDateTime,
+    this.endDate,
+    this.lastPositionInSec,
+  });
 
-  Data.fromJson(Map<String, dynamic> json) {
+  RecentViewedContentModel.fromJson(Map<String, dynamic> json) {
     sId = json['_id'];
     userId = json['userId'];
     contentId = json['contentId'] != null

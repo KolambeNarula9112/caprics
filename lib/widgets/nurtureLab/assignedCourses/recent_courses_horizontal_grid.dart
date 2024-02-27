@@ -6,19 +6,18 @@ import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
+import 'package:caprics/models/subjectModels/school_admin_subject_model.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/recent_courses_view_all.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/assignedCourses/recent_courses_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
-import 'package:caprics/widgets/pod_video_player.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:caprics/widgets/video_player_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:pod_player/pod_player.dart';
 import 'package:provider/provider.dart';
 
 class RecentCoursesHorizontalGrid extends StatefulWidget {
@@ -41,6 +40,7 @@ class RecentCoursesHorizontalGrid extends StatefulWidget {
 class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGrid> {
   List<CourseModel> courses = [];
   List<String> courseIds = [];
+  List<SchoolAdminSubjectModel> schoolAdminSubjects = [];
   List<CourseProgressModel> courseProgressList = [];
   List<Map<String, List>> overallCourseProgress = [];
   late CourseProgressDetailsProvider courseProgressDetailsModel;
@@ -50,6 +50,7 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
   void initState() {
     super.initState();
     getRecentCourseIds();
+    getSchoolAdminSubjectsByBranchId().then((value) => schoolAdminSubjects = value);
   }
 
   getRecentCourseIds() async {
@@ -90,6 +91,16 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
     }
     return 'Grade Name';
   }
+
+  getSchoolAdminSubjectName(subjectId) {
+    for(var subject in schoolAdminSubjects) {
+      if(subject.id == subjectId){
+        return subject.name;
+      }
+    }
+    return 'Subject-Name';
+  }
+  
   getCategoryWidget(String id) {
     for (int i = 0; i < widget.categories.length; i++) {
       if (widget.categories[i].id == id) {
@@ -237,7 +248,7 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
                                                   color: getColorFromHexString(courses[index].subjectId.colorCode)
                                               ),
                                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                              child: Text(courses[index].subjectId.name, style: setTextStyle(12, FontWeight.w500),),
+                                              child: Text(getSchoolAdminSubjectName(courses[index].subjectId.id), style: setTextStyle(10, FontWeight.w500),),
                                             )
                                           ],
                                         ),

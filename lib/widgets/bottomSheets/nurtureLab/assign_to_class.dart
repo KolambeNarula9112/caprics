@@ -4,6 +4,7 @@ import 'package:caprics/models/student_by_course_model.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/sectionwise_students_for_assign_course.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/studentProgress/get_students_by_course.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -13,6 +14,7 @@ import 'package:intl/intl.dart';
 
 DateTime? selectedDueDate;
 TextEditingController dueDateController = TextEditingController();
+TextEditingController viewDateController = TextEditingController();
 
 
 Future<DateTime?> _selectDate(BuildContext context) async {
@@ -32,6 +34,7 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
   List sectionCards = [];
   List selectedStudentList = [];
   dueDateController.text = '';
+  viewDateController.text = '';
   final formKey = GlobalKey<FormState>();
   bool atLeastOneStudentSelected = true;
   TextEditingController teachersInstructionsController = TextEditingController();
@@ -54,11 +57,17 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
   grades = await getGrades();
   grades = grades.where((element) => element.gradeId == gradeId).toList();
   for(var grade in grades) {
-    await getStudentsBySectionAndCourse(grade.id, courseId).then((value) {
-      if(value.isNotEmpty) {
-        sectionCards.add([false, grade.id, grade.sectionName, value]);
+    for(var assign in Constants.assignCourseAccess) {
+      if(assign.keys.first == grade.id && assign.values.first) {
+        await getStudentsBySectionAndCourse(grade.id, courseId).then((value) {
+          if(value.isNotEmpty) {
+            sectionCards.add([false, grade.id, grade.sectionName, value]);
+          }
+        });
+        break;
       }
-    });
+    }
+
   }
   debugPrint('sectionCards  // $sectionCards');
   debugPrint('grades $grades');
@@ -249,7 +258,7 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
                                     Text('Select at least one student from above grades', style: setTextStyle(12, FontWeight.w400, const Color.fromRGBO(240, 41, 41, 1)),),
                                   const SizedBox(height: 15,),
                                   TextFormField(
-                                    controller: dueDateController,
+                                    controller: viewDateController,
                                     readOnly: true,
                                     decoration: bottomSheetTextInputDecoration.copyWith(
                                       suffixIcon: const Padding(
@@ -265,6 +274,7 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
                                     onTap: ()async{
                                       await _selectDate(context).then((date){
                                         if (date!= null){
+                                          viewDateController.text = DateFormat('dd-MM-yyyy').format(date);
                                           dueDateController.text = DateFormat('yyyy-MM-dd').format(date);
                                           selectedDueDate = date;
                                         }

@@ -5,7 +5,9 @@ import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
+import 'package:caprics/models/subjectModels/school_admin_subject_model.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/assignedCourses/recent_courses_provider.dart';
 import 'package:caprics/utility/constants.dart';
@@ -34,6 +36,7 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
 
   List<CourseModel> courses = [];
   List<String> courseIds = [];
+  List<SchoolAdminSubjectModel> schoolAdminSubjects = [];
   List<CourseProgressModel> courseProgressList = [];
   List<Map<String, List>> overallCourseProgress = [];
   late CourseProgressDetailsProvider courseProgressDetailsModel;
@@ -43,6 +46,7 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
   void initState() {
     super.initState();
     getRecentCourseIds();
+    getSchoolAdminSubjectsByBranchId().then((value) => schoolAdminSubjects = value);
   }
 
   getRecentCourseIds() async {
@@ -81,6 +85,16 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
     }
     return 'Grade Name';
   }
+
+  getSchoolAdminSubjectName(subjectId) {
+    for(var subject in schoolAdminSubjects) {
+      if(subject.id == subjectId){
+        return subject.name;
+      }
+    }
+    return 'Subject-Name';
+  }
+
   getCategoryWidget(String id) {
     for (int i = 0; i < widget.categories.length; i++) {
       if (widget.categories[i].id == id) {
@@ -219,7 +233,7 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
                                                       color: getColorFromHexString(courses[index].subjectId.colorCode)
                                                   ),
                                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                                  child: Text(courses[index].subjectId.name, style: setTextStyle(12, FontWeight.w500),),
+                                                  child: Text(getSchoolAdminSubjectName(courses[index].subjectId.id), style: setTextStyle(10, FontWeight.w500),),
                                                 )
                                               ],
                                             ),

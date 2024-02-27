@@ -8,7 +8,6 @@ import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
-import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/nurtureLab/assign_to_class.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
@@ -40,11 +39,9 @@ class _CategoryDetailsState extends State<CategoryDetails> {
   late final List<CourseModel> courses;
   ExpandableController expandableController = ExpandableController();
   TextEditingController searchController = TextEditingController();
-  List<String> selectedGrade = ['Class', 'ClassId'];
-  String selectedSubject = 'Subject';
-  List<String> uniqueGradeIds = [];
-  List<List<String>> gradeList = [['Class', 'ClassId']];
-  List<String> subjectList = ['Subject'];
+  List<String>? selectedGrade, selectedSubject ;
+  List<String> uniqueGradeIds = [], uniqueSubjectIds = [];
+  List<List<String>> gradeList = [], subjectList = [];
   List<CourseProgressModel> courseProgressList = [];
   List<Map<String, List>> overallCourseProgress = [];
   List<CourseModel> filteredCourses = [];
@@ -63,15 +60,19 @@ class _CategoryDetailsState extends State<CategoryDetails> {
         gradeList.add([grade.gradeName, grade.gradeId]);
         uniqueGradeIds.add(grade.gradeId);
       }
-    }
 
-    for (int i = 0; i < courses.length; i++) {
-      if (!subjectList.contains(courses[i].subjectId.name)) {
-        subjectList.add(courses[i].subjectId.name);
+      for(var subject in grade.sections) {
+        if(subject.subject != null) {
+          if(!uniqueSubjectIds.contains(subject.subject?.subjectId)){
+            subjectList.add([subject.subject!.name, subject.subject!.subjectId]);
+            uniqueSubjectIds.add(subject.subject!.subjectId);
+          }
+        }
       }
     }
-    selectedGrade = (gradeList.length>1)? gradeList[1] : selectedGrade;
-    selectedSubject = (subjectList.length!=1)? subjectList[1] : 'Subject';
+
+    selectedGrade = (gradeList.isNotEmpty)? gradeList[0] : selectedGrade;
+    selectedSubject = (subjectList.isNotEmpty)? subjectList[0] : selectedSubject;
     filterCourses();
     setState(() {});
   }
@@ -79,10 +80,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
   filterCourses() {
     filteredCourses = [];
     for (int i = 0; i < courses.length; i++) {
-      if (selectedGrade[0] == 'Class' ||
-          courses[i].gradeId.id == selectedGrade[1]) {
-        if (selectedSubject == 'Subject' ||
-            courses[i].subjectId.name == selectedSubject) {
+      if (courses[i].gradeId.id == selectedGrade?[1]) {
+        if (courses[i].subjectId.id == selectedSubject?[1]) {
           filteredCourses.add(courses[i]);
         }
       }
@@ -140,8 +139,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                             onChanged: (searchInput){
                               filteredCourses = courses.where((course) =>
                                   (course.name.toLowerCase().contains(searchInput.toLowerCase())
-                                      && (course.gradeId.id == selectedGrade[1] || selectedGrade[1] == 'ClassId')
-                                      && (course.subjectId.name == selectedSubject || selectedSubject == 'Subject')
+                                      && (course.gradeId.id == selectedGrade?[1])
+                                      && (course.subjectId.name == selectedSubject?[1])
                                   )
                               ).toList();
                               setState(() {});
@@ -247,12 +246,12 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                               return DropdownMenuItem(
                                   value: subject,
                                   child: Text(
-                                    subject,
+                                    subject[0],
                                     style: setTextStyle(14.0, FontWeight.w400),
                                   ));
                             }).toList(),
                             onChanged: (changedSubject) {
-                              selectedSubject = changedSubject as String;
+                              selectedSubject = changedSubject as List<String>;
                               filterCourses();
                             },
                           ),
@@ -286,13 +285,6 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                   progress = element[element.keys.first]!;
                                   break;
                                 }
-                              }
-                              bool? isAssignAccess;
-                              for(var assignAccess in Constants.assignCourseAccess) {
-                                if(assignAccess.keys.first == getSectionId(filteredCourses[index].gradeId.id)) {
-                                  isAssignAccess = assignAccess[assignAccess.keys.first];
-                                }
-                                debugPrint('in category $isAssignAccess');
                               }
                               return GestureDetector(
                                 onTap: () {
@@ -393,7 +385,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                   ),
                                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                                   child: Text(
-                                                    filteredCourses[index].subjectId.name,
+                                                    selectedSubject![0],
                                                     style: setTextStyle(10, FontWeight.w500),
                                                   ),
                                                 ),
@@ -416,7 +408,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                 ),
                                               ],
                                             ),
-                                            if(widget.currentCategory.isAssignedToStudents && (isAssignAccess ?? false))
+                                            if(widget.currentCategory.isAssignedToStudents)
                                               Padding(
                                                 padding: const EdgeInsets.only(top: 10, bottom: 5),
                                                 child: Row(

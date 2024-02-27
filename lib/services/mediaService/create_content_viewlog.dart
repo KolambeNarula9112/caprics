@@ -14,7 +14,6 @@ createContentViewLog(context,contentId,startDateTime,endDate,lastPositionInSec) 
   //print(('createList@@ ${response}'));
   if(response["status"] == "success") {
     return response;
-
   } else {
     return 'failed';
   }

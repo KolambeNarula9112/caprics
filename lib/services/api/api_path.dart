@@ -1,11 +1,16 @@
 class APIPath {
+
+  //AUTH
   static String loginAPI = 'auth/login';
   static String registerAPI = 'auth/register';
   static String sendOTP = 'auth/send/otp';
   static String verifyOTP = 'auth/verify/otp';
   static String createNewPassword = 'auth/forgot/password';
+
+  //NURTURE LAB
   static String getGrades = 'school-admin/section/grades';
-  static String getSubjects = 'subject/read';
+  static String getMasterSubjects = 'subject/read';
+  static String getSchoolAdminSubjects = 'school-admin/subject/readByBranchId?branchId=';
   static String getBoards = 'board/read';
   static String getVersion = 'version/read';
   static String getCategories = 'school-admin/bundle/assigned/courses';
@@ -44,6 +49,9 @@ class APIPath {
   static String createOrGetOrDeleteContent = 'course-content';
   static String reorderContentPriority = 'course-content/priority';
   static String createContent = 'course-content';
+
+  //PROFILE
+
   static String getEmployeeDetails = 'staff/readByUserId';
   static String getGenderDetails = 'school-admin/lookupType/read?typeName=Gender';
   static String getBloodDetails = 'school-admin/lookupType/read?typeName=Blood Group';
@@ -59,11 +67,20 @@ class APIPath {
   static String getCountryDetails = 'national-identifier-master/read';
   static String updateAwards = 'staff/updateAwardsByUserId';
   static String updatePassword = 'staff/updatePassword';
-  static String getContentViewLog = 'school-admin/contentViewLog/read';
+
+
+  //MEDIA
+  static String getMediaDashboardContent = 'content/readByContentType?contentType[0]=Audio&contentType[1]=Video';
+  static String recentViewedContent = 'school-admin/contentViewLog/read';
   static String createContentViewLog = 'school-admin/contentViewLog/create';
   static String getPlayList = 'school-admin/playlist/read';
   static String createPlayList = 'school-admin/playlist/create';
   static String getAddPlayListContents = 'content/readByContentType?contentType[0]=Audio&contentType[1]=Video';
+
+  // digital library
   static String getFolderList = 'school-admin/folders/read';
   static String getDocument = 'content/readByContentType?contentType[0]=Document';
+
+
+
 }

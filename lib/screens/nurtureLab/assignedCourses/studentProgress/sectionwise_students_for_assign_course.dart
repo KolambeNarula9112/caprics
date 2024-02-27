@@ -229,7 +229,7 @@ class _SectionWiseStudentsForAssignCourseState extends State<SectionWiseStudents
                                           children: [
                                             Text('Due date: ', style: setTextStyle(12, FontWeight.w600),),
                                             Text(
-                                              DateFormat('yyyy-MM-dd').format(DateTime.parse(student.keys.first.course?.dueDate ?? '')),
+                                              DateFormat('dd-MM-yyyy').format(DateTime.parse(student.keys.first.course?.dueDate ?? '')),
                                               style: setTextStyle(12, FontWeight.w300),
                                               // student.keys.first.course?.dueDate ?? ''
                                             )

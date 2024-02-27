@@ -36,8 +36,8 @@ class GradeDetails extends StatefulWidget {
 class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMixin {
   late TabController tabController;
   bool fetchedData = false;
-  final List subjectList =[]; // = ['Subject'];
-  String? selectedSubject;// = 'Subject';
+  final List<List<String>> subjectList =[]; // = ['Subject'];
+  List<String>? selectedSubject;// = 'Subject';
   List<CourseProgressModel> courseProgressList = [];
   List<Map<String, List>> overallCourseProgress = [];
   late CourseCategoryModel currentCategory;
@@ -51,7 +51,9 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
     currentCategory = widget.uniqueCategories[0];
     tabController = TabController(length: widget.uniqueCategories.length, vsync: this);
     for(var subject in widget.grade.sections) {
-      subjectList.add(subject.subject.name);
+      if(subject.subject != null) {
+        subjectList.add([subject.subject!.name, subject.subject!.subjectId]);
+      }
     }
     if(subjectList.isNotEmpty) {
       selectedSubject = subjectList[0];
@@ -80,7 +82,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
     statusCount = [];
     for(CourseModel course in widget.courses) {
       if(course.courseCategoryId == currentCategory.id &&
-          (/*selectedSubject == 'Subject' ||*/ course.subjectId.name == selectedSubject) ){
+          course.subjectId.id == selectedSubject?[1] && widget.grade.gradeId == course.gradeId.id){
         filteredCourseList.add(course);
         courseIdList.add(course.id);
         int count =0;
@@ -148,13 +150,13 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                             return DropdownMenuItem(
                                 value: subject,
                                 child: Text(
-                                  subject,
+                                  subject[0],
                                   style: setTextStyle(14.0, FontWeight.w400),
                                 ));
                           }).toList(),
                           onChanged: (changedSubject) {
                             setState(() {
-                              selectedSubject = changedSubject as String;
+                              selectedSubject = changedSubject as List<String>;
                               filterCourses();
                             });
                           },
@@ -216,12 +218,18 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                           progress = element[element.keys.first]!;
                         }
                       }
-                      bool? isAssignAccess;
+                      bool? isAssignAccess, isViewAccess;
                       for(var assignAccess in Constants.assignCourseAccess) {
                         if(assignAccess.keys.first == widget.grade.id) {
-                          isAssignAccess = assignAccess[assignAccess.keys.first];
+                          isAssignAccess = assignAccess.values.first;
                         }
                       }
+                      for(var viewAccess in Constants.viewCourseAccess) {
+                        if(viewAccess.keys.first == widget.grade.id) {
+                          isViewAccess = viewAccess.values.first;
+                        }
+                      }
+
                       return GestureDetector(
                         onTap: (){
                           nextScreen(context, CourseDetails(filteredCourseList[index], getCategoryWidget(currentCategory.id, widget.uniqueCategories), currentCategory));
@@ -259,7 +267,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                           ),
                                           child: Padding(
                                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                            child: Text(filteredCourseList[index].gradeId.name, style: setTextStyle(10, FontWeight.w500),),
+                                            child: Text(widget.grade.gradeName, style: setTextStyle(10, FontWeight.w500),),
                                           ),
                                         ),
                                       ),
@@ -316,7 +324,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                           color: getColorFromHexString(filteredCourseList[index].subjectId.colorCode), //const Color.fromRGBO(141, 205, 251, 1)
                                         ),
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                        child: Text(filteredCourseList[index].subjectId.name, style: setTextStyle(12, FontWeight.w500),),
+                                        child: Text(selectedSubject![0], style: setTextStyle(10, FontWeight.w500),),
                                       ),
                                       const SizedBox(height: 5,),
                                       SingleChildScrollView(
@@ -394,43 +402,45 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                         ],
                                       ),
                                       const SizedBox(height: 5,),
-                                      if(currentCategory.isAssignedToStudents && (isAssignAccess ?? false))
+                                      if(currentCategory.isAssignedToStudents)
                                         Row(
                                           children: [
-                                            InkWell(
-                                              onTap: () {
-                                                nextScreen(
-                                                    context,
-                                                    ClassAssignCourseStudentList(
-                                                      courseId: filteredCourseList[index].id,
-                                                      course: filteredCourseList[index],
-                                                      sectionId: widget.grade.id,
-                                                      assignedStudentsCallback: filterCourses,
-                                                    ));
-                                              },
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                    borderRadius: BorderRadius.circular(20),
-                                                    color: Colors.black
+                                            if(isAssignAccess ?? false)
+                                              InkWell(
+                                                onTap: () {
+                                                  nextScreen(
+                                                      context,
+                                                      ClassAssignCourseStudentList(
+                                                        courseId: filteredCourseList[index].id,
+                                                        course: filteredCourseList[index],
+                                                        sectionId: widget.grade.id,
+                                                        assignedStudentsCallback: filterCourses,
+                                                      ));
+                                                  },
+                                                child: Container(
+                                                  decoration: BoxDecoration(
+                                                      borderRadius: BorderRadius.circular(20),
+                                                      color: Colors.black
+                                                  ),
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                  child: Text('Assign', style: setTextStyle(13, FontWeight.w500, Colors.white),),
                                                 ),
-                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                                child: Text('Assign', style: setTextStyle(13, FontWeight.w500, Colors.white),),
                                               ),
-                                            ),
                                             const Flexible(child: SizedBox(width: 10,)),
-                                            InkWell(
-                                              onTap: () {
-                                                nextScreen(context, StudentProgressViewDetails(courseId: filteredCourseList[index].id, course: filteredCourseList[index], grade: widget.grade,));
-                                              },
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                    borderRadius: BorderRadius.circular(20),
-                                                    color: appColorYellow
+                                            if(isViewAccess ?? false)
+                                              InkWell(
+                                                onTap: () {
+                                                  nextScreen(context, StudentProgressViewDetails(courseId: filteredCourseList[index].id, course: filteredCourseList[index], grade: widget.grade));
+                                                },
+                                                child: Container(
+                                                  decoration: BoxDecoration(
+                                                      borderRadius: BorderRadius.circular(20),
+                                                      color: appColorYellow
+                                                  ),
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                  child: Text('View Details', style: setTextStyle(13, FontWeight.w500),),
                                                 ),
-                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                                child: Text('View Details', style: setTextStyle(13, FontWeight.w500),),
                                               ),
-                                            ),
                                           ],
                                         ),
                                     ],

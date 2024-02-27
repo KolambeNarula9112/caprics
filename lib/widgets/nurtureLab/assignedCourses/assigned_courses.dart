@@ -9,7 +9,7 @@ import 'package:caprics/screens/nurtureLab/assignedCourses/updateProgress/update
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
-import 'package:caprics/widgets/recent_courses_horizontal_grid.dart';
+import 'package:caprics/widgets/nurtureLab/assignedCourses/recent_courses_horizontal_grid.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/student_grades_card_grid.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -31,12 +31,17 @@ class _AssignedCoursesState extends State<AssignedCourses> {
   List<CourseCategoryModel> categories = [];
   List<CourseModel> courses = [];
   late final List<GradeModel> grades;
+  bool gradesFetched =false;
 
   @override
   void initState() {
     super.initState();
     // getCategoriesApiCall = getCategories();
-    getGrades().then((value) => grades = value);
+    getGrades().then((value) {
+      grades = value;
+      gradesFetched = true;
+      setState(() {});
+    });
   }
 
   @override
@@ -89,7 +94,8 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                 }
               }
 
-              return Column(
+              return gradesFetched?
+                Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 30),
@@ -286,7 +292,8 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                     courses: courses,
                   ),
                 ],
-              );
+              ):
+                SizedBox();
             }
             return const Center(child: Text('Failed to load categories!'),);
           },

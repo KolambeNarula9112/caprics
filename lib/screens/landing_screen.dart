@@ -6,6 +6,7 @@ import 'package:caprics/screens/bottomNavigationBar/nurture_lab_screen.dart';
 import 'package:caprics/screens/bottomNavigationBar/profile_screen.dart';
 import 'package:caprics/services/nurtureLab/get_branches.dart';
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -41,6 +42,9 @@ class _LandingScreenState extends State<LandingScreen> {
           showNurtureLab = true;
           break;
         }
+      }
+      if(branches.isNotEmpty) {
+        Constants.currentBranchId = branches[0].id;
       }
       branchesFetched = true;
       setState(() {});
@@ -147,7 +151,7 @@ class _LandingScreenState extends State<LandingScreen> {
             onTap: (){
               _selectedIndex = position;
               if(position != (navBarTitles.length/2)) {
-                Provider.of<FloatingPlayerWidgetProvider>(context, listen: false).setBottomPlayerVisibilityStatus(false);
+                Provider.of<FloatingPlayerWidgetProvider>(context, listen: false).setHeightOfBottomSheet(0);
               }
               setState(() {
 
