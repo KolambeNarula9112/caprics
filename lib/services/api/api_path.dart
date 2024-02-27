@@ -64,4 +64,6 @@ class APIPath {
   static String getPlayList = 'school-admin/playlist/read';
   static String createPlayList = 'school-admin/playlist/create';
   static String getAddPlayListContents = 'content/readByContentType?contentType[0]=Audio&contentType[1]=Video';
+  static String getFolderList = 'school-admin/folders/read';
+  static String getDocument = 'content/readByContentType?contentType[0]=Document';
 }

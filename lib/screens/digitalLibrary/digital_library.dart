@@ -1,13 +1,16 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/digitalLibraryModels/folder_list_model.dart';
 import 'package:caprics/screens/bottomNavigationBar/media_screen.dart';
 import 'package:caprics/screens/digitalLibrary/documents.dart';
 import 'package:caprics/screens/digitalLibrary/preparatory_notes.dart';
+import 'package:caprics/services/digitalLibrary/digital_library.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:caprics/widgets/subTopicContent/lesson_plan.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 
 class DigitalLibrary extends StatefulWidget {
   const DigitalLibrary({super.key});
@@ -23,8 +26,17 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
   final List<String> selectedClass = ['class1', 'class2',];
   String? branchSelectedStateValue,classSelected;
 
-
   List digitalLibList = [
+    {
+      'tital': "Document",
+      'image': "assets/icons/pdf_icon.png"
+    },
+    {
+      'tital': "Media",
+      'image': "assets/icons/media_icon.png"
+    },
+  ];
+  List digitalLibList1 = [
     {
       'tital': "Document",
       'image': "assets/icons/pdf_icon.png"
@@ -41,9 +53,42 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
       'tital': "Preparatory\nNotes",
       'image': "assets/icons/document.png"
     },
+    {
+      'tital': "Document",
+      'image': "assets/icons/pdf_icon.png"
+    },
+    {
+      'tital': "Planner",
+      'image': "assets/icons/document.png"
+    },
+    {
+      'tital': "Media",
+      'image': "assets/icons/media_icon.png"
+    },
+    {
+      'tital': "Preparatory\nNotes",
+      'image': "assets/icons/document.png"
+    },
+    {
+      'tital': "Media",
+      'image': "assets/icons/media_icon.png"
+    },
+    {
+      'tital': "Preparatory\nNotes",
+      'image': "assets/icons/document.png"
+    },
+
 
   ];
 
+  late Future<FolderListModels> folderListFuture;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    folderListFuture = getFolderList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -142,6 +187,7 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                   ),
                 ),
                 GridView.builder(
+                  physics: const NeverScrollableScrollPhysics(),
                     shrinkWrap: true,
                     itemCount: digitalLibList.length,
                     // The length Of the array
@@ -162,15 +208,7 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                                 navigateTo(const Document());
                                 break;
                               case 1:
-                              //  navigateTo(LessonPlan());
-                                break;
-
-                              case 2:
                                 navigateTo(const MediaScreen());
-                                break;
-
-                              case 3:
-                                navigateTo(const PreparatoryNotes());
                                 break;
                             }
                           },
@@ -194,6 +232,107 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                         ),
                       );
                     }),
+                FutureBuilder<FolderListModels>(
+                    future: folderListFuture,
+                    builder: (context,snapshot){
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return Container(
+                          height: 200,
+                          child: Center(
+                            child: CircularProgressIndicator(color: appColorYellow,),),
+                        );
+                      }
+                      else if (snapshot.hasError) {
+                        return Center(
+                          child: Text(
+                            "Something Went Wrong ${snapshot.error.toString()}",
+                            style: setTextStyle(15, FontWeight.w600),
+                          ),
+                        );
+                      }
+                      else if (!snapshot.hasData) {
+                        return Container(
+                          width: 100,
+                          height: 100,
+                          color: Colors.red,
+                        ); // Replace with an appropriate loading state
+                      }
+                      else if(snapshot.hasData){
+                        final folderListDetails = snapshot.data;
+                        return Column(
+                          children: [
+                            if(folderListDetails!.data!.isNotEmpty)
+                              Padding(
+                                padding:const EdgeInsets.symmetric(vertical: 10),
+                                child: GridView.builder(
+                                    shrinkWrap: true,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemCount: folderListDetails.data!.length,
+                                    // The length Of the array
+                                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      crossAxisSpacing: 15,
+                                      childAspectRatio: 11/8,
+                                      mainAxisSpacing: 10,
+                                    ),
+                                    itemBuilder: (context, index) {
+                                      final folderListItem = folderListDetails.data![index];
+                                      return Padding(
+                                        padding: const EdgeInsets.only(left: 5, right: 5, top: 5, bottom: 5),
+                                        child: InkWell(
+                                          onTap: (){
+                                            switch(index){
+                                              case 0:
+                                                navigateTo(const Document());
+                                                break;
+                                              case 1:
+                                                navigateTo(const MediaScreen());
+                                                break;
+                                            }
+                                          },
+                                          child: Container(
+                                              decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(10),
+                                                  color: appColorYellow.withOpacity(.10)
+                                              ),
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(left: 8,right: 8,top: 10,bottom: 10),
+                                                child: Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    SvgPicture.network(Constants.capricsUploadsAPI + (folderListItem.icon ?? ''),height: 30,
+                                                      colorFilter: const ColorFilter.mode(Colors.red, BlendMode.srcIn),
+                                                    ),
+                                                    Text('${folderListItem.name}', style: setTextStyle(14, FontWeight.w600),textAlign: TextAlign.center,),
+                                                    Text('${folderListItem.noOfPlanners} document', style: setTextStyle(10, FontWeight.w400,appColorBlack.withOpacity(.50)),),
+                                                  ],
+                                                ),
+                                              )
+                                          ),
+                                        ),
+                                      );
+                                    }),
+                              ),
+
+                            if (folderListDetails.data!.isEmpty)
+                              Container(
+                                height: 100,
+                                child: Center(
+                                    child: Text('Folder List is Empty',
+                                      style: setTextStyle(15, FontWeight.w600),
+                                    )),
+                              ),
+                          ],
+                        );
+                      }
+                      else{
+                        return Container();
+                      }
+                    }),
+
+
+
+
               ],
             ),
           ),
@@ -206,7 +345,6 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
   navigateTo(page) {
     nextScreen(context, page);
   }
-
   searchFunction(){
 
   }
