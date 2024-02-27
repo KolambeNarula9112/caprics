@@ -62,9 +62,11 @@ class _CategoryDetailsState extends State<CategoryDetails> {
       }
 
       for(var subject in grade.sections) {
-        if(!uniqueSubjectIds.contains(subject.subject.subjectId)){
-          subjectList.add([subject.subject.name, subject.subject.subjectId]);
-          uniqueSubjectIds.add(subject.subject.subjectId);
+        if(subject.subject != null) {
+          if(!uniqueSubjectIds.contains(subject.subject?.subjectId)){
+            subjectList.add([subject.subject!.name, subject.subject!.subjectId]);
+            uniqueSubjectIds.add(subject.subject!.subjectId);
+          }
         }
       }
     }

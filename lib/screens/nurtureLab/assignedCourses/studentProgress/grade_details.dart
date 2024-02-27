@@ -51,7 +51,9 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
     currentCategory = widget.uniqueCategories[0];
     tabController = TabController(length: widget.uniqueCategories.length, vsync: this);
     for(var subject in widget.grade.sections) {
-      subjectList.add([subject.subject.name, subject.subject.subjectId]);
+      if(subject.subject != null) {
+        subjectList.add([subject.subject!.name, subject.subject!.subjectId]);
+      }
     }
     if(subjectList.isNotEmpty) {
       selectedSubject = subjectList[0];

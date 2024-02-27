@@ -93,7 +93,6 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
   }
 
   getSchoolAdminSubjectName(subjectId) {
-    debugPrint('here in subject name: $schoolAdminSubjects');
     for(var subject in schoolAdminSubjects) {
       if(subject.id == subjectId){
         return subject.name;
