@@ -1,11 +1,14 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/landing_screen.dart';
+import 'package:caprics/widgets/bottomSheets/media/newplay_listbottom_sheet.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:marquee/marquee.dart';
+
+import 'bottomSheets/home/digital_library_bottom_sheet.dart';
 
 AppBar appBar = AppBar(
   automaticallyImplyLeading: false,
@@ -18,6 +21,7 @@ AppBar appBar = AppBar(
 getBackButtonAppBar(
     context,
     title, {
+      back = false,
       edit = false, editFunction = func,
       search = false, searchFunction = func,
       filter = false, filterFunction = func,
@@ -27,10 +31,23 @@ getBackButtonAppBar(
   return AppBar(
     backgroundColor: Colors.white,
     automaticallyImplyLeading: false,
-    systemOverlayStyle: const SystemUiOverlayStyle(
-        statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
+    systemOverlayStyle: const SystemUiOverlayStyle(statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
     scrolledUnderElevation: 0,
-    leading: Padding(
+    leading: back == false
+        ? Builder(builder: (context) {
+      return Padding(
+        padding: const EdgeInsets.all(5.0),
+        child: IconButton(
+          // onPressed: () => Scaffold.of(context).openDrawer(),
+          onPressed: () => digitalLibraryBottomSheet(context),
+          icon: const ImageIcon(
+            AssetImage('assets/icons/menu.png'),
+            size: 21,
+          ),
+        ),
+      );
+    })
+        :  Padding(
       padding: const EdgeInsets.all(10.0),
       child: IconButton(
         onPressed: () {
@@ -151,6 +168,19 @@ getBackButtonSliverAppBar(
     backgroundColor: Colors.white,
     systemOverlayStyle: const SystemUiOverlayStyle(
         statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
+    // leading: Builder(builder: (context) {
+    //   return Padding(
+    //     padding: const EdgeInsets.all(5.0),
+    //     child: IconButton(
+    //       // onPressed: () => Scaffold.of(context).openDrawer(),
+    //       onPressed: () => digitalLibraryBottomSheet(context),
+    //       icon: const ImageIcon(
+    //         AssetImage('assets/icons/menu.png'),
+    //         size: 21,
+    //       ),
+    //     ),
+    //   );
+    // }),
     leading: Padding(
       padding: const EdgeInsets.all(0),
       child: IconButton(
@@ -293,7 +323,8 @@ getMenuAppBar(context) {
       return Padding(
         padding: const EdgeInsets.all(5.0),
         child: IconButton(
-          onPressed: () => Scaffold.of(context).openDrawer(),
+         // onPressed: () => Scaffold.of(context).openDrawer(),
+          onPressed: () => digitalLibraryBottomSheet(context),
           icon: const ImageIcon(
             AssetImage('assets/icons/menu.png'),
             size: 21,
