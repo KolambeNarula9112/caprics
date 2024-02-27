@@ -3,6 +3,7 @@ import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
+import 'package:caprics/models/subjectModels/school_admin_subject_model.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/course_overview_related_courses.dart';
@@ -11,6 +12,7 @@ import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/widgets/bottomSheets/nurtureLab/knowledge.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/pod_video_player.dart';
@@ -46,6 +48,7 @@ class _CourseDetailsState extends State<CourseDetails> {
   late final CourseDetailsModel courseDetails;
   bool courseFetched = false, skipClicked = false, completeClicked = false, isExpanded = false;
   List<GradeModel> grades = [];
+  List<SchoolAdminSubjectModel> schoolAdminSubjects = [];
   List staffProgressResponse = [],
       gradeWiseCompletionStatus = [],
       gradeWiseSkippedStatus = [],
@@ -57,6 +60,8 @@ class _CourseDetailsState extends State<CourseDetails> {
   @override
   initState() {
     super.initState();
+    getGrades().then((value) => (grades = value));
+    getSchoolAdminSubjectsByBranchId().then((value) => schoolAdminSubjects = value);
     getCourseDetails(context, widget.course.id).then((course) {
       courseDetails = course;
       for (int i = 0; i < course.topics.length; i++) {
@@ -84,6 +89,26 @@ class _CourseDetailsState extends State<CourseDetails> {
     // debugPrint('grades $grades');
     await getStaffProgressByCourse();
   }
+
+  getGradeName(gradeId) {
+    for(var grade in grades) {
+      if(grade.gradeId == gradeId) {
+        return grade.gradeName;
+      }
+    }
+    return 'Grade-Name';
+  }
+
+  getSchoolAdminSubjectName(subjectId) {
+    debugPrint('here in subject name: $schoolAdminSubjects');
+    for(var subject in schoolAdminSubjects) {
+      if(subject.id == subjectId){
+        return subject.name;
+      }
+    }
+    return 'Subject-Name';
+  }
+
 
   getStaffProgressByCourse() async{
     staffProgressResponse = await getStaffProgress();
@@ -512,7 +537,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 5, vertical: 2),
                             child: Text(
-                              widget.course.gradeId.name,
+                              getGradeName(widget.course.gradeId.id),
                               style: setTextStyle(10, FontWeight.w500),
                             ),
                           ),
@@ -545,7 +570,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                     color: getColorFromHexString(widget.course.subjectId.colorCode)),
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                 child: Text(
-                                  widget.course.subjectId.name,
+                                  getSchoolAdminSubjectName(widget.course.subjectId.id),
                                   style: setTextStyle(10, FontWeight.w500),
                                 ),
                               ),

@@ -5,7 +5,7 @@ import 'package:caprics/models/categoryModels/assigned_courses_all_categories.da
 import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/models/subject_model.dart';
+import 'package:caprics/models/subjectModels/master_subject_model.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/screens/nurtureLab/qrScan/qr_content.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
@@ -36,7 +36,7 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
   List<CourseCategoryModel> categories = [];
   List uniqueCategories = [];
   List<GradeModel> gradeList = [];
-  List<SubjectModel> subjects = [];
+  List<MasterSubjectModel> subjects = [];
   List<String> courseIds = [];
 
   @override
@@ -67,14 +67,14 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
       gradeList = value;
       setState(() {});
     });
-    getSubjects().then((value) {
+    getMasterSubjects().then((value) {
       subjects = value;
       setState(() {});
     });
   }
 
   getSubjectName(subjectId){
-    for(SubjectModel subject in subjects) {
+    for(MasterSubjectModel subject in subjects) {
       if(subject.id == subjectId) {
         return subject.name;
       }
@@ -83,7 +83,7 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
   }
 
   getSubjectBgColorCode (subjectId){
-    for(SubjectModel subject in subjects) {
+    for(MasterSubjectModel subject in subjects) {
       if(subject.id == subjectId) {
         return subject.colorCode;
       }
@@ -92,7 +92,7 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
   }
 
   getSubjectCode(subjectId) {
-    for(SubjectModel subject in subjects) {
+    for(MasterSubjectModel subject in subjects) {
       if(subject.id == subjectId) {
         return subject.subjectCode;
       }

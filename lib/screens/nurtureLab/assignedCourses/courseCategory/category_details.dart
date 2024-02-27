@@ -383,7 +383,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                   ),
                                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                                   child: Text(
-                                                    filteredCourses[index].subjectId.name,
+                                                    selectedSubject![0],
                                                     style: setTextStyle(10, FontWeight.w500),
                                                   ),
                                                 ),

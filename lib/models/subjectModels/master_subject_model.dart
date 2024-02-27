@@ -1,4 +1,4 @@
-class SubjectModel {
+class MasterSubjectModel {
   String? id;
   String? classId;
   String? name;
@@ -11,7 +11,7 @@ class SubjectModel {
   int? v;
   String? courseCategoryId;
 
-  SubjectModel({
+  MasterSubjectModel({
     this.id,
     this.classId,
     this.name,
@@ -25,7 +25,7 @@ class SubjectModel {
     this.courseCategoryId
   });
 
-  SubjectModel.fromJson(Map<String, dynamic> json) {
+  MasterSubjectModel.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
     classId = json['classId'];
     name = json['name'];

@@ -54,7 +54,7 @@ class _AddCourseState extends State<AddCourse> {
       }
       setState(() {});
     });
-    getSubjects().then((value) {
+    getMasterSubjects().then((value) {
       for(var subject in value) {
         subjectList.add([subject.name, subject.id]);
       }

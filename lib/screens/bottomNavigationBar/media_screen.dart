@@ -1,6 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/models/subject_model.dart';
+import 'package:caprics/models/subjectModels/master_subject_model.dart';
 import 'package:caprics/screens/media/media_search.dart';
 import 'package:caprics/services/media/media_dashboard_content.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
@@ -149,7 +149,7 @@ class _MediaScreenState extends State<MediaScreen>  {
   ];
   bool gradesFetched =false, subjectsFetched = false;
   late List<GradeModel> grades;
-  late List<SubjectModel> subjects;
+  late List<MasterSubjectModel> subjects;
   late TextEditingController titleController;
   late AnimationController animationController;
   late Future dashboardMediaContent;
@@ -166,7 +166,7 @@ class _MediaScreenState extends State<MediaScreen>  {
       }
       debugPrint('in grade: $grades // $value');
     });
-    getSubjects().then((value) {
+    getMasterSubjects().then((value) {
       subjects = value;
       subjectsFetched = true;
       if(mounted) {

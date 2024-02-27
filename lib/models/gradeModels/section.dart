@@ -11,7 +11,9 @@ class SectionModel {
   late final String sectionName;
 
   SectionModel.fromJson(Map<String, dynamic> json) {
-    subject = Subject.fromJson(json['subjectId']);
+    if((json['subjectId']!=null)) {
+      subject =  Subject.fromJson(json['subjectId']);
+    }
     // teacherId = TeacherId.fromJson(json['teacherId']);
     id = json['id'];
     sectionName = json['sectionName'];

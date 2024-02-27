@@ -9,7 +9,8 @@ class APIPath {
 
   //NURTURE LAB
   static String getGrades = 'school-admin/section/grades';
-  static String getSubjects = 'subject/read';
+  static String getMasterSubjects = 'subject/read';
+  static String getSchoolAdminSubjects = 'school-admin/subject/readByBranchId?branchId=';
   static String getBoards = 'board/read';
   static String getVersion = 'version/read';
   static String getCategories = 'school-admin/bundle/assigned/courses';
