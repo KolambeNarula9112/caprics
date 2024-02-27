@@ -13,6 +13,7 @@ import 'package:caprics/stateManagementProviders/profile/floating_player_widget_
 import 'package:caprics/stateManagementProviders/profile/new_video_playlist_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/bottomSheets/media/create_new_playlist.dart';
 import 'package:caprics/widgets/bottomSheets/media/dashboard_content_more_options.dart';
 import 'package:caprics/widgets/bottomSheets/media/draggable_bottom_sheet.dart';
 import 'package:caprics/widgets/bottomSheets/media/newplay_listbottom_sheet.dart';
@@ -185,13 +186,13 @@ class _MediaScreenState extends State<MediaScreen>  {
       debugPrint('in subject: $subjects');
     });
     titleController = TextEditingController();
-    recentViewedContentFuture = getContentViewLog();
+    recentViewedContentFuture = getRecentViewedContentLog();
     playListFuture = getPlayList();
   }
 
-  getGradeName(gradeID) {
+  getGradeName(gradeId) {
     for(var grade in grades) {
-      if(grade.gradeId.toString() == gradeID) {
+      if(grade.gradeId.toString() == gradeId) {
         return grade.gradeName;
       }
     }
@@ -291,51 +292,58 @@ class _MediaScreenState extends State<MediaScreen>  {
                               );
                             }
                             else if(snapshot.hasData) {
-                              return SizedBox(
-                                height: 145,
-                                child: ListView.builder(
-                                  shrinkWrap: true,
-                                  scrollDirection: Axis.horizontal,
-                                  itemCount: deepakList.length,
-                                  itemExtent: 160,
-                                  itemBuilder: (context, index) {
-                                    final deepakItem = deepakList[index];
-                                    return Padding(
+                              List<RecentViewedContentModel> recentViewedContent = snapshot.data!;
+
+                              return SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Wrap(
+                                  children: recentViewedContent.map((e) {
+                                    final contentItem = e;
+                                    return contentItem.contentId!=null?
+                                    Padding(
                                       padding: const EdgeInsets.only(left: 10, right: 5, top: 10, bottom: 10),
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Container(
                                             clipBehavior: Clip.antiAlias,
+                                            width: 150,
                                             decoration: const BoxDecoration(
                                               borderRadius: BorderRadius.all(Radius.circular(10)),
                                             ),
                                             child: Stack(
                                               alignment: Alignment.center,
                                               children: [
+                                                (contentItem.contentId?.thumbnail?.fileName != null)?
+                                                Image.network(
+                                                    Constants.capricsUploadsAPI+ (contentItem.contentId?.thumbnail?.fileName ?? '')
+                                                ):
                                                 Image.asset(
-                                                  deepakItem['titleImage'],
-                                                  fit: BoxFit.fill,
+                                                    'assets/images/media1.png'
                                                 ),
-                                                Positioned(
-                                                  child: Image.asset(
-                                                    'assets/icons/playVideo.png',
-                                                    height: 28,
-                                                  ),
+                                                contentItem.contentId?.contentType?.toLowerCase() == 'video'?
+                                                Image.asset(
+                                                  'assets/icons/playVideo.png',
+                                                  scale: 1.9,
+                                                ):
+                                                Image.asset(
+                                                  'assets/icons/playMusic.png',
+                                                  scale: 1.9,
                                                 )
                                               ],
                                             ),
                                           ),
                                           Text(
-                                            deepakItem['dec'],
+                                            contentItem.contentId?.title ?? 'Title',
                                             style: setTextStyle(10, FontWeight.w500),
                                             softWrap: true,
                                             maxLines: 3,
                                           ),
                                         ],
                                       ),
-                                    );
-                                  },
+                                    ):
+                                    SizedBox.shrink();
+                                  }).toList(),
                                 ),
                               );
                             }
@@ -367,11 +375,8 @@ class _MediaScreenState extends State<MediaScreen>  {
                                 future: playListFuture,
                                 builder: (context,snapshot){
                                   if (snapshot.connectionState == ConnectionState.waiting) {
-                                    return Container(
-                                      height: 200,
-                                      child: Center(
-                                        child: CircularProgressIndicator(color: appColorYellow,),),
-                                    );
+                                    return Center(
+                                      child: getCircularProgressIndicator(),);
                                   }
                                   else if (snapshot.hasError) {
                                     return Center(
@@ -485,19 +490,16 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                     );
                                                   }
                                                   else{
-                                                    return SizedBox(
-                                                      child: Center(
-                                                          child: Text('PlayList Data is Empty',
-                                                            style: setTextStyle(15, FontWeight.w600),
-                                                          )),
+                                                    return Center(
+                                                        child: Text('PlayList Data is Empty',
+                                                          style: setTextStyle(15, FontWeight.w600),
+                                                        )
                                                     );
                                                   }
-
                                                 }),
                                           ),
-
                                         if (playListData.playlist!.isEmpty)
-                                          Container(
+                                          SizedBox(
                                             height: 100,
                                             child: Center(
                                                 child: Text('PlayList is Empty',
@@ -515,7 +517,14 @@ class _MediaScreenState extends State<MediaScreen>  {
                           const SizedBox(width: 10,),
                           InkWell(
                             onTap: (){
-                              addPlayListBottomSheet(context);
+                              showModalBottomSheet(
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.white,
+                                  context: context,
+                                  builder: (context) => CreateNewPlaylist(),
+
+                              );
+                              // addPlayListBottomSheet(context);
                             },
                             child: Container(
                               decoration: BoxDecoration(
