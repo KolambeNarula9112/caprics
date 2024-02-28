@@ -1,4 +1,6 @@
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
+import 'package:caprics/widgets/bottomSheets/media/add_to_playlist.dart';
+import 'package:caprics/widgets/bottomSheets/media/newplay_listbottom_sheet.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -64,7 +66,12 @@ class _DashboardContentMoreOptionsState extends State<DashboardContentMoreOption
                     padding: const EdgeInsets.symmetric(vertical: 20),
                     child: InkWell(
                       onTap: (){
-                        // savePlayListBottomSheet();
+                        showModalBottomSheet(
+                            isScrollControlled: true,
+                            backgroundColor: Colors.white,
+                            context: context,
+                            builder: (context) => AddToPlaylist());
+                        // savePlayListBottomSheet(context);
                       },
                       child: Row(
                         children: [

@@ -9,6 +9,7 @@ import 'package:caprics/models/mediaModels/recent_viewed_content__models.dart';
 import 'package:caprics/models/mediaModels/playlist_models.dart';
 import 'package:caprics/services/mediaService/get_content_view.dart';
 import 'package:caprics/services/mediaService/get_playlist.dart';
+import 'package:caprics/stateManagementProviders/media/get_all_playlist_provider.dart';
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
 import 'package:caprics/stateManagementProviders/profile/new_video_playlist_provider.dart';
 import 'package:caprics/utility/constants.dart';
@@ -16,10 +17,10 @@ import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/media/create_new_playlist.dart';
 import 'package:caprics/widgets/bottomSheets/media/dashboard_content_more_options.dart';
 import 'package:caprics/widgets/bottomSheets/media/draggable_bottom_sheet.dart';
-import 'package:caprics/widgets/bottomSheets/media/newplay_listbottom_sheet.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -162,7 +163,7 @@ class _MediaScreenState extends State<MediaScreen>  {
   final String url = 'https://vod-progressive.akamaized.net/exp=1708686452~acl=%2Fvimeo-prod-skyfire-std-us%2F01%2F3055%2F16%2F415278112%2F1787882634.mp4~hmac=3a490230130dafd31a226b14e25ce03f5e9d809f8178a76378f0a5a2698f4f34/vimeo-prod-skyfire-std-us/01/3055/16/415278112/1787882634.mp4';
 
   late Future<List<RecentViewedContentModel>> recentViewedContentFuture;
-  late Future<PlayListModels> playListFuture;
+  // late Future<PlayListModels> playListFuture;
 
 
   @override
@@ -187,7 +188,8 @@ class _MediaScreenState extends State<MediaScreen>  {
     });
     titleController = TextEditingController();
     recentViewedContentFuture = getRecentViewedContentLog();
-    playListFuture = getPlayList();
+    Provider.of<GetAllPlaylistProvider>(context, listen: false).getPlaylists();
+    // playListFuture = getPlayList();
   }
 
   getGradeName(gradeId) {
@@ -210,8 +212,8 @@ class _MediaScreenState extends State<MediaScreen>  {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<FloatingPlayerWidgetProvider>(
-        builder: (context, value, child) {
+    return Consumer2<FloatingPlayerWidgetProvider, GetAllPlaylistProvider>(
+        builder: (context, value, allPlaylists, child) {
         return Scaffold(
           backgroundColor: Colors.white,
           appBar: getBackButtonAppBar(context, 'Media', filter: true, filterFunction: filterFunction, cast: true, search: true, searchFunction: searchFunction),
@@ -371,148 +373,148 @@ class _MediaScreenState extends State<MediaScreen>  {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Flexible(
-                            child: FutureBuilder<PlayListModels>(
-                                future: playListFuture,
-                                builder: (context,snapshot){
-                                  if (snapshot.connectionState == ConnectionState.waiting) {
-                                    return Center(
-                                      child: getCircularProgressIndicator(),);
-                                  }
-                                  else if (snapshot.hasError) {
-                                    return Center(
-                                      child: Text(
-                                        "Something Went Wrong ${snapshot.error.toString()}",
-                                        style: setTextStyle(15, FontWeight.w600),
-                                      ),
-                                    );
-                                  }
-                                  else if (!snapshot.hasData) {
-                                    return Container(
-                                      width: 100,
-                                      height: 100,
-                                      color: Colors.red,
-                                    ); // Replace with an appropriate loading state
-                                  }
-                                  else if(snapshot.hasData){
-                                    final playListData = snapshot.data;
-                                    return Column(
-                                      children: [
-                                        if(playListData!.playlist!.isNotEmpty)
-                                          SizedBox(
-                                            height: 110,
-                                            child: ListView.builder(
-                                                shrinkWrap: true,
-                                                scrollDirection: Axis.horizontal,
-                                                itemCount: playListData.playlist?.length,
-                                                itemExtent: /*MediaQuery.of(context).size.width-*/
-                                                130,
-                                                itemBuilder: (context, index) {
-                                                  final playListItem = playListData.playlist?[index];
-                                                  if(playListItem!.contents != null){
-                                                    return Padding(
-                                                      padding: const EdgeInsets.only(left: 5, right: 5, top: 10, bottom: 0),
-                                                      child: Column(
-                                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                                        children: [
-                                                          Stack(
-                                                            alignment: Alignment.center,
-                                                            clipBehavior: Clip.none,
+                            child: Column(
+                              children: [
+                                if(allPlaylists.playListGetter == null)
+                                  const SizedBox()
+                                else if(allPlaylists.playListGetter!.playlist!.isNotEmpty)
+                                  SizedBox(
+                                    height: 110,
+                                    child: ListView.builder(
+                                        shrinkWrap: true,
+                                        scrollDirection: Axis.horizontal,
+                                        itemCount: allPlaylists.playListGetter!.playlist?.length,
+                                        itemExtent: /*MediaQuery.of(context).size.width-*/
+                                        130,
+                                        itemBuilder: (context, index) {
+                                          final playListItem = allPlaylists.playListGetter!.playlist?[index];
+                                          if(playListItem!.contents != null){
+                                            return Padding(
+                                              padding: const EdgeInsets.only(left: 5, right: 5, top: 10, bottom: 0),
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Stack(
+                                                    alignment: Alignment.center,
+                                                    clipBehavior: Clip.none,
+                                                    children: [
+                                                      Positioned(
+                                                        top: -3,
+                                                        child: Container(
+                                                          height: 50,
+                                                          width: 110,
+                                                          // clipBehavior: Clip.antiAlias,
+                                                          decoration: BoxDecoration(
+                                                            color: appColorYellow.withOpacity(.80),
+                                                            borderRadius:
+                                                            const BorderRadius.all(Radius.circular(12)),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      Container(
+                                                          clipBehavior: Clip.antiAlias,
+                                                          decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(12)),),
+                                                          child: (playListItem.contents!.isNotEmpty)
+                                                              ? (playListItem.contents?[0].thumbnail?.fileName != null ?
+                                                          Image.network(
+                                                              Constants.capricsUploadsAPI + (playListItem.contents![0].thumbnail!.fileName!),
+                                                              fit: BoxFit.cover
+                                                          )
+                                                              : Image.asset('assets/images/media1.png',fit: BoxFit.cover))
+                                                              : Image.asset('assets/images/media1.png',fit: BoxFit.cover)
+                                                      ),
+                                                      Positioned(
+                                                        child: Container(
+                                                          width: 130,
+                                                          height: 70,
+                                                          clipBehavior: Clip.antiAlias,
+                                                          decoration: BoxDecoration(
+                                                              borderRadius: const BorderRadius.all(Radius.circular(12)),
+                                                              color: appColorBlack.withOpacity(.70)),
+                                                          child: Column(
+                                                            mainAxisAlignment: MainAxisAlignment.center,
                                                             children: [
-                                                              Positioned(
-                                                                top: -3,
-                                                                child: Container(
-                                                                  height: 50,
-                                                                  width: 110,
-                                                                  // clipBehavior: Clip.antiAlias,
-                                                                  decoration: BoxDecoration(
-                                                                    color: appColorYellow.withOpacity(.80),
-                                                                    borderRadius:
-                                                                    const BorderRadius.all(Radius.circular(12)),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                              Container(
-                                                                  clipBehavior: Clip.antiAlias,
-                                                                  decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(12)),),
-                                                                  child: playListItem.contents!.isNotEmpty
-                                                                      ?  Image.network(
-                                                                    Constants.capricsUploadsAPI + (playListItem.contents?[0].thumbnail?.fileName ?? 'assets/images/media1.png') ,
-                                                                    fit: BoxFit.cover,)
-                                                                      : Image.asset('assets/images/media1.png',fit: BoxFit.cover)
-                                                              ),
-                                                              Positioned(
-                                                                child: Container(
-                                                                  width: 130,
-                                                                  height: 70,
-                                                                  clipBehavior: Clip.antiAlias,
-                                                                  decoration: BoxDecoration(
-                                                                      borderRadius: const BorderRadius.all(Radius.circular(12)),
-                                                                      color: appColorBlack.withOpacity(.70)),
-                                                                  child: Column(
-                                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                                    children: [
-                                                                      Image.asset('assets/icons/clock.png', height: 20,),
-                                                                      const SizedBox(height: 5,),
-                                                                      Text('${playListItem.contents?.length} Videos',
-                                                                        style: setTextStyle(10, FontWeight.w400, Colors.white),
-                                                                      )
-                                                                    ],
-                                                                  ),
-                                                                ),
+                                                              Image.asset('assets/icons/clock.png', height: 20,),
+                                                              const SizedBox(height: 5,),
+                                                              Text('${playListItem.contents?.length} ${playListItem.contents!.length > 1?'Videos': 'Video'}',
+                                                                style: setTextStyle(10, FontWeight.w400, Colors.white),
                                                               )
                                                             ],
                                                           ),
-                                                          Padding(
-                                                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                                                            child: Row(
-                                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                              children: [
-                                                                playListItem.contents!.isNotEmpty
-                                                                ? Text(
-                                                                  '${playListItem.contents?[0].description}',
-                                                                  style: setTextStyle(12, FontWeight.w500),
-                                                                  softWrap: true,
-                                                                )
-                                                                : Text(
-                                                                  'playList',
-                                                                  style: setTextStyle(12, FontWeight.w500),
-                                                                  softWrap: true,
-                                                                ),
-                                                                InkWell(
-                                                                    onTap: () {},
-                                                                    child: Icon(Icons.more_vert_rounded, size: 15,)
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    );
-                                                  }
-                                                  else{
-                                                    return Center(
-                                                        child: Text('PlayList Data is Empty',
-                                                          style: setTextStyle(15, FontWeight.w600),
-                                                        )
-                                                    );
-                                                  }
-                                                }),
-                                          ),
-                                        if (playListData.playlist!.isEmpty)
-                                          SizedBox(
-                                            height: 100,
-                                            child: Center(
-                                                child: Text('PlayList is Empty',
+                                                        ),
+                                                      )
+                                                    ],
+                                                  ),
+                                                  Padding(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                                                    child: Row(
+                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                      children: [
+                                                        Text(
+                                                          '${playListItem.playlistName}',
+                                                          style: setTextStyle(12, FontWeight.w500),
+                                                          softWrap: true,
+                                                        ),
+                                                        InkWell(
+                                                            onTap: () {},
+                                                            child: Icon(Icons.more_vert_rounded, size: 15,)
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          }
+                                          else{
+                                            return Center(
+                                                child: Text('PlayList Data is Empty',
                                                   style: setTextStyle(15, FontWeight.w600),
-                                                )),
-                                          ),
-                                      ],
-                                    );
-                                  }
-                                  else{
-                                    return Container();
-                                  }
-                                }),
+                                                )
+                                            );
+                                          }
+                                        }),
+                                  )
+                                else if(allPlaylists.playListGetter!.playlist!.isEmpty)
+                                  SizedBox(
+                                    height: 100,
+                                    child: Center(
+                                        child: Text('PlayList is Empty',
+                                          style: setTextStyle(15, FontWeight.w600),
+                                        )),
+                                  ),
+                              ],
+                            ),
+                            // FutureBuilder<PlayListModels>(
+                            //     future: playListFuture,
+                            //     builder: (context,snapshot){
+                            //       if (snapshot.connectionState == ConnectionState.waiting) {
+                            //         return Center(
+                            //           child: getCircularProgressIndicator());
+                            //       }
+                            //       else if (snapshot.hasError) {
+                            //         return Center(
+                            //           child: Text(
+                            //             "Something Went Wrong ${snapshot.error.toString()}",
+                            //             style: setTextStyle(15, FontWeight.w600),
+                            //           ),
+                            //         );
+                            //       }
+                            //       else if (!snapshot.hasData) {
+                            //         return Container(
+                            //           width: 100,
+                            //           height: 100,
+                            //           color: Colors.red,
+                            //         ); // Replace with an appropriate loading state
+                            //       }
+                            //       else if(snapshot.hasData){
+                            //         final playListData = snapshot.data;
+                            //         return
+                            //       }
+                            //       else{
+                            //         return Container();
+                            //       }
+                            //     }),
                           ),
                           const SizedBox(width: 10,),
                           InkWell(
@@ -522,9 +524,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                   backgroundColor: Colors.white,
                                   context: context,
                                   builder: (context) => CreateNewPlaylist(),
-
                               );
-                              // addPlayListBottomSheet(context);
                             },
                             child: Container(
                               decoration: BoxDecoration(
@@ -549,157 +549,158 @@ class _MediaScreenState extends State<MediaScreen>  {
                               var content = snapshot.data;
                               return (subjectsFetched && gradesFetched)?
                                 Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                child: ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: content['content'].length,
-                                  itemExtent: 220, itemBuilder: (context, index) {
-                                  // final gradeItem = gradeList[index];
-                                  var currentContentItem = content['content'][index];
-                                  return GestureDetector(
-                                    onTap: () {
-                                      value.setBottomPlayerVisibilityStatus(true);
-                                      value.flushQueue(true);
-                                      value.updateVideoQueue(currentContentItem['contentUrl']);
-                                      value.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
-                                      // showModalBottomSheet(
-                                      //     context: context,
-                                      //     backgroundColor: Colors.transparent,
-                                      //     barrierColor: Colors.white,
-                                      //     useSafeArea: true,
-                                      //     enableDrag: false,
-                                      //     shape: const RoundedRectangleBorder(),
-                                      //     isScrollControlled: true,
-                                      //     builder: (context) {
-                                      //       return const PlayerBottomSheet();
-                                      //     },
-                                      //     anchorPoint: const Offset(0, 200),
-                                      //     transitionAnimationController: animationController).
-                                      // whenComplete(() {
-                                      //       Provider.of<FloatingPlayerWidgetProvider>(context, listen: false).setHeightOfBottomSheet(MediaQuery.of(context).size.height*0.1);
-                                      //     },
-                                      // );
-                                    },
-                                    child: Card(
-                                      surfaceTintColor: Colors.white,
-                                      color: Colors.white,
-                                      elevation: 4,
-                                      child: Column(
-                                        children: [
-                                          Flexible(
-                                            child: Stack(
-                                              alignment: Alignment.center,
-                                              fit: StackFit.expand,
-                                              children: [
-                                                Padding(
-                                                  padding: const EdgeInsets.all(0),
-                                                  child: ClipRRect(
-                                                    borderRadius: BorderRadius.circular(10),
-                                                    child: currentContentItem['thumbnail'] !=null?
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  child: ListView.builder(
+                                    shrinkWrap: true,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemCount: content['content'].length,
+                                    itemExtent: 220, itemBuilder: (context, index) {
+                                      // final gradeItem = gradeList[index];
+                                    var currentContentItem = content['content'][index];
+                                    return GestureDetector(
+                                      onTap: () {
+                                        value.setBottomPlayerVisibilityStatus(true);
+                                        value.flushQueue(true);
+                                        value.updateVideoQueue(currentContentItem['contentUrl']);
+                                        value.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
+                                        // showModalBottomSheet(
+                                        //     context: context,
+                                        //     backgroundColor: Colors.transparent,
+                                        //     barrierColor: Colors.white,
+                                        //     useSafeArea: true,
+                                        //     enableDrag: false,
+                                        //     shape: const RoundedRectangleBorder(),
+                                        //     isScrollControlled: true,
+                                        //     builder: (context) {
+                                        //       return const PlayerBottomSheet();
+                                        //     },
+                                        //     anchorPoint: const Offset(0, 200),
+                                        //     transitionAnimationController: animationController).
+                                        // whenComplete(() {
+                                        //       Provider.of<FloatingPlayerWidgetProvider>(context, listen: false).setHeightOfBottomSheet(MediaQuery.of(context).size.height*0.1);
+                                        //     },
+                                        // );
+                                      },
+                                      child: Card(
+                                        surfaceTintColor: Colors.white,
+                                        color: Colors.white,
+                                        elevation: 4,
+                                        child: Column(
+                                          children: [
+                                            Flexible(
+                                              child: Stack(
+                                                alignment: Alignment.center,
+                                                fit: StackFit.expand,
+                                                children: [
+                                                  Padding(
+                                                    padding: const EdgeInsets.all(0),
+                                                    child: ClipRRect(
+                                                      borderRadius: BorderRadius.circular(10),
+                                                      child: currentContentItem['thumbnail'] !=null?
                                                         Image.network(
-                                                            Constants.capricsUploadsAPI+currentContentItem['thumbnail']['fileName'],
+                                                          Constants.capricsUploadsAPI+currentContentItem['thumbnail']['fileName'],
                                                           fit: BoxFit.cover,
                                                         ):
-                                                    Image.asset(
-                                                      'assets/images/media1.png',
-                                                      fit: BoxFit.cover,
+                                                      Image.asset(
+                                                        'assets/images/media1.png',
+                                                        fit: BoxFit.cover,
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                                currentContentItem['contentType'] == 'Audio'?
-                                                Image.asset(
-                                                  'assets/icons/playMusic.png',
-                                                  scale: 1.5,
-                                                ):
-                                                Image.asset(
-                                                  'assets/icons/playVideo.png',
-                                                  scale: 1.5,
-                                                ),
-                                                Positioned(
-                                                  top: 10,
-                                                  left: 10,
-                                                  child: Container(
-                                                    decoration: BoxDecoration(
+                                                  currentContentItem['contentType'] == 'Audio'?
+                                                  Image.asset(
+                                                    'assets/icons/playMusic.png',
+                                                    scale: 1.5,
+                                                  ):
+                                                  Image.asset(
+                                                    'assets/icons/playVideo.png',
+                                                    scale: 1.5,
+                                                  ),
+                                                  Positioned(
+                                                    top: 10,
+                                                    left: 10,
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
                                                         borderRadius: BorderRadius.circular(40),
                                                         color: appColorYellow
-                                                    ),
-                                                    child: Padding(
-                                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                                      child: Text(
-                                                        getGradeName(currentContentItem['classId']),
-                                                        style: setTextStyle(10, FontWeight.w500),
+                                                      ),
+                                                      child: Padding(
+                                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                        child: Text(
+                                                          getGradeName(currentContentItem['classId']),
+                                                          style: setTextStyle(10, FontWeight.w500),
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
-                                                ),
-                                                Positioned(
-                                                  bottom: 10,
-                                                  left: 10,
-                                                  child: Container(
-                                                    decoration: BoxDecoration(
-                                                        borderRadius: BorderRadius.circular(40),
-                                                        color: appColorSkyBlue),
-                                                    child: Padding(
-                                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                                      child: Text(
-                                                        getSubjectName(currentContentItem['subjectId']),
-                                                        style: setTextStyle(10, FontWeight.w500),
+                                                  Positioned(
+                                                    bottom: 10,
+                                                    left: 10,
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
+                                                          borderRadius: BorderRadius.circular(40),
+                                                          color: appColorSkyBlue
+                                                      ),
+                                                      child: Padding(
+                                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                        child: Text(
+                                                          getSubjectName(currentContentItem['subjectId']),
+                                                          style: setTextStyle(10, FontWeight.w500),
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
-                                                ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.only(left: 12, top: 5, bottom: 5),
-                                            child: Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Row(
-                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                  children: [
-                                                    Flexible(
-                                                      child: Text(
-                                                        currentContentItem['title'],
-                                                        maxLines: 2,
-                                                        overflow: TextOverflow.ellipsis,
-                                                        style: setTextStyle(12, FontWeight.w500, appColorBlack.withOpacity(.80)),
+                                            Padding(
+                                              padding: const EdgeInsets.only(left: 12, top: 5, bottom: 5),
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      Flexible(
+                                                        child: Text(
+                                                          currentContentItem['title'],
+                                                          maxLines: 2,
+                                                          overflow: TextOverflow.ellipsis,
+                                                          style: setTextStyle(12, FontWeight.w500, appColorBlack.withOpacity(.80)),
+                                                        ),
                                                       ),
-                                                    ),
-                                                    const SizedBox(width: 10),
-                                                    IconButton(
-                                                        visualDensity: const VisualDensity(horizontal: -4),
-                                                        onPressed: () {
-                                                          showModalBottomSheet(
-                                                              isScrollControlled: true,
-                                                              backgroundColor: Colors.white,
-                                                              context: context,
-                                                              builder: (context) => DashboardContentMoreOptions(contentItem: currentContentItem)
-                                                          );
-                                                        },
-                                                        icon: const Icon(Icons.more_vert_rounded)
-                                                    )
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 5),
-                                                Flexible(
-                                                    child: Text(
-                                                        currentContentItem['description'],
-                                                        style: setTextStyle(12, FontWeight.w400))),
-                                              ],
+                                                      const SizedBox(width: 10),
+                                                      IconButton(
+                                                          visualDensity: const VisualDensity(horizontal: -4),
+                                                          onPressed: () {
+                                                            showModalBottomSheet(
+                                                                isScrollControlled: true,
+                                                                backgroundColor: Colors.white,
+                                                                context: context,
+                                                                builder: (context) => DashboardContentMoreOptions(contentItem: currentContentItem)
+                                                            );
+                                                          },
+                                                          icon: const Icon(Icons.more_vert_rounded)
+                                                      )
+                                                    ],
+                                                  ),
+                                                  const SizedBox(height: 5),
+                                                  Flexible(
+                                                      child: Text(
+                                                          currentContentItem['description'],
+                                                          style: setTextStyle(12, FontWeight.w400))),
+                                                ],
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                },
-                                ),
-                              ):
-                              SizedBox.shrink();
+                                    );
+                                    },
+                                  ),
+                                ):
+                              const SizedBox.shrink();
                             }
                             return Center(child: Text('Failed to load content!', style: setTextStyle(22, FontWeight.w500)));
                           }
@@ -723,9 +724,6 @@ class _MediaScreenState extends State<MediaScreen>  {
    //nextScreen(context, MyClassesViewAll());
    filterBottomSheet();
   }
-  // menuBottomSheet() {
-  //   return ;
-  // }
   filterBottomSheet() {
     return showModalBottomSheet(
         isScrollControlled: true,
@@ -947,8 +945,13 @@ class _MediaScreenState extends State<MediaScreen>  {
                                   padding: const EdgeInsets.only(left:30,right: 20.0),
                                   child: InkWell(
                                     onTap: (){
-                                      Navigator.pop(context);
-                                      newPlayListBottomSheet();
+                                      popScreen(context);
+                                      showModalBottomSheet(
+                                        isScrollControlled: true,
+                                        backgroundColor: Colors.white,
+                                        context: context,
+                                        builder: (context) => CreateNewPlaylist(),
+                                      );
                                     },
                                     child: Text(
                                       '+ New playlist',
@@ -1004,98 +1007,6 @@ class _MediaScreenState extends State<MediaScreen>  {
                       ),
                     ],
           ); });
-
-        }));
-  }
-  newPlayListBottomSheet() {
-    return showModalBottomSheet(
-        isScrollControlled: true,
-        backgroundColor: Colors.white,
-        context: context,
-        builder: (context) => StatefulBuilder(builder: (context, setState) {
-          return Consumer<UpdateSaveListProvider>(
-              builder: (context,value,child){
-                return Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 20),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 15),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Flexible(
-                                child: Row(
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                                      child: IconButton(
-                                        onPressed: () {
-                                          Navigator.pop(context);
-                                          savePlayListBottomSheet();
-                                        },
-                                        icon: SvgPicture.asset(
-                                          'assets/icons/backArrow.svg',
-                                          height: 18,
-                                        ),
-                                      ),
-                                    ),
-                                    Flexible(
-                                      child: Text(
-                                        'New Playlist',
-                                        style: setTextStyle(18, FontWeight.w600),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const Divider(),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 10,bottom: 25,left: 15,right: 15),
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                Container(
-                                  decoration: containerBorder(),
-                                  child: TextFormField(
-                                    controller: titleController,
-                                    cursorColor: Colors.black,
-                                    style: setTextStyle(14, FontWeight.w500),
-                                    decoration: editInputDecoration,
-                                    validator: (value) {
-                                      if (value!.isEmpty) {
-                                        return 'Please enter Title';
-                                      }
-                                      return null;
-                                    },
-                                  ),
-                                ),
-                                textFieldTitle(title:'Title')
-                              ],
-                            ),
-                          ),
-                          bottomSheetsButton(context, 'Apply', () {
-                            value.setVideoPlaylist({'title': titleController.text, 'value': false});
-                            titleController.clear();
-                            Navigator.pop(context);
-                            savePlayListBottomSheet();
-                          }),
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              });
-            
-            
-            
 
         }));
   }
