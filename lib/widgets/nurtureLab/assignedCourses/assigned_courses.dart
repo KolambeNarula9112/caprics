@@ -6,6 +6,7 @@ import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/category_details.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/course_overview.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/updateProgress/update_progress.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/viewPlanner/view_planner.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
@@ -94,7 +95,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                 }
               }
 
-              return gradesFetched?
+              return gradesFetched ?
                 Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -204,6 +205,50 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                         ),
                       )
                     ],
+                  ),
+                  const SizedBox(height: 20),
+                  GestureDetector(
+                    onTap: () {
+                     nextScreen(context, ViewPlannner());
+                    },
+                    child: Container(
+                      alignment: AlignmentDirectional.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        color: appColorCream,
+                        boxShadow: [
+                          BoxShadow(
+                              color: Colors.grey.withOpacity(0.4),
+                              blurRadius: 10,
+                              spreadRadius: 2,
+                              offset: const Offset(0, 2))
+                        ],
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 20,right: 10,top: 8,bottom: 8),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                              height: 30,
+                              child: Image.asset(
+                                'assets/icons/view_planner.png',
+                                fit: BoxFit.fill,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Flexible(
+                                child: Text(
+                                  'View Planner',
+                                  maxLines: 2,
+                                  style: setTextStyle(15, FontWeight.w600),
+                                  overflow: TextOverflow.ellipsis,
+                                ))
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 20),
                   Text(

@@ -62,6 +62,7 @@ class MySearchDelegate extends SearchDelegate {
 
   @override
   Widget buildSuggestions(BuildContext context) {
+
     List<CourseModel> suggestions = courses.where((course) {
       final input = query.toLowerCase();
       final courseName = course.name.toLowerCase();

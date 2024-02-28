@@ -268,7 +268,6 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                                     shrinkWrap: true,
                                     physics: const NeverScrollableScrollPhysics(),
                                     itemCount: folderListDetails.data!.length,
-                                    // The length Of the array
                                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                                       crossAxisCount: 2,
                                       crossAxisSpacing: 15,
@@ -281,14 +280,17 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                                         padding: const EdgeInsets.only(left: 5, right: 5, top: 5, bottom: 5),
                                         child: InkWell(
                                           onTap: (){
-                                            switch(index){
-                                              case 0:
-                                                navigateTo(const Document());
-                                                break;
-                                              case 1:
-                                                navigateTo(const MediaScreen());
-                                                break;
-                                            }
+                                            //print('iddd@${folderListItem.sId}');
+                                            nextScreen(context, PreparatoryNotes(id: folderListItem.sId.toString() ,));
+
+                                            // switch(index){
+                                            //   case 0:
+                                            //     navigateTo(const ());
+                                            //     break;
+                                            //   case 1:
+                                            //     navigateTo(const MediaScreen());
+                                            //     break;
+                                            // }
                                           },
                                           child: Container(
                                               decoration: BoxDecoration(

@@ -1,10 +1,9 @@
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/helperFunctions/course_thumbnail_widget.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/digitalLibraryModels/content_category.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/subjectModels/master_subject_model.dart';
-import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
+import 'package:caprics/screens/digitalLibrary/pdf_screen.dart';
 import 'package:caprics/services/digitalLibrary/documents_service_library.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
@@ -24,26 +23,27 @@ class Document extends StatefulWidget {
 }
 
 class _DocumentState extends State<Document> {
-  final List<String> selectedClass = ['class1', 'class2',];
-  String? classSelected;
+  // final List<String> selectedClass = ['class1', 'class2',];
+  // String? classSelected;
 
-  List gradeList = [
-    {
-      'titleImage': 'assets/images/media1.png',
-      'title': 'What Are Things ',
-      'dec': "Lorem Ipsum is simply dummy text Lorem Ipsum is simply dummy text of the simply",
-    },
-    {
-      'titleImage': 'assets/images/media2.png',
-      'title': 'What Are Things ',
-      'dec': "Lorem Ipsum is simply dummy text Lorem Ipsum is simply dummy text of the simply",
-    },
-    {
-      'titleImage': 'assets/images/media1.png',
-      'title': 'What Are Things ',
-      'dec': "Lorem Ipsum is simply dummy text Lorem Ipsum is simply dummy text of the simply",
-    },
-  ];
+  // List gradeList = [
+  //   {
+  //     'titleImage': 'assets/images/media1.png',
+  //     'title': 'What Are Things ',
+  //     'dec': "Lorem Ipsum is simply dummy text Lorem Ipsum is simply dummy text of the simply",
+  //   },
+  //   {
+  //     'titleImage': 'assets/images/media2.png',
+  //     'title': 'What Are Things ',
+  //     'dec': "Lorem Ipsum is simply dummy text Lorem Ipsum is simply dummy text of the simply",
+  //   },
+  //   {
+  //     'titleImage': 'assets/images/media1.png',
+  //     'title': 'What Are Things ',
+  //     'dec': "Lorem Ipsum is simply dummy text Lorem Ipsum is simply dummy text of the simply",
+  //   },
+  // ];
+
   List playList = [
     {
       'titleImage': 'assets/icons/doc_shape.png',
@@ -89,15 +89,43 @@ class _DocumentState extends State<Document> {
 
   List<String> uniqueContentCategoryIds =[];
   List<ContentCategory> uniqueContentCategory=[];
+  List<List<String>> gradeList = [];
   dynamic apiResponse;
   dynamic filteredContent;
   bool loading = false;
 
 
+  List<String>? selectedGrade;
+  List<String> uniqueGradeIds = [];
+
 
   @override
   void initState() {
     super.initState();
+
+    // getGrades().then((value) {
+    //   grades = value;
+    //   gradesFetched = true;
+    //
+    //   for(var grade in grades) {
+    //     if(!uniqueGradeIds.contains(grade.gradeId)) {
+    //       gradeList.add([grade.gradeName, grade.gradeId]);
+    //       uniqueGradeIds.add(grade.gradeId);
+    //     }
+    //
+    //     // for(var subject in grade.sections) {
+    //     //   if(subject.subject != null) {
+    //     //     if(!uniqueSubjectIds.contains(subject.subject?.subjectId)){
+    //     //       subjectList.add([subject.subject!.name, subject.subject!.subjectId]);
+    //     //       uniqueSubjectIds.add(subject.subject!.subjectId);
+    //     //     }
+    //     //   }
+    //     // }
+    //   }
+    //   setState(() {});
+    // });
+
+
     getDocuments().then((value) {
       apiResponse = value;
       for(var item in value) {
@@ -107,20 +135,41 @@ class _DocumentState extends State<Document> {
             uniqueContentCategory.add(ContentCategory.fromJson(item['contentCategory']));
           }
         }
+
         setState(() {
           loading = true;
+
         });
       }
+      filterCont(init: true);
     });
+
 
     getGrades().then((value) {
       grades = value;
       gradesFetched = true;
-      if(mounted) {
-        setState(() {});
+      for(var grade in grades) {
+        if(!uniqueGradeIds.contains(grade.gradeId)) {
+          gradeList.add([grade.gradeName, grade.gradeId]);
+          uniqueGradeIds.add(grade.gradeId);
+        }
+
+        // for(var subject in grade.sections) {
+        //   if(subject.subject != null) {
+        //     if(!uniqueSubjectIds.contains(subject.subject?.subjectId)){
+        //       subjectList.add([subject.subject!.name, subject.subject!.subjectId]);
+        //       uniqueSubjectIds.add(subject.subject!.subjectId);
+        //     }
+        //   }
+        // }
       }
-      debugPrint('in grade@@: $grades // $value');
+      if(mounted) {
+        setState(() {}
+        );
+      }
+      debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
     });
+
     getMasterSubjects().then((value) {
       subjects = value;
       subjectsFetched = true;
@@ -132,6 +181,7 @@ class _DocumentState extends State<Document> {
 
   }
 
+  List<String>? onTapId;
   getGradeName(gradeID) {
     for(var grade in grades) {
       if(grade.gradeId.toString() == gradeID) {
@@ -150,6 +200,40 @@ class _DocumentState extends State<Document> {
     return 'Subject-Name';
   }
 
+  filterCont({init = false}) {
+    bool contentId = false, classId = false;
+    filteredContent = apiResponse.where((contentItem) {
+
+      if(contentItem['contentCategory'] != null){
+        debugPrint('## $uniqueContentCategoryIds');
+        debugPrint('list@ ${contentItem['contentCategory']['_id']} //${selectedGrade?[1]}  ''  ${contentItem['classId']['_id']}');
+        if(init) {
+          if(uniqueContentCategoryIds.contains(contentItem['contentCategory']['_id'])) {
+            contentId = true;
+          }
+        } else {
+
+        }
+        // for(var id in uniqueContentCategoryIds) {
+        //
+        // }
+        // contentId = (course['contentCategory']['_id'] == onTapId );
+        classId  = ((selectedGrade?[1] == contentItem['classId']['_id']) || selectedGrade?[1] ==null) ;
+      }
+
+     // bool classId = selectedClass == course['classId']['_id'];
+
+      return (contentId && classId);
+
+    }).toList();
+    debugPrint('apiresponse ${apiResponse.length}');
+    setState(() {
+     // loading = true;
+    });
+  }
+
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -164,35 +248,83 @@ class _DocumentState extends State<Document> {
                       DropdownButton2(
                         isExpanded: true,
                         underline: Container(),
-                        value: classSelected,
+                        value: selectedGrade,
                         buttonStyleData: ButtonStyleData(
                             decoration: BoxDecoration(
-                              border: Border.all(color: appColorYellow, width: 1),
+                              border: Border.all(
+                                  color: appColorYellow,
+                                  width: 1),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
                         ),
-                        iconStyleData: const IconStyleData(icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                        iconStyleData: const IconStyleData(
+                            icon: Icon(Icons.keyboard_arrow_down_rounded)),
                         dropdownStyleData: DropdownStyleData(
                             maxHeight: 200,
-                            scrollbarTheme: ScrollbarThemeData(thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
+                            scrollbarTheme: ScrollbarThemeData(
+                                thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
                             )
                         ),
-                        menuItemStyleData: const MenuItemStyleData(height: 40),
-                        hint: Text('-- select --', style: setTextStyle(12.0, FontWeight.w700, Colors.grey),),
-                        items: selectedClass.map((subject) {
+                        menuItemStyleData: const MenuItemStyleData(
+                            height: 40
+                        ),
+                        hint: Text(
+                          '-- select --',
+                          style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
+                        ),
+                        items: gradeList.map((grade) {
                           return DropdownMenuItem(
-                              value: subject,
-                              child: Text(subject,
+                              value: grade,
+                              child: Text(
+                                grade[0],
                                 style: setTextStyle(14.0, FontWeight.w400),
                               ));
                         }).toList(),
-                        onChanged: (changedSubject) {
+                        onChanged: (changedGrade) {
                           setState(() {
-                            classSelected = changedSubject;
+                            selectedGrade = changedGrade as List<String>;
+                            print('idd@@${ selectedGrade?[1]}');
+
                           });
+                          filterCont();
                         },
                       ),
+                      // DropdownButton2(
+                      //   isExpanded: true,
+                      //   underline: Container(),
+                      //   value: selectedGrade,
+                      //   buttonStyleData: ButtonStyleData(
+                      //       decoration: BoxDecoration(
+                      //         border: Border.all(color: appColorYellow, width: 1),
+                      //         borderRadius: BorderRadius.circular(10),
+                      //       ),
+                      //       padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
+                      //   ),
+                      //   iconStyleData: const IconStyleData(icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                      //   dropdownStyleData: DropdownStyleData(
+                      //       maxHeight: 200,
+                      //       scrollbarTheme: ScrollbarThemeData(thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
+                      //       )
+                      //   ),
+                      //   menuItemStyleData: const MenuItemStyleData(height: 40),
+                      //   hint: Text('-- select --', style: setTextStyle(12.0, FontWeight.w700, Colors.grey),),
+                      //   items: gradeList.map((subject) {
+                      //     return DropdownMenuItem(
+                      //         value: subject,
+                      //         child: Text(subject[0],
+                      //           style: setTextStyle(14.0, FontWeight.w400),
+                      //         ));
+                      //   }).toList(),
+                      //   onChanged: (changedSubject) {
+                      //     selectedGrade = changedSubject as List<String>;
+                      //     // setState(() {
+                      //     //
+                      //     //  // filterContent();
+                      //     //   //classSelected = changedSubject;
+                      //     // });
+                      //   },
+                      // ),
                       SizedBox(
                         height: 60,
                         child: ListView.builder(
@@ -207,6 +339,8 @@ class _DocumentState extends State<Document> {
                                     padding: const EdgeInsets.only(left: 5, right: 5, top: 10, bottom: 0),
                                     child: GestureDetector(
                                       onTap: (){
+                                        onTapId?.add("${playListItem.id}");
+                                        filterCont();
                                         // if( playListItem.id == apiResponse['contentCategory']['_id']){
                                         //   print('@@@');
                                         // }
@@ -255,20 +389,21 @@ class _DocumentState extends State<Document> {
                                   crossAxisSpacing: 10,
                                   mainAxisSpacing: 5,
                                   childAspectRatio: 0.8),
-                              itemCount: apiResponse.length,
+                              itemCount: filteredContent.length,
                               itemBuilder: (context, index) {
-                                final gradeItem = apiResponse[index];
+                                final gradeItem = filteredContent[index];
                                 return GestureDetector(
                                   onTap: (){
-                                  //   nextScreen(
-                                  //       context,
-                                  //       // SubTopicDetails(
-                                  //       //     // widget.course,
-                                  //       //     // courseDetails.topics[i].topicName,
-                                  //       //     // widget.course.subjectId.colorCode,
-                                  //       //     // courseDetails.topics[i].subTopics[j],
-                                  //       //     // getStaffProgressByCourse
-                                  //       // ));
+                                    bool isPDF = gradeItem['documentType'] == 'Pdf';
+                                    gradeItem['thumbnail'] != null
+                                    ? nextScreen(
+                                        context,
+                                         PdfScreen(
+                                             file: Constants.capricsUploadsAPI + (isPDF ? gradeItem['document']['fileName'] : gradeItem['thumbnail']['fileName']),
+                                             isPDF: isPDF
+                                         )
+                                    )
+                                        : null;
                                    },
                                   child: Card(
                                     surfaceTintColor: Colors.white,
