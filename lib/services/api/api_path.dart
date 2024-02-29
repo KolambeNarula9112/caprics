@@ -51,7 +51,6 @@ class APIPath {
   static String createContent = 'course-content';
 
   //PROFILE
-
   static String getEmployeeDetails = 'staff/readByUserId';
   static String getGenderDetails = 'school-admin/lookupType/read?typeName=Gender';
   static String getBloodDetails = 'school-admin/lookupType/read?typeName=Blood Group';
@@ -75,6 +74,6 @@ class APIPath {
   static String createContentViewLog = 'school-admin/contentViewLog/create';
   static String getPlayList = 'school-admin/playlist/read';
   static String createPlayList = 'school-admin/playlist/create';
-  static String getAddPlayListContents = 'content/readByContentType?contentType[0]=Audio&contentType[1]=Video';
+  static String updatePlayList = 'school-admin/playlist/updateContent';
 
 }

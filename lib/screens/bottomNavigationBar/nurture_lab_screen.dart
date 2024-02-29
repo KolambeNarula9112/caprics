@@ -66,10 +66,11 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
     List<String> uniqueCategories = [];
     categories = [];
     courses = [];
-    List uniqueSectionIds = [];
-    Constants.assignCourseAccess = [];
-    Constants.viewCourseAccess = [];
-    Constants.updateProgressAccess = [];
+    // List uniqueSectionIds = [];
+    // Constants.assignCourseAccess = [];
+    // Constants.viewCourseAccess = [];
+    // Constants.updateProgressAccess = [];
+    Constants.sections = [];
     getCategories().then((value) {
       for(var assignedCourse in value) {
         for (var category in assignedCourse.bundle.courseCategoryIds) {
@@ -84,19 +85,22 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
           }
         }
 
-
         for(SectionAccessModel section in (assignedCourse.sectionsAccess ?? [])) {
-          Map<String, bool> map = {section.sectionId!: section.assignCourse!};
-          if(!uniqueSectionIds.contains(section.sectionId)) {
-            Constants.assignCourseAccess.add(map);
-            Constants.viewCourseAccess.add(map);
-            Constants.updateProgressAccess.add(map);
-            uniqueSectionIds.add(section.sectionId);
+          Map<String, bool> map = {(section.sectionId?.id ?? ''): section.assignCourse!};
+          if(section.teacherId == Constants.userIdValue) {
+            Constants.sections.add({assignedCourse.bundle.id: section});
           }
+          // if(!uniqueSectionIds.contains(section.sectionId)) {
+          //   Constants.assignCourseAccess.add(map);
+          //   Constants.viewCourseAccess.add(map);
+          //   Constants.updateProgressAccess.add(map);
+          //   uniqueSectionIds.add(section.sectionId);
+          // }
         }
         // debugPrint('### 1 ${Constants.assignCourseAccess}');
         // debugPrint('### 2 ${Constants.viewCourseAccess}');
         // debugPrint('### 3 ${Constants.updateProgressAccess}');
+        debugPrint('### 3 ${Constants.sections}');
       }
     });
   }

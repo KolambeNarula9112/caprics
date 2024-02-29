@@ -89,7 +89,7 @@ class _EditAboutState extends State<EditAbout> {
     getSalutationsDetails().then((value){
       salutationsDetails = value;
       for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-        salutationsList.add([val.code, val.sId]);
+        salutationsList.add([val.code, val.id]);
       }
       for(var salutations in salutationsList) {
         if(salutations[1] == employeeDetailsData.staff?.salutation?.id) {

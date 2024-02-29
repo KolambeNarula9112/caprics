@@ -25,14 +25,14 @@ class PlayListModels {
 }
 
 class Playlist {
-  String? sId;
+  String? id;
   String? userId;
   String? playlistName;
   List<Contents>? contents;
   String? visibility;
 
   Playlist({
-    this.sId,
+    this.id,
     this.userId,
     this.playlistName,
     this.contents,
@@ -40,7 +40,7 @@ class Playlist {
   });
 
   Playlist.fromJson(Map<String, dynamic> json) {
-    sId = json['_id'];
+    id = json['_id'];
     userId = json['userId'];
     playlistName = json['playlistName'];
     if (json['contents'] != null) {
@@ -54,7 +54,7 @@ class Playlist {
 
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
-    data['_id'] = sId;
+    data['_id'] = id;
     data['userId'] = userId;
     data['playlistName'] = playlistName;
     if (contents != null) {

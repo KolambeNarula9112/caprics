@@ -219,16 +219,23 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                         }
                       }
                       bool? isAssignAccess, isViewAccess;
-                      for(var assignAccess in Constants.assignCourseAccess) {
-                        if(assignAccess.keys.first == widget.grade.id) {
-                          isAssignAccess = assignAccess.values.first;
+                      for(var section in Constants.sections) {
+                        if(section.keys.first == filteredCourseList[index].bundleId && section.values.first.sectionId?.id == widget.grade.id) {
+                          isAssignAccess = section.values.first.assignCourse;
+                          isViewAccess = section.values.first.viewCourse;
                         }
                       }
-                      for(var viewAccess in Constants.viewCourseAccess) {
-                        if(viewAccess.keys.first == widget.grade.id) {
-                          isViewAccess = viewAccess.values.first;
-                        }
-                      }
+
+                      // for(var assignAccess in Constants.assignCourseAccess) {
+                      //   if(assignAccess.keys.first == widget.grade.id) {
+                      //     isAssignAccess = assignAccess.values.first;
+                      //   }
+                      // }
+                      // for(var viewAccess in Constants.viewCourseAccess) {
+                      //   if(viewAccess.keys.first == widget.grade.id) {
+                      //     isViewAccess = viewAccess.values.first;
+                      //   }
+                      // }
 
                       return GestureDetector(
                         onTap: (){

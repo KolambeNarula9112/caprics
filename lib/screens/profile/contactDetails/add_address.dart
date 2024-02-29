@@ -73,7 +73,7 @@ class _AddAddressState extends State<AddAddress> {
       getAddressTypeDetails().then((value){
         addressTypeDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          addressList.add([val.code, val.sId]);
+          addressList.add([val.code, val.id]);
         }
         if(mounted) {
           setState(() {
@@ -94,7 +94,7 @@ class _AddAddressState extends State<AddAddress> {
       getAddressTypeDetails().then((value){
         addressTypeDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          addressList.add([val.code, val.sId]);
+          addressList.add([val.code, val.id]);
         }
         for(var address in addressList) {
           if(address[1] == addressData.addressType?.id) {

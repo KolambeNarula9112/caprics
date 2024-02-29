@@ -1,6 +1,5 @@
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
 import 'package:caprics/widgets/bottomSheets/media/add_to_playlist.dart';
-import 'package:caprics/widgets/bottomSheets/media/newplay_listbottom_sheet.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +20,7 @@ class _DashboardContentMoreOptionsState extends State<DashboardContentMoreOption
   void initState() {
     super.initState();
     contentItem = widget.contentItem;
+    debugPrint('contentItem $contentItem');
   }
 
 
@@ -35,14 +35,15 @@ class _DashboardContentMoreOptionsState extends State<DashboardContentMoreOption
               top: -35,
               right: 15,
               child: InkWell(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Icon(
-                    Icons.close,
-                    size: 35,
-                    color: Colors.white,
-                  )),
+                child: const Icon(
+                  Icons.close,
+                  size: 35,
+                  color: Colors.white,
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                },
+              ),
             ),
             Padding(
               padding: const EdgeInsets.only(left: 20,right: 10,top: 25,bottom: 20),
@@ -67,10 +68,10 @@ class _DashboardContentMoreOptionsState extends State<DashboardContentMoreOption
                     child: InkWell(
                       onTap: (){
                         showModalBottomSheet(
-                            isScrollControlled: true,
+                            // isScrollControlled: true,
                             backgroundColor: Colors.white,
                             context: context,
-                            builder: (context) => AddToPlaylist());
+                            builder: (context) => AddToPlaylist(contentId: contentItem['_id'],));
                         // savePlayListBottomSheet(context);
                       },
                       child: Row(

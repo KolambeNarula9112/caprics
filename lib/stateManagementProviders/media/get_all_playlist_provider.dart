@@ -1,5 +1,5 @@
 import 'package:caprics/models/mediaModels/playlist_models.dart';
-import 'package:caprics/services/mediaService/get_playlist.dart';
+import 'package:caprics/services/media/playlists/get_playlist.dart';
 import 'package:flutter/material.dart';
 
 class GetAllPlaylistProvider extends ChangeNotifier {

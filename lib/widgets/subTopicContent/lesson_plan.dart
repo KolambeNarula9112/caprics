@@ -74,9 +74,9 @@ class _LessonPlanState extends State<LessonPlan> {
   }
 
   Future<bool> updateProgressAccess(sectionId) async{
-    for(var ele in Constants.updateProgressAccess) {
-      if(ele.containsKey(sectionId)) {
-        return ele.values.last;
+    for(var ele in Constants.sections) {
+      if(ele.keys.first == widget.course.bundleId && ele.values.first.sectionId?.id == sectionId) {
+        return ele.values.first.updateProgress ?? false;
       }
     }
     return false;
