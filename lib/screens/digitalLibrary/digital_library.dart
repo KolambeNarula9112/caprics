@@ -1,9 +1,11 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/digitalLibraryModels/folder_list_model.dart';
+import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/bottomNavigationBar/media_screen.dart';
 import 'package:caprics/screens/digitalLibrary/documents.dart';
 import 'package:caprics/screens/digitalLibrary/preparatory_notes.dart';
-import 'package:caprics/services/digitalLibrary/digital_library.dart';
+import 'package:caprics/services/digitalLibraryService/digital_library_service.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -20,11 +22,11 @@ class DigitalLibrary extends StatefulWidget {
 }
 
 class _DigitalLibraryState extends State<DigitalLibrary> {
-
-
-  final List<String> selectedBranch = ['Branch1', 'Branch2',];
-  final List<String> selectedClass = ['class1', 'class2',];
-  String? branchSelectedStateValue,classSelected;
+  //
+  //
+  // final List<String> selectedBranch = ['Branch1', 'Branch2',];
+  // final List<String> selectedClass = ['class1', 'class2',];
+  // String? branchSelectedStateValue,classSelected;
 
   List digitalLibList = [
     {
@@ -81,13 +83,47 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
 
   ];
 
+  List<String>? selectedGrade,selectedSubject;
+  List<String> uniqueGradeIds = [], uniqueSubjectIds = [];
+  late List<GradeModel> grades;
+  List<List<String>> gradeList = [], subjectList = [];
+  bool gradesFetched =false, subjectsFetched = false;
+
   late Future<FolderListModels> folderListFuture;
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     folderListFuture = getFolderList();
+
+    getGrades().then((value) {
+      grades = value;
+      gradesFetched = true;
+      for(var grade in grades) {
+        if(!uniqueGradeIds.contains(grade.gradeId)) {
+          gradeList.add([grade.gradeName, grade.gradeId]);
+          uniqueGradeIds.add(grade.gradeId);
+        }
+
+        for(var subject in grade.sections) {
+          if(subject.subject != null) {
+            if(!uniqueSubjectIds.contains(subject.subject?.subjectId)){
+              subjectList.add([subject.subject!.name, subject.subject!.subjectId]);
+              uniqueSubjectIds.add(subject.subject!.subjectId);
+            }
+          }
+        }
+      }
+      if(mounted) {
+        setState(() {}
+        );
+      }
+      debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
+    });
+
+
+
+
   }
 
   @override
@@ -110,46 +146,12 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                         child: DropdownButton2(
                           isExpanded: true,
                           underline: Container(),
-                          value: branchSelectedStateValue,
+                          value: selectedGrade,
                           buttonStyleData: ButtonStyleData(
                               decoration: BoxDecoration(
-                                border: Border.all(color: appColorYellow, width: 1),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
-                          ),
-                          iconStyleData: const IconStyleData(icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                          dropdownStyleData: DropdownStyleData(
-                              maxHeight: 200,
-                              scrollbarTheme: ScrollbarThemeData(
-                                  thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
-                              )
-                          ),
-                          menuItemStyleData: const MenuItemStyleData(height: 40),
-                          hint: Text('-- select --', style: setTextStyle(12.0, FontWeight.w700, Colors.grey),),
-                          items: selectedBranch.map((grade) {
-                            return DropdownMenuItem(
-                                value: grade,
-                                child: Text(grade, style: setTextStyle(14.0, FontWeight.w400),)
-                            );
-                          }).toList(),
-                          onChanged: (changedGrade) {
-                            setState(() {
-                              branchSelectedStateValue = changedGrade ;
-                            });
-                          },
-                        ),
-                      ),
-                      const Expanded(flex: 1, child: SizedBox()),
-                      Expanded(
-                        flex: 12,
-                        child: DropdownButton2(
-                          isExpanded: true,
-                          underline: Container(),
-                          value: classSelected,
-                          buttonStyleData: ButtonStyleData(
-                              decoration: BoxDecoration(
-                                border: Border.all(color: appColorYellow, width: 1),
+                                border: Border.all(
+                                    color: appColorYellow,
+                                    width: 1),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
@@ -169,17 +171,68 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                             '-- select --',
                             style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
                           ),
-                          items: selectedClass.map((subject) {
+                          items: gradeList.map((grade) {
+                            return DropdownMenuItem(
+                                value: grade,
+                                child: Text(
+                                  grade[0],
+                                  style: setTextStyle(14.0, FontWeight.w400),
+                                ));
+                          }).toList(),
+                          onChanged: (changedGrade) {
+                            setState(() {
+                              selectedGrade = changedGrade as List<String>;
+                            });
+
+                           // filterCourses();
+                          },
+                        ),
+                      ),
+                      const Expanded(flex: 1, child: SizedBox()),
+                      Expanded(
+                        flex: 12,
+                        child: DropdownButton2(
+                          isExpanded: true,
+                          underline: Container(),
+                          value: selectedSubject,
+                          buttonStyleData: ButtonStyleData(
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                    color: appColorYellow,
+                                    width: 1),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
+                          ),
+                          iconStyleData: const IconStyleData(
+                              icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                          dropdownStyleData: DropdownStyleData(
+                              maxHeight: 200,
+                              scrollbarTheme: ScrollbarThemeData(
+                                  thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
+                              )
+                          ),
+                          menuItemStyleData: const MenuItemStyleData(
+                              height: 40
+                          ),
+                          hint: Text(
+                            '-- select --',
+                            style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
+                          ),
+                          items: subjectList.map((subject) {
                             return DropdownMenuItem(
                                 value: subject,
-                                child: Text(subject,
+                                child: Text(
+                                  subject[0],
                                   style: setTextStyle(14.0, FontWeight.w400),
                                 ));
                           }).toList(),
                           onChanged: (changedSubject) {
                             setState(() {
-                              classSelected = changedSubject;
+                              selectedSubject = changedSubject as List<String>;
                             });
+
+                           // filterCourses();
                           },
                         ),
                       )
@@ -280,17 +333,7 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                                         padding: const EdgeInsets.only(left: 5, right: 5, top: 5, bottom: 5),
                                         child: InkWell(
                                           onTap: (){
-                                            //print('iddd@${folderListItem.sId}');
                                             nextScreen(context, PreparatoryNotes(id: folderListItem.sId.toString() ,));
-
-                                            // switch(index){
-                                            //   case 0:
-                                            //     navigateTo(const ());
-                                            //     break;
-                                            //   case 1:
-                                            //     navigateTo(const MediaScreen());
-                                            //     break;
-                                            // }
                                           },
                                           child: Container(
                                               decoration: BoxDecoration(
@@ -303,7 +346,7 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                                                   mainAxisAlignment: MainAxisAlignment.center,
                                                   children: [
                                                     SvgPicture.network(Constants.capricsUploadsAPI + (folderListItem.icon ?? ''),height: 30,
-                                                      colorFilter: const ColorFilter.mode(Colors.red, BlendMode.srcIn),
+                                                      colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
                                                     ),
                                                     Text('${folderListItem.name}', style: setTextStyle(14, FontWeight.w600),textAlign: TextAlign.center,),
                                                     Text('${folderListItem.noOfPlanners} document', style: setTextStyle(10, FontWeight.w400,appColorBlack.withOpacity(.50)),),

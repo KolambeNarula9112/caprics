@@ -1,0 +1,371 @@
+import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:expandable/expandable.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+
+class DailyPlanner extends StatefulWidget {
+  const DailyPlanner({super.key});
+
+  @override
+  State<DailyPlanner> createState() => _DailyPlannerState();
+}
+
+class _DailyPlannerState extends State<DailyPlanner> {
+
+  List expendableList = [
+    {
+      'titleImage': 'assets/images/media1.png',
+      'title': "Maths",
+    },
+    {
+      'titleImage': 'assets/images/media2.png',
+      'title': "English",
+    },
+    {
+      'titleImage': 'assets/images/media1.png',
+      'title': "Maths",
+    },
+    {
+      'titleImage': 'assets/images/media1.png',
+      'title': "Maths",
+    },
+  ];
+  List skillList = [
+    {
+      'image': 'assets/svgIcons/skills_image.png',
+      'color': '#FF00AE'
+    },
+    {
+      'image': 'assets/svgIcons/skills_image.png',
+      'color': '#4E05FF'
+    },
+    {
+      'image': 'assets/svgIcons/skills_image.png',
+      'color': '#F91300'
+    },
+  ];
+  List relatedList = [
+    {
+      'image': 'assets/svgIcons/skills_image.png',
+      'color': '#FF00AE',
+      'title': '3 Learnings'
+    },
+    {
+      'image': 'assets/svgIcons/skills_image.png',
+      'color': '#4E05FF',
+      'title': '3 Learnings'
+    },
+    {
+      'image': 'assets/svgIcons/skills_image.png',
+      'color': '#F91300',
+      'title': '3 Learnings'
+    },
+  ];
+
+
+
+  List<ExpandableController> expandableControllerList = [];
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    for (int i = 0; i < expendableList.length; i++) {
+      expandableControllerList.add(ExpandableController());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: getBackButtonAppBar(context, 'Course Name',back: true, filter: true, filterFunction: filterFunction ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15),
+            child: Column(
+              children: [
+                ListView.builder(
+                  itemCount: expendableList.length,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemBuilder: (context, index) {
+                    final  expendableItem = expendableList[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 10, bottom: 10, left: 0, right: 0),
+                      child: Container(
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            color: Colors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                  color: Colors.grey.withOpacity(0.5),
+                                  offset: const Offset(0, 1),
+                                  blurRadius: 4,
+                                  spreadRadius: 0.5)
+                            ]
+                        ),
+                        child: ExpandablePanel(
+                            controller: expandableControllerList[index]..addListener(() {
+                              setState(() {});
+                            }),
+                            theme: const ExpandableThemeData(
+                                hasIcon: false,
+                                useInkWell: false,
+                                animationDuration: Duration(milliseconds: 200)),
+                            header: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: expandableControllerList[index].expanded
+                                    ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
+                                    : BorderRadius.circular(10),
+                                color: appColorSeaBlueLight,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 5,bottom: 5,right: 10,left: 10),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Flexible(
+                                      child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Flexible(
+                                            child: Row(
+                                              crossAxisAlignment: CrossAxisAlignment.center,
+                                              children: [
+                                                SizedBox(
+                                                  width:  50,
+                                                  height: 45,
+                                                  child: ClipRRect(
+                                                      borderRadius: BorderRadius.circular(8),
+                                                      child: Image.asset(expendableItem['titleImage'],fit: BoxFit.cover,)
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 15,),
+                                                Text(
+                                                  expendableItem['title'],
+                                                  style: setTextStyle(14, FontWeight.w600),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Text('20 min',style: setTextStyle(12, FontWeight.w500),),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                            child: GestureDetector(
+                                              onTap: (){
+                                              },
+                                              child: const Icon(
+                                                Icons.check_circle,
+                                                color: (Colors.green),
+                                                size: 18,
+                                              ),
+                                            ),
+                                          ),
+                                          expandableControllerList[index].expanded
+                                              ? const Icon(Icons.keyboard_arrow_up_rounded,)
+                                              : const Icon(Icons.keyboard_arrow_down_rounded,),
+                                        ],
+                                      ),
+                                    ),
+                                    // Row(
+                                    //   children: [
+                                    //     const Icon(
+                                    //       Icons.access_time_rounded,
+                                    //       size: 18,
+                                    //     ),
+                                    //     const SizedBox(width: 5),
+                                    //     Text(
+                                    //       '${filteredCourseDetailsList[index].durationValue} ${filteredCourseDetailsList[index].durationUnit.toString().toLowerCase()}',
+                                    //       style: setTextStyle(
+                                    //           14, FontWeight.w400),
+                                    //     ),
+                                    //   ],
+                                    // )
+                                  ],
+                                ),
+                              ),
+                            ),
+                            collapsed: Container(),
+                            expanded: Padding(
+                              padding: const EdgeInsets.only(top:5,bottom: 5,left: 10,right: 10),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      'Sub-Topic ',
+                                      style: setTextStyle(11, FontWeight.w500,),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  Flexible(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 5),
+                                      child: Text(
+                                        'Lorem ipsum dolor sit amet consectetur. Vel et dui id orci vehicula donec vehicula placerat tortor.Lorem ipsum dolor sit amet consectetur.',
+                                        style: setTextStyle(9, FontWeight.w500,appColorBlack.withOpacity(.50)),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        'Skills',
+                                        style: setTextStyle(11, FontWeight.w600,),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      const SizedBox(width: 30),
+                                      Expanded(
+                                        child: SingleChildScrollView(
+                                          scrollDirection: Axis.horizontal,
+                                          child: Wrap(
+                                              spacing: 8,
+                                              children: skillList.map((skill) {
+                                                return Container(
+                                                  decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(20),
+                                                    color: getColorFromHexString(skill['color']).withOpacity(.20)
+                                                  ),
+                                                  padding: const EdgeInsets.all(1),
+                                                  child: Container(
+                                                    decoration: const BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                    height: 30,
+                                                    padding: const EdgeInsets.all(5),
+                                                    child: ClipRRect(
+                                                      borderRadius: BorderRadius.circular(100),
+                                                      child: Image.asset(skill['image'],color: getColorFromHexString(skill['color'])
+                                                      //Image.network(skill['image']),
+                                                    ),
+                                                  ),
+                                                  ),
+                                                );
+                                              }).toList()),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 15),
+                                    child: Row(
+                                      children: [
+                                        Text(
+                                          'Multiple Intelligence',
+                                          style: setTextStyle(11, FontWeight.w600,),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(width: 30),
+                                        Expanded(
+                                          child: SingleChildScrollView(
+                                            scrollDirection: Axis.horizontal,
+                                            child: Wrap(
+                                                spacing: 8,
+                                                children: skillList.map((skill) {
+                                                  return Container(
+                                                    decoration: BoxDecoration(
+                                                      borderRadius: BorderRadius.circular(20),
+                                                      color: getColorFromHexString(skill['color']).withOpacity(.20)
+                                                    ),
+                                                    padding: const EdgeInsets.all(1),
+                                                    child: Container(
+                                                      decoration: const BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                      height: 30,
+                                                      padding: const EdgeInsets.all(5),
+                                                      child: ClipRRect(
+                                                        borderRadius: BorderRadius.circular(100),
+                                                        child: Image.asset(skill['image'],color: getColorFromHexString(skill['color'])
+                                                        //Image.network(skill['image']),
+                                                      ),
+                                                    ),
+                                                    ),
+                                                  );
+                                                }).toList()),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  Row(
+                                    // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text('Related Courses', style: setTextStyle(11, FontWeight.w600)),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: SingleChildScrollView(
+                                          scrollDirection: Axis.horizontal,
+                                          child: Wrap(
+                                              spacing: 8,
+                                              children: relatedList.map((e) => Container(
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(20),
+                                                    color: getColorFromHexString(e['color']).withOpacity(.20)
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Container(
+                                                      decoration: BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: getColorFromHexString(e['color']).withOpacity(.30)
+                                                      ),
+                                                      height: 28,
+                                                      padding: const EdgeInsets.all(5),
+                                                      child: ClipRRect(
+                                                          borderRadius: BorderRadius.circular(100),
+                                                          child: Image.asset(e['image'],color: getColorFromHexString(e['color'])
+                                                        //  Image.network(Constants.capricsUploadsAPI + (e.categoryId!.logo ?? ''))),
+                                                    ),
+                                                      ),),
+                                                    const SizedBox(width: 4),
+                                                    Flexible(
+                                                      child: Text(
+                                                        e['title'],
+                                                        style: setTextStyle(13, FontWeight.w500),
+                                                        overflow: TextOverflow.ellipsis,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                  ],
+                                                ),
+                                              ))
+                                                  .toList() ??
+                                                  []),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            )
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  filterFunction(){
+
+  }
+}

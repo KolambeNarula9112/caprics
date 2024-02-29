@@ -26,6 +26,7 @@ getBackButtonAppBar(
       search = false, searchFunction = func,
       filter = false, filterFunction = func,
       cast = false,   castFunction = func,
+      more = false, moreFunction = func,
 
     }) {
   return AppBar(
@@ -120,6 +121,10 @@ getBackButtonAppBar(
                 scale: 1.8,
               ),
             ),
+            if (edit == false && search == false)
+              const SizedBox(
+                width: 10,
+              )
           ],
         ),
       ),
@@ -143,6 +148,25 @@ getBackButtonAppBar(
               const SizedBox(
                 width: 10,
               )
+          ],
+        ),
+      ),
+      Visibility(
+        visible: more,
+        child: Row(
+          children: [
+            IconButton(
+                visualDensity: const VisualDensity(
+                  horizontal: -4.0,
+                ),
+                onPressed: moreFunction,
+                icon: const Icon(
+                  Icons.more_vert_rounded,
+                  size: 22,
+                )),
+            const SizedBox(
+              width: 5,
+            )
           ],
         ),
       ),

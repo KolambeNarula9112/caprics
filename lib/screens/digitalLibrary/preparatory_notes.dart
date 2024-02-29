@@ -1,10 +1,8 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/digitalLibraryModels/preparatory_note_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/models/subjectModels/master_subject_model.dart';
-import 'package:caprics/services/digitalLibrary/get_preparatory_notes.dart';
+import 'package:caprics/services/digitalLibraryService/get_preparatory_notes.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
@@ -169,38 +167,6 @@ class _PreparatoryNotesState extends State<PreparatoryNotes> {
                     filterCont();
                   },
                 ),
-                // DropdownButton2(
-                //   isExpanded: true,
-                //   underline: Container(),
-                //   value: classSelected,
-                //   buttonStyleData: ButtonStyleData(
-                //       decoration: BoxDecoration(
-                //         border: Border.all(color: appColorYellow, width: 1),
-                //         borderRadius: BorderRadius.circular(10),
-                //       ),
-                //       padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
-                //   ),
-                //   iconStyleData: const IconStyleData(icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                //   dropdownStyleData: DropdownStyleData(
-                //       maxHeight: 200,
-                //       scrollbarTheme: ScrollbarThemeData(thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
-                //       )
-                //   ),
-                //   menuItemStyleData: const MenuItemStyleData(height: 40),
-                //   hint: Text('-- select --', style: setTextStyle(12.0, FontWeight.w700, Colors.grey),),
-                //   items: selectedClass.map((subject) {
-                //     return DropdownMenuItem(
-                //         value: subject,
-                //         child: Text(subject,
-                //           style: setTextStyle(14.0, FontWeight.w400),
-                //         ));
-                //   }).toList(),
-                //   onChanged: (changedSubject) {
-                //     setState(() {
-                //       classSelected = changedSubject;
-                //     });
-                //   },
-                // ),
                 const SizedBox(height: 10,),
                 FutureBuilder<PreparatoryNotesModels>(
                     future: preparatoryNotesFuture,
