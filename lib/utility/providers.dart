@@ -1,3 +1,4 @@
+import 'package:caprics/stateManagementProviders/media/get_all_playlist_provider.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/assignedCourses/recent_courses_provider.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/myCourse/created_course_provider.dart';
@@ -17,6 +18,7 @@ List<SingleChildWidget> providers = [
   ChangeNotifierProvider(create: (_) => SubtopicsByTopicProvider()),
   ChangeNotifierProvider(create: (_) => TopicsByCourseProvider()),
   ChangeNotifierProvider(create: (_) => UpdateSaveListProvider()),
+  ChangeNotifierProvider(create: (_) => GetAllPlaylistProvider()),
   ChangeNotifierProvider(create: (_) => RecentCoursesProvider()),
   ChangeNotifierProvider(create: (_) => CreatedCourseProvider()),
   ChangeNotifierProvider(create: (_) => UpdateProvider()),

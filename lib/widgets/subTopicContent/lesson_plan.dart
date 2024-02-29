@@ -775,8 +775,14 @@ class _LessonPlanState extends State<LessonPlan> {
                     showClassCompletionBottomSheet(context, filteredList);
                   },
                   child: Text(
-                    'Mark as complete ',
-                    style: setTextStyle(15, FontWeight.w600),
+                    (complete == 0)?
+                    'Mark as complete':
+                    (complete == gradesList.length? 'Completed' :'Completed Partially'),
+                    // (complete != 0 && complete == gradesList.length)? :,
+                    style: setTextStyle(
+                        15, FontWeight.w600,
+                      (complete != 0 && complete == gradesList.length)? Colors.white: Colors.black
+                    ),
                   ),
                 ),
               ],

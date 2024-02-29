@@ -139,19 +139,6 @@ var editInputDecoration = const InputDecoration(
   focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
   errorBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
 );
-// var editInputDecorationwWithIcon = const InputDecoration(
-//   border: InputBorder.none,
-//   fillColor: Colors.grey,
-//   errorStyle: TextStyle(
-//       fontSize: 12,
-//       color: Color.fromRGBO(240, 41, 41, 1)
-//   ),
-//   contentPadding: EdgeInsets.all(15),
-//   isDense: true,
-//   enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
-//   focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
-//   errorBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
-// );
 
 
 withIconInputDecoration(suffixIcon){
@@ -172,12 +159,20 @@ withIconInputDecoration(suffixIcon){
           maxWidth: 50));
 }
 
-textFieldTitle({title}){
-  return  Positioned(
+textFieldTitle({title}) {
+  return Positioned(
       top: -8,
       left: 15,
       child: Container(
-          color: Colors.white,
-          child: Text(title,style: setTextStyle(13, FontWeight.w500),))
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(5),
+            color: Colors.white,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            title,
+            style: setTextStyle(13, FontWeight.w500),
+          )
+      )
   );
 }

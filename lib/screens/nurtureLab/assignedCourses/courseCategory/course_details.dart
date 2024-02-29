@@ -497,8 +497,9 @@ class _CourseDetailsState extends State<CourseDetails> {
                   icon: Text(
                     (totalSkipped>0 && totalSubtopics!=0)? 'Skipped': 'Skip',
                     style: TextStyle(
-                        color: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.green: (totalSkipped==0)? Colors.grey: Colors.orange,
+                        color: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? Colors.grey: Colors.orange,
                         decoration: TextDecoration.underline,
+                        decorationColor: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? Colors.grey: Colors.orange,
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
                         fontFamily: 'Poppins'

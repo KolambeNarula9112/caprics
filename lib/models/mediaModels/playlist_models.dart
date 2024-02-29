@@ -31,14 +31,13 @@ class Playlist {
   List<Contents>? contents;
   String? visibility;
 
-  Playlist(
-      {
-        this.sId,
-        this.userId,
-        this.playlistName,
-        this.contents,
-        this.visibility,
-      });
+  Playlist({
+    this.sId,
+    this.userId,
+    this.playlistName,
+    this.contents,
+    this.visibility,
+  });
 
   Playlist.fromJson(Map<String, dynamic> json) {
     sId = json['_id'];

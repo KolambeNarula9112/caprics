@@ -56,18 +56,11 @@ class _UpdateProgressState extends State<UpdateProgress> {
   List staffProgressResponse = [];
   bool courseDetailsFetched = false;
   List completionStatus = [];
+  List skipStatus = [];
 
-  getGradesAndProgressCallback() async{
-    await getGradesAndStaffProgressData();
-    await getCompletionStatusForAllCourses();
-    setState(() {
-
-    });
-  }
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     Future.wait(widget.courseList
             .map<Future<CourseDetailsModel>>(
@@ -118,6 +111,14 @@ class _UpdateProgressState extends State<UpdateProgress> {
     });
   }
 
+  getGradesAndProgressCallback() async{
+    await getGradesAndStaffProgressData();
+    await getCompletionStatusForAllCourses();
+    setState(() {
+
+    });
+  }
+
   getGradesAndStaffProgressData() async {
     allGrades =  await getGrades();
     staffProgressResponse = await getStaffProgress();
@@ -125,34 +126,53 @@ class _UpdateProgressState extends State<UpdateProgress> {
 
   getCompletionStatusForAllCourses() async{
     completionStatus = [];
+    skipStatus = [];
     for(int i=0; i<filteredCourseDetailsList.length; i++) {
       // debugPrint('HERE in courses');
       completionStatus.add([]);
+      skipStatus.add([]);
       for(int j=0; j< filteredCourseDetailsList[i].topics.length; j++) {
         // debugPrint('HERE in topics');
         completionStatus[i].add([]);
+        skipStatus[i].add([]);
         for(int k=0; k<filteredCourseDetailsList[i].topics[j].subTopics.length; k++) {
           // debugPrint('HERE in subtopics');
-          List filteredList = [];
-          int count = 0, stat= -1;
-          /*filteredList =*/ await getGradesAndProgress(
+          List completedFilteredList = [];
+          List skippedFilteredList = [];
+          int completedCount = 0, completeStat= -1;
+          int skippedCount = 0, skippedStat= -1;
+          await getGradesAndProgress(
               [filteredCourseDetailsList[i].topics[j].subTopics[k].id],
               filteredCourseDetailsList[i].classId).then((value) {
-                filteredList = value;
+                completedFilteredList = value[0];
+                skippedFilteredList = value[1];
             // debugPrint('HERE is filteredList $filteredList');
-            for(var grade in filteredList){
+            for(var grade in completedFilteredList){
               if(grade[1]) {
-                count++;
+                completedCount++;
               }
             }
-            if(count == filteredList.length && filteredList.isNotEmpty) {
-              stat = 2;
-            } else if(count > 0) {
-              stat = 1;
-            } else {
-              stat = 0;
+            for(var grade in skippedFilteredList) {
+              if(grade[1]) {
+                skippedCount++;
+              }
             }
-            completionStatus[i][j].add(stat);
+            if(completedCount == completedFilteredList.length && completedFilteredList.isNotEmpty) {
+              completeStat = 2;
+            } else if(completedCount > 0) {
+              completeStat = 1;
+            } else {
+              completeStat = 0;
+            }
+            completionStatus[i][j].add(completeStat);
+            if(skippedCount == skippedFilteredList.length && skippedFilteredList.isNotEmpty) {
+              skippedStat = 2;
+            } else if(skippedCount > 0) {
+              skippedStat = 1;
+            } else {
+              skippedStat = 0;
+            }
+            skipStatus[i][j].add(skippedStat);
           });
 
         }
@@ -162,6 +182,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
       setState(() {});
     }
     debugPrint('HERE: $completionStatus');
+    debugPrint('HERE: $skipStatus');
   }
 
   filterCourses() {
@@ -178,6 +199,23 @@ class _UpdateProgressState extends State<UpdateProgress> {
     searchController.clear();
     getCompletionStatusForAllCourses();
     setState(() {});
+  }
+
+  geCourseSkipStatus(courseIndex) {
+    var sum =0, totalSubtopic=0;
+    for(int i=0; i< skipStatus[courseIndex].length; i++) {
+      for(int j=0; j<skipStatus[courseIndex][i].length; j++) {
+        totalSubtopic++;
+        sum = (sum + skipStatus[courseIndex][i][j]) as int;
+      }
+    }
+    if(sum == (totalSubtopic*2)) {
+      return Colors.green;
+    } else if (sum == 0) {
+      return Colors.grey;
+    } else {
+      return Colors.orange;
+    }
   }
 
   getCourseCompletionStatus(courseIndex) {
@@ -429,46 +467,96 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                           ),
                                           const SizedBox(height: 4),
                                           if(filteredCourseDetailsList[i].topics.isNotEmpty)
-                                            GestureDetector(
-                                              onTap: () async{
-                                                showModalBottomSheet(
-                                                    context: context,
-                                                    builder: (context) => SizedBox(
-                                                      width: double.maxFinite,
-                                                      child: Column(
-                                                        mainAxisSize: MainAxisSize.min,
-                                                        children: [
-                                                          Padding(
-                                                            padding: const EdgeInsets.symmetric(vertical: 20),
-                                                            child: getCircularProgressIndicator(),
+                                            Row(
+                                              children: [
+                                                GestureDetector(
+                                                  child: Icon(
+                                                    Icons.keyboard_double_arrow_right,
+                                                    color: skipStatus.isNotEmpty? geCourseSkipStatus(i): Colors.grey,
+                                                  ),
+                                                  onTap: () async{
+                                                    showModalBottomSheet(
+                                                        context: context,
+                                                        builder: (context) => SizedBox(
+                                                          width: double.maxFinite,
+                                                          child: Column(
+                                                            mainAxisSize: MainAxisSize.min,
+                                                            children: [
+                                                              Padding(
+                                                                padding: const EdgeInsets.symmetric(vertical: 20),
+                                                                child: getCircularProgressIndicator(),
+                                                              ),
+                                                            ],
                                                           ),
-                                                        ],
-                                                      ),
-                                                    )
-                                                );
-                                                List subtopicIdList = [];
-                                                for(int j=0; j<filteredCourseDetailsList[i].topics.length; j++) {
-                                                  for(int subtopicIndex =0; subtopicIndex < filteredCourseDetailsList[i].topics[j].subTopics.length; subtopicIndex++) {
-                                                    subtopicIdList.add(filteredCourseDetailsList[i].topics[j].subTopics[subtopicIndex].id);
-                                                  }
-                                                }
-                                                List filteredList = [];
-                                                await getGradesAndStaffProgressData();
-                                                filteredList = await getGradesAndProgress(
-                                                    subtopicIdList,
-                                                    filteredCourseDetailsList[i].classId
-                                                );
-                                                // debugPrint('getting topic list ${completionStatus[i][j]}');
-                                                // debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
-                                                Navigator.pop(context);
-                                                showMarkCompleteBottomSheet(context, filteredList, subtopicIdList);
-                                              },
-                                              child: Icon(
-                                                Icons.check_circle,
-                                                color: completionStatus.isNotEmpty? getCourseCompletionStatus(i): Colors.grey,
-                                                size: 18,
-                                              ),
-                                          )
+                                                        )
+                                                    );
+                                                    List subtopicIdList = [];
+                                                    for(int j=0; j<filteredCourseDetailsList[i].topics.length; j++) {
+                                                      for(int subtopicIndex =0; subtopicIndex < filteredCourseDetailsList[i].topics[j].subTopics.length; subtopicIndex++) {
+                                                        subtopicIdList.add(filteredCourseDetailsList[i].topics[j].subTopics[subtopicIndex].id);
+                                                      }
+                                                    }
+                                                    List filteredList = [];
+                                                    await getGradesAndStaffProgressData();
+                                                    await getGradesAndProgress(
+                                                        subtopicIdList,
+                                                        filteredCourseDetailsList[i].classId,
+                                                        search: 'skip'
+                                                    ).then((value) {
+                                                      filteredList = value[1];
+                                                    });
+                                                    debugPrint('getting topic list $filteredList');
+                                                    // debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
+                                                    Navigator.pop(context);
+                                                    showMarkSkipBottomSheet(context, filteredList, subtopicIdList);
+                                                  },
+                                                ),
+                                                const SizedBox(width: 4),
+                                                GestureDetector(
+                                                  onTap: () async{
+                                                    showModalBottomSheet(
+                                                        context: context,
+                                                        builder: (context) => SizedBox(
+                                                          width: double.maxFinite,
+                                                          child: Column(
+                                                            mainAxisSize: MainAxisSize.min,
+                                                            children: [
+                                                              Padding(
+                                                                padding: const EdgeInsets.symmetric(vertical: 20),
+                                                                child: getCircularProgressIndicator(),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        )
+                                                    );
+                                                    List subtopicIdList = [];
+                                                    for(int j=0; j<filteredCourseDetailsList[i].topics.length; j++) {
+                                                      for(int subtopicIndex =0; subtopicIndex < filteredCourseDetailsList[i].topics[j].subTopics.length; subtopicIndex++) {
+                                                        subtopicIdList.add(filteredCourseDetailsList[i].topics[j].subTopics[subtopicIndex].id);
+                                                      }
+                                                    }
+                                                    List filteredList = [];
+                                                    await getGradesAndStaffProgressData();
+                                                    await getGradesAndProgress(
+                                                        subtopicIdList,
+                                                        filteredCourseDetailsList[i].classId,
+                                                      search: 'completed'
+                                                    ).then((value) {
+                                                      filteredList = value[0];
+                                                    });
+                                                    debugPrint('getting topic list $filteredList');
+                                                    // debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
+                                                    Navigator.pop(context);
+                                                    showMarkCompleteBottomSheet(context, filteredList, subtopicIdList);
+                                                  },
+                                                  child: Icon(
+                                                    Icons.check_circle,
+                                                    color: completionStatus.isNotEmpty? getCourseCompletionStatus(i): Colors.grey,
+                                                    size: 18,
+                                                  ),
+                                                ),
+                                              ],
+                                            )
                                         ],
                                       )
                                     ],
@@ -531,8 +619,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                               size: 18,
                                                             ),
                                                           ),
-                                                          IconButton(
-                                                            onPressed: () async{
+                                                          InkWell(
+                                                            onTap: () async{
                                                               showModalBottomSheet(
                                                                   context: context,
                                                                   builder: (context) => SizedBox(
@@ -554,22 +642,67 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                               }
                                                               List filteredList = [];
                                                               await getGradesAndStaffProgressData();
-                                                              filteredList = await getGradesAndProgress(
+                                                              await getGradesAndProgress(
                                                                   subtopicIdList,
-                                                                  filteredCourseDetailsList[i].classId
+                                                                  filteredCourseDetailsList[i].classId,
+                                                                  search: 'skip'
+                                                              ).then((value) {
+                                                                filteredList = value[1];
+                                                              });
+                                                              // debugPrint('getting topic list ${completionStatus[i][j]}');
+                                                              // debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
+                                                              Navigator.pop(context);
+                                                              showMarkSkipBottomSheet(context, filteredList, subtopicIdList);
+                                                            },
+                                                            // visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
+                                                            child: Icon(
+                                                              Icons.keyboard_double_arrow_right,
+                                                              color: (skipStatus.isEmpty || skipStatus[i][j].isEmpty)? Colors.grey:  ((skipStatus[i][j].reduce((sum, e) => sum+e)) == (skipStatus[i][j].length)*2)? Colors.green: ((skipStatus[i][j].reduce((sum, e) => sum+e))==0? Colors.grey: Colors.orange),
+                                                            ),
+                                                          ),
+                                                          InkWell(
+                                                            onTap: () async{
+                                                              showModalBottomSheet(
+                                                                  context: context,
+                                                                  builder: (context) => SizedBox(
+                                                                    width: double.maxFinite,
+                                                                    child: Column(
+                                                                      mainAxisSize: MainAxisSize.min,
+                                                                      children: [
+                                                                        Padding(
+                                                                          padding: const EdgeInsets.symmetric(vertical: 20),
+                                                                          child: getCircularProgressIndicator(),
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                  )
                                                               );
+                                                              List subtopicIdList = [];
+                                                              for(int subtopicIndex =0; subtopicIndex < filteredCourseDetailsList[i].topics[j].subTopics.length; subtopicIndex++) {
+                                                                subtopicIdList.add(filteredCourseDetailsList[i].topics[j].subTopics[subtopicIndex].id);
+                                                              }
+                                                              List filteredList = [];
+                                                              await getGradesAndStaffProgressData();
+                                                              await getGradesAndProgress(
+                                                                  subtopicIdList,
+                                                                  filteredCourseDetailsList[i].classId,
+                                                                search: 'completed'
+                                                              ).then((value) {
+                                                                filteredList = value[0];
+                                                              });
                                                               // debugPrint('getting topic list ${completionStatus[i][j]}');
                                                               // debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
                                                               Navigator.pop(context);
                                                               showMarkCompleteBottomSheet(context, filteredList, subtopicIdList);
                                                             },
-                                                            visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
-                                                            icon: Icon(
+                                                            // visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
+                                                            child: Icon(
                                                               Icons.check_circle,
                                                               color: (completionStatus.isEmpty || completionStatus[i][j].isEmpty)? Colors.grey:  ((completionStatus[i][j].reduce((sum, e) => sum+e)) == (completionStatus[i][j].length)*2)? Colors.green: ((completionStatus[i][j].reduce((sum, e) => sum+e))==0? Colors.grey: Colors.orange),
                                                               size: 18,
                                                             ),
                                                           ),
+                                                          const SizedBox(width: 8,)
                                                         ],
                                                       )
                                                     ],
@@ -624,8 +757,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                             size: 15,
                                                                           ),
                                                                         ),
-                                                                    IconButton(
-                                                                      onPressed: () async{
+                                                                    InkWell(
+                                                                      onTap: () async{
                                                                         showModalBottomSheet(
                                                                             context: context,
                                                                             builder: (context) => SizedBox(
@@ -643,21 +776,63 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         );
                                                                         List filteredList = [];
                                                                         await getGradesAndStaffProgressData();
-                                                                        filteredList = await getGradesAndProgress(
+                                                                        await getGradesAndProgress(
                                                                             [filteredCourseDetailsList[i].topics[j].subTopics[k].id],
-                                                                            filteredCourseDetailsList[i].classId
-                                                                        );
+                                                                            filteredCourseDetailsList[i].classId,
+                                                                          search: 'skip'
+                                                                        ).then((value) {
+                                                                          filteredList = value[1];
+                                                                        });
                                                                         Navigator.pop(context);
                                                                         // debugPrint('11filteredList $filteredList');
                                                                         showMarkCompleteBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
                                                                       },
-                                                                      visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
-                                                                      icon: Icon(
+                                                                      // visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
+                                                                      child: Icon(
+                                                                        Icons.keyboard_double_arrow_right,
+                                                                        color: skipStatus.isEmpty? Colors.grey: skipStatus[i][j][k] == 2? Colors.green: (skipStatus[i][j][k] == 1 ? Colors.orange: Colors.grey), // Colors.green,
+
+                                                                      ),
+                                                                    ),
+                                                                    const SizedBox(width: 5,),
+                                                                    InkWell(
+                                                                      onTap: () async{
+                                                                        showModalBottomSheet(
+                                                                            context: context,
+                                                                            builder: (context) => SizedBox(
+                                                                              width: double.maxFinite,
+                                                                              child: Column(
+                                                                                mainAxisSize: MainAxisSize.min,
+                                                                                children: [
+                                                                                  Padding(
+                                                                                    padding: const EdgeInsets.symmetric(vertical: 20),
+                                                                                    child: CircularProgressIndicator(color: appColorYellow,),
+                                                                                  ),
+                                                                                ],
+                                                                              ),
+                                                                            )
+                                                                        );
+                                                                        List filteredList = [];
+                                                                        await getGradesAndStaffProgressData();
+                                                                        await getGradesAndProgress(
+                                                                            [filteredCourseDetailsList[i].topics[j].subTopics[k].id],
+                                                                            filteredCourseDetailsList[i].classId,
+                                                                          search: 'completed'
+                                                                        ).then((value) {
+                                                                          filteredList = value[0];
+                                                                        });
+                                                                        Navigator.pop(context);
+                                                                        // debugPrint('11filteredList $filteredList');
+                                                                        showMarkCompleteBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
+                                                                      },
+                                                                      // visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
+                                                                      child: Icon(
                                                                         Icons.check_circle,
                                                                         color: completionStatus.isEmpty? Colors.grey: completionStatus[i][j][k] == 2? Colors.green: (completionStatus[i][j][k] == 1 ? Colors.orange: Colors.grey), // Colors.green,
                                                                         size: 18,
                                                                       ),
                                                                     ),
+                                                                    const SizedBox(width: 8,)
                                                                   ],
                                                                 )
                                                               ],
@@ -719,7 +894,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
     return false;
   }
 
-  Future<List> getGradesAndProgress(subtopicIdList, classId) async {
+  Future<List> getGradesAndProgress(subtopicIdList, classId, {search}) async {
     List filteredList = [];
     grades = [];
     for (int gradeInd = 0; gradeInd < allGrades.length; gradeInd++) {
@@ -735,10 +910,28 @@ class _UpdateProgressState extends State<UpdateProgress> {
       };
       for(String subtopicId in subtopicIdList) {
         for (int staffProgressInd = 0; staffProgressInd < staffProgressResponse.length; staffProgressInd++) {
-          if (staffProgressResponse[staffProgressInd]['subtopicId'] == subtopicId && staffProgressResponse[staffProgressInd]['sectionId'] == allGrades[gradeInd].id
-              && staffProgressResponse[staffProgressInd]['completeStatus'] == 'completed') {
-            map[allGrades[gradeInd]] =  CompleteStatus.Complete;
-            break;
+          if (staffProgressResponse[staffProgressInd]['subtopicId'] == subtopicId && staffProgressResponse[staffProgressInd]['sectionId'] == allGrades[gradeInd].id) {
+            if(search == null){
+              if(staffProgressResponse[staffProgressInd]['completeStatus'] == 'completed') {
+                map[allGrades[gradeInd]] =  CompleteStatus.Complete;
+              } else {
+                map[allGrades[gradeInd]] =  CompleteStatus.Skip;
+              }
+              break;
+            }
+            else if(search == 'completed') {
+              if(staffProgressResponse[staffProgressInd]['completeStatus'] == 'completed') {
+                map[allGrades[gradeInd]] =  CompleteStatus.Complete;
+              }
+              break;
+            }
+            else if(search == 'skip') {
+              if(staffProgressResponse[staffProgressInd]['completeStatus'] == 'skip') {
+                map[allGrades[gradeInd]] =  CompleteStatus.Skip;
+              }
+              break;
+            }
+
           }
           else {
             map[allGrades[gradeInd]] =  CompleteStatus.None;
@@ -750,23 +943,31 @@ class _UpdateProgressState extends State<UpdateProgress> {
       }
       grades.add(map);
     }
+    debugPrint('grades $grades');
     filteredList = await getFilteredList(classId);
     return filteredList;
   }
 
   getFilteredList(classId) async{
-    List filteredList = [];
+    List completedFilteredList = [];
+    List skippedFilteredList = [];
     for (int ind = 0; ind < grades.length; ind++) {
       if (grades[ind].keys.first.gradeId == classId) {
-        filteredList.add([
+        completedFilteredList.add([
           grades[ind].keys.first.sectionName,
           grades[ind][grades[ind].keys.first] == CompleteStatus.Complete,
           grades[ind].keys.first.id,
           getCompletionStatus(grades[ind][grades[ind].keys.first]),
         ]);
+        skippedFilteredList.add([
+          grades[ind].keys.first.sectionName,
+          grades[ind][grades[ind].keys.first] == CompleteStatus.Skip,
+          grades[ind].keys.first.id,
+          getCompletionStatus(grades[ind][grades[ind].keys.first]),
+        ]);
       }
     }
-    return filteredList;
+    return [completedFilteredList, skippedFilteredList];
   }
 
   showMarkCompleteBottomSheet(context, gradeList, subtopicIdList) {
@@ -863,6 +1064,129 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                           gradeList[i][2], null, null, subtopicId);
                                       await createStaffProgress(gradeList[i][2], null, null,
                                           subtopicId, "completed");
+                                    } else if(gradeList[i][3] != 1){
+                                      await deleteStaffProgress(gradeList[i][2], null,
+                                          null, subtopicId);
+                                    }
+                                  }
+                                }
+                                await getGradesAndStaffProgressData();
+                                await getCompletionStatusForAllCourses();
+                                setState(() {
+                                  isSaving = false;
+                                });
+                                Navigator.pop(context, gradeList);
+                              }, tapped: isSaving),
+                              const SizedBox(height: 20,)
+                            ],
+                          ),
+                        ),
+                      ],
+                    )
+                  ],
+                ),
+              );
+        }
+        )
+    );
+
+  }
+
+  showMarkSkipBottomSheet(context, gradeList, subtopicIdList) {
+    bool isSaving =false;
+    showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (context) => StatefulBuilder(
+            builder: (context, setState) {
+              return SizedBox(
+                width: double.maxFinite,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      top: -35,
+                      right: 15,
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.pop(context);
+                        },
+                        child: const Icon(
+                          Icons.close,
+                          size: 35,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 10,),
+                        Row(
+                          children: [
+                            Padding(
+                              padding:
+                              const EdgeInsets.symmetric(horizontal: 10),
+                              child: IconButton(
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                },
+                                icon: SvgPicture.asset(
+                                  'assets/icons/backArrow.svg',
+                                  height: 18,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'Classes Skipped',
+                              style: setTextStyle(20, FontWeight.w600),
+                            ),
+
+                          ],
+                        ),
+                        const Divider(),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (int i = 0; i < gradeList.length; i++)
+                                Row(
+                                  children: [
+                                    Checkbox(
+                                        value: gradeList[i][1],
+                                        activeColor: appColorYellow,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(5),
+                                        ),
+                                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        visualDensity: const VisualDensity(horizontal: -4.0),
+                                        onChanged: (val) {
+                                          setState(() {
+                                            gradeList[i][1] = val!;
+                                          });
+                                        },
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      gradeList[i][0],
+                                      style: setTextStyle(17, FontWeight.w400),
+                                    )
+                                  ],
+                                ),
+
+                              bottomSheetsButton(context, 'Save', () async{
+                                setState(() {
+                                  isSaving = true;
+                                });
+                                for (int i = 0; i < gradeList.length; i++) {
+                                  for(String subtopicId in subtopicIdList) {
+                                    if (gradeList[i][1]) {
+                                      await deleteStaffProgress(
+                                          gradeList[i][2], null, null, subtopicId);
+                                      await createStaffProgress(gradeList[i][2], null, null,
+                                          subtopicId, "skip");
                                     } else if(gradeList[i][3] != 1){
                                       await deleteStaffProgress(gradeList[i][2], null,
                                           null, subtopicId);
