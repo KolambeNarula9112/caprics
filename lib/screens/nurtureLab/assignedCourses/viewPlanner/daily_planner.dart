@@ -15,6 +15,7 @@ class DailyPlanner extends StatefulWidget {
 
 class _DailyPlannerState extends State<DailyPlanner> {
 
+  String isSelected = 'Day1' ;
   List expendableList = [
     {
       'titleImage': 'assets/images/media1.png',
@@ -64,14 +65,34 @@ class _DailyPlannerState extends State<DailyPlanner> {
       'title': '3 Learnings'
     },
   ];
+  List tagList = [
+    {
+      'tagItem': "Day1",
+    },
+    {
+      'tagItem': "Day2",
+     // 'selected': false
+    },
+    {
+      'tagItem': "Day3",
+      //'selected': false
+    },
+    {
+      'tagItem': "Day4",
+      //'selected': false
+    },
+    {
+      'tagItem': "Day5",
+     // 'selected': false
+    },
 
+  ];
 
 
   List<ExpandableController> expandableControllerList = [];
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     for (int i = 0; i < expendableList.length; i++) {
       expandableControllerList.add(ExpandableController());
@@ -89,6 +110,62 @@ class _DailyPlannerState extends State<DailyPlanner> {
             padding: const EdgeInsets.symmetric(horizontal: 15),
             child: Column(
               children: [
+                Container(
+                  color: appColorCream.withOpacity(.50),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      IconButton(
+                          visualDensity: const VisualDensity(horizontal: -4,vertical: -4),
+                          onPressed: (){
+
+                          },
+                          icon: const Icon(Icons.arrow_left_outlined,size: 40,)
+                      ),
+                      Text('Week1',style: setTextStyle(16, FontWeight.w600),),
+                      IconButton(
+                        visualDensity: const VisualDensity(horizontal: -4,vertical: -4),
+                          onPressed: (){
+
+                          },
+                          icon: const Icon(Icons.arrow_right_outlined,size: 40,)
+                      )
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Wrap(
+                      spacing: 12,
+                      children: tagList.map((tag) {
+                        var tagItem = tag;
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              isSelected = tagItem['tagItem'];
+                            });
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                                color: isSelected != tagItem['tagItem']
+                                    ? Colors.white
+                                    : appColorYellow,
+                                border: Border.all(color: appColorYellow, width: 1),
+                                borderRadius: BorderRadius.circular(20)
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                            child: Text(
+                              tagItem['tagItem'],
+                              style: setTextStyle(12, FontWeight.w600),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ),
                 ListView.builder(
                   itemCount: expendableList.length,
                   shrinkWrap: true,
@@ -96,7 +173,7 @@ class _DailyPlannerState extends State<DailyPlanner> {
                   itemBuilder: (context, index) {
                     final  expendableItem = expendableList[index];
                     return Padding(
-                      padding: const EdgeInsets.only(top: 10, bottom: 10, left: 0, right: 0),
+                      padding: const EdgeInsets.only(top: 0, bottom: 10, left: 0, right: 0),
                       child: Container(
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(10),
@@ -174,20 +251,6 @@ class _DailyPlannerState extends State<DailyPlanner> {
                                         ],
                                       ),
                                     ),
-                                    // Row(
-                                    //   children: [
-                                    //     const Icon(
-                                    //       Icons.access_time_rounded,
-                                    //       size: 18,
-                                    //     ),
-                                    //     const SizedBox(width: 5),
-                                    //     Text(
-                                    //       '${filteredCourseDetailsList[index].durationValue} ${filteredCourseDetailsList[index].durationUnit.toString().toLowerCase()}',
-                                    //       style: setTextStyle(
-                                    //           14, FontWeight.w400),
-                                    //     ),
-                                    //   ],
-                                    // )
                                   ],
                                 ),
                               ),
@@ -335,7 +398,7 @@ class _DailyPlannerState extends State<DailyPlanner> {
                                                     Flexible(
                                                       child: Text(
                                                         e['title'],
-                                                        style: setTextStyle(13, FontWeight.w500),
+                                                        style: setTextStyle(9, FontWeight.w500),
                                                         overflow: TextOverflow.ellipsis,
                                                       ),
                                                     ),
