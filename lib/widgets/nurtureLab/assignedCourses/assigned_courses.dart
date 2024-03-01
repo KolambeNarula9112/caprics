@@ -293,7 +293,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                   ),
                 ],
               ):
-                SizedBox();
+                const SizedBox();
             }
             return const Center(child: Text('Failed to load categories!'),);
           },

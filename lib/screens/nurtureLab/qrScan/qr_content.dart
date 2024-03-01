@@ -1,6 +1,6 @@
 import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/utility/constants.dart';
-import 'package:caprics/widgets/pod_video_player.dart';
+import 'package:caprics/widgets/mediaPlayers/pod_video_player.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:flutter/material.dart';

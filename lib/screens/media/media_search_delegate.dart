@@ -1,46 +1,32 @@
-
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/utility/constants.dart';
+import 'package:caprics/widgets/search_delegate_app_bar_theme.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert' as convert;
 
 class MediaSearchDelegate extends SearchDelegate {
-//  final List<CourseModel> courses;
-  //final List<CourseCategoryModel> categories;
-  // MediaSearchDelegate(
-  //    // this.courses,
-  //    // this.categories
-  //         {super.key});
 
-  // getCurrentCategory(id) {
-  //   for(var category in categories) {
-  //     if(category.id == id){
-  //       return category;
-  //     }
-  //   }
-  // }
+  List searchHistory = [];
+
+  MediaSearchDelegate({required this.searchHistory});
+
+  getSearchHistory() async {
+    SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+    var jsonSearchHistory = sharedPreferences.getString(Constants.searchHistory);
+    searchHistory = convert.jsonDecode(jsonSearchHistory!);
+  }
+
+  setSearchHistory() async {
+    SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+    var jsonSearchHistory = sharedPreferences.setString(Constants.searchHistory, convert.jsonEncode(searchHistory));
+  }
 
   @override
   ThemeData appBarTheme(BuildContext context) {
-    return ThemeData(
-      // for others(Android, Fuchsia)
-      textTheme: TextTheme(
-        // Use this to change the query's text style
-        titleLarge: setTextStyle(15,FontWeight.w500),
-      ),
-      appBarTheme: const AppBarTheme(
-        elevation: 0,
-        backgroundColor: Colors.white,
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20)),
-        contentPadding: const EdgeInsets.only(left: 12,right: 12),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20)),
-        // Use this change the placeholder's text style
-        hintStyle: setTextStyle(15,FontWeight.w500),
-      ),
-
-    );
+    return searchDelegateAppBarTheme;
   }
 
   @override
@@ -56,10 +42,8 @@ class MediaSearchDelegate extends SearchDelegate {
               showSuggestions(context);
             }
           },
-          child: SizedBox(
-              width: 15,
-              height: 15,
-              child: Image.asset('assets/icons/cross.png', ))),
+          child: const Icon(Icons.close,color: Colors.black,)
+        ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Container(
@@ -111,6 +95,14 @@ class MediaSearchDelegate extends SearchDelegate {
 
   @override
   Widget buildResults(BuildContext context) {
+    if(searchHistory.contains(query)) {
+      searchHistory.remove(query);
+    }
+    searchHistory.add(query);
+    if(searchHistory.length > 10) {
+      searchHistory.removeAt(0);
+    }
+    setSearchHistory();
 
     List resultList = [
       {
@@ -217,7 +209,7 @@ class MediaSearchDelegate extends SearchDelegate {
                                 onTap: (){
                                 //  menuBottomSheet();
                                 },
-                                child: Image.asset('assets/icons/more.png', height: 15,)),
+                                child: Icon(Icons.more_vert_rounded)),
                           ],
                         ),
                         const SizedBox(height: 5,),
@@ -229,56 +221,47 @@ class MediaSearchDelegate extends SearchDelegate {
             ),
           );
         });
-
   }
 
   @override
   Widget buildSuggestions(BuildContext context) {
-    List suggestionsList = [
-      {
-        'title': "document",
-      },
-      {
-        'title': "cat",
-      },
-      {
-        'title': "anil",
-      },
-      {
-        'title': "heat",
-      },
-    ];
+    List suggestions = searchHistory.where((search) => search.contains(query) ).toList();
+    suggestions = suggestions.reversed.toList();
 
-    List suggestions = suggestionsList.where((course) {
-      final input = query.toLowerCase();
-      final courseName = course['title'].toLowerCase();
-      return courseName.contains(input);
-    }).toList();
-
-    return ListView.builder(
-      itemCount: suggestions.length,
-      shrinkWrap: true,
-      itemExtent: 45,
-      itemBuilder: (context, index) {
-        // CourseModel currentCourse = suggestions[index];
-        final suggestionItem = suggestions[index];
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15),
-          child: InkWell(
-            onTap: (){
-             query = suggestionItem['title'];
-              showResults(context);
-            },
-            child: Row(
-              children: [
-                Image.asset('assets/icons/clock.png',height: 20,color: Colors.black,),
-                const SizedBox(width: 15,),
-                Text(suggestionItem['title'],style: setTextStyle(18, FontWeight.w500),),
-                const Spacer(),
-                Image.asset('assets/icons/cross.png',height: 15,)
-              ],
-            ),
-          ),
+    return StatefulBuilder(
+      builder: (context, setState) {
+        return ListView.builder(
+          itemCount: suggestions.length,
+          shrinkWrap: true,
+          itemExtent: 45,
+          itemBuilder: (context, index) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              child: InkWell(
+                onTap: (){
+                  query = suggestions[index];
+                  showResults(context);
+                },
+                child: Row(
+                  children: [
+                    Image.asset('assets/icons/clock.png',height: 20,color: Colors.black,),
+                    const SizedBox(width: 15,),
+                    Text(suggestions[index], style: setTextStyle(18, FontWeight.w500),),
+                    const Spacer(),
+                    InkWell(
+                        onTap: () {
+                          searchHistory.remove(suggestions[index]);
+                          suggestions.removeAt(index);
+                          setSearchHistory();
+                          setState(() {});
+                        },
+                        child: const Icon(Icons.close)
+                    )
+                  ],
+                ),
+              ),
+            );
+          },
         );
       },
     );

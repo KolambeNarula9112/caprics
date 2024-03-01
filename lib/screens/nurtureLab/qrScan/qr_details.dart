@@ -14,7 +14,7 @@ import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
-import 'package:caprics/widgets/audio_player_view.dart';
+import 'package:caprics/widgets/mediaPlayers/audio_player_view.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';

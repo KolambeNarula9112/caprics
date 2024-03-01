@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:marquee/marquee.dart';
-
 import 'bottomSheets/home/digital_library_bottom_sheet.dart';
 
 AppBar appBar = AppBar(
@@ -93,11 +92,9 @@ getBackButtonAppBar(
                 horizontal: -4.0,
               ),
               onPressed: castFunction,
-              icon: Image.asset(
-                'assets/icons/casts.png',
-                // color: Colors.black,
-                height: 22,
-                scale: 1.8,
+              icon: const ImageIcon(
+                AssetImage('assets/icons/cast.png'),
+                size: 21,
               ),
             ),
           ],
@@ -112,11 +109,9 @@ getBackButtonAppBar(
                 horizontal: -4.0,
               ),
               onPressed: filterFunction,
-              icon: Image.asset(
-                'assets/icons/filter_border.png',
-                // color: Colors.black,
-                height: 22,
-                scale: 1.8,
+              icon: ImageIcon(
+                AssetImage('assets/icons/filter_border.png'),
+                size: 21,
               ),
             ),
           ],
@@ -131,10 +126,9 @@ getBackButtonAppBar(
                 horizontal: -4.0,
               ),
               onPressed: searchFunction,
-              icon: Image.asset(
-                'assets/icons/search.png',
-                height: 22,
-                scale: 1.8,
+              icon: const ImageIcon(
+                AssetImage('assets/icons/search.png'),
+                size: 20,
               ),
 
             ),

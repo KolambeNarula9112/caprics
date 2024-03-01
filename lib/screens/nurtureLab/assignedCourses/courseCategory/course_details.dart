@@ -16,7 +16,7 @@ import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_s
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/widgets/bottomSheets/nurtureLab/knowledge.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
-import 'package:caprics/widgets/pod_video_player.dart';
+import 'package:caprics/widgets/mediaPlayers/pod_video_player.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';

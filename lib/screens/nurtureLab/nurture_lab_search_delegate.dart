@@ -3,17 +3,16 @@ import 'package:caprics/helperFunctions/get_category_widget.dart';
 import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
-import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
-import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/search_delegate_app_bar_theme.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
-class MySearchDelegate extends SearchDelegate {
+class NurtureLabSearchDelegate extends SearchDelegate {
   final List<CourseModel> courses;
   final List<CourseCategoryModel> categories;
-  MySearchDelegate(this.courses, this.categories);
+  NurtureLabSearchDelegate(this.courses, this.categories);
 
   getCurrentCategory(id) {
     for(var category in categories) {
@@ -22,6 +21,7 @@ class MySearchDelegate extends SearchDelegate {
       }
     }
   }
+
 
   @override
   List<Widget>? buildActions(BuildContext context) {
@@ -36,9 +36,15 @@ class MySearchDelegate extends SearchDelegate {
             showSuggestions(context);
           }
         },
-        icon: const Icon(Icons.close),
+        icon: const Icon(Icons.close, color: Colors.black,),
       )
     ];
+  }
+
+
+  @override
+  ThemeData appBarTheme(BuildContext context) {
+    return searchDelegateAppBarTheme;
   }
 
   @override

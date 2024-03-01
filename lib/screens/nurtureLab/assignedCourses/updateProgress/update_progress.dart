@@ -212,7 +212,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
       }
     }
     if(sum == (totalSubtopic*2)) {
-      return Colors.green;
+      return Colors.red;
     } else if (sum == 0) {
       return Colors.grey;
     } else {
@@ -471,10 +471,17 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                           if(filteredCourseDetailsList[i].topics.isNotEmpty)
                                             Row(
                                               children: [
-                                                GestureDetector(
-                                                  child: Icon(
-                                                    Icons.keyboard_double_arrow_right,
-                                                    color: skipStatus.isNotEmpty? geCourseSkipStatus(i): Colors.grey,
+                                                InkWell(
+                                                  child: Container(
+                                                    decoration: BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      color: skipStatus.isNotEmpty? geCourseSkipStatus(i): Colors.grey,
+                                                    ),
+                                                    child: const Icon(
+                                                      Icons.close,
+                                                      color: Colors.white,
+                                                      size: 16,
+                                                    ),
                                                   ),
                                                   onTap: () async{
                                                     showModalBottomSheet(
@@ -514,8 +521,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                     showMarkSkipBottomSheet(context, filteredList, subtopicIdList);
                                                   },
                                                 ),
-                                                const SizedBox(width: 4),
-                                                GestureDetector(
+                                                const SizedBox(width: 8),
+                                                InkWell(
                                                   onTap: () async{
                                                     showModalBottomSheet(
                                                         context: context,
@@ -556,7 +563,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                   child: Icon(
                                                     Icons.check_circle,
                                                     color: completionStatus.isNotEmpty? getCourseCompletionStatus(i): Colors.grey,
-                                                    size: 18,
+                                                    size: 19,
                                                   ),
                                                 ),
                                               ],
@@ -623,6 +630,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                               size: 18,
                                                             ),
                                                           ),
+                                                          const SizedBox(width: 8),
                                                           InkWell(
                                                             onTap: () async{
                                                               showModalBottomSheet(
@@ -659,12 +667,19 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                               Navigator.pop(context);
                                                               showMarkSkipBottomSheet(context, filteredList, subtopicIdList);
                                                             },
-                                                            // visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
-                                                            child: Icon(
-                                                              Icons.keyboard_double_arrow_right,
-                                                              color: (skipStatus.isEmpty || skipStatus[i][j].isEmpty)? Colors.grey:  ((skipStatus[i][j].reduce((sum, e) => sum+e)) == (skipStatus[i][j].length)*2)? Colors.green: ((skipStatus[i][j].reduce((sum, e) => sum+e))==0? Colors.grey: Colors.orange),
+                                                            child: Container(
+                                                              decoration: BoxDecoration(
+                                                                shape: BoxShape.circle,
+                                                                color: (skipStatus.isEmpty || skipStatus[i][j].isEmpty)? Colors.grey:  ((skipStatus[i][j].reduce((sum, e) => sum+e)) == (skipStatus[i][j].length)*2)? Colors.red: ((skipStatus[i][j].reduce((sum, e) => sum+e))==0? Colors.grey: Colors.orange),
+                                                              ),
+                                                              child: const Icon(
+                                                                Icons.close,
+                                                                color: Colors.white,
+                                                                size: 16,
+                                                              ),
                                                             ),
                                                           ),
+                                                          const SizedBox(width: 8),
                                                           InkWell(
                                                             onTap: () async{
                                                               showModalBottomSheet(
@@ -705,7 +720,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                             child: Icon(
                                                               Icons.check_circle,
                                                               color: (completionStatus.isEmpty || completionStatus[i][j].isEmpty)? Colors.grey:  ((completionStatus[i][j].reduce((sum, e) => sum+e)) == (completionStatus[i][j].length)*2)? Colors.green: ((completionStatus[i][j].reduce((sum, e) => sum+e))==0? Colors.grey: Colors.orange),
-                                                              size: 18,
+                                                              size: 19,
                                                             ),
                                                           ),
                                                           const SizedBox(width: 8,)
@@ -794,14 +809,19 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         // debugPrint('11filteredList $filteredList');
                                                                         showMarkCompleteBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
                                                                       },
-                                                                      // visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
-                                                                      child: Icon(
-                                                                        Icons.keyboard_double_arrow_right,
-                                                                        color: skipStatus.isEmpty? Colors.grey: skipStatus[i][j][k] == 2? Colors.green: (skipStatus[i][j][k] == 1 ? Colors.orange: Colors.grey), // Colors.green,
-
+                                                                      child: Container(
+                                                                        decoration: BoxDecoration(
+                                                                          shape: BoxShape.circle,
+                                                                          color: skipStatus.isEmpty? Colors.grey: skipStatus[i][j][k] == 2? Colors.red: (skipStatus[i][j][k] == 1 ? Colors.orange: Colors.grey), // Colors.green,
+                                                                        ),
+                                                                        child: const Icon(
+                                                                          Icons.close,
+                                                                          color: Colors.white,
+                                                                          size: 16,
+                                                                        ),
                                                                       ),
                                                                     ),
-                                                                    const SizedBox(width: 5,),
+                                                                    const SizedBox(width: 8),
                                                                     InkWell(
                                                                       onTap: () async{
                                                                         showModalBottomSheet(
@@ -833,14 +853,13 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         // debugPrint('11filteredList $filteredList');
                                                                         showMarkCompleteBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
                                                                       },
-                                                                      // visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
                                                                       child: Icon(
                                                                         Icons.check_circle,
                                                                         color: completionStatus.isEmpty? Colors.grey: completionStatus[i][j][k] == 2? Colors.green: (completionStatus[i][j][k] == 1 ? Colors.orange: Colors.grey), // Colors.green,
-                                                                        size: 18,
+                                                                        size: 19,
                                                                       ),
                                                                     ),
-                                                                    const SizedBox(width: 8,)
+                                                                    const SizedBox(width: 8)
                                                                   ],
                                                                 )
                                                               ],
@@ -884,11 +903,11 @@ class _UpdateProgressState extends State<UpdateProgress> {
   getCompletionStatus(stat) {
     int status =0 ;
     switch(stat) {
-      case CompleteStatus.None: status = 0;
+      case CompleteStatus.none: status = 0;
       break;
-      case CompleteStatus.Skip: status = 1;
+      case CompleteStatus.skip: status = 1;
       break;
-      case CompleteStatus.Complete: status = 2;
+      case CompleteStatus.complete: status = 2;
     }
     return status;
   }
@@ -914,38 +933,38 @@ class _UpdateProgressState extends State<UpdateProgress> {
         continue;
       }
       Map<GradeModel, CompleteStatus> map = {
-        allGrades[gradeInd]: CompleteStatus.None
+        allGrades[gradeInd]: CompleteStatus.none
       };
       for(String subtopicId in subtopicIdList) {
         for (int staffProgressInd = 0; staffProgressInd < staffProgressResponse.length; staffProgressInd++) {
           if (staffProgressResponse[staffProgressInd]['subtopicId'] == subtopicId && staffProgressResponse[staffProgressInd]['sectionId'] == allGrades[gradeInd].id) {
             if(search == null){
               if(staffProgressResponse[staffProgressInd]['completeStatus'] == 'completed') {
-                map[allGrades[gradeInd]] =  CompleteStatus.Complete;
+                map[allGrades[gradeInd]] =  CompleteStatus.complete;
               } else {
-                map[allGrades[gradeInd]] =  CompleteStatus.Skip;
+                map[allGrades[gradeInd]] =  CompleteStatus.skip;
               }
               break;
             }
             else if(search == 'completed') {
               if(staffProgressResponse[staffProgressInd]['completeStatus'] == 'completed') {
-                map[allGrades[gradeInd]] =  CompleteStatus.Complete;
+                map[allGrades[gradeInd]] =  CompleteStatus.complete;
               }
               break;
             }
             else if(search == 'skip') {
               if(staffProgressResponse[staffProgressInd]['completeStatus'] == 'skip') {
-                map[allGrades[gradeInd]] =  CompleteStatus.Skip;
+                map[allGrades[gradeInd]] =  CompleteStatus.skip;
               }
               break;
             }
 
           }
           else {
-            map[allGrades[gradeInd]] =  CompleteStatus.None;
+            map[allGrades[gradeInd]] =  CompleteStatus.none;
           }
         }
-        if(map[allGrades[gradeInd]] == CompleteStatus.None) {
+        if(map[allGrades[gradeInd]] == CompleteStatus.none) {
           break;
         }
       }
@@ -963,13 +982,13 @@ class _UpdateProgressState extends State<UpdateProgress> {
       if (grades[ind].keys.first.gradeId == classId) {
         completedFilteredList.add([
           grades[ind].keys.first.sectionName,
-          grades[ind][grades[ind].keys.first] == CompleteStatus.Complete,
+          grades[ind][grades[ind].keys.first] == CompleteStatus.complete,
           grades[ind].keys.first.id,
           getCompletionStatus(grades[ind][grades[ind].keys.first]),
         ]);
         skippedFilteredList.add([
           grades[ind].keys.first.sectionName,
-          grades[ind][grades[ind].keys.first] == CompleteStatus.Skip,
+          grades[ind][grades[ind].keys.first] == CompleteStatus.skip,
           grades[ind].keys.first.id,
           getCompletionStatus(grades[ind][grades[ind].keys.first]),
         ]);

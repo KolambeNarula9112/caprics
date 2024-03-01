@@ -1,8 +1,6 @@
-import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
 import 'package:caprics/screens/auth/login_screen.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Constants {
@@ -15,12 +13,11 @@ class Constants {
       accessTokenValue = '',
       userIdValue = '',
       lessonPlanCategoryId = '',
-      currentBranchId = '';
+      currentBranchId = '',
+      searchHistory = '',
+      searchHistoryValue = '';
 
   static bool isCapricsOffered = false;
-  // static List<Map<String, bool>> assignCourseAccess = [];
-  // static List<Map<String, bool>> viewCourseAccess = [];
-  // static List<Map<String, bool>> updateProgressAccess = [];
   static List<Map<String, SectionAccessModel>> sections = [];
 
   static singOut(context) async {
@@ -34,4 +31,4 @@ class Constants {
 
 enum PodPlayerVideoSource {youtube, vimeo, network}
 
-enum CompleteStatus {None, Skip, Complete}
+enum CompleteStatus {none, skip, complete}

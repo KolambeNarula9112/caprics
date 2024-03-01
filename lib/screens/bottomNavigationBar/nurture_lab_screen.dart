@@ -2,7 +2,7 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/screens/landing_screen.dart';
-import 'package:caprics/screens/my_search_delegate.dart';
+import 'package:caprics/screens/nurtureLab/nurture_lab_search_delegate.dart';
 import 'package:caprics/screens/nurtureLab/qrScan/qr_scanner.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/utility/constants.dart';
@@ -66,10 +66,6 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
     List<String> uniqueCategories = [];
     categories = [];
     courses = [];
-    // List uniqueSectionIds = [];
-    // Constants.assignCourseAccess = [];
-    // Constants.viewCourseAccess = [];
-    // Constants.updateProgressAccess = [];
     Constants.sections = [];
     getCategories().then((value) {
       for(var assignedCourse in value) {
@@ -86,21 +82,11 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
         }
 
         for(SectionAccessModel section in (assignedCourse.sectionsAccess ?? [])) {
-          Map<String, bool> map = {(section.sectionId?.id ?? ''): section.assignCourse!};
           if(section.teacherId == Constants.userIdValue) {
             Constants.sections.add({assignedCourse.bundle.id: section});
           }
-          // if(!uniqueSectionIds.contains(section.sectionId)) {
-          //   Constants.assignCourseAccess.add(map);
-          //   Constants.viewCourseAccess.add(map);
-          //   Constants.updateProgressAccess.add(map);
-          //   uniqueSectionIds.add(section.sectionId);
-          // }
         }
-        // debugPrint('### 1 ${Constants.assignCourseAccess}');
-        // debugPrint('### 2 ${Constants.viewCourseAccess}');
-        // debugPrint('### 3 ${Constants.updateProgressAccess}');
-        debugPrint('### 3 ${Constants.sections}');
+        // debugPrint('### 3 ${Constants.sections}');
       }
     });
   }
@@ -163,15 +149,17 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                   Row(
                     children: [
                       IconButton(
-                          visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
-                          padding: const EdgeInsets.all(0),
                           onPressed: () {
                             showSearch(
-                                context: context, delegate: MySearchDelegate(courses, categories));
+                                context: context, delegate: NurtureLabSearchDelegate(courses, categories));
                           }, 
-                          icon: const Icon(CupertinoIcons.search)),
+                          icon: const ImageIcon(
+                            AssetImage('assets/icons/search.png'),
+                            size: 21,
+                          )
+                      ),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        padding: const EdgeInsets.only(right: 10),
                         child: PopupMenuButton(
                           surfaceTintColor: Colors.white,
                           position: PopupMenuPosition.under,

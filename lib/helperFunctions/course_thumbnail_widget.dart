@@ -1,5 +1,5 @@
 import 'package:caprics/utility/constants.dart';
-import 'package:caprics/widgets/video_player_view.dart';
+import 'package:caprics/widgets/mediaPlayers/video_player_view.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
