@@ -1,4 +1,4 @@
-import 'package:caprics/services/mediaService/create_playlists.dart';
+import 'package:caprics/services/media/playlists/create_playlists.dart';
 import 'package:caprics/stateManagementProviders/media/get_all_playlist_provider.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';

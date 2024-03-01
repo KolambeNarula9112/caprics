@@ -2,6 +2,8 @@ import 'package:caprics/models/courseModels/course_knowledge_gained.dart';
 import 'package:caprics/models/courseModels/grade.dart';
 import 'package:caprics/models/courseModels/subject.dart';
 import 'package:flutter/material.dart';
+import 'dart:convert' as convert;
+
 
 class CourseModel {
   CourseModel({
@@ -27,6 +29,7 @@ class CourseModel {
     required this.createdAt,
     required this.createdBy,
     required this.V,
+    this.bundleId
   });
   late final String id;
   late final String boardId;
@@ -50,6 +53,7 @@ class CourseModel {
   late final String createdAt;
   late final String createdBy;
   late final int V;
+  String? bundleId;
 
   CourseModel.fromJson(Map<String, dynamic> json){
     // debugPrint('enter 3');
@@ -66,7 +70,12 @@ class CourseModel {
     status = json['status'] ?? 'status';
     modeOfDelivery = json['modeOfDelivery'] ?? 'modeOfDelivery';
     if(json['accessibility'] != null) {
-      accessibility = List<String>.from(json['accessibility'].map((e) => e)).toList();
+      // debugPrint('!@# ${convert.jsonDecode(json['accessibility']).ru}');
+      if(json['accessibility'].runtimeType == String) {
+        accessibility = [json['accessibility']];
+      } else {
+        accessibility = List<String>.from(json['accessibility'].map((e) => e)).toList();
+      }
     } else {
       accessibility = [];
     }
@@ -81,6 +90,7 @@ class CourseModel {
     createdAt = json['createdAt'] ?? 'createdAt';
     createdBy = json['createdBy'] ?? 'createdBy';
     V = json['__v'] ?? 'V';
+    bundleId = json['bundleId'];
     // debugPrint('exit 3');
   }
 

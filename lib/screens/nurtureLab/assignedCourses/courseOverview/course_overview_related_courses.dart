@@ -385,7 +385,13 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
                                       if (widget.categories[tabController.index].categoryId!.isAssignedToStudents)
                                         InkWell(
                                           onTap: () {
-                                            showAssignToClassBottomSheet(context, widget.course.gradeId.id ,widget.categories[tabController.index].courses![index].id, widget.categories[tabController.index].courses![index].name);
+                                            showAssignToClassBottomSheet(
+                                                context,
+                                                widget.course.gradeId.id,
+                                                widget.categories[tabController.index].courses![index].id,
+                                                widget.categories[tabController.index].courses![index].name,
+                                                widget.course.bundleId,
+                                            );
                                           },
                                           child: Container(
                                             decoration: BoxDecoration(

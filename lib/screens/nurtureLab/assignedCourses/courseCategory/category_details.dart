@@ -416,7 +416,11 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                   children: [
                                                     InkWell(
                                                       onTap: () {
-                                                        showAssignToClassBottomSheet(context, filteredCourses[index].gradeId.id, filteredCourses[index].id, filteredCourses[index].name);
+                                                        showAssignToClassBottomSheet(context,
+                                                            filteredCourses[index].gradeId.id,
+                                                            filteredCourses[index].id, filteredCourses[index].name,
+                                                            filteredCourses[index].bundleId
+                                                        );
                                                       },
                                                       child: Container(
                                                         decoration: BoxDecoration(

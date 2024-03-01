@@ -54,21 +54,24 @@ class BundleModel{
 }
 
 class SectionAccessModel {
-  String? sectionId;
+  SectionId? sectionId;
   String? teacherId;
   bool? viewCourse;
   bool? assignCourse;
   bool? updateProgress;
 
-  SectionAccessModel(
-      {this.sectionId,
-        this.teacherId,
-        this.viewCourse,
-        this.assignCourse,
-        this.updateProgress});
+  SectionAccessModel({
+    this.sectionId,
+    this.teacherId,
+    this.viewCourse,
+    this.assignCourse,
+    this.updateProgress
+  });
 
   SectionAccessModel.fromJson(Map<String, dynamic> json) {
-    sectionId = json['sectionId'];
+    if(json['sectionId']!=null) {
+      sectionId = SectionId.fromJson(json['sectionId']);
+    }
     teacherId = json['teacherId'];
     viewCourse = json['viewCourse'];
     assignCourse = json['assignCourse'];
@@ -77,11 +80,33 @@ class SectionAccessModel {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
-    data['sectionId'] = sectionId;
+    data['sectionId'] = sectionId?.toJson();
     data['teacherId'] = teacherId;
     data['viewCourse'] = viewCourse;
     data['assignCourse'] = assignCourse;
     data['updateProgess'] = updateProgress;
+    return data;
+  }
+}
+
+class SectionId {
+  String? id;
+  String? sectionName;
+
+  SectionId({
+    this.id,
+    this.sectionName
+  });
+
+  SectionId.fromJson(Map<String, dynamic> json) {
+    id = json['_id'];
+    sectionName = json['sectionName'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['_id'] = id;
+    data['sectionName'] = sectionName;
     return data;
   }
 }

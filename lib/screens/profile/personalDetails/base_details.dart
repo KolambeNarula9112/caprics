@@ -109,7 +109,7 @@ class _BasicDetailsState extends State<BasicDetails> {
     getGenderDetails().then((value){
       genderDetails = value;
       for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-        genderList.add([val.code, val.sId]);
+        genderList.add([val.code, val.id]);
       }
       for(var genderGroup in genderList) {
         if(genderGroup[1] == employeeData.staff?.gender?.id) {
@@ -126,7 +126,7 @@ class _BasicDetailsState extends State<BasicDetails> {
     getBloodGroupDetails().then((value){
       bloodGroupDetails = value;
       for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-        bloodGroupList.add([val.code, val.sId]);
+        bloodGroupList.add([val.code, val.id]);
       }
       for(var bloodGroup in bloodGroupList) {
         if(bloodGroup[1] == employeeData.staff?.bloodGroup?.id) {
@@ -143,7 +143,7 @@ class _BasicDetailsState extends State<BasicDetails> {
     getMaritalDetails().then((value){
       maritalDetails = value;
       for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-        maritalList.add([val.code, val.sId]);
+        maritalList.add([val.code, val.id]);
       }
       for(var maritalGroup in maritalList) {
         if(maritalGroup[1] == employeeData.staff?.maritalStatus?.id) {
@@ -160,7 +160,7 @@ class _BasicDetailsState extends State<BasicDetails> {
     getNationalityDetails().then((value){
       nationalityDetails = value;
       for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-        nationalityList.add([val.code, val.sId]);
+        nationalityList.add([val.code, val.id]);
       }
       for(var nationalityGroup in nationalityList) {
         if(nationalityGroup[1] == employeeData.staff?.nationality?.id) {

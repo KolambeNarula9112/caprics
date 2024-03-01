@@ -111,7 +111,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
       getSalutationsDetails().then((value){
         salutationsDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          salutationsList.add([val.code, val.sId]);
+          salutationsList.add([val.code, val.id]);
         }
         if(mounted) {
           setState(() {
@@ -122,7 +122,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
       getRelationsDetails().then((value){
         relationsDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          relationsList.add([val.code, val.sId]);
+          relationsList.add([val.code, val.id]);
         }
         if(mounted) {
           setState(() {
@@ -152,7 +152,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
       getSalutationsDetails().then((value){
         salutationsDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          salutationsList.add([val.code, val.sId]);
+          salutationsList.add([val.code, val.id]);
         }
         for(var salutations in salutationsList) {
           if(salutations[1] == employeeData.salutation?.id) {
@@ -170,7 +170,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
       getRelationsDetails().then((value){
         relationsDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          relationsList.add([val.code, val.sId]);
+          relationsList.add([val.code, val.id]);
         }
         for(var relations in relationsList) {
 

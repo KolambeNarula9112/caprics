@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
@@ -128,7 +129,6 @@ class _UpdateProgressState extends State<UpdateProgress> {
     completionStatus = [];
     skipStatus = [];
     for(int i=0; i<filteredCourseDetailsList.length; i++) {
-      // debugPrint('HERE in courses');
       completionStatus.add([]);
       skipStatus.add([]);
       for(int j=0; j< filteredCourseDetailsList[i].topics.length; j++) {
@@ -143,7 +143,9 @@ class _UpdateProgressState extends State<UpdateProgress> {
           int skippedCount = 0, skippedStat= -1;
           await getGradesAndProgress(
               [filteredCourseDetailsList[i].topics[j].subTopics[k].id],
-              filteredCourseDetailsList[i].classId).then((value) {
+              filteredCourseDetailsList[i].classId,
+              filteredCourses[i].bundleId
+          ).then((value) {
                 completedFilteredList = value[0];
                 skippedFilteredList = value[1];
             // debugPrint('HERE is filteredList $filteredList');
@@ -501,6 +503,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                     await getGradesAndProgress(
                                                         subtopicIdList,
                                                         filteredCourseDetailsList[i].classId,
+                                                        filteredCourses[i].bundleId,
                                                         search: 'skip'
                                                     ).then((value) {
                                                       filteredList = value[1];
@@ -540,7 +543,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                     await getGradesAndProgress(
                                                         subtopicIdList,
                                                         filteredCourseDetailsList[i].classId,
-                                                      search: 'completed'
+                                                        filteredCourses[i].bundleId,
+                                                        search: 'completed'
                                                     ).then((value) {
                                                       filteredList = value[0];
                                                     });
@@ -645,6 +649,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                               await getGradesAndProgress(
                                                                   subtopicIdList,
                                                                   filteredCourseDetailsList[i].classId,
+                                                                  filteredCourses[i].bundleId,
                                                                   search: 'skip'
                                                               ).then((value) {
                                                                 filteredList = value[1];
@@ -686,7 +691,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                               await getGradesAndProgress(
                                                                   subtopicIdList,
                                                                   filteredCourseDetailsList[i].classId,
-                                                                search: 'completed'
+                                                                  filteredCourses[i].bundleId,
+                                                                  search: 'completed'
                                                               ).then((value) {
                                                                 filteredList = value[0];
                                                               });
@@ -779,7 +785,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         await getGradesAndProgress(
                                                                             [filteredCourseDetailsList[i].topics[j].subTopics[k].id],
                                                                             filteredCourseDetailsList[i].classId,
-                                                                          search: 'skip'
+                                                                            filteredCourses[i].bundleId,
+                                                                            search: 'skip'
                                                                         ).then((value) {
                                                                           filteredList = value[1];
                                                                         });
@@ -817,7 +824,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         await getGradesAndProgress(
                                                                             [filteredCourseDetailsList[i].topics[j].subTopics[k].id],
                                                                             filteredCourseDetailsList[i].classId,
-                                                                          search: 'completed'
+                                                                            filteredCourses[i].bundleId,
+                                                                            search: 'completed'
                                                                         ).then((value) {
                                                                           filteredList = value[0];
                                                                         });
@@ -885,21 +893,21 @@ class _UpdateProgressState extends State<UpdateProgress> {
     return status;
   }
 
-  Future<bool> updateProgressAccess(gradeInd) async{
-    for(var ele in Constants.updateProgressAccess) {
-      if(ele.containsKey(allGrades[gradeInd].id)) {
-        return ele.values.last;
+  Future<bool> updateProgressAccess(gradeInd, bundleId) async{
+    for(Map<String, SectionAccessModel> ele in Constants.sections) {
+      if(ele.keys.first == bundleId && ele.values.first.sectionId?.id == allGrades[gradeInd].id) {
+        return (ele.values.first.updateProgress ?? false);
       }
     }
     return false;
   }
 
-  Future<List> getGradesAndProgress(subtopicIdList, classId, {search}) async {
+  Future<List> getGradesAndProgress(subtopicIdList, classId, bundleId,{search}) async {
     List filteredList = [];
     grades = [];
     for (int gradeInd = 0; gradeInd < allGrades.length; gradeInd++) {
       bool updateProgressAccessStatus = false;
-      await updateProgressAccess(gradeInd).then((value) {
+      await updateProgressAccess(gradeInd, bundleId).then((value) {
         updateProgressAccessStatus = value;
       });
       if(!updateProgressAccessStatus) {
