@@ -32,9 +32,9 @@ class ClassAssignCourseInstructions extends StatefulWidget {
       _ClassAssignCourseInstructionsState();
 }
 
-class _ClassAssignCourseInstructionsState
-    extends State<ClassAssignCourseInstructions> {
+class _ClassAssignCourseInstructionsState extends State<ClassAssignCourseInstructions> {
   DateTime? selectedCheckInDate;
+  bool assignTapped = false;
   TextEditingController dueDateController = TextEditingController();
   TextEditingController viewDateController = TextEditingController();
   TextEditingController teachersInstructionsController = TextEditingController();
@@ -65,9 +65,7 @@ class _ClassAssignCourseInstructionsState
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Column(
                       children: [
-                        const SizedBox(
-                          height: 15,
-                        ),
+                        const SizedBox(height: 15),
                         TextFormField(
                           controller: viewDateController,
                           readOnly: true,
@@ -94,9 +92,7 @@ class _ClassAssignCourseInstructionsState
                             });
                           },
                         ),
-                        const SizedBox(
-                          height: 15,
-                        ),
+                        const SizedBox(height: 15),
                         TextFormField(
                           controller: teachersInstructionsController,
                           decoration: bottomSheetTextInputDecoration.copyWith(
@@ -120,8 +116,10 @@ class _ClassAssignCourseInstructionsState
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 30, vertical: 30),
                             child: yellowRoundedButton(
-                                (dueDateController.text.isNotEmpty && teachersInstructionsController.text.isNotEmpty)
-                                    ? () async{
+                                (dueDateController.text.isNotEmpty && teachersInstructionsController.text.isNotEmpty) ?
+                                    () async{
+                                  assignTapped = true;
+                                  setState(() {});
                                   bool failFlag = false;
                                   for (var student in widget.studentList) {
                                     if ((student[student.keys.first] ?? false) || widget.selectAll) {
@@ -140,19 +138,23 @@ class _ClassAssignCourseInstructionsState
                                     }
                                   }
                                   if(failFlag){
+                                    assignTapped = true;
+                                    setState(() {});
                                     showSnackbar(context, 'Could not assign courses to students right now.\nPlease try again!');
                                   } else{
                                     await Future.delayed(const Duration(seconds: 1));
                                     await context.read<StudentProgressDetailsProvider>().getStudents(widget.courseId, widget.gradeId);
                                     widget.assignedStudentCallback();
+                                    assignTapped = false;
+                                    setState(() {});
                                     Navigator.pop(context);
                                   }
-                                }
-                                    : () {
+                                } :
+                                    () {
                                   showSnackbar(
                                       context, 'Provide due date and teacher\'s instructions!');
                                 },
-                                'Assign'))
+                                'Assign', tapped: assignTapped))
                       ],
                     ),
                   ),

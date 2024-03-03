@@ -224,29 +224,26 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                               offset: const Offset(0, 2))
                         ],
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 20,right: 10,top: 8,bottom: 8),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            SizedBox(
-                              height: 30,
-                              child: Image.asset(
-                                'assets/icons/view_planner.png',
-                                fit: BoxFit.fill,
-                              ),
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            height: 30,
+                            child: Image.asset(
+                              'assets/icons/view_planner.png',
+                              fit: BoxFit.fill,
                             ),
-                            const SizedBox(width: 10),
-                            Flexible(
-                                child: Text(
-                                  'View Planner',
-                                  maxLines: 2,
-                                  style: setTextStyle(15, FontWeight.w600),
-                                  overflow: TextOverflow.ellipsis,
-                                ))
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: 10),
+                          Flexible(
+                              child: Text(
+                                'View Planner',
+                                maxLines: 2,
+                                style: setTextStyle(15, FontWeight.w600),
+                                overflow: TextOverflow.ellipsis,
+                              ))
+                        ],
                       ),
                     ),
                   ),

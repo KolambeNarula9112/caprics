@@ -105,7 +105,7 @@ class _IntroSlidesState extends State<IntroSlides> {
             ),
             const SizedBox(height: 50,),
             currentIndex==introSlides.length-1?
-            yellowRoundedButton(goToLogin, 'Get Started',  90):
+            yellowRoundedButton(goToLogin, 'Get Started',  buttonPadding: 90):
             Flexible(
               child: Column(
                 children: [

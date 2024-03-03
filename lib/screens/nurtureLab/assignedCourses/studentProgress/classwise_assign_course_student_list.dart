@@ -30,8 +30,7 @@ class ClassAssignCourseStudentList extends StatefulWidget {
 
 class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentList> with TickerProviderStateMixin {
   late TabController tabController;
-  bool unassignedSelectAll = false;
-  bool assignedSelectAll = false;
+  bool unassignedSelectAll = false, assignedSelectAll = false, unAssignTapped = false;
   List<Map<StudentBySectionIdModel, bool>> studentList = [];
   int currentTab = 0;
   late StudentProgressDetailsProvider studentProgressProvider;
@@ -257,6 +256,8 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                 padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 30),
                                 child: currentTab == 0?
                                 yellowRoundedButton(() async{
+                                  unAssignTapped = true;
+                                  setState(() {});
                                   bool selectedAtLeastOne = false;
                                   for (var student in filteredStudentList) {
                                     if (student[student.keys.first] ?? false) {
@@ -265,7 +266,6 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                     }
                                   }
                                   if(selectedAtLeastOne || assignedSelectAll){
-                                    debugPrint('###########');
                                     bool failFlag = false;
                                     for (var student in filteredStudentList) {
                                       if ((student[student.keys.first] ?? false) || assignedSelectAll) {
@@ -279,24 +279,26 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                           if(val.toString().toLowerCase() == 'failed') {
                                             failFlag = true;
                                           }
-                                          debugPrint('########### $val');
                                         });
                                         if(failFlag) break;
                                       }
                                     }
                                     if(failFlag){
-                                      showSnackbar(context, 'Could not assign courses to students right now.\nPlease try again!');
+                                      unAssignTapped = true;
+                                      setState(() {});
+                                      showSnackbar(context, 'Could not un-assign students right now.\nPlease try again!');
                                     } else{
                                       await Future.delayed(const Duration(seconds: 1));
                                       await context.read<StudentProgressDetailsProvider>().getStudents(widget.courseId, widget.sectionId);
                                       widget.assignedStudentsCallback();
+                                      unAssignTapped = false;
+                                      setState(() {});
                                     }
                                   }
                                   else{
                                     showSnackbar(context, 'Please select at least one student!');
                                   }
-                                  // unassignCourse(filteredStudentList):
-                                }, 'Unassign'):
+                                }, 'Un-assign', tapped: unAssignTapped):
                                 yellowRoundedButton(() {
                                   bool selectedAtLeastOne = false;
                                   for (var student in filteredStudentList) {
