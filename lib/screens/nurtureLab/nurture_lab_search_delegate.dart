@@ -25,7 +25,6 @@ class NurtureLabSearchDelegate extends SearchDelegate {
 
   @override
   List<Widget>? buildActions(BuildContext context) {
-    // TODO: implement buildActions
     return [
       IconButton(
         onPressed: () {
@@ -49,7 +48,6 @@ class NurtureLabSearchDelegate extends SearchDelegate {
 
   @override
   Widget? buildLeading(BuildContext context) {
-    // TODO: implement buildLeading
     return IconButton(
       onPressed: (){
         close(context, '');
@@ -63,7 +61,62 @@ class NurtureLabSearchDelegate extends SearchDelegate {
 
   @override
   Widget buildResults(BuildContext context) {
-    return Container();
+    List<CourseModel> suggestions = courses.where((course) {
+      final input = query.toLowerCase();
+      final courseName = course.name.toLowerCase();
+
+      return courseName.contains(input);
+    }).toList();
+
+    return ListView.builder(
+      itemCount: suggestions.length,
+      shrinkWrap: true,
+      itemExtent: 70,
+      itemBuilder: (context, index) {
+        CourseModel currentCourse = suggestions[index];
+        return Column(
+          children: [
+            GestureDetector(
+              onTap: () {
+                nextScreenReplacement(
+                  context,
+                  CourseDetails(
+                    currentCourse,
+                    getCategoryWidget(currentCourse.courseCategoryId, categories),
+                    getCurrentCategory(currentCourse.courseCategoryId),
+                  ),
+                );
+              },
+              child: Card(
+                elevation: 1,
+                clipBehavior: Clip.hardEdge,
+                margin: const EdgeInsets.symmetric(horizontal: 10),
+                child: Row(
+                  children: [
+                    SizedBox(
+                        width: 105,
+                        height: 60,
+                        child:
+                        courseThumbnailWidget(currentCourse.fileName.split('.').last, currentCourse.fileName, 1.77)),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Column(
+                        children: [
+                          Text(
+                            currentCourse.name,
+                            style: setTextStyle(14, FontWeight.w600),
+                          )
+                        ],
+                      ),
+                    )
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override

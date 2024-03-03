@@ -21,7 +21,7 @@ class MediaSearchDelegate extends SearchDelegate {
 
   setSearchHistory() async {
     SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
-    var jsonSearchHistory = sharedPreferences.setString(Constants.searchHistory, convert.jsonEncode(searchHistory));
+    sharedPreferences.setString(Constants.searchHistory, convert.jsonEncode(searchHistory));
   }
 
   @override
@@ -33,48 +33,22 @@ class MediaSearchDelegate extends SearchDelegate {
   List<Widget>? buildActions(BuildContext context) {
     return [
       if(query.isNotEmpty)
-        InkWell(
-          onTap: (){
-            if (query.isEmpty) {
-              close(context, '');
-            } else {
-              query = '';
-              showSuggestions(context);
-            }
-          },
-          child: const Icon(Icons.close,color: Colors.black,)
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: IconButton(
+              onPressed: () {
+                query = '';
+                showSuggestions(context);
+              },
+              visualDensity: VisualDensity(horizontal: -4,),
+              icon: const Icon(Icons.close, color: Colors.black,)
+          ),
         ),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.grey.withOpacity(.30),
-                    offset: const Offset(1, 10),
-                    blurRadius: 40,
-                    spreadRadius: 2
-                )
-              ]
-          ),
-          child: Align(
-            alignment: Alignment.center,
-            child: InkWell(
-                onTap: (){
-                  // if (query.isEmpty) {
-                  //         close(context, '');
-                  //       } else {
-                  //         query = '';
-                  //         showSuggestions(context);
-                  //       }
-                },
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Image.asset('assets/icons/mic.png', height: 20,),
-                ))
-          ),
+      IconButton(
+        onPressed: () {},
+        icon: Image.asset(
+          'assets/icons/mic.png',
+          height: 20,
         ),
       ),
     ];
@@ -95,14 +69,16 @@ class MediaSearchDelegate extends SearchDelegate {
 
   @override
   Widget buildResults(BuildContext context) {
-    if(searchHistory.contains(query)) {
-      searchHistory.remove(query);
+    if(query.isNotEmpty) {
+      if(searchHistory.contains(query)) {
+        searchHistory.remove(query);
+      }
+      searchHistory.add(query);
+      if(searchHistory.length > 10) {
+        searchHistory.removeAt(0);
+      }
+      setSearchHistory();
     }
-    searchHistory.add(query);
-    if(searchHistory.length > 10) {
-      searchHistory.removeAt(0);
-    }
-    setSearchHistory();
 
     List resultList = [
       {
@@ -209,7 +185,7 @@ class MediaSearchDelegate extends SearchDelegate {
                                 onTap: (){
                                 //  menuBottomSheet();
                                 },
-                                child: Icon(Icons.more_vert_rounded)),
+                                child: const Icon(Icons.more_vert_rounded)),
                           ],
                         ),
                         const SizedBox(height: 5,),

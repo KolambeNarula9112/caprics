@@ -89,9 +89,9 @@ class _DashboardContentMoreOptionsState extends State<DashboardContentMoreOption
                     },
                     child: Row(
                       children: [
-                        Image.asset('assets/icons/download_video.png',height: 25,),
+                        Image.asset('assets/icons/download_video.png',height: 25),
                         const SizedBox(width: 15,),
-                        Text('Download Video',style: setTextStyle(16, FontWeight.w500),)
+                        Text('Download ${widget.contentItem['contentType'] == 'Audio'? 'Audio': 'Video'}',style: setTextStyle(16, FontWeight.w500),)
                       ],
                     ),
                   ),

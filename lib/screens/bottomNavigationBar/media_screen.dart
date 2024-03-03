@@ -33,55 +33,6 @@ class MediaScreen extends StatefulWidget {
 class _MediaScreenState extends State<MediaScreen>  {
   List<Map<String, bool>> tagList = [];
   List<String> uniqueTags = [], selectedTags = [];
-  List deepakList = [
-    {
-      'titleImage': 'assets/images/media1.png',
-      'dec': "Poem on my school | My Pride | Proficient Poet ",
-    },
-    {
-      'titleImage': 'assets/images/media1.png',
-      'dec': "Poem on my school | My Pride | Proficient Poet",
-    },
-    {
-      'titleImage': 'assets/images/media1.png',
-      'dec': "Poem on my school | My Pride | Proficient Poet",
-    },
-  ];
-  List playList = [
-    {
-      'titleImage': 'assets/images/media1.png',
-      'dec': "Poems",
-    },
-    {
-      'titleImage': 'assets/images/media1.png',
-      'dec': "Maths",
-    },
-    {
-      'titleImage': 'assets/images/media1.png',
-      'dec': "Poems",
-    },
-    {
-      'titleImage': 'assets/images/media1.png',
-      'dec': "Maths",
-    },
-  ];
-  List gradeList = [
-    {
-      'titleImage': 'assets/images/media1.png',
-      'soundImage': 'assets/icons/playVideo.png',
-      'dec': "Maths",
-    },
-    {
-      'titleImage': 'assets/images/media2.png',
-      'soundImage': 'assets/icons/playMusic.png',
-      'dec': "Poems",
-    },
-    {
-      'titleImage': 'assets/images/media1.png',
-      'soundImage': 'assets/icons/playVideo.png',
-      'dec': "Maths",
-    },
-  ];
   List classList = [
   {
   'class': "Class 1",
@@ -126,12 +77,7 @@ class _MediaScreenState extends State<MediaScreen>  {
   ];
   List content =[];
   List filteredContent =[];
-  List videoPlayList = [
-    ['Playlist 1', false],
-    ['Playlist 2', false],
-    ['Playlist 3', false],
-    ['Playlist 4', false],
-  ];
+
   bool gradesFetched =false, subjectsFetched = false, dataFetched = false;
   late List<GradeModel> grades;
   late List<MasterSubjectModel> subjects;
@@ -141,7 +87,6 @@ class _MediaScreenState extends State<MediaScreen>  {
   final String url = 'https://vod-progressive.akamaized.net/exp=1708686452~acl=%2Fvimeo-prod-skyfire-std-us%2F01%2F3055%2F16%2F415278112%2F1787882634.mp4~hmac=3a490230130dafd31a226b14e25ce03f5e9d809f8178a76378f0a5a2698f4f34/vimeo-prod-skyfire-std-us/01/3055/16/415278112/1787882634.mp4';
 
   late Future<List<RecentViewedContentModel>> recentViewedContentFuture;
-  List items= ['abc', 'bca', 'cab'];
 
 
   @override
@@ -179,7 +124,6 @@ class _MediaScreenState extends State<MediaScreen>  {
     titleController = TextEditingController();
     recentViewedContentFuture = getRecentViewedContentLog();
     Provider.of<GetAllPlaylistProvider>(context, listen: false).getPlaylists();
-    // playListFuture = getPlayList();
   }
 
   getGradeName(gradeId) {
@@ -206,7 +150,7 @@ class _MediaScreenState extends State<MediaScreen>  {
         builder: (context, value, allPlaylists, child) {
         return Scaffold(
           backgroundColor: Colors.white,
-          appBar: getBackButtonAppBar(context, 'Media', filter: true, filterFunction: filterFunction, cast: true, search: true, searchFunction: searchFunction),
+          appBar: getBackButtonAppBar(context, 'Media', filter: true, filterFunction: filterBottomSheet, cast: true, search: true, searchFunction: searchFunction),
           body: SafeArea(
               child: SingleChildScrollView(
                 child: dataFetched?
@@ -277,25 +221,6 @@ class _MediaScreenState extends State<MediaScreen>  {
 
                           ],
                         ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Continue for Deepak',
-                              style: setTextStyle(15, FontWeight.w600),
-                            ),
-                            InkWell(
-                              onTap: () {},
-                              child: Text(
-                                'View all',
-                                style: setTextStyle(13, FontWeight.w500),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                       FutureBuilder(
                           future: recentViewedContentFuture,
                           builder: (context, snapshot) {
@@ -307,58 +232,83 @@ class _MediaScreenState extends State<MediaScreen>  {
                             else if(snapshot.hasData) {
                               List<RecentViewedContentModel> recentViewedContent = snapshot.data!;
 
-                              return SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Wrap(
-                                  children: recentViewedContent.map((e) {
-                                    final contentItem = e;
-                                    return contentItem.contentId!=null?
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 10, right: 5, top: 10, bottom: 10),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Container(
-                                            clipBehavior: Clip.antiAlias,
-                                            width: 150,
-                                            decoration: const BoxDecoration(
-                                              borderRadius: BorderRadius.all(Radius.circular(10)),
-                                            ),
-                                            child: Stack(
-                                              alignment: Alignment.center,
-                                              children: [
-                                                (contentItem.contentId?.thumbnail?.fileName != null)?
-                                                Image.network(
-                                                    Constants.capricsUploadsAPI+ (contentItem.contentId?.thumbnail?.fileName ?? '')
-                                                ):
-                                                Image.asset(
-                                                    'assets/images/media1.png'
+                              return snapshot.data!.isNotEmpty?
+                              Column(
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Continue for Deepak',
+                                          style: setTextStyle(15, FontWeight.w600),
+                                        ),
+                                        InkWell(
+                                          onTap: () {},
+                                          child: Text(
+                                            'View all',
+                                            style: setTextStyle(13, FontWeight.w500),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
+                                    child: Wrap(
+                                      children: recentViewedContent.map((e) {
+                                        final contentItem = e;
+                                        return contentItem.contentId!=null?
+                                        Padding(
+                                          padding: const EdgeInsets.only(left: 10, right: 5, top: 10, bottom: 10),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Container(
+                                                clipBehavior: Clip.antiAlias,
+                                                width: 150,
+                                                decoration: const BoxDecoration(
+                                                  borderRadius: BorderRadius.all(Radius.circular(10)),
                                                 ),
-                                                contentItem.contentId?.contentType?.toLowerCase() == 'video'?
-                                                Image.asset(
-                                                  'assets/icons/playVideo.png',
-                                                  scale: 1.9,
-                                                ):
-                                                Image.asset(
-                                                  'assets/icons/playMusic.png',
-                                                  scale: 1.9,
-                                                )
-                                              ],
-                                            ),
+                                                child: Stack(
+                                                  alignment: Alignment.center,
+                                                  children: [
+                                                    (contentItem.contentId?.thumbnail?.fileName != null)?
+                                                    Image.network(
+                                                        Constants.capricsUploadsAPI+ (contentItem.contentId?.thumbnail?.fileName ?? '')
+                                                    ):
+                                                    Image.asset(
+                                                        'assets/images/media1.png'
+                                                    ),
+                                                    contentItem.contentId?.contentType?.toLowerCase() == 'video'?
+                                                    Image.asset(
+                                                      'assets/icons/playVideo.png',
+                                                      scale: 1.9,
+                                                    ):
+                                                    Image.asset(
+                                                      'assets/icons/playMusic.png',
+                                                      scale: 1.9,
+                                                    )
+                                                  ],
+                                                ),
+                                              ),
+                                              Text(
+                                                contentItem.contentId?.title ?? 'Title',
+                                                style: setTextStyle(10, FontWeight.w500),
+                                                softWrap: true,
+                                                maxLines: 3,
+                                              ),
+                                            ],
                                           ),
-                                          Text(
-                                            contentItem.contentId?.title ?? 'Title',
-                                            style: setTextStyle(10, FontWeight.w500),
-                                            softWrap: true,
-                                            maxLines: 3,
-                                          ),
-                                        ],
-                                      ),
-                                    ):
-                                    const SizedBox.shrink();
-                                  }).toList(),
-                                ),
-                              );
+                                        ):
+                                        const SizedBox.shrink();
+                                      }).toList(),
+                                    ),
+                                  )
+                                ],
+                              ):
+                              const SizedBox.shrink();
                             }
                             return Center(child: Text('Failed to load recent viewed content!', style: setTextStyle(22, FontWeight.w500)));
                           }
@@ -692,10 +642,6 @@ class _MediaScreenState extends State<MediaScreen>  {
 
   }
 
-  filterFunction(){
-   //nextScreen(context, MyClassesViewAll());
-   filterBottomSheet();
-  }
   filterBottomSheet() {
     return showModalBottomSheet(
         isScrollControlled: true,
