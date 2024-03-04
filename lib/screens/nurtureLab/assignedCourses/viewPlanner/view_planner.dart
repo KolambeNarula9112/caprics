@@ -13,18 +13,18 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 
-class ViewPlannner extends StatefulWidget {
+class ViewPlanner extends StatefulWidget {
   final List<CourseModel> courses;
-  const ViewPlannner({
+  const ViewPlanner({
     super.key,
     required this.courses,
   });
 
   @override
-  State<ViewPlannner> createState() => _ViewPlannnerState();
+  State<ViewPlanner> createState() => _ViewPlannerState();
 }
 
-class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderStateMixin {
+class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStateMixin {
   // page slider
   List classSlides = [
     {
@@ -106,6 +106,7 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
 
   List<CourseModel>? coursesModel;
   int selectedIndex = 0;
+  final CarouselController _carouselController = CarouselController();
 
   @override
   void initState() {
@@ -145,6 +146,8 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
             }
           }
         }
+        selectedGrade = (gradeList.isNotEmpty)? gradeList[0] : selectedGrade;
+        selectedClass = (courseNameList.isNotEmpty)? courseNameList[0] : selectedClass;
         // for(var subject in grade.sections) {
         //   if(subject.subject != null) {
         //     if(!uniqueSubjectIds.contains(subject.subject?.subjectId)){
@@ -158,8 +161,9 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
         setState(() {}
         );
       }
-      debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
+     // debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
     });
+
    // getGradeName();
   }
 
@@ -212,13 +216,8 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
                                 thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
                             )
                         ),
-                        menuItemStyleData: const MenuItemStyleData(
-                            height: 40
-                        ),
-                        hint: Text(
-                          '-- select --',
-                          style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
-                        ),
+                        menuItemStyleData: const MenuItemStyleData(height: 40),
+                        hint: Text('-- select --', style: setTextStyle(12.0, FontWeight.w700, Colors.grey),),
                         items: gradeList.map((grade) {
                           return DropdownMenuItem(
                               value: grade,
@@ -231,7 +230,6 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
                           setState(() {
                             selectedGrade = changedGrade as List<String>;
                           });
-
                           // filterCourses();
                         },
                       ),
@@ -278,9 +276,9 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
                         onChanged: (changedSubject) {
                           setState(() {
                             selectedClass = changedSubject as List<String>;
+                            selectedIndex = courseNameList.indexOf(changedSubject);
                           });
-                          selectedIndex = courseNameList.indexOf(changedSubject!);
-                         // print('@@index $selectedIndex');
+                          _carouselController.animateToPage(selectedIndex);
 
                           // filterCourses();
                         },
@@ -300,6 +298,7 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
 
               CarouselSlider.builder(
                   itemCount: coursesModel?.length,
+                  carouselController: _carouselController,
                   itemBuilder: (context,index, currentIndex){
                     final courseItem = coursesModel?[index];
                     return Padding(
@@ -1095,7 +1094,7 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
                     );
                   },
                   options: CarouselOptions(
-                    initialPage: selectedIndex,
+                    initialPage: currentIndex,
                     height: animationsHeight == 0 ? height * 0.78 : height * 0.73,
                     viewportFraction: 1.0,
                    // aspectRatio: 9/16,
@@ -1144,6 +1143,5 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
     //   _controller.dispose();
     // });
   }
-
 
 }
