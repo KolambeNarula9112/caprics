@@ -19,6 +19,7 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
   late PodPlayerController podPlayerController;
   late FloatingPlayerWidgetProvider provider;
   bool showTooltip = false;
+  Duration? watchedDuration;
 
   @override
   void initState() {
@@ -43,11 +44,17 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
                 children: [
                   IconButton(
                     onPressed: () async{
+                      watchedDuration = podPlayerController.currentVideoPosition;
+                      provider.setWatchedDuration(watchedDuration!);
+                      debugPrint('###watchedDuration ${watchedDuration?.inHours}');
+                      debugPrint('###watchedDuration ${watchedDuration?.inMinutes}');
+                      debugPrint('###watchedDuration ${watchedDuration?.inSeconds}');
+                      debugPrint('###watchedDuration ${watchedDuration?.inMilliseconds}');
                       podPlayerController.pause();
-                      await Future.delayed(Duration(milliseconds: 500));
+                      await Future.delayed(const Duration(milliseconds: 500));
                       value.setHeightOfBottomSheet(60);
                     },
-                    icon: Icon(Icons.keyboard_arrow_down_rounded),
+                    icon: const Icon(Icons.keyboard_arrow_down_rounded),
                   ),
                   Visibility(
                     visible: showTooltip,
@@ -81,7 +88,7 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
           setState(() {
             showTooltip = true;
           });
-          await Future.delayed(Duration(seconds: 2));
+          await Future.delayed(const Duration(seconds: 2));
           setState(() {
             showTooltip =false;
           });

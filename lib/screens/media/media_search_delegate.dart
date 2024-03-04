@@ -6,12 +6,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert' as convert;
+import 'package:speech_to_text/speech_to_text.dart';
 
 class MediaSearchDelegate extends SearchDelegate {
 
   List searchHistory = [];
+  final SpeechToText _speechToText = SpeechToText();
+  bool speechEnabled = false;
+  String speechText = '';
 
   MediaSearchDelegate({required this.searchHistory});
+
+
+  initSpeech() async {
+    speechEnabled = await _speechToText.initialize();
+  }
+
+
 
   getSearchHistory() async {
     SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
@@ -44,12 +55,44 @@ class MediaSearchDelegate extends SearchDelegate {
               icon: const Icon(Icons.close, color: Colors.black,)
           ),
         ),
-      IconButton(
-        onPressed: () {},
-        icon: Image.asset(
-          'assets/icons/mic.png',
-          height: 20,
-        ),
+      StatefulBuilder(
+        builder: (context, setState) {
+
+          onSpeechResult(result) {
+            debugPrint('Speech Text1: $speechText');
+            speechText = '${result.recognizedWords}';
+            debugPrint('Speech Text2: $speechText');
+            if(speechText.isNotEmpty) {
+              query = speechText;
+              if(_speechToText.isNotListening) {
+                showResults(context);
+              }
+            }
+            setState(() {});
+          }
+
+          startListening() async {
+            await _speechToText.listen(onResult: onSpeechResult);
+            setState(() {});
+            debugPrint('listening');
+          }
+
+          stopListening() async {
+            await _speechToText.stop();
+            setState(() {});
+            debugPrint('stopped listening');
+          }
+
+          return IconButton(
+            onPressed:
+              _speechToText.isListening?
+              stopListening: startListening,
+            icon: Image.asset(
+              'assets/icons/mic.png',
+              height: 20,
+            ),
+          );
+        }
       ),
     ];
   }
@@ -69,9 +112,15 @@ class MediaSearchDelegate extends SearchDelegate {
 
   @override
   Widget buildResults(BuildContext context) {
+    int foundIndex = -1;
+    bool containsIgnoreCase = searchHistory.any((element) {
+      foundIndex = searchHistory.indexOf(element);
+      return element.toLowerCase().contains(query.toLowerCase());
+    });
+
     if(query.isNotEmpty) {
-      if(searchHistory.contains(query)) {
-        searchHistory.remove(query);
+      if(containsIgnoreCase && foundIndex != -1) {
+        searchHistory.removeAt(foundIndex);
       }
       searchHistory.add(query);
       if(searchHistory.length > 10) {
@@ -116,7 +165,7 @@ class MediaSearchDelegate extends SearchDelegate {
     return ListView.builder(
         shrinkWrap: true,
         itemCount: resultList.length,
-        itemExtent: /*MediaQuery.of(context).size.width-*/220,
+        itemExtent: 220,
         itemBuilder: (context, index) {
           final gradeItem = resultList[index];
           return Card(
@@ -201,9 +250,10 @@ class MediaSearchDelegate extends SearchDelegate {
 
   @override
   Widget buildSuggestions(BuildContext context) {
-    List suggestions = searchHistory.where((search) => search.contains(query) ).toList();
+    List suggestions = searchHistory.where((search) => (search.toString().toLowerCase()).contains(query.toLowerCase()) ).toList();
     suggestions = suggestions.reversed.toList();
-
+    initSpeech();
+    debugPrint('speech enabled: $speechEnabled');
     return StatefulBuilder(
       builder: (context, setState) {
         return ListView.builder(
@@ -224,15 +274,21 @@ class MediaSearchDelegate extends SearchDelegate {
                     const SizedBox(width: 15,),
                     Text(suggestions[index], style: setTextStyle(18, FontWeight.w500),),
                     const Spacer(),
-                    InkWell(
-                        onTap: () {
+                    IconButton(
+                        onPressed: () {
                           searchHistory.remove(suggestions[index]);
                           suggestions.removeAt(index);
                           setSearchHistory();
                           setState(() {});
                         },
-                        child: const Icon(Icons.close)
+                        icon: const Icon(Icons.close)
                     )
+                    // InkWell(
+                    //     onTap: () {
+                    //
+                    //     },
+                    //     child: const Icon(Icons.close)
+                    // )
                   ],
                 ),
               ),

@@ -45,8 +45,8 @@ getBackButtonAppBar(
           ),
         ),
       );
-    })
-        :  Padding(
+    }) :
+    Padding(
       padding: const EdgeInsets.all(10.0),
       child: IconButton(
         onPressed: () {

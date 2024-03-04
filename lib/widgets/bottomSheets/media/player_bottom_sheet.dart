@@ -58,10 +58,12 @@ class _PlayerBottomSheetState extends State<PlayerBottomSheet> {
                       SizedBox(
                           width: 100,
                           child: VideoPlayerView(
-                              url: url,
-                              aspectRatio: 1.4,
-                              dataSourceType: DataSourceType.network,
-                              autoPlay: true)),
+                            url: url,
+                            aspectRatio: 1.4,
+                            dataSourceType: DataSourceType.network,
+                            autoPlay: true,
+                            startDuration: const Duration(milliseconds: 900),
+                          )),
                       Flexible(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

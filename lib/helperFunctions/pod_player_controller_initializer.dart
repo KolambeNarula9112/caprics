@@ -24,7 +24,10 @@ initializePodPlayer(source, videoPath, autoPlay) {
     default:
       return PodPlayerController(
           playVideoFrom: PlayVideoFrom.network(
-              Constants.capricsUploadsAPI + videoPath
+              /*Constants.capricsUploadsAPI + */videoPath,
+            videoPlayerOptions: VideoPlayerOptions(
+
+            )
           ),
           podPlayerConfig: PodPlayerConfig(
               autoPlay: autoPlay,

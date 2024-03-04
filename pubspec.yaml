@@ -56,9 +56,10 @@ dependencies:
   vimeo_player_flutter: ^0.1.0
   quill_delta:
   flutter_animate: ^4.5.0
-#  pdfx: ^2.6.0
   internet_file:
   syncfusion_flutter_pdfviewer:
+  speech_to_text: ^6.6.0
+  cast: ^2.0.0
 
 
 

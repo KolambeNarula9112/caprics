@@ -4,9 +4,16 @@ class FloatingPlayerWidgetProvider extends ChangeNotifier{
   bool bottomPlayerVisibilityStatus = false;
   bool get getBottomPlayerVisibilityStatus => bottomPlayerVisibilityStatus;
   double heightOfBottomSheet = 0;
+  Duration watchedDuration = Duration();
   double get getHeightOfBottomSheet => heightOfBottomSheet;
   List<String> videoQueueUrls = [];
   List<String> get videoQueueGetter => videoQueueUrls;
+  Duration get watchedDurationGetter => watchedDuration;
+
+  setWatchedDuration(Duration duration) {
+    watchedDuration = duration;
+    notifyListeners();
+  }
 
   setBottomPlayerVisibilityStatus(bool status) {
     bottomPlayerVisibilityStatus = status;

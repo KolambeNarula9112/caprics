@@ -1,5 +1,7 @@
+import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
 import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -8,14 +10,22 @@ class VideoPlayerView extends StatefulWidget {
   final double aspectRatio;
   final DataSourceType dataSourceType;
   final bool autoPlay;
-  const VideoPlayerView({super.key, required this.url, required this.aspectRatio, required this.dataSourceType, this.autoPlay = false});
+  final Duration startDuration;
+
+  const VideoPlayerView({
+    super.key,
+    required this.url,
+    required this.aspectRatio,
+    required this.dataSourceType,
+    required this.startDuration,
+    this.autoPlay = false,
+  });
 
   @override
   State<VideoPlayerView> createState() => _VideoPlayerViewState();
 }
 
 class _VideoPlayerViewState extends State<VideoPlayerView> {
-
   late VideoPlayerController videoPlayerController;
   late ChewieController chewieController;
 
@@ -31,25 +41,32 @@ class _VideoPlayerViewState extends State<VideoPlayerView> {
         autoPlay: widget.autoPlay,
         autoInitialize: true,
         allowedScreenSleep: false,
-        startAt: const Duration(milliseconds: 900),
+        startAt: widget.startDuration,
         zoomAndPan: true,
-        customControls: const CupertinoControls(backgroundColor: Colors.transparent, iconColor: Colors.white,),
+        customControls: const CupertinoControls(
+          backgroundColor: Colors.transparent,
+          iconColor: Colors.white,
+        ),
         videoPlayerController: videoPlayerController,
-        aspectRatio: widget.aspectRatio
-    );
+        aspectRatio: widget.aspectRatio);
     WakelockPlus.enable();
   }
-
 
   @override
   Widget build(BuildContext context) {
     return Container(
         color: Colors.grey[200],
-        child: Chewie(controller: chewieController,));
+        child: Chewie(
+          controller: chewieController,
+        ));
   }
+
   @override
   void dispose() {
-    // TODO: implement dispose
+    debugPrint('in dispose of video player');
+    chewieController.videoPlayerController.position.then((value) {
+      Provider.of<FloatingPlayerWidgetProvider>(context, listen: false).setWatchedDuration(value!);
+    });
     videoPlayerController.dispose();
     chewieController.dispose();
     WakelockPlus.disable();

@@ -76,7 +76,7 @@ class APIPath {
   static String createPlayList = 'school-admin/playlist/create';
   static String updatePlayList = 'school-admin/playlist/updateContent';
 
-  // digital library
+  // DIGITAL LIBRARY
   static String getFolderList = 'school-admin/folders/read';
   static String getDocument = 'content/readByContentType?contentType[0]=Document';
   static String getPreparatoryNotes = 'school-admin/planner/readByFolderId?folderId=';
