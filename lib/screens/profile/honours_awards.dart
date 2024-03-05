@@ -630,7 +630,6 @@ class _HonoursAwardsState extends State<HonoursAwards> {
         showSnackbar(context, 'data has been Update.');
         Navigator.pop(context);
       });
-
     }
   }
 }

@@ -82,7 +82,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
     statusCount = [];
     for(CourseModel course in widget.courses) {
       if(course.courseCategoryId == currentCategory.id &&
-          (/*selectedSubject == 'Subject' ||*/ course.subjectId.id == selectedSubject?[1]) ){
+          course.subjectId.id == selectedSubject?[1] && widget.grade.gradeId == course.gradeId.id){
         filteredCourseList.add(course);
         courseIdList.add(course.id);
         int count =0;
@@ -219,16 +219,23 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                         }
                       }
                       bool? isAssignAccess, isViewAccess;
-                      for(var assignAccess in Constants.assignCourseAccess) {
-                        if(assignAccess.keys.first == widget.grade.id) {
-                          isAssignAccess = assignAccess.values.first;
+                      for(var section in Constants.sections) {
+                        if(section.keys.first == filteredCourseList[index].bundleId && section.values.first.sectionId?.id == widget.grade.id) {
+                          isAssignAccess = section.values.first.assignCourse;
+                          isViewAccess = section.values.first.viewCourse;
                         }
                       }
-                      for(var viewAccess in Constants.viewCourseAccess) {
-                        if(viewAccess.keys.first == widget.grade.id) {
-                          isViewAccess = viewAccess.values.first;
-                        }
-                      }
+
+                      // for(var assignAccess in Constants.assignCourseAccess) {
+                      //   if(assignAccess.keys.first == widget.grade.id) {
+                      //     isAssignAccess = assignAccess.values.first;
+                      //   }
+                      // }
+                      // for(var viewAccess in Constants.viewCourseAccess) {
+                      //   if(viewAccess.keys.first == widget.grade.id) {
+                      //     isViewAccess = viewAccess.values.first;
+                      //   }
+                      // }
 
                       return GestureDetector(
                         onTap: (){
@@ -267,7 +274,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                           ),
                                           child: Padding(
                                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                            child: Text(filteredCourseList[index].gradeId.name, style: setTextStyle(10, FontWeight.w500),),
+                                            child: Text(widget.grade.gradeName, style: setTextStyle(10, FontWeight.w500),),
                                           ),
                                         ),
                                       ),
@@ -324,7 +331,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                           color: getColorFromHexString(filteredCourseList[index].subjectId.colorCode), //const Color.fromRGBO(141, 205, 251, 1)
                                         ),
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                        child: Text(filteredCourseList[index].subjectId.name, style: setTextStyle(12, FontWeight.w500),),
+                                        child: Text(selectedSubject![0], style: setTextStyle(10, FontWeight.w500),),
                                       ),
                                       const SizedBox(height: 5,),
                                       SingleChildScrollView(

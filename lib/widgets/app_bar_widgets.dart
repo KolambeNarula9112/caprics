@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:marquee/marquee.dart';
+import 'bottomSheets/home/digital_library_bottom_sheet.dart';
 
 AppBar appBar = AppBar(
   automaticallyImplyLeading: false,
@@ -18,19 +19,34 @@ AppBar appBar = AppBar(
 getBackButtonAppBar(
     context,
     title, {
+      back = false,
       edit = false, editFunction = func,
       search = false, searchFunction = func,
       filter = false, filterFunction = func,
       cast = false,   castFunction = func,
+      more = false, moreFunction = func,
 
     }) {
   return AppBar(
     backgroundColor: Colors.white,
     automaticallyImplyLeading: false,
-    systemOverlayStyle: const SystemUiOverlayStyle(
-        statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
+    systemOverlayStyle: const SystemUiOverlayStyle(statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
     scrolledUnderElevation: 0,
-    leading: Padding(
+    leading: back == false
+        ? Builder(builder: (context) {
+      return Padding(
+        padding: const EdgeInsets.all(5.0),
+        child: IconButton(
+          // onPressed: () => Scaffold.of(context).openDrawer(),
+          onPressed: () => digitalLibraryBottomSheet(context),
+          icon: const ImageIcon(
+            AssetImage('assets/icons/menu.png'),
+            size: 21,
+          ),
+        ),
+      );
+    }) :
+    Padding(
       padding: const EdgeInsets.all(10.0),
       child: IconButton(
         onPressed: () {
@@ -77,11 +93,9 @@ getBackButtonAppBar(
                 horizontal: -4.0,
               ),
               onPressed: castFunction,
-              icon: Image.asset(
-                'assets/icons/casts.png',
-                // color: Colors.black,
-                height: 22,
-                scale: 1.8,
+              icon: const ImageIcon(
+                AssetImage('assets/icons/cast.png'),
+                size: 21,
               ),
             ),
           ],
@@ -96,13 +110,15 @@ getBackButtonAppBar(
                 horizontal: -4.0,
               ),
               onPressed: filterFunction,
-              icon: Image.asset(
-                'assets/icons/filter_border.png',
-                // color: Colors.black,
-                height: 22,
-                scale: 1.8,
+              icon: ImageIcon(
+                AssetImage('assets/icons/filter_border.png'),
+                size: 21,
               ),
             ),
+            if (edit == false && search == false)
+              const SizedBox(
+                width: 10,
+              )
           ],
         ),
       ),
@@ -115,10 +131,9 @@ getBackButtonAppBar(
                 horizontal: -4.0,
               ),
               onPressed: searchFunction,
-              icon: Image.asset(
-                'assets/icons/search.png',
-                height: 22,
-                scale: 1.8,
+              icon: const ImageIcon(
+                AssetImage('assets/icons/search.png'),
+                size: 20,
               ),
 
             ),
@@ -126,6 +141,25 @@ getBackButtonAppBar(
               const SizedBox(
                 width: 10,
               )
+          ],
+        ),
+      ),
+      Visibility(
+        visible: more,
+        child: Row(
+          children: [
+            IconButton(
+                visualDensity: const VisualDensity(
+                  horizontal: -4.0,
+                ),
+                onPressed: moreFunction,
+                icon: const Icon(
+                  Icons.more_vert_rounded,
+                  size: 22,
+                )),
+            const SizedBox(
+              width: 5,
+            )
           ],
         ),
       ),
@@ -151,6 +185,19 @@ getBackButtonSliverAppBar(
     backgroundColor: Colors.white,
     systemOverlayStyle: const SystemUiOverlayStyle(
         statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
+    // leading: Builder(builder: (context) {
+    //   return Padding(
+    //     padding: const EdgeInsets.all(5.0),
+    //     child: IconButton(
+    //       // onPressed: () => Scaffold.of(context).openDrawer(),
+    //       onPressed: () => digitalLibraryBottomSheet(context),
+    //       icon: const ImageIcon(
+    //         AssetImage('assets/icons/menu.png'),
+    //         size: 21,
+    //       ),
+    //     ),
+    //   );
+    // }),
     leading: Padding(
       padding: const EdgeInsets.all(0),
       child: IconButton(
@@ -293,7 +340,8 @@ getMenuAppBar(context) {
       return Padding(
         padding: const EdgeInsets.all(5.0),
         child: IconButton(
-          onPressed: () => Scaffold.of(context).openDrawer(),
+         // onPressed: () => Scaffold.of(context).openDrawer(),
+          onPressed: () => digitalLibraryBottomSheet(context),
           icon: const ImageIcon(
             AssetImage('assets/icons/menu.png'),
             size: 21,

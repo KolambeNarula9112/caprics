@@ -1,97 +1,98 @@
-
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/utility/constants.dart';
+import 'package:caprics/widgets/search_delegate_app_bar_theme.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert' as convert;
+import 'package:speech_to_text/speech_to_text.dart';
 
 class MediaSearchDelegate extends SearchDelegate {
-//  final List<CourseModel> courses;
-  //final List<CourseCategoryModel> categories;
-  // MediaSearchDelegate(
-  //    // this.courses,
-  //    // this.categories
-  //         {super.key});
 
-  // getCurrentCategory(id) {
-  //   for(var category in categories) {
-  //     if(category.id == id){
-  //       return category;
-  //     }
-  //   }
-  // }
+  List searchHistory = [];
+  final SpeechToText _speechToText = SpeechToText();
+  bool speechEnabled = false;
+  String speechText = '';
+
+  MediaSearchDelegate({required this.searchHistory});
+
+
+  initSpeech() async {
+    speechEnabled = await _speechToText.initialize();
+  }
+
+
+
+  getSearchHistory() async {
+    SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+    var jsonSearchHistory = sharedPreferences.getString(Constants.searchHistory);
+    searchHistory = convert.jsonDecode(jsonSearchHistory!);
+  }
+
+  setSearchHistory() async {
+    SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+    sharedPreferences.setString(Constants.searchHistory, convert.jsonEncode(searchHistory));
+  }
 
   @override
   ThemeData appBarTheme(BuildContext context) {
-    return ThemeData(
-      // for others(Android, Fuchsia)
-      textTheme: TextTheme(
-        // Use this to change the query's text style
-        titleLarge: setTextStyle(15,FontWeight.w500),
-      ),
-      appBarTheme: const AppBarTheme(
-        elevation: 0,
-        backgroundColor: Colors.white,
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20)),
-        contentPadding: const EdgeInsets.only(left: 12,right: 12),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20)),
-        // Use this change the placeholder's text style
-        hintStyle: setTextStyle(15,FontWeight.w500),
-      ),
-
-    );
+    return searchDelegateAppBarTheme;
   }
 
   @override
   List<Widget>? buildActions(BuildContext context) {
     return [
       if(query.isNotEmpty)
-        InkWell(
-          onTap: (){
-            if (query.isEmpty) {
-              close(context, '');
-            } else {
-              query = '';
-              showSuggestions(context);
-            }
-          },
-          child: SizedBox(
-              width: 15,
-              height: 15,
-              child: Image.asset('assets/icons/cross.png', ))),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.grey.withOpacity(.30),
-                    offset: const Offset(1, 10),
-                    blurRadius: 40,
-                    spreadRadius: 2
-                )
-              ]
-          ),
-          child: Align(
-            alignment: Alignment.center,
-            child: InkWell(
-                onTap: (){
-                  // if (query.isEmpty) {
-                  //         close(context, '');
-                  //       } else {
-                  //         query = '';
-                  //         showSuggestions(context);
-                  //       }
-                },
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Image.asset('assets/icons/mic.png', height: 20,),
-                ))
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: IconButton(
+              onPressed: () {
+                query = '';
+                showSuggestions(context);
+              },
+              visualDensity: VisualDensity(horizontal: -4,),
+              icon: const Icon(Icons.close, color: Colors.black,)
           ),
         ),
+      StatefulBuilder(
+        builder: (context, setState) {
+
+          onSpeechResult(result) {
+            debugPrint('Speech Text1: $speechText');
+            speechText = '${result.recognizedWords}';
+            debugPrint('Speech Text2: $speechText');
+            if(speechText.isNotEmpty) {
+              query = speechText;
+              if(_speechToText.isNotListening) {
+                showResults(context);
+              }
+            }
+            setState(() {});
+          }
+
+          startListening() async {
+            await _speechToText.listen(onResult: onSpeechResult);
+            setState(() {});
+            debugPrint('listening');
+          }
+
+          stopListening() async {
+            await _speechToText.stop();
+            setState(() {});
+            debugPrint('stopped listening');
+          }
+
+          return IconButton(
+            onPressed:
+              _speechToText.isListening?
+              stopListening: startListening,
+            icon: Image.asset(
+              'assets/icons/mic.png',
+              height: 20,
+            ),
+          );
+        }
       ),
     ];
   }
@@ -111,6 +112,22 @@ class MediaSearchDelegate extends SearchDelegate {
 
   @override
   Widget buildResults(BuildContext context) {
+    int foundIndex = -1;
+    bool containsIgnoreCase = searchHistory.any((element) {
+      foundIndex = searchHistory.indexOf(element);
+      return element.toLowerCase().contains(query.toLowerCase());
+    });
+
+    if(query.isNotEmpty) {
+      if(containsIgnoreCase && foundIndex != -1) {
+        searchHistory.removeAt(foundIndex);
+      }
+      searchHistory.add(query);
+      if(searchHistory.length > 10) {
+        searchHistory.removeAt(0);
+      }
+      setSearchHistory();
+    }
 
     List resultList = [
       {
@@ -148,7 +165,7 @@ class MediaSearchDelegate extends SearchDelegate {
     return ListView.builder(
         shrinkWrap: true,
         itemCount: resultList.length,
-        itemExtent: /*MediaQuery.of(context).size.width-*/220,
+        itemExtent: 220,
         itemBuilder: (context, index) {
           final gradeItem = resultList[index];
           return Card(
@@ -217,7 +234,7 @@ class MediaSearchDelegate extends SearchDelegate {
                                 onTap: (){
                                 //  menuBottomSheet();
                                 },
-                                child: Image.asset('assets/icons/more.png', height: 15,)),
+                                child: const Icon(Icons.more_vert_rounded)),
                           ],
                         ),
                         const SizedBox(height: 5,),
@@ -229,56 +246,54 @@ class MediaSearchDelegate extends SearchDelegate {
             ),
           );
         });
-
   }
 
   @override
   Widget buildSuggestions(BuildContext context) {
-    List suggestionsList = [
-      {
-        'title': "document",
-      },
-      {
-        'title': "cat",
-      },
-      {
-        'title': "anil",
-      },
-      {
-        'title': "heat",
-      },
-    ];
-
-    List suggestions = suggestionsList.where((course) {
-      final input = query.toLowerCase();
-      final courseName = course['title'].toLowerCase();
-      return courseName.contains(input);
-    }).toList();
-
-    return ListView.builder(
-      itemCount: suggestions.length,
-      shrinkWrap: true,
-      itemExtent: 45,
-      itemBuilder: (context, index) {
-        // CourseModel currentCourse = suggestions[index];
-        final suggestionItem = suggestions[index];
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15),
-          child: InkWell(
-            onTap: (){
-             query = suggestionItem['title'];
-              showResults(context);
-            },
-            child: Row(
-              children: [
-                Image.asset('assets/icons/clock.png',height: 20,color: Colors.black,),
-                const SizedBox(width: 15,),
-                Text(suggestionItem['title'],style: setTextStyle(18, FontWeight.w500),),
-                const Spacer(),
-                Image.asset('assets/icons/cross.png',height: 15,)
-              ],
-            ),
-          ),
+    List suggestions = searchHistory.where((search) => (search.toString().toLowerCase()).contains(query.toLowerCase()) ).toList();
+    suggestions = suggestions.reversed.toList();
+    initSpeech();
+    debugPrint('speech enabled: $speechEnabled');
+    return StatefulBuilder(
+      builder: (context, setState) {
+        return ListView.builder(
+          itemCount: suggestions.length,
+          shrinkWrap: true,
+          itemExtent: 45,
+          itemBuilder: (context, index) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              child: InkWell(
+                onTap: (){
+                  query = suggestions[index];
+                  showResults(context);
+                },
+                child: Row(
+                  children: [
+                    Image.asset('assets/icons/clock.png',height: 20,color: Colors.black,),
+                    const SizedBox(width: 15,),
+                    Text(suggestions[index], style: setTextStyle(18, FontWeight.w500),),
+                    const Spacer(),
+                    IconButton(
+                        onPressed: () {
+                          searchHistory.remove(suggestions[index]);
+                          suggestions.removeAt(index);
+                          setSearchHistory();
+                          setState(() {});
+                        },
+                        icon: const Icon(Icons.close)
+                    )
+                    // InkWell(
+                    //     onTap: () {
+                    //
+                    //     },
+                    //     child: const Icon(Icons.close)
+                    // )
+                  ],
+                ),
+              ),
+            );
+          },
         );
       },
     );

@@ -1,8 +1,9 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
-yellowRoundedButton(onTap, text, [buttonPadding = 0]) {
+yellowRoundedButton(onTap, text, {buttonPadding = 0, tapped = false}) {
   return Container(
     width: double.infinity,
     padding: EdgeInsets.symmetric(horizontal: buttonPadding.toDouble()),
@@ -14,10 +15,12 @@ yellowRoundedButton(onTap, text, [buttonPadding = 0]) {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Text(
+        child: !tapped?
+        Text(
           text,
           style: setTextStyle(20.0, FontWeight.w600),
-        ),
+        ):
+        getCircularProgressIndicator(width: 3, color: Colors.white),
       ),
     ),
   );

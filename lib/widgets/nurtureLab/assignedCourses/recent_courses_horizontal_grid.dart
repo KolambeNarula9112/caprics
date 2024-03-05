@@ -248,7 +248,7 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
                                                   color: getColorFromHexString(courses[index].subjectId.colorCode)
                                               ),
                                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                              child: Text(getSchoolAdminSubjectName(courses[index].subjectId.id), style: setTextStyle(12, FontWeight.w500),),
+                                              child: Text(getSchoolAdminSubjectName(courses[index].subjectId.id), style: setTextStyle(10, FontWeight.w500),),
                                             )
                                           ],
                                         ),

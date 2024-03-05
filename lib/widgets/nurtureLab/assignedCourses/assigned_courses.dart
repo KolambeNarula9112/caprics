@@ -6,12 +6,13 @@ import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/category_details.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/course_overview.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/updateProgress/update_progress.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/viewPlanner/view_planner.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/nurtureLab/assignedCourses/recent_courses_horizontal_grid.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:caprics/widgets/student_grades_card_grid.dart';
+import 'package:caprics/widgets/nurtureLab/assignedCourses/student_grades_card_grid.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:caprics/models/courseModels/course.dart';
@@ -94,7 +95,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                 }
               }
 
-              return gradesFetched?
+              return gradesFetched ?
                 Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -206,6 +207,47 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                     ],
                   ),
                   const SizedBox(height: 20),
+                  GestureDetector(
+                    onTap: () {
+                     nextScreen(context, ViewPlannner(courses: courses,));
+                    },
+                    child: Container(
+                      alignment: AlignmentDirectional.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        color: appColorCream,
+                        boxShadow: [
+                          BoxShadow(
+                              color: Colors.grey.withOpacity(0.4),
+                              blurRadius: 10,
+                              spreadRadius: 2,
+                              offset: const Offset(0, 2))
+                        ],
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            height: 30,
+                            child: Image.asset(
+                              'assets/icons/view_planner.png',
+                              fit: BoxFit.fill,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Flexible(
+                              child: Text(
+                                'View Planner',
+                                maxLines: 2,
+                                style: setTextStyle(15, FontWeight.w600),
+                                overflow: TextOverflow.ellipsis,
+                              ))
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   Text(
                     'Course  ${categories.length > 1 ? 'Categories' : 'Category'}',
                     style: setTextStyle(20, FontWeight.w600),
@@ -293,7 +335,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                   ),
                 ],
               ):
-                SizedBox();
+                const SizedBox();
             }
             return const Center(child: Text('Failed to load categories!'),);
           },

@@ -4,9 +4,9 @@ import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/get_file_icon.dart';
 import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/screens/view_image_in_fullscreen.dart';
-import 'package:caprics/widgets/audio_player_view.dart';
+import 'package:caprics/widgets/mediaPlayers/audio_player_view.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
-import 'package:caprics/widgets/pod_video_player.dart';
+import 'package:caprics/widgets/mediaPlayers/pod_video_player.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -74,9 +74,9 @@ class _LessonPlanState extends State<LessonPlan> {
   }
 
   Future<bool> updateProgressAccess(sectionId) async{
-    for(var ele in Constants.updateProgressAccess) {
-      if(ele.containsKey(sectionId)) {
-        return ele.values.last;
+    for(var ele in Constants.sections) {
+      if(ele.keys.first == widget.course.bundleId && ele.values.first.sectionId?.id == sectionId) {
+        return ele.values.first.updateProgress ?? false;
       }
     }
     return false;
@@ -99,15 +99,15 @@ class _LessonPlanState extends State<LessonPlan> {
             continue;
           }
           Map<GradeModel, CompleteStatus> map = {
-            value[j]: CompleteStatus.None
+            value[j]: CompleteStatus.none
           };
           for (int i = 0; i < val.length; i++) {
             if (val[i]['subtopicId'] == widget.subtopicId &&
                 val[i]['sectionId'] == value[j].id) {
               // print(val[i]);
               map[value[j]] = val[i]['completeStatus'] == 'skip'
-                  ? CompleteStatus.Skip
-                  : CompleteStatus.Complete;
+                  ? CompleteStatus.skip
+                  : CompleteStatus.complete;
               break;
             }
           }
@@ -125,9 +125,9 @@ class _LessonPlanState extends State<LessonPlan> {
   getButtonsColor() {
     complete = 0; skip =0;
     for(var grade in gradesList) {
-      if(grade.values.first == CompleteStatus.Complete){
+      if(grade.values.first == CompleteStatus.complete){
         complete++;
-      } else if(grade.values.first == CompleteStatus.Skip){
+      } else if(grade.values.first == CompleteStatus.skip){
         skip++;
       }
     }
@@ -718,7 +718,7 @@ class _LessonPlanState extends State<LessonPlan> {
                       side: BorderSide(
                           color: (skip == 0)?
                           Colors.grey:
-                          (skip == gradesList.length? Colors.green: Colors.orange)
+                          (skip == gradesList.length? Colors.red: Colors.orange)
                       ),
                     ),
                     onPressed: () async{
@@ -729,7 +729,7 @@ class _LessonPlanState extends State<LessonPlan> {
                           filteredList.add([
                             gradesList[ind].keys.first.sectionName,
                             gradesList[ind][gradesList[ind].keys.first] ==
-                                CompleteStatus.Skip,
+                                CompleteStatus.skip,
                             gradesList[ind].keys.first.id,
                             getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
                           ]);
@@ -765,7 +765,7 @@ class _LessonPlanState extends State<LessonPlan> {
                         filteredList.add([
                           gradesList[ind].keys.first.sectionName,
                           gradesList[ind][gradesList[ind].keys.first] ==
-                              CompleteStatus.Complete,
+                              CompleteStatus.complete,
                           gradesList[ind].keys.first.id,
                           getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
                         ]);
@@ -775,8 +775,14 @@ class _LessonPlanState extends State<LessonPlan> {
                     showClassCompletionBottomSheet(context, filteredList);
                   },
                   child: Text(
-                    'Mark as complete ',
-                    style: setTextStyle(15, FontWeight.w600),
+                    (complete == 0)?
+                    'Mark as complete':
+                    (complete == gradesList.length? 'Completed' :'Completed Partially'),
+                    // (complete != 0 && complete == gradesList.length)? :,
+                    style: setTextStyle(
+                        15, FontWeight.w600,
+                      (complete != 0 && complete == gradesList.length)? Colors.white: Colors.black
+                    ),
                   ),
                 ),
               ],
@@ -1026,11 +1032,11 @@ class _LessonPlanState extends State<LessonPlan> {
   getCompletionStatus(stat) {
     int status =0 ;
     switch(stat) {
-      case CompleteStatus.None: status = 0;
+      case CompleteStatus.none: status = 0;
       break;
-      case CompleteStatus.Skip: status = 1;
+      case CompleteStatus.skip: status = 1;
       break;
-      case CompleteStatus.Complete: status = 2;
+      case CompleteStatus.complete: status = 2;
     }
     return status;
   }

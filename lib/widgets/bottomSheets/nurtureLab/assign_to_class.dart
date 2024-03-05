@@ -29,7 +29,7 @@ Future<DateTime?> _selectDate(BuildContext context) async {
   return picked;
 }
 
-showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
+showAssignToClassBottomSheet(context, gradeId, courseId, courseName, bundleId) async{
   List<GradeModel> grades = [];
   List sectionCards = [];
   List selectedStudentList = [];
@@ -57,8 +57,8 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName) async{
   grades = await getGrades();
   grades = grades.where((element) => element.gradeId == gradeId).toList();
   for(var grade in grades) {
-    for(var assign in Constants.assignCourseAccess) {
-      if(assign.keys.first == grade.id && assign.values.first) {
+    for(var assign in Constants.sections) {
+      if(assign.keys.first == bundleId && assign.values.first.sectionId?.id == grade.id && (assign.values.first.assignCourse ?? false)) {
         await getStudentsBySectionAndCourse(grade.id, courseId).then((value) {
           if(value.isNotEmpty) {
             sectionCards.add([false, grade.id, grade.sectionName, value]);

@@ -7,8 +7,8 @@ import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
-import '../models/courseModels/course.dart';
-import '../models/categoryModels/course_category.dart';
+import '../../../models/courseModels/course.dart';
+import '../../../models/categoryModels/course_category.dart';
 
 class StudentGradesCardGrid extends StatefulWidget {
   final dynamic title, currentBranchId;
@@ -28,14 +28,12 @@ class StudentGradesCardGrid extends StatefulWidget {
 }
 
 class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
-  late Future getGradesApiCall;
   String selectedGrade = 'All';
   List<String> gradeFilterList = ['All'];
 
   @override
   void initState() {
     super.initState();
-    getGradesApiCall = getGrades();
   }
 
   @override
@@ -131,7 +129,7 @@ class _StudentGradesCardGridState extends State<StudentGradesCardGrid> {
                         crossAxisCount: 2,
                         crossAxisSpacing: 10,
                         mainAxisSpacing: 10,
-                        childAspectRatio: 1.9
+                        childAspectRatio: 1.8
                     ),
                     itemBuilder: (context, index) {
                       if (!gradeFilterList.contains(gradesList[index].gradeName)) {

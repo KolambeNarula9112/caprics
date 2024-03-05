@@ -51,7 +51,6 @@ class APIPath {
   static String createContent = 'course-content';
 
   //PROFILE
-
   static String getEmployeeDetails = 'staff/readByUserId';
   static String getGenderDetails = 'school-admin/lookupType/read?typeName=Gender';
   static String getBloodDetails = 'school-admin/lookupType/read?typeName=Blood Group';
@@ -68,7 +67,20 @@ class APIPath {
   static String updateAwards = 'staff/updateAwardsByUserId';
   static String updatePassword = 'staff/updatePassword';
 
+
   //MEDIA
   static String getMediaDashboardContent = 'content/readByContentType?contentType[0]=Audio&contentType[1]=Video';
+  static String recentViewedContent = 'school-admin/contentViewLog/read';
+  static String createContentViewLog = 'school-admin/contentViewLog/create';
+  static String getPlayList = 'school-admin/playlist/read';
+  static String createPlayList = 'school-admin/playlist/create';
+  static String updatePlayList = 'school-admin/playlist/updateContent';
+
+  // DIGITAL LIBRARY
+  static String getFolderList = 'school-admin/folders/read';
+  static String getDocument = 'content/readByContentType?contentType[0]=Document';
+  static String getPreparatoryNotes = 'school-admin/planner/readByFolderId?folderId=';
+
+
 
 }

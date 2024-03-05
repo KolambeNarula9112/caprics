@@ -104,7 +104,7 @@ class _AddEmergencyContactsState extends State<AddEmergencyContacts> {
     getSalutationsDetails().then((value){
       salutationsDetails = value;
       for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-        salutationsList.add([val.code, val.sId]);
+        salutationsList.add([val.code, val.id]);
       }
       // for(var salutations in salutationsList) {
       //   selectedSalutations = salutations;
@@ -130,7 +130,7 @@ class _AddEmergencyContactsState extends State<AddEmergencyContacts> {
     getRelationsDetails().then((value){
       relationsDetails = value;
       for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-        relationsList.add([val.code, val.sId]);
+        relationsList.add([val.code, val.id]);
       }
 
       // for(var relations in relationsList) {

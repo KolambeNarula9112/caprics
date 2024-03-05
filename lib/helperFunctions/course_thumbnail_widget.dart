@@ -1,11 +1,11 @@
 import 'package:caprics/utility/constants.dart';
-import 'package:caprics/widgets/video_player_view.dart';
+import 'package:caprics/widgets/mediaPlayers/video_player_view.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 courseThumbnailWidget(dataType, fileName, aspectRatio) {
   // debugPrint('filetype: $dataType');
-  switch(dataType) {
+  switch (dataType) {
     case 'png':
     case 'jpeg':
     case 'jpg':
@@ -18,6 +18,11 @@ courseThumbnailWidget(dataType, fileName, aspectRatio) {
         ),
       );
     case 'mp4':
-      return VideoPlayerView(url: Constants.capricsUploadsAPI + fileName, dataSourceType: DataSourceType.network, aspectRatio: aspectRatio);
+      return VideoPlayerView(
+          url: Constants.capricsUploadsAPI + fileName,
+          dataSourceType: DataSourceType.network,
+          aspectRatio: aspectRatio,
+        startDuration: Duration(milliseconds: 0),
+      );
   }
 }

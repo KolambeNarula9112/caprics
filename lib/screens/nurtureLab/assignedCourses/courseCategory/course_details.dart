@@ -1,6 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
+import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/subjectModels/school_admin_subject_model.dart';
@@ -15,7 +16,7 @@ import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_s
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/widgets/bottomSheets/nurtureLab/knowledge.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
-import 'package:caprics/widgets/pod_video_player.dart';
+import 'package:caprics/widgets/mediaPlayers/pod_video_player.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';
@@ -82,7 +83,13 @@ class _CourseDetailsState extends State<CourseDetails> {
       grades = [];
       for(GradeModel grade in value) {
         if(grade.gradeId == widget.course.gradeId.id) {
-          grades.add(grade);
+          for(Map<String, SectionAccessModel> section in Constants.sections) {
+            if(section.keys.first == widget.course.bundleId && section.values.first.sectionId?.id == grade.id
+                && (section.values.first.updateProgress ?? false)) {
+              grades.add(grade);
+            }
+          }
+
         }
       }
     });
@@ -497,8 +504,9 @@ class _CourseDetailsState extends State<CourseDetails> {
                   icon: Text(
                     (totalSkipped>0 && totalSubtopics!=0)? 'Skipped': 'Skip',
                     style: TextStyle(
-                        color: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.green: (totalSkipped==0)? Colors.grey: Colors.orange,
+                        color: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? Colors.grey: Colors.orange,
                         decoration: TextDecoration.underline,
+                        decorationColor: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? Colors.grey: Colors.orange,
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
                         fontFamily: 'Poppins'
