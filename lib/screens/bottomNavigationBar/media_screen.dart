@@ -474,15 +474,12 @@ class _MediaScreenState extends State<MediaScreen>  {
                           itemExtent: 220, itemBuilder: (context, index) {
                             DashboardContentModel currentContentItem = filteredContent[index];
                             return GestureDetector(
-                                    onTap: () {
-                                      value.setBottomPlayerVisibilityStatus(
-                                          true);
-                                      value.flushQueue(true);
-                                      value.updateVideoQueue(
-                                          url /*currentContentItem['contentUrl']*/);
-                                      value.setHeightOfBottomSheet(
-                                          MediaQuery.of(context).size.height);
-                                      // showModalBottomSheet(
+                              onTap: () {
+                                value.setBottomPlayerVisibilityStatus(true);
+                                value.flushQueue(true);
+                                value.updateVideoQueue(url /*currentContentItem['contentUrl']*/);
+                                value.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
+                                // showModalBottomSheet(
                                       //     context: context,
                                       //     backgroundColor: Colors.transparent,
                                       //     barrierColor: Colors.white,
@@ -499,8 +496,8 @@ class _MediaScreenState extends State<MediaScreen>  {
                                       //       Provider.of<FloatingPlayerWidgetProvider>(context, listen: false).setHeightOfBottomSheet(MediaQuery.of(context).size.height*0.1);
                                       //     },
                                       // );
-                                    },
-                                    child: Card(
+                              },
+                              child: Card(
                                       surfaceTintColor: Colors.white,
                                       color: Colors.white,
                                       elevation: 4,
@@ -618,7 +615,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                         ],
                                       ),
                                     ),
-                                  );
+                            );
                           },
                         ),
                       ):
