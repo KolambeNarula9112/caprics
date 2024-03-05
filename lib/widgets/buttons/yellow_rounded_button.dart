@@ -3,7 +3,7 @@ import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
-yellowRoundedButton(onTap, text, {buttonPadding = 0, tapped = false}) {
+Widget yellowRoundedButton(onTap, text, {buttonPadding = 0, tapped = false}) {
   return Container(
     width: double.infinity,
     padding: EdgeInsets.symmetric(horizontal: buttonPadding.toDouble()),

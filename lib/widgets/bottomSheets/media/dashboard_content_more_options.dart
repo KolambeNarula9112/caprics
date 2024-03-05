@@ -1,3 +1,4 @@
+import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
 import 'package:caprics/widgets/bottomSheets/media/add_to_playlist.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -6,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class DashboardContentMoreOptions extends StatefulWidget {
-  final dynamic contentItem;
+  final DashboardContentModel contentItem;
   const DashboardContentMoreOptions({required this.contentItem, super.key});
 
   @override
@@ -14,7 +15,7 @@ class DashboardContentMoreOptions extends StatefulWidget {
 }
 
 class _DashboardContentMoreOptionsState extends State<DashboardContentMoreOptions> {
-  late dynamic contentItem;
+  late DashboardContentModel contentItem;
 
   @override
   void initState() {
@@ -52,7 +53,7 @@ class _DashboardContentMoreOptionsState extends State<DashboardContentMoreOption
                 children: [
                   InkWell(
                     onTap: (){
-                      value.updateVideoQueue(contentItem['contentUrl']);
+                      value.updateVideoQueue(contentItem.contentUrl);
                       popScreen(context);
                     },
                     child: Row(
@@ -71,7 +72,7 @@ class _DashboardContentMoreOptionsState extends State<DashboardContentMoreOption
                             // isScrollControlled: true,
                             backgroundColor: Colors.white,
                             context: context,
-                            builder: (context) => AddToPlaylist(contentId: contentItem['_id'],));
+                            builder: (context) => AddToPlaylist(contentId: contentItem.id!,));
                         // savePlayListBottomSheet(context);
                       },
                       child: Row(
@@ -91,7 +92,7 @@ class _DashboardContentMoreOptionsState extends State<DashboardContentMoreOption
                       children: [
                         Image.asset('assets/icons/download_video.png',height: 25),
                         const SizedBox(width: 15,),
-                        Text('Download ${widget.contentItem['contentType'] == 'Audio'? 'Audio': 'Video'}',style: setTextStyle(16, FontWeight.w500),)
+                        Text('Download ${contentItem.contentType == 'Audio'? 'Audio': 'Video'}',style: setTextStyle(16, FontWeight.w500),)
                       ],
                     ),
                   ),
