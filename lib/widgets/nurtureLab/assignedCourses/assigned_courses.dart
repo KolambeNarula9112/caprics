@@ -209,7 +209,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                   const SizedBox(height: 20),
                   GestureDetector(
                     onTap: () {
-                     nextScreen(context, ViewPlannner(courses: courses,));
+                     nextScreen(context, ViewPlanner(courses: courses,));
                     },
                     child: Container(
                       alignment: AlignmentDirectional.center,

@@ -1,8 +1,10 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/viewPlannerModels/course_planner.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/viewPlanner/daily_planner.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/viewPlanner/get_all_course_planner_update_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/viewPlanner/get_all_courses_view_planner.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
@@ -16,19 +18,22 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:html/parser.dart' as html_parser;
 
-class ViewPlannner extends StatefulWidget {
+class ViewPlanner extends StatefulWidget {
   final List<CourseModel> courses;
-  const ViewPlannner({
+  const ViewPlanner({
     super.key,
     required this.courses,
   });
 
   @override
-  State<ViewPlannner> createState() => _ViewPlannnerState();
+  State<ViewPlanner> createState() => _ViewPlannerState();
 }
 
-class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderStateMixin {
+class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStateMixin {
 
   int currentIndex = 0;
 
@@ -81,7 +86,7 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
   @override
   void initState() {
     super.initState();
-
+    getAllCoursePlannerUpdateProgress();
     getAllCoursesViewPlanner().then((value) {
       if(value != 'failed') {
         coursePlanner = value;
@@ -412,17 +417,19 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
                                         ],
                                       ),
                                     ),
-                                    Text('Lorem ipsum dolor sit amet consectetur. Vel et dui id orci '
-                                        'vehicula donec vehicula placerat tortor.Lorem Lorem ipsum dolor sit amet consectetur. Vel et dui id orci ',
-                                      softWrap: true,
-                                      maxLines: 2,
-                                      style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
+                                    HtmlWidget(
+                                      html_parser.parse(courses[index].outcome).outerHtml,
+                                      textStyle: const TextStyle(
+                                          fontFamily: 'Poppins'
+                                      ),
+                                    ),
+                                    const SizedBox(height: 5),
                                     ListView.builder(
                                       itemCount: subjectsInPlanner.length,
                                       shrinkWrap: true,
                                       physics: const NeverScrollableScrollPhysics(),
                                       itemBuilder: (context, index) {
-                                        final  expendableItem = expendableList[index];
+                                        final subjectInPlanner = subjectsInPlanner[index];
                                         return Padding(
                                           padding: const EdgeInsets.only(top: 10, bottom: 10, left: 0, right: 0),
                                           child: Container(
@@ -451,7 +458,7 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
                                                     borderRadius: expandableControllerList[index].expanded
                                                         ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
                                                         : BorderRadius.circular(10),
-                                                    color: appColorSeaBlueLight,
+                                                    color: getColorFromHexString(subjectInPlanner.subjectId?.colorCode),
                                                   ),
                                                   child: Padding(
                                                     padding: const EdgeInsets.only(top: 5,bottom: 5,right: 10,left: 10),
@@ -473,92 +480,84 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
                                                                       height: 45,
                                                                       child: ClipRRect(
                                                                           borderRadius: BorderRadius.circular(8),
-                                                                          child: Image.asset(expendableItem['titleImage'],fit: BoxFit.cover,)
+                                                                          child: subjectInPlanner.subjectId == null?
+                                                                          Image.asset('assets/images/media1.png' ,fit: BoxFit.cover,):
+                                                                          Image.network(Constants.capricsUploadsAPI + (subjectInPlanner.subjectId?.icon ?? ''), fit: BoxFit.cover,)
                                                                       ),
                                                                     ),
                                                                     const SizedBox(width: 15,),
                                                                     Text(
-                                                                      expendableItem['title'],
+                                                                      subjectInPlanner.subjectId?.name ?? 'Subject Name',
                                                                       style: setTextStyle(14, FontWeight.w600),
                                                                     ),
                                                                   ],
                                                                 ),
                                                               ),
-                                                              GestureDetector(
-                                                                onTap: (){
-                                                                },
-                                                                child: const Icon(
+                                                              IconButton(
+                                                                onPressed: (){},
+                                                                visualDensity: const VisualDensity(vertical: -4, horizontal: -4),
+                                                                padding: const EdgeInsets.all(0),
+                                                                icon: const Icon(
                                                                   Icons.check_circle,
-                                                                  color: (Colors.green),
                                                                   size: 18,
+                                                                  color: Colors.green,
                                                                 ),
                                                               ),
-                                                              const SizedBox(width: 8),
                                                               expandableControllerList[index].expanded
                                                                   ? const Icon(Icons.keyboard_arrow_up_rounded,)
                                                                   : const Icon(Icons.keyboard_arrow_down_rounded,),
                                                             ],
                                                           ),
                                                         ),
-                                                        // Row(
-                                                        //   children: [
-                                                        //     const Icon(
-                                                        //       Icons.access_time_rounded,
-                                                        //       size: 18,
-                                                        //     ),
-                                                        //     const SizedBox(width: 5),
-                                                        //     Text(
-                                                        //       '${filteredCourseDetailsList[index].durationValue} ${filteredCourseDetailsList[index].durationUnit.toString().toLowerCase()}',
-                                                        //       style: setTextStyle(
-                                                        //           14, FontWeight.w400),
-                                                        //     ),
-                                                        //   ],
-                                                        // )
                                                       ],
                                                     ),
                                                   ),
                                                 ),
                                                 collapsed: Container(),
-                                                expanded: Padding(
-                                                  padding: const EdgeInsets.only(left: 15,right: 15,top: 10,bottom: 10),
-                                                  child: ListView.builder(
-                                                    itemCount: expendableChildList.length,
-                                                    shrinkWrap: true,
-                                                    physics: const NeverScrollableScrollPhysics(),
-                                                    itemBuilder: (context, index) {
-                                                      // final  expendableItem = expendableList[index];
-                                                      return Padding(
-                                                        padding: const EdgeInsets.only(top:5,bottom: 5),
-                                                        child: Row(
+                                                expanded: Container(
+                                                  decoration: BoxDecoration(
+                                                    borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(10), bottomRight: Radius.circular(10)),
+                                                    color: getColorFromHexString(subjectInPlanner.subjectId?.colorCode).withOpacity(0.5),
+                                                  ),
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.only(left: 15,right: 15,top: 10,bottom: 10),
+                                                    child: ListView.builder(
+                                                      itemCount: subjectInPlanner.descriptions?.length,
+                                                      shrinkWrap: true,
+                                                      physics: const NeverScrollableScrollPhysics(),
+                                                      itemBuilder: (context, index) {
+                                                        final description = subjectInPlanner.descriptions?[index];
+                                                        return Row(
                                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                           children: [
                                                             Flexible(
                                                               child: Text(
-                                                                'Identification of uppercase and lowercase and letter of Aa Bb Cc Identification of uppercase and lowercase and letter of Aa Bb Cc ',
+                                                                description?.text ?? 'Description',
                                                                 style: setTextStyle(10, FontWeight.w500,),
                                                                 maxLines: 1,
                                                                 overflow: TextOverflow.ellipsis,
                                                               ),
                                                             ),
                                                             const SizedBox(width: 10,),
-                                                            GestureDetector(
-                                                              onTap: (){
-                                                              },
-                                                              child: const Icon(
-                                                                Icons.check_circle,
-                                                                color: (Colors.green),
-                                                                size: 18,
-                                                              ),
+                                                            IconButton(
+                                                                onPressed: (){
+
+
+                                                                  showMarkCompleteBottomSheet();
+                                                                },
+                                                                visualDensity: const VisualDensity(vertical: -4, horizontal: -4),
+                                                                padding: const EdgeInsets.all(0),
+                                                                icon: const Icon(
+                                                                  Icons.check_circle,
+                                                                  size: 18,
+                                                                  color: Colors.green,
+                                                                ),
                                                             ),
-
                                                           ],
-                                                        ),
-                                                      );
-                                                    },
+                                                        );
+                                                      },
+                                                    ),
                                                   ),
-
-
-
                                                 )
                                             ),
                                           ),
@@ -597,9 +596,54 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: Padding(
-      padding: const EdgeInsets.only(top:10,bottom: 10,left: 40,right: 40),
-      child:  yellowRoundedButton(viewPlanner, 'View Planner'),)
+        padding: const EdgeInsets.only(top:10,bottom: 10,left: 40,right: 40),
+        child:  yellowRoundedButton(viewPlanner, 'View Planner'),
+      )
 
+    );
+  }
+
+  showMarkCompleteBottomSheet() {
+    showModalBottomSheet(
+        context: context,
+        builder: (context) {
+          return SizedBox(
+            width: double.maxFinite,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Positioned(
+                  top: -25, right: 15,
+                    child: Icon(Icons.close)
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        IconButton(
+                            onPressed: () {
+                              popScreen(context);
+                            },
+                            icon: SvgPicture.asset(
+                              'assets/icons/backArrow.svg',
+                              height: 18,
+                            )
+                        ),
+                        Text(
+                          'Mark Complete',
+                          style: setTextStyle(19, FontWeight.w600),
+                        )
+                      ],
+                    ),
+                    const Divider(),
+
+                  ],
+                ),
+              ],
+            ),
+          );
+        }
     );
   }
 
