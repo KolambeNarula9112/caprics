@@ -340,7 +340,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                     if(playListItem.contents!.isNotEmpty) {
                                                       nextScreen(context, PlaylistDetails(playlist: playListItem));
                                                     } else {
-                                                      showSnackbar(context, 'The playlist is empty. Add content to view details!');
+                                                      showSnackbar(context, 'The playlist is empty. Add content!');
                                                     }
                                                   },
                                                   child: Column(
@@ -477,7 +477,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                               onTap: () {
                                 value.setBottomPlayerVisibilityStatus(true);
                                 value.flushQueue(true);
-                                value.updateVideoQueue(url /*currentContentItem['contentUrl']*/);
+                                value.addContentInQueue(currentContentItem);
                                 value.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
                                 // showModalBottomSheet(
                                       //     context: context,

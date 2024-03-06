@@ -1,3 +1,4 @@
+import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:flutter/material.dart';
 
 class FloatingPlayerWidgetProvider extends ChangeNotifier{
@@ -6,8 +7,8 @@ class FloatingPlayerWidgetProvider extends ChangeNotifier{
   double heightOfBottomSheet = 0;
   Duration watchedDuration = Duration();
   double get getHeightOfBottomSheet => heightOfBottomSheet;
-  List<String> videoQueueUrls = [];
-  List<String> get videoQueueGetter => videoQueueUrls;
+  List<DashboardContentModel> contentQueue = [];
+  List<DashboardContentModel> get contentQueueGetter => contentQueue;
   Duration get watchedDurationGetter => watchedDuration;
 
   setWatchedDuration(Duration duration) {
@@ -25,18 +26,23 @@ class FloatingPlayerWidgetProvider extends ChangeNotifier{
     notifyListeners();
   }
 
-  updateVideoQueue(url) {
-    if(!videoQueueUrls.contains(url)) {
-      videoQueueUrls.add(url);
+  addContentInQueue(DashboardContentModel content) {
+    if(!contentQueue.contains(content)) {
+      contentQueue.add(content);
     }
-    debugPrint('update queue: $videoQueueUrls');
+    debugPrint('update queue: $contentQueue');
+    notifyListeners();
+  }
+
+  removeItemFromContentQueue() {
+    contentQueue.removeAt(0);
     notifyListeners();
   }
 
   flushQueue(stat) {
     if(stat){
-      videoQueueUrls = [];
-      debugPrint('flush queue: $videoQueueUrls');
+      contentQueue = [];
+      debugPrint('flush queue: $contentQueue');
       notifyListeners();
     }
   }

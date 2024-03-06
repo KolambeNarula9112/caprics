@@ -53,7 +53,7 @@ class _DashboardContentMoreOptionsState extends State<DashboardContentMoreOption
                 children: [
                   InkWell(
                     onTap: (){
-                      value.updateVideoQueue(contentItem.contentUrl);
+                      value.addContentInQueue(contentItem);
                       popScreen(context);
                     },
                     child: Row(

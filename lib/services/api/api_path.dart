@@ -49,6 +49,7 @@ class APIPath {
   static String createOrGetOrDeleteContent = 'course-content';
   static String reorderContentPriority = 'course-content/priority';
   static String createContent = 'course-content';
+  static String getAllCoursesViewPlanner = 'course-planner/read';
 
   //PROFILE
   static String getEmployeeDetails = 'staff/readByUserId';

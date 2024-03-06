@@ -14,16 +14,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 
 class MyHttpOverrides extends HttpOverrides{
-  // @override
-  // HttpClient createHttpClient(SecurityContext? context){
-  //   return super.createHttpClient(context)
-  //     ..badCertificateCallback = (X509Certificate cert, String host, int port)=> true;
-  // }
+  @override
+  HttpClient createHttpClient(SecurityContext? context){
+    return super.createHttpClient(context)
+      ..badCertificateCallback = (X509Certificate cert, String host, int port)=> true;
+  }
 }
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // HttpOverrides.global = MyHttpOverrides();
+  HttpOverrides.global = MyHttpOverrides();
   runApp(const MyApp(),);
 }
 

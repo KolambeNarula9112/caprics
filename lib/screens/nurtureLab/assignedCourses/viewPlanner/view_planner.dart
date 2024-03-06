@@ -1,12 +1,16 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
+import 'package:caprics/models/viewPlannerModels/course_planner.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/viewPlanner/daily_planner.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/viewPlanner/get_all_courses_view_planner.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
+import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
@@ -25,33 +29,7 @@ class ViewPlannner extends StatefulWidget {
 }
 
 class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderStateMixin {
-  // page slider
-  List classSlides = [
-    {
-      'name': 'Jacob Jones',
-      'number': '123456789',
-      'country': 'India',
-      'start': '12-Jan-2024 - ',
-      'end': '18-jan-2025',
-      'identity': 'aadhar Card',
-    },
-    {
-      'name': 'Deep',
-      'number': '123456789',
-      'country': 'India',
-      'start': '12-Jan-2024 - ',
-      'end': '18-jan-2025',
-      'identity': 'Pan Card',
-    },
-    {
-      'name': 'Jacob Jones',
-      'number': '123456789',
-      'country': 'India',
-      'start': '12-Jan-2024 - ',
-      'end': '18-jan-2025',
-      'identity': 'aadhar Card',
-    },
-  ];
+
   int currentIndex = 0;
 
   List expendableList = [
@@ -86,13 +64,6 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
   ];
 
   List<ExpandableController> expandableControllerList = [];
-
-  // late AnimationController _controller;
-  // late Animation<Offset> slideAnimation;
-
-
-
-  // dropdown
   List<String>? selectedGrade, selectedSubject, selectedClass;
   List<String> uniqueGradeIds = [], uniqueSubjectIds = [], classNameId=[];
   late List<GradeModel> grades;
@@ -102,31 +73,45 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
   //slider
   final double _currentSliderValue = 50;
   double animationsHeight = 0;
-  bool isVisible = false;
-
-  List<CourseModel>? coursesModel;
+  bool isVisible = false, found = false, dataFetched = false;
+  List<CoursePlannerModel> coursePlanner = [];
+  List<CourseModel> courses = [];
   int selectedIndex = 0;
 
   @override
   void initState() {
     super.initState();
-  //  isVisible = false;
-  //   _controller = AnimationController(vsync: this,duration: const Duration(milliseconds: 1000));
-  //   slideAnimation = Tween(begin: const Offset(0,-2),end: Offset.zero).animate(_controller);
 
-    coursesModel = widget.courses;
-
-    if(coursesModel !=null){
-      for(int i=0; i< coursesModel!.length; i++){
-        if(!classNameId.contains(coursesModel?[i].courseCategoryId)){
-          courseNameList.add([coursesModel?[i].name ?? '', coursesModel?[i].id ?? '']);
-          classNameId.add(coursesModel![i].id);
+    getAllCoursesViewPlanner().then((value) {
+      if(value != 'failed') {
+        coursePlanner = value;
+        for(CourseModel course in (widget.courses)) {
+          found = false;
+          for(CoursePlannerModel planner in value) {
+            if(planner.courseId == course.id) {
+              found = true;
+              break;
+            }
+          }
+          if(found){
+            courses.add(course);
+          }
         }
+        debugPrint('response of get all course planner: $value');
+        debugPrint('response of get all course planner: $courses');
+        dataFetched = true;
+        setState(() {});
+      } else {
+        showSnackbar(context, 'Failed to load view planner!');
+        popScreen(context);
       }
-    }
+    });
 
-    for (int i = 0; i < expendableList.length; i++) {
-      expandableControllerList.add(ExpandableController());
+    for(int i=0; i< courses.length; i++){
+      if(!classNameId.contains(courses[i].courseCategoryId)){
+        courseNameList.add([courses[i].name ?? '', courses[i].id ?? '']);
+        classNameId.add(courses[i].id);
+      }
     }
     getGrades().then((value) {
       grades = value;
@@ -145,14 +130,6 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
             }
           }
         }
-        // for(var subject in grade.sections) {
-        //   if(subject.subject != null) {
-        //     if(!uniqueSubjectIds.contains(subject.subject?.subjectId)){
-        //       subjectList.add([subject.subject!.name, subject.subject!.subjectId]);
-        //       uniqueSubjectIds.add(subject.subject!.subjectId);
-        //     }
-        //   }
-        // }
       }
       if(mounted) {
         setState(() {}
@@ -162,6 +139,8 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
     });
    // getGradeName();
   }
+
+
 
   getGradeName(gradeId) {
     for(var grade in grades) {
@@ -177,14 +156,18 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
    var height  =  MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: getBackButtonAppBar(context, 'View Planner',
-          back: true,
-          filter: true, filterFunction: filterFunction,
+      appBar: getBackButtonAppBar (
+        context, 'View Planner',
+        back: true,
+        filter: true,
+        filterFunction: filterFunction,
       ),
       body: SafeArea(
-        child: Padding(
+        child: dataFetched?
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 5),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               AnimatedContainer(
                 duration: const Duration(seconds: 1),
@@ -290,23 +273,23 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
                 ),
 
               ),
-
-              // isVisible
-              //     ? Container()
-              //     : SlideTransition(
-              //   position: slideAnimation,
-              //   child: ,
-              // ),
-
               CarouselSlider.builder(
-                  itemCount: coursesModel?.length,
+                  itemCount: courses.length,
                   itemBuilder: (context,index, currentIndex){
-                    final courseItem = coursesModel?[index];
+                    final courseItem = courses[index];
+                    List<CoursePlannerModel> subjectsInPlanner = [];
+
+                    for(var planner in coursePlanner) {
+                      if(planner.courseId == courses[index].id) {
+                        subjectsInPlanner.add(planner);
+                        expandableControllerList.add(ExpandableController());
+                      }
+                    }
+                    debugPrint('subjects: $subjectsInPlanner');
                     return Padding(
                       padding: const EdgeInsets.only(left: 2,right: 2,top: 10,bottom: 10),
                       child: Container(
                         width: double.infinity,
-                      //  height: MediaQuery.of(context).size.height*.80,
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(10),
@@ -321,6 +304,7 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
                         ),
                         child: SingleChildScrollView(
                           child: Column(
+                            mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Stack(
@@ -346,23 +330,22 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
                                   ),
                                   if(gradesFetched)
                                      Positioned(
-                                    top: 10,
-                                    left: 10,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(40),
-                                          color: appColorYellow
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                        child: Text(
-                                          getGradeName(courseItem.gradeId.id),
-                                          //  getGradeName('grade'),
-                                          style: setTextStyle(10, FontWeight.w500),
-                                        ),
-                                      ),
-                                    ),
-                                  ) ,
+                                       top: 10,
+                                       left: 10,
+                                       child: Container(
+                                         decoration: BoxDecoration(
+                                             borderRadius: BorderRadius.circular(40),
+                                             color: appColorYellow
+                                         ),
+                                         child: Padding(
+                                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                           child: Text(
+                                             getGradeName(courseItem.gradeId.id),
+                                             style: setTextStyle(10, FontWeight.w500),
+                                           ),
+                                         ),
+                                       ),
+                                     ) ,
                                   Positioned(
                                     child: Column(
                                       children: [
@@ -435,7 +418,7 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
                                       maxLines: 2,
                                       style: setTextStyle(11, FontWeight.w400,appColorBlack.withOpacity(.50)),),
                                     ListView.builder(
-                                      itemCount: expendableList.length,
+                                      itemCount: subjectsInPlanner.length,
                                       shrinkWrap: true,
                                       physics: const NeverScrollableScrollPhysics(),
                                       itemBuilder: (context, index) {
@@ -451,7 +434,8 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
                                                       color: Colors.grey.withOpacity(0.5),
                                                       offset: const Offset(0, 1),
                                                       blurRadius: 4,
-                                                      spreadRadius: 0.5)
+                                                      spreadRadius: 0.5
+                                                  )
                                                 ]
                                             ),
                                             child: ExpandablePanel(
@@ -581,510 +565,6 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
                                         );
                                       },
                                     ),
-                                    //     Padding(
-                                    //       padding: const EdgeInsets.only(top: 10, bottom: 10, left: 0, right: 0),
-                                    //       child: ExpandablePanel(
-                                    //           // controller: expandableControllerList[index]..addListener(() {
-                                    //           //   setState(() {});
-                                    //           // }),
-                                    //           controller: expandableControllerList..addListener(() {
-                                    //             setState(() {});
-                                    //           }),
-                                    //           theme: const ExpandableThemeData(
-                                    //               hasIcon: false,
-                                    //               useInkWell: false,
-                                    //               animationDuration:
-                                    //               Duration(milliseconds: 200)),
-                                    //           header: Container(
-                                    //             // decoration: BoxDecoration(
-                                    //             //   borderRadius: expandableControllerList.expanded
-                                    //             //       ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
-                                    //             //       : BorderRadius.circular(10),
-                                    //             //   color: appColorCream,
-                                    //             // ),
-                                    //             child: Padding(
-                                    //               padding: const EdgeInsets.only(top: 5,bottom: 5,right: 10),
-                                    //               child: Row(
-                                    //                 crossAxisAlignment: CrossAxisAlignment.start,
-                                    //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //                 children: [
-                                    //                   Flexible(
-                                    //                     child: Row(
-                                    //                       crossAxisAlignment: CrossAxisAlignment.center,
-                                    //                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //                       children: [
-                                    //                         Flexible(
-                                    //                           child: Row(
-                                    //                             crossAxisAlignment: CrossAxisAlignment.center,
-                                    //                             children: [
-                                    //                               SizedBox(
-                                    //                                 width:  50,
-                                    //                                 height: 50,
-                                    //                                 child: ClipRRect(
-                                    //                                     borderRadius: BorderRadius.circular(8),
-                                    //                                     child: Image.asset('assets/images/media1.png',fit: BoxFit.cover,)
-                                    //                                 ),
-                                    //                               ),
-                                    //                               const SizedBox(width: 15,),
-                                    //                               Text(
-                                    //                                 'English',
-                                    //                                 style: setTextStyle(14, FontWeight.w600),
-                                    //                               ),
-                                    //                             ],
-                                    //                           ),
-                                    //                         ),
-                                    //                         const SizedBox(width: 8),
-                                    //                         expandableControllerList.expanded ?
-                                    //                         const Icon(
-                                    //                           Icons.keyboard_arrow_up_rounded,
-                                    //                         ):
-                                    //                         const Icon(
-                                    //                           Icons.keyboard_arrow_down_rounded,
-                                    //                         ),
-                                    //
-                                    //
-                                    //                       ],
-                                    //                     ),
-                                    //                   ),
-                                    //                   // Row(
-                                    //                   //   children: [
-                                    //                   //     const Icon(
-                                    //                   //       Icons.access_time_rounded,
-                                    //                   //       size: 18,
-                                    //                   //     ),
-                                    //                   //     const SizedBox(width: 5),
-                                    //                   //     Text(
-                                    //                   //       '${filteredCourseDetailsList[index].durationValue} ${filteredCourseDetailsList[index].durationUnit.toString().toLowerCase()}',
-                                    //                   //       style: setTextStyle(
-                                    //                   //           14, FontWeight.w400),
-                                    //                   //     ),
-                                    //                   //   ],
-                                    //                   // )
-                                    //                 ],
-                                    //               ),
-                                    //             ),
-                                    //           ),
-                                    //           collapsed: Container(),
-                                    //           expanded: Padding(
-                                    //             padding: const EdgeInsets.symmetric(vertical: 5,),
-                                    //             child: Column(
-                                    //               children: [
-                                    //                 Container(
-                                    //                   decoration: BoxDecoration(
-                                    //                     borderRadius: BorderRadius.circular(5),
-                                    //                     color: appColorSeaBlueLight,
-                                    //                   ),
-                                    //                   child: Padding(
-                                    //                     padding: const EdgeInsets.only(left: 15,right: 15,top: 10,bottom: 10),
-                                    //                     child: Row(
-                                    //                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //                       children: [
-                                    //                         Flexible(
-                                    //                           child: Text(
-                                    //                             'Identification of uppercase and lowercase and letter of Aa Bb Cc Identification of uppercase and lowercase and letter of Aa Bb Cc ',
-                                    //                             style: setTextStyle(10, FontWeight.w500,),
-                                    //                             maxLines: 3,
-                                    //                             overflow: TextOverflow.ellipsis,
-                                    //                           ),
-                                    //                         ),
-                                    //                         const SizedBox(width: 10,),
-                                    //                         GestureDetector(
-                                    //                           onTap: (){
-                                    //                           },
-                                    //                           child: const Icon(
-                                    //                                 Icons.check_circle,
-                                    //                                 color: (Colors.green),
-                                    //                                 size: 18,
-                                    //                               ),
-                                    //                         ),
-                                    //
-                                    //                       ],
-                                    //                     ),
-                                    //                   ),
-                                    //                 ),
-                                    //               ],
-                                    //             ),
-                                    //           )
-                                    //       ),
-                                    // ),
-                                    //     Padding(
-                                    //     padding: const EdgeInsets.only(top: 10, bottom: 10, left: 0, right: 0),
-                                    //     child: ExpandablePanel(
-                                    //         // controller: expandableControllerList[index]..addListener(() {
-                                    //         //   setState(() {});
-                                    //         // }),
-                                    //         controller: expandableControllerList..addListener(() {
-                                    //           setState(() {});
-                                    //         }),
-                                    //         theme: const ExpandableThemeData(
-                                    //             hasIcon: false,
-                                    //             useInkWell: false,
-                                    //             animationDuration:
-                                    //             Duration(milliseconds: 200)),
-                                    //         header: Container(
-                                    //           // decoration: BoxDecoration(
-                                    //           //   borderRadius: expandableControllerList.expanded
-                                    //           //       ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
-                                    //           //       : BorderRadius.circular(10),
-                                    //           //   color: appColorCream,
-                                    //           // ),
-                                    //           child: Padding(
-                                    //             padding: const EdgeInsets.only(top: 5,bottom: 5,right: 10),
-                                    //             child: Row(
-                                    //               crossAxisAlignment: CrossAxisAlignment.start,
-                                    //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //               children: [
-                                    //                 Flexible(
-                                    //                   child: Row(
-                                    //                     crossAxisAlignment: CrossAxisAlignment.center,
-                                    //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //                     children: [
-                                    //                       Flexible(
-                                    //                         child: Row(
-                                    //                           crossAxisAlignment: CrossAxisAlignment.center,
-                                    //                           children: [
-                                    //                             SizedBox(
-                                    //                               width:  50,
-                                    //                               height: 50,
-                                    //                               child: ClipRRect(
-                                    //                                   borderRadius: BorderRadius.circular(8),
-                                    //                                   child: Image.asset('assets/images/media1.png',fit: BoxFit.cover,)
-                                    //                               ),
-                                    //                             ),
-                                    //                             const SizedBox(width: 15,),
-                                    //                             Text(
-                                    //                               'English',
-                                    //                               style: setTextStyle(14, FontWeight.w600),
-                                    //                             ),
-                                    //                           ],
-                                    //                         ),
-                                    //                       ),
-                                    //                       const SizedBox(width: 8),
-                                    //                       expandableControllerList.expanded ?
-                                    //                       const Icon(
-                                    //                         Icons.keyboard_arrow_up_rounded,
-                                    //                       ):
-                                    //                       const Icon(
-                                    //                         Icons.keyboard_arrow_down_rounded,
-                                    //                       ),
-                                    //
-                                    //
-                                    //                     ],
-                                    //                   ),
-                                    //                 ),
-                                    //                 // Row(
-                                    //                 //   children: [
-                                    //                 //     const Icon(
-                                    //                 //       Icons.access_time_rounded,
-                                    //                 //       size: 18,
-                                    //                 //     ),
-                                    //                 //     const SizedBox(width: 5),
-                                    //                 //     Text(
-                                    //                 //       '${filteredCourseDetailsList[index].durationValue} ${filteredCourseDetailsList[index].durationUnit.toString().toLowerCase()}',
-                                    //                 //       style: setTextStyle(
-                                    //                 //           14, FontWeight.w400),
-                                    //                 //     ),
-                                    //                 //   ],
-                                    //                 // )
-                                    //               ],
-                                    //             ),
-                                    //           ),
-                                    //         ),
-                                    //         collapsed: Container(),
-                                    //         expanded: Padding(
-                                    //           padding: const EdgeInsets.symmetric(vertical: 5,),
-                                    //           child: Column(
-                                    //             children: [
-                                    //               Container(
-                                    //                 decoration: BoxDecoration(
-                                    //                   borderRadius: BorderRadius.circular(5),
-                                    //                   color: appColorSeaBlueLight,
-                                    //                 ),
-                                    //                 child: Padding(
-                                    //                   padding: const EdgeInsets.only(left: 15,right: 15,top: 10,bottom: 10),
-                                    //                   child: Row(
-                                    //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //                     children: [
-                                    //                       Flexible(
-                                    //                         child: Text(
-                                    //                           'Identification of uppercase and lowercase and letter of Aa Bb Cc Identification of uppercase and lowercase and letter of Aa Bb Cc ',
-                                    //                           style: setTextStyle(10, FontWeight.w500,),
-                                    //                           maxLines: 3,
-                                    //                           overflow: TextOverflow.ellipsis,
-                                    //                         ),
-                                    //                       ),
-                                    //                       const SizedBox(width: 10,),
-                                    //                       GestureDetector(
-                                    //                         onTap: (){
-                                    //                         },
-                                    //                         child: const Icon(
-                                    //                               Icons.check_circle,
-                                    //                               color: (Colors.green),
-                                    //                               size: 18,
-                                    //                             ),
-                                    //                       ),
-                                    //
-                                    //                     ],
-                                    //                   ),
-                                    //                 ),
-                                    //               ),
-                                    //             ],
-                                    //           ),
-                                    //         )
-                                    //     ),
-                                    // ),
-                                    //     Padding(
-                                    //     padding: const EdgeInsets.only(top: 10, bottom: 10, left: 0, right: 0),
-                                    //     child: ExpandablePanel(
-                                    //         // controller: expandableControllerList[index]..addListener(() {
-                                    //         //   setState(() {});
-                                    //         // }),
-                                    //         controller: expandableControllerList..addListener(() {
-                                    //           setState(() {});
-                                    //         }),
-                                    //         theme: const ExpandableThemeData(
-                                    //             hasIcon: false,
-                                    //             useInkWell: false,
-                                    //             animationDuration:
-                                    //             Duration(milliseconds: 200)),
-                                    //         header: Container(
-                                    //           // decoration: BoxDecoration(
-                                    //           //   borderRadius: expandableControllerList.expanded
-                                    //           //       ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
-                                    //           //       : BorderRadius.circular(10),
-                                    //           //   color: appColorCream,
-                                    //           // ),
-                                    //           child: Padding(
-                                    //             padding: const EdgeInsets.only(top: 5,bottom: 5,right: 10),
-                                    //             child: Row(
-                                    //               crossAxisAlignment: CrossAxisAlignment.start,
-                                    //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //               children: [
-                                    //                 Flexible(
-                                    //                   child: Row(
-                                    //                     crossAxisAlignment: CrossAxisAlignment.center,
-                                    //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //                     children: [
-                                    //                       Flexible(
-                                    //                         child: Row(
-                                    //                           crossAxisAlignment: CrossAxisAlignment.center,
-                                    //                           children: [
-                                    //                             SizedBox(
-                                    //                               width:  50,
-                                    //                               height: 50,
-                                    //                               child: ClipRRect(
-                                    //                                   borderRadius: BorderRadius.circular(8),
-                                    //                                   child: Image.asset('assets/images/media1.png',fit: BoxFit.cover,)
-                                    //                               ),
-                                    //                             ),
-                                    //                             const SizedBox(width: 15,),
-                                    //                             Text(
-                                    //                               'English',
-                                    //                               style: setTextStyle(14, FontWeight.w600),
-                                    //                             ),
-                                    //                           ],
-                                    //                         ),
-                                    //                       ),
-                                    //                       const SizedBox(width: 8),
-                                    //                       expandableControllerList.expanded ?
-                                    //                       const Icon(
-                                    //                         Icons.keyboard_arrow_up_rounded,
-                                    //                       ):
-                                    //                       const Icon(
-                                    //                         Icons.keyboard_arrow_down_rounded,
-                                    //                       ),
-                                    //
-                                    //
-                                    //                     ],
-                                    //                   ),
-                                    //                 ),
-                                    //                 // Row(
-                                    //                 //   children: [
-                                    //                 //     const Icon(
-                                    //                 //       Icons.access_time_rounded,
-                                    //                 //       size: 18,
-                                    //                 //     ),
-                                    //                 //     const SizedBox(width: 5),
-                                    //                 //     Text(
-                                    //                 //       '${filteredCourseDetailsList[index].durationValue} ${filteredCourseDetailsList[index].durationUnit.toString().toLowerCase()}',
-                                    //                 //       style: setTextStyle(
-                                    //                 //           14, FontWeight.w400),
-                                    //                 //     ),
-                                    //                 //   ],
-                                    //                 // )
-                                    //               ],
-                                    //             ),
-                                    //           ),
-                                    //         ),
-                                    //         collapsed: Container(),
-                                    //         expanded: Padding(
-                                    //           padding: const EdgeInsets.symmetric(vertical: 5,),
-                                    //           child: Column(
-                                    //             children: [
-                                    //               Container(
-                                    //                 decoration: BoxDecoration(
-                                    //                   borderRadius: BorderRadius.circular(5),
-                                    //                   color: appColorSeaBlueLight,
-                                    //                 ),
-                                    //                 child: Padding(
-                                    //                   padding: const EdgeInsets.only(left: 15,right: 15,top: 10,bottom: 10),
-                                    //                   child: Row(
-                                    //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //                     children: [
-                                    //                       Flexible(
-                                    //                         child: Text(
-                                    //                           'Identification of uppercase and lowercase and letter of Aa Bb Cc Identification of uppercase and lowercase and letter of Aa Bb Cc ',
-                                    //                           style: setTextStyle(10, FontWeight.w500,),
-                                    //                           maxLines: 3,
-                                    //                           overflow: TextOverflow.ellipsis,
-                                    //                         ),
-                                    //                       ),
-                                    //                       const SizedBox(width: 10,),
-                                    //                       GestureDetector(
-                                    //                         onTap: (){
-                                    //                         },
-                                    //                         child: const Icon(
-                                    //                               Icons.check_circle,
-                                    //                               color: (Colors.green),
-                                    //                               size: 18,
-                                    //                             ),
-                                    //                       ),
-                                    //
-                                    //                     ],
-                                    //                   ),
-                                    //                 ),
-                                    //               ),
-                                    //             ],
-                                    //           ),
-                                    //         )
-                                    //     ),
-                                    // ),
-                                    //     Padding(
-                                    //     padding: const EdgeInsets.only(top: 10, bottom: 10, left: 0, right: 0),
-                                    //     child: ExpandablePanel(
-                                    //         // controller: expandableControllerList[index]..addListener(() {
-                                    //         //   setState(() {});
-                                    //         // }),
-                                    //         controller: expandableControllerList..addListener(() {
-                                    //           setState(() {});
-                                    //         }),
-                                    //         theme: const ExpandableThemeData(
-                                    //             hasIcon: false,
-                                    //             useInkWell: false,
-                                    //             animationDuration:
-                                    //             Duration(milliseconds: 200)),
-                                    //         header: Container(
-                                    //           // decoration: BoxDecoration(
-                                    //           //   borderRadius: expandableControllerList.expanded
-                                    //           //       ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
-                                    //           //       : BorderRadius.circular(10),
-                                    //           //   color: appColorCream,
-                                    //           // ),
-                                    //           child: Padding(
-                                    //             padding: const EdgeInsets.only(top: 5,bottom: 5,right: 10),
-                                    //             child: Row(
-                                    //               crossAxisAlignment: CrossAxisAlignment.start,
-                                    //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //               children: [
-                                    //                 Flexible(
-                                    //                   child: Row(
-                                    //                     crossAxisAlignment: CrossAxisAlignment.center,
-                                    //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //                     children: [
-                                    //                       Flexible(
-                                    //                         child: Row(
-                                    //                           crossAxisAlignment: CrossAxisAlignment.center,
-                                    //                           children: [
-                                    //                             SizedBox(
-                                    //                               width:  50,
-                                    //                               height: 50,
-                                    //                               child: ClipRRect(
-                                    //                                   borderRadius: BorderRadius.circular(8),
-                                    //                                   child: Image.asset('assets/images/media1.png',fit: BoxFit.cover,)
-                                    //                               ),
-                                    //                             ),
-                                    //                             const SizedBox(width: 15,),
-                                    //                             Text(
-                                    //                               'English',
-                                    //                               style: setTextStyle(14, FontWeight.w600),
-                                    //                             ),
-                                    //                           ],
-                                    //                         ),
-                                    //                       ),
-                                    //                       const SizedBox(width: 8),
-                                    //                       expandableControllerList.expanded ?
-                                    //                       const Icon(
-                                    //                         Icons.keyboard_arrow_up_rounded,
-                                    //                       ):
-                                    //                       const Icon(
-                                    //                         Icons.keyboard_arrow_down_rounded,
-                                    //                       ),
-                                    //
-                                    //
-                                    //                     ],
-                                    //                   ),
-                                    //                 ),
-                                    //                 // Row(
-                                    //                 //   children: [
-                                    //                 //     const Icon(
-                                    //                 //       Icons.access_time_rounded,
-                                    //                 //       size: 18,
-                                    //                 //     ),
-                                    //                 //     const SizedBox(width: 5),
-                                    //                 //     Text(
-                                    //                 //       '${filteredCourseDetailsList[index].durationValue} ${filteredCourseDetailsList[index].durationUnit.toString().toLowerCase()}',
-                                    //                 //       style: setTextStyle(
-                                    //                 //           14, FontWeight.w400),
-                                    //                 //     ),
-                                    //                 //   ],
-                                    //                 // )
-                                    //               ],
-                                    //             ),
-                                    //           ),
-                                    //         ),
-                                    //         collapsed: Container(),
-                                    //         expanded: Padding(
-                                    //           padding: const EdgeInsets.symmetric(vertical: 5,),
-                                    //           child: Column(
-                                    //             children: [
-                                    //               Container(
-                                    //                 decoration: BoxDecoration(
-                                    //                   borderRadius: BorderRadius.circular(5),
-                                    //                   color: appColorSeaBlueLight,
-                                    //                 ),
-                                    //                 child: Padding(
-                                    //                   padding: const EdgeInsets.only(left: 15,right: 15,top: 10,bottom: 10),
-                                    //                   child: Row(
-                                    //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //                     children: [
-                                    //                       Flexible(
-                                    //                         child: Text(
-                                    //                           'Identification of uppercase and lowercase and letter of Aa Bb Cc Identification of uppercase and lowercase and letter of Aa Bb Cc ',
-                                    //                           style: setTextStyle(10, FontWeight.w500,),
-                                    //                           maxLines: 3,
-                                    //                           overflow: TextOverflow.ellipsis,
-                                    //                         ),
-                                    //                       ),
-                                    //                       const SizedBox(width: 10,),
-                                    //                       GestureDetector(
-                                    //                         onTap: (){
-                                    //                         },
-                                    //                         child: const Icon(
-                                    //                               Icons.check_circle,
-                                    //                               color: (Colors.green),
-                                    //                               size: 18,
-                                    //                             ),
-                                    //                       ),
-                                    //
-                                    //                     ],
-                                    //                   ),
-                                    //                 ),
-                                    //               ),
-                                    //             ],
-                                    //           ),
-                                    //         )
-                                    //     ),
-                                    // ),
                                   ],
                                 ),
                               )
@@ -1098,10 +578,8 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
                     initialPage: selectedIndex,
                     height: animationsHeight == 0 ? height * 0.78 : height * 0.73,
                     viewportFraction: 1.0,
-                   // aspectRatio: 9/16,
                     autoPlay: false,
-                    reverse: true,
-                    enableInfiniteScroll: true,
+                    enableInfiniteScroll: false,
                     autoPlayAnimationDuration: const Duration(milliseconds: 1000),
                     onPageChanged: (index , reason){
                       setState(() {
@@ -1110,9 +588,11 @@ class _ViewPlannnerState extends State<ViewPlannner> with SingleTickerProviderSt
                     }
                   )
               )
-
             ],
           ),
+        ):
+        Center(
+          child: getCircularProgressIndicator(),
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,

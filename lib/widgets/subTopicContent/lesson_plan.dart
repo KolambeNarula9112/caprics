@@ -745,7 +745,7 @@ class _LessonPlanState extends State<LessonPlan> {
                           FontWeight.w600,
                           (skip == 0)?
                           Colors.grey:
-                          (skip == gradesList.length? Colors.green: Colors.orange)
+                          (skip == gradesList.length? Colors.red: Colors.orange)
                       ),
                     ),
                   ),

@@ -1,4 +1,5 @@
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/bottomSheets/media/content_player_widgets/fullscreen_video_player.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:caprics/widgets/mediaPlayers/video_player_view.dart';
@@ -15,10 +16,6 @@ class DraggableBottomSheet extends StatefulWidget {
 
 class DraggableBottomSheetState extends State<DraggableBottomSheet> {
   bool isExpanded = false, showTooltip = false;
-
-
-  final String url = 'https://vod-progressive.akamaized.net/exp=1709562049~acl=%2Fvimeo-prod-skyfire-std-us%2F01%2F1798%2F15%2F383991325%2F1613929065.mp4~hmac=a33c39ceea94880cb71cedfac34240645b3f9278bed11513656d44a84f29cbb3/vimeo-prod-skyfire-std-us/01/1798/15/383991325/1613929065.mp4?filename=file.mp4';
-
 
   @override
   void initState() {
@@ -70,38 +67,40 @@ class DraggableBottomSheetState extends State<DraggableBottomSheet> {
                   children: [
                     SizedBox(
                       width: 100,
-                      child: VideoPlayerView(
-                          url: url,
-                          aspectRatio: 1.4,
-                          dataSourceType: DataSourceType.network,
-                          autoPlay: true,
-                          startDuration: value.watchedDurationGetter
+                      child: value.contentQueueGetter[0].thumbnail != null?
+                      Image.network(
+                        Constants.capricsUploadsAPI + (value.contentQueueGetter[0].thumbnail?.fileName ?? ''),
+                        fit: BoxFit.cover,
+                      ):
+                      Image.asset(
+                        'assets/images/media1.png',
+                        fit: BoxFit.cover,
                       ),
                     ),
                     const SizedBox(width: 10),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Title',
+                        Text(value.contentQueueGetter[0].title ?? 'Title',
                             style: setTextStyle(15, FontWeight.w600)),
-                        Text('Description',
+                        Text(value.contentQueueGetter[0].description ?? 'Description',
                             style: setTextStyle(12, FontWeight.w500))
                       ],
                     ),
-                    Expanded(child: SizedBox()),
+                    const Expanded(child: SizedBox()),
                     IconButton(
                       onPressed: () {
                         value.setBottomPlayerVisibilityStatus(false);
                         value.flushQueue(true);
                       },
                       alignment: AlignmentDirectional.center,
-                      icon: Icon(Icons.close, size: 30,),
+                      icon: const Icon(Icons.close, size: 30,),
                     )
                   ],
                 ),
               ),
             ):
-                SizedBox()
+            SizedBox()
             )
           );
       },
