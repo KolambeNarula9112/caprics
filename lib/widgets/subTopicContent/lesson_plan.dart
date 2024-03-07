@@ -862,7 +862,8 @@ class _LessonPlanState extends State<LessonPlan> {
                                               setState(() {
                                                 classes[i][1] = val!;
                                               });
-                                            }),
+                                            },
+                                        ),
                                         const SizedBox(
                                           width: 10,
                                         ),

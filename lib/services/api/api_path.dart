@@ -50,7 +50,10 @@ class APIPath {
   static String reorderContentPriority = 'course-content/priority';
   static String createContent = 'course-content';
   static String getAllCoursesViewPlanner = 'course-planner/read';
+  static String getViewPlannerByCourseId = 'course/planner';
   static String getAllCoursePlannerUpdateProgress = 'course-planner-update/read';
+  static String createCoursePlannerUpdateProgress = 'course-planner-update/create';
+  static String deleteCoursePlannerUpdateProgress = 'course-planner-update/delete';
 
   //PROFILE
   static String getEmployeeDetails = 'staff/readByUserId';

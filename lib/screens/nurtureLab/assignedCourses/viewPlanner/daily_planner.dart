@@ -1,13 +1,22 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/models/courseModels/course.dart';
+import 'package:caprics/models/course_details_model.dart';
+import 'package:caprics/models/viewPlannerModels/course_planner_by_course_id.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/viewPlanner/get_planner_by_course_id.dart';
+import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/circular_progress_indicator.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
 class DailyPlanner extends StatefulWidget {
-  const DailyPlanner({super.key});
+  final CourseModel course;
+  const DailyPlanner({required this.course, super.key});
 
   @override
   State<DailyPlanner> createState() => _DailyPlannerState();
@@ -15,6 +24,11 @@ class DailyPlanner extends StatefulWidget {
 
 class _DailyPlannerState extends State<DailyPlanner> {
 
+  late CourseModel course;
+  late CourseDetailsModel courseDetails;
+  List<CoursePlannerByCourseIdModel> coursePlanner = [];
+  CoursePlannerByCourseIdModel? currentPlanner;
+  bool dataFetched = false;
   String isSelected = 'Day1' ;
   List expendableList = [
     {
@@ -88,14 +102,45 @@ class _DailyPlannerState extends State<DailyPlanner> {
 
   ];
 
+  List uniqueDays = [];
 
   List<ExpandableController> expandableControllerList = [];
 
   @override
   void initState() {
     super.initState();
+    course = widget.course;
+    getCourseDetails(context, course.id).then((value) {
+      courseDetails = value;
+    });
+    getPlannerByCourseId(course.id).then((value) {
+      if(value != 'failed') {
+        coursePlanner = value;
+        for(CoursePlannerByCourseIdModel item in value) {
+          for(Details detail in (item.details ?? [])) {
+            if(!uniqueDays.contains(detail.day)) {
+              uniqueDays.add(detail.day);
+            }
+          }
+        }
+        currentPlanner = value[0];
+        dataFetched = true;
+        setState(() {});
+      } else {
+        showSnackbar(context, 'error!');
+        popScreen(context);
+      }
+    });
     for (int i = 0; i < expendableList.length; i++) {
       expandableControllerList.add(ExpandableController());
+    }
+  }
+
+  getSubtopics() {
+    for(Details detail in (currentPlanner?.details ?? [])) {
+      if(detail.day == isSelected) {
+
+      }
     }
   }
 
@@ -103,8 +148,9 @@ class _DailyPlannerState extends State<DailyPlanner> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: getBackButtonAppBar(context, 'Course Name',back: true, filter: true, filterFunction: filterFunction ),
-      body: SafeArea(
+      appBar: getBackButtonAppBar(context, course.name, back: true, filter: true, filterFunction: filterFunction ),
+      body: dataFetched?
+      SafeArea(
         child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15),
@@ -118,17 +164,27 @@ class _DailyPlannerState extends State<DailyPlanner> {
                       IconButton(
                           visualDensity: const VisualDensity(horizontal: -4,vertical: -4),
                           onPressed: (){
-
+                            if(coursePlanner.length>1) {
+                              if(coursePlanner.indexOf(currentPlanner!) > 0){
+                                currentPlanner = coursePlanner[coursePlanner.indexOf(currentPlanner!)-1];
+                                setState(() {});
+                              }
+                            }
                           },
                           icon: const Icon(Icons.arrow_left_outlined,size: 40,)
                       ),
-                      Text('Week1',style: setTextStyle(16, FontWeight.w600),),
+                      Text((currentPlanner?.id ?? '').toString(),style: setTextStyle(16, FontWeight.w600),),
                       IconButton(
                         visualDensity: const VisualDensity(horizontal: -4,vertical: -4),
-                          onPressed: (){
-
+                          onPressed: () {
+                            if(coursePlanner.length>1) {
+                              if(coursePlanner.indexOf(currentPlanner!) < (coursePlanner.length -1)){
+                                currentPlanner = coursePlanner[coursePlanner.indexOf(currentPlanner!)+1];
+                                setState(() {});
+                              }
+                            }
                           },
-                          icon: const Icon(Icons.arrow_right_outlined,size: 40,)
+                          icon: const Icon(Icons.arrow_right_outlined, size: 40)
                       )
                     ],
                   ),
@@ -139,17 +195,17 @@ class _DailyPlannerState extends State<DailyPlanner> {
                     scrollDirection: Axis.horizontal,
                     child: Wrap(
                       spacing: 12,
-                      children: tagList.map((tag) {
-                        var tagItem = tag;
+                      children: uniqueDays.map((day) {
+                        // var tagItem = day;
                         return GestureDetector(
                           onTap: () {
                             setState(() {
-                              isSelected = tagItem['tagItem'];
+                              isSelected = day;
                             });
                           },
                           child: Container(
                             decoration: BoxDecoration(
-                                color: isSelected != tagItem['tagItem']
+                                color: isSelected != day
                                     ? Colors.white
                                     : appColorYellow,
                                 border: Border.all(color: appColorYellow, width: 1),
@@ -157,7 +213,7 @@ class _DailyPlannerState extends State<DailyPlanner> {
                             ),
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                             child: Text(
-                              tagItem['tagItem'],
+                              day,
                               style: setTextStyle(12, FontWeight.w600),
                             ),
                           ),
@@ -424,7 +480,8 @@ class _DailyPlannerState extends State<DailyPlanner> {
             ),
           ),
         ),
-      ),
+      ):
+      Center(child: getCircularProgressIndicator()),
     );
   }
 
