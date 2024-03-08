@@ -188,34 +188,41 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
     debugPrint('completionStatus $completionStatus');
   }
 
-  getCompletionStatusForCourse(subjectIndex) {
+  getCompletionStatusForSubject(subjectIndex) {
     int sum =0;
-    for(int i=0; i< completionStatus[subjectIndex].length; i++) {
-      int stat = getCompletionStatusForDescription(subjectIndex, i);
-      sum += stat;
-    }
-    if((sum == (completionStatus[subjectIndex].length)* accessibleSections.length) && accessibleSections.isNotEmpty) {
-      return 2;
-    } else if(sum == 0) {
-      return 0;
-    } else {
-      return 1;
+    if(subjectIndex < completionStatus.length) {
+      for(int i=0; i< completionStatus[subjectIndex].length; i++) {
+        int stat = getCompletionStatusForDescription(subjectIndex, i);
+        sum += stat;
+      }
+      debugPrint('### sum: $sum');
+      if((sum == (completionStatus[subjectIndex].length)*2) && accessibleSections.isNotEmpty) {
+        return 2;
+      } else if(sum == 0) {
+        return 0;
+      } else {
+        return 1;
+      }
     }
   }
 
   getCompletionStatusForDescription(subjectIndex, descIndex) {
     int sum = 0;
-    for(int i=0; i< accessibleSections.length; i++) {
-      sum = sum + (completionStatus[subjectIndex][descIndex][i] as int);
-    }
-    if(sum == accessibleSections.length && accessibleSections.isNotEmpty) {
-      return 2;
-    }
-    else if(sum == 0) {
-      return 0;
-    }
-    else {
-      return 1;
+    if(subjectIndex < completionStatus.length) {
+      if(descIndex < completionStatus[subjectIndex].length) {
+        for(int i=0; i< accessibleSections.length; i++) {
+          sum = sum + (completionStatus[subjectIndex][descIndex][i] as int);
+        }
+        if(sum == accessibleSections.length && accessibleSections.isNotEmpty) {
+          return 2;
+        }
+        else if(sum == 0) {
+          return 0;
+        }
+        else {
+          return 1;
+        }
+      }
     }
   }
 
@@ -445,9 +452,6 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                   ),
                                                 ),
                                               ),
-                                              // SizedBox(
-                                              //   height: 20,
-                                              // )
                                             ],
                                           ),
                                         ),
@@ -459,26 +463,68 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Padding(
-                                            padding: const EdgeInsets.only(top: 5,bottom: 10,right: 14),
+                                            padding: const EdgeInsets.only(top: 5,bottom: 10),
                                             child: Row(
                                               mainAxisAlignment: MainAxisAlignment.end,
                                               children: [
-                                                GestureDetector(
-                                                  onTap: (){},
-                                                  child: Container(
-                                                      decoration: BoxDecoration(
-                                                          shape: BoxShape.circle,
-                                                          color: appColorBlack
-                                                      ),
-                                                      child: const Padding(
-                                                        padding: EdgeInsets.all(3),
-                                                        child: Icon(Icons.close, color: (Colors.white), size: 10,),
-                                                      )),
+                                                IconButton(
+                                                    onPressed: () {},
+                                                    visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+                                                    padding: const EdgeInsets.all(0),
+                                                    icon: Container(
+                                                        decoration: BoxDecoration(
+                                                            shape: BoxShape.circle,
+                                                            color: appColorBlack
+                                                        ),
+                                                        child: const Padding(
+                                                          padding: EdgeInsets.all(2),
+                                                          child: Icon(Icons.close, color: (Colors.white), size: 12,),
+                                                        ))
                                                 ),
-                                                const SizedBox(width: 10,),
-                                                GestureDetector(
-                                                  onTap: (){},
-                                                  child: const Icon(Icons.check_circle, color: (Colors.green), size: 18,),
+                                                IconButton(
+                                                  onPressed: () async {
+                                                    // if(accessibleSections.isNotEmpty) {
+                                                    //   showModalBottomSheet(
+                                                    //       context: context,
+                                                    //       builder: (context) => SizedBox(
+                                                    //         width: double.maxFinite,
+                                                    //         child: Column(
+                                                    //           mainAxisSize: MainAxisSize.min,
+                                                    //           children: [
+                                                    //             Padding(
+                                                    //               padding: const EdgeInsets.symmetric(vertical: 20),
+                                                    //               child: getCircularProgressIndicator(),
+                                                    //             ),
+                                                    //           ],
+                                                    //         ),
+                                                    //       )
+                                                    //   );
+                                                    //   List descriptionIds = [];
+                                                    //   for(var subject in subjectsInPlanner) {
+                                                    //     for(var description in (subject.descriptions ?? [])) {
+                                                    //       descriptionIds.add(description.id);
+                                                    //     }
+                                                    //   }
+                                                    //   List subjectPlannerIds = [];
+                                                    //   // for(var description in (subjectInPlanner.descriptions ?? [])) {
+                                                    //   //   descriptionIds.add(description.id);
+                                                    //   // }
+                                                    //   List filteredList = [];
+                                                    //   await getSectionsFilteredList(value.updateProgress, subjectInPlanner.id, descriptionIds).then((list) {
+                                                    //     filteredList = list;
+                                                    //   });
+                                                    //   // setState(() {});
+                                                    //   popScreen(context);
+                                                    //   debugPrint('filtered List 0: $filteredList');
+                                                    //   showMarkCompleteBottomSheet(value.updateProgress, filteredList);
+                                                    // }
+                                                    // else {
+                                                    //   showSnackbar(context, 'You do not have access to any section to mark progress!', duration: 1);
+                                                    // }
+                                                  },
+                                                  visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+                                                  padding: const EdgeInsets.all(0),
+                                                  icon: const Icon(Icons.check_circle, color: (Colors.green), size: 20,),
                                                 ),
                                               ],
                                             ),
@@ -496,7 +542,8 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                             physics: const NeverScrollableScrollPhysics(),
                                             itemBuilder: (context, subjectIndex) {
                                               final subjectInPlanner = subjectsInPlanner[subjectIndex];
-                                              int subjectStat = getCompletionStatusForCourse(subjectIndex);
+                                              int subjectStat = getCompletionStatusForSubject(subjectIndex);
+                                              debugPrint('Subject stat: $subjectStat');
                                               return Padding(
                                                 padding: const EdgeInsets.only(top: 10, bottom: 10, left: 0, right: 0),
                                                 child: Container(
@@ -600,7 +647,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                                       icon: Icon(
                                                                         Icons.check_circle,
                                                                         size: 18,
-                                                                        color: (accessibleSections.isNotEmpty || subjectStat == 0)? Colors.grey: (subjectStat == 2? Colors.green: Colors.orange),
+                                                                        color: (accessibleSections.isEmpty || subjectStat == 0)? Colors.grey: (subjectStat == 2? Colors.green: Colors.orange),
                                                                       ),
                                                                     ),
                                                                     expandableControllerList[subjectIndex].expanded
@@ -703,12 +750,12 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                             initialPage: selectedIndex,
                             height: animationsHeight == 0 ? height * 0.78 : height * 0.73,
                             viewportFraction: 1.0,
-                            autoPlay: false,
                             enableInfiniteScroll: false,
-                            autoPlayAnimationDuration: const Duration(milliseconds: 1000),
-                            onPageChanged: (index , reason){
+                            onPageChanged: (index , reason) {
+                              debugPrint("in change ${reason.name}");
                               currentIndex = index;
                               getAccessibleSections();
+                              // getCompletionStatusForDescription(subjectIndex, descIndex)
                               setState(() {});
                             }
                         )
@@ -855,56 +902,16 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                           showSnackbar(context, 'Failed to update completion progress!');
                                         }
                                       });
-                                    } else if(section[3]) {
+                                    }
+                                    else if(section[3]) {
                                       if(item.coursePlannerId == section[0] &&
                                           item.descriptionId == descriptionId &&
                                           item.sectionId == section[2]) {
                                         found = true;
                                       }
-                                      // else {
-                                      //   await markCoursePlannerProgressComplete(
-                                      //       context,
-                                      //       section[0],
-                                      //       descriptionId,
-                                      //       section[2]).then((value) {
-                                      //     if(value) {
-                                      //       // popScreen(context);
-                                      //     } else {
-                                      //       showSnackbar(context, 'Failed to update completion progress!');
-                                      //     }
-                                      //   });
-                                      // }
                                     }
-                                    // else if ((item.coursePlannerId == section[0] &&
-                                    //     item.descriptionId == descriptionId &&
-                                    //     item.sectionId == section[2]) && section[3]) {
-                                    //   debugPrint('###in 2');
-                                    //   await deleteCoursePlannerProgressComplete(context, item.id);
-                                    //   await markCoursePlannerProgressComplete(
-                                    //       context,
-                                    //       section[0],
-                                    //       descriptionId,
-                                    //       section[2]);
-                                    // }
-                                    // else if((item.coursePlannerId != section[0] &&
-                                    //     item.descriptionId != descriptionId &&
-                                    //     item.sectionId != section[2]) && section[3]) {
-                                    //   debugPrint('###in 3');
-                                    //
-                                    // }
                                     else {
                                       debugPrint('###in 4');
-                                      // await markCoursePlannerProgressComplete(
-                                      //     context,
-                                      //     section[0],
-                                      //     descriptionId,
-                                      //     section[2]).then((value) {
-                                      //   if(value) {
-                                      //     // popScreen(context);
-                                      //   } else {
-                                      //     showSnackbar(context, 'Failed to update completion progress!');
-                                      //   }
-                                      // });
                                     }
                                   }
                                   if(!found && section[3]) {

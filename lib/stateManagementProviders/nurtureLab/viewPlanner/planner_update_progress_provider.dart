@@ -8,8 +8,8 @@ class PlannerUpdateProgressProvider extends ChangeNotifier {
   List<CoursePlannerUpdateProgressModel> get plannerUpdateProgressGetter => updateProgress;
 
   getPlannerUpdateProgress() async {
-    updateProgress = [];
-    errorWhileFetching = false;
+    // updateProgress = [];
+    // errorWhileFetching = false;
     getAllCoursePlannerUpdateProgress().then((value) {
       if(value != false) {
         updateProgress = value;

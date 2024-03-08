@@ -12,6 +12,17 @@ Future getPlannerByCourseId(id) async {
         List<CoursePlannerByCourseIdModel>.from(response['data']
             .map((e) => CoursePlannerByCourseIdModel.fromJson(e))).toList();
     coursePlannerByCourseId.removeWhere((element) => element.id == null);
+    int i, j;
+    for (i = 0; i < coursePlannerByCourseId.length; i++) {
+      for (j = i+1; j < coursePlannerByCourseId.length; j++) {
+        if (coursePlannerByCourseId[j].id!.compareTo(coursePlannerByCourseId[i].id!) < 1) {
+          CoursePlannerByCourseIdModel temp = coursePlannerByCourseId[j];
+          coursePlannerByCourseId[j] = coursePlannerByCourseId[i];
+          coursePlannerByCourseId[i] = temp;
+
+        }
+      }
+    }
     debugPrint('response in model: $coursePlannerByCourseId');
     return coursePlannerByCourseId;
   } else {

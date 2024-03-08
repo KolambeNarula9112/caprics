@@ -60,6 +60,7 @@ dependencies:
   syncfusion_flutter_pdfviewer:
   speech_to_text: ^6.6.0
   cast: ^2.0.0
+  fluttertoast: ^8.2.4
 
 
 
