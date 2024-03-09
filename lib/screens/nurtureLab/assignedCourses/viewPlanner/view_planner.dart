@@ -2,6 +2,7 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
 import 'package:caprics/models/courseModels/course.dart';
+import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/viewPlannerModels/course_planner.dart';
 import 'package:caprics/models/viewPlannerModels/course_planner_update_progress.dart';
@@ -9,6 +10,7 @@ import 'package:caprics/screens/nurtureLab/assignedCourses/viewPlanner/daily_pla
 import 'package:caprics/services/nurtureLab/assignedCourses/viewPlanner/planner_update_progress_get_create_delete.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/viewPlanner/get_all_courses_view_planner.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/viewPlanner/planner_update_progress_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -43,15 +45,15 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
   int currentIndex = 0, selectedIndex = 0;
 
   List<ExpandableController> expandableControllerList = [];
-  List<String>? selectedGrade, selectedSubject, selectedClass;
-  List<String> uniqueGradeIds = [], uniqueSubjectIds = [], classNameId=[];
+  List<String>? selectedGrade;
+  CourseModel? selectedCourse;
+  List<String> uniqueGradeIds = [], uniqueSubjectIds = [];
   late List<GradeModel> grades;
   List<GradeModel> accessibleSections = [];
   List<List<String>> gradeList = [], subjectList = [], courseNameList=[];
   bool gradesFetched =false, subjectsFetched = false;
-  List completionStatus= [];
+  List completionStatus= [], progressStat =[0,0];
 
-  final double _currentSliderValue = 50;
   double animationsHeight = 0;
   bool isVisible = false, found = false, dataFetched = false, saveTapped = false;
   List<CoursePlannerModel> coursePlanner = [];
@@ -64,8 +66,6 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
     provider = Provider.of<PlannerUpdateProgressProvider>(context, listen: false);
     provider.getPlannerUpdateProgress();
 
-
-    // getAllCoursePlannerUpdateProgress();
     getAllCoursesViewPlanner().then((value) {
       if(value != 'failed') {
         coursePlanner = value;
@@ -81,10 +81,8 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
             courses.add(course);
           }
         }
+        getCourseProgress();
         getAccessibleSections();
-        debugPrint('response of get all course planner: $value');
-        debugPrint('response of get all course planner: $courses');
-        // getPlannerCompletionProgress();
         dataFetched = true;
         setState(() {});
       } else {
@@ -93,12 +91,6 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
       }
     });
 
-    for(int i=0; i< courses.length; i++){
-      if(!classNameId.contains(courses[i].courseCategoryId)){
-        courseNameList.add([courses[i].name ?? '', courses[i].id ?? '']);
-        classNameId.add(courses[i].id);
-      }
-    }
     getGrades().then((value) {
       grades = value;
       gradesFetched = true;
@@ -123,12 +115,19 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
       }
       debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
     });
-   // getGradeName();
+  }
+
+
+  getCourseProgress() async {
+    CourseProgressDetailsProvider courseProgressDetailsModel = Provider.of<CourseProgressDetailsProvider>(context, listen: false);
+    await courseProgressDetailsModel.addCourses([courses[currentIndex]]);
+    await courseProgressDetailsModel.getProgressOfCourse();
   }
 
   Future getAccessibleSections() async {
     accessibleSections = [];
     await getGrades().then((value) {
+      grades = value;
       for(var grade in grades) {
         for(Map<String, SectionAccessModel> ele in Constants.sections) {
           if(ele.keys.first == courses[currentIndex].bundleId && ele.values.first.sectionId?.id == grade.id &&
@@ -144,8 +143,6 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
 
     // return accessibleSections;
   }
-
-
 
   getGradeName(gradeId) {
     for(var grade in grades) {
@@ -188,6 +185,25 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
     debugPrint('completionStatus $completionStatus');
   }
 
+  getCompletionStatusForCourse() {
+    int sum =0, totalDescription = 0;
+    for(int i=0; i<completionStatus.length; i++) {
+      for(int j=0; j< completionStatus[i].length; j++) {
+        for(int k=0; k< completionStatus[i][j].length; k++) {
+          sum += (completionStatus[i][j][k] as int);
+          totalDescription++;
+        }
+      }
+    }
+    if(sum == 0) {
+      return 0;
+    } else if (sum == ((accessibleSections.length)*(totalDescription))) {
+      return 2;
+    } else {
+      return 1;
+    }
+  }
+
   getCompletionStatusForSubject(subjectIndex) {
     int sum =0;
     if(subjectIndex < completionStatus.length) {
@@ -226,12 +242,23 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
     }
   }
 
+  filterCourses() {
+
+  }
+
   @override
   Widget build(BuildContext context) {
-   var height  =  MediaQuery.of(context).size.height;
-    return Consumer<PlannerUpdateProgressProvider>(
-      builder: (context, value, child) {
-        getPlannerCompletionProgress(value.updateProgress);
+   var height = MediaQuery.of(context).size.height;
+    return Consumer2<PlannerUpdateProgressProvider, CourseProgressDetailsProvider>(
+      builder: (context, plannerProgress, courseProgress, _) {
+        progressStat = [0, 0];
+        for(CourseProgressModel progress in courseProgress.courseProgressList) {
+          for(int i=0; i<(progress.courseProgress?.length ?? 0); i++) {
+            progressStat[0] += progress.courseProgress?[i].progress?[0];
+            progressStat[1] += progress.courseProgress?[i].progress?[1];
+          }
+        }
+        getPlannerCompletionProgress(plannerProgress.updateProgress);
         return Scaffold(
             backgroundColor: Colors.white,
             appBar: getBackButtonAppBar (
@@ -303,7 +330,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                             child: DropdownButton2(
                               isExpanded: true,
                               underline: Container(),
-                              value: selectedClass,
+                              value: selectedCourse,
                               buttonStyleData: ButtonStyleData(
                                   decoration: BoxDecoration(
                                     border: Border.all(
@@ -328,41 +355,37 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                 '-- select --',
                                 style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
                               ),
-                              items: courseNameList.map((subject) {
+                              items: courses.map((course) {
                                 return DropdownMenuItem(
-                                    value: subject,
+                                    value: course,
                                     child: Text(
-                                      subject[0],
+                                      course.name,
                                       style: setTextStyle(14.0, FontWeight.w400),
                                     ));
                               }).toList(),
-                              onChanged: (changedSubject) {
+                              onChanged: (item) {
                                 setState(() {
-                                  selectedClass = changedSubject as List<String>;
+                                  selectedCourse = item as CourseModel;
                                 });
-                                selectedIndex = courseNameList.indexOf(changedSubject!);
-                                // print('@@index $selectedIndex');
-
-                                // filterCourses();
+                                selectedIndex = courses.indexOf(item!);
                               },
                             ),
                           )
                         ],
                       ),
-
                     ),
                     CarouselSlider.builder(
                         itemCount: courses.length,
-                        itemBuilder: (context,index, currentIndex){
+                        itemBuilder: (context, index, currentIndex){
                           final courseItem = courses[index];
                           List<CoursePlannerModel> subjectsInPlanner = [];
-
                           for(var planner in coursePlanner) {
                             if(planner.courseId == courses[index].id) {
                               subjectsInPlanner.add(planner);
                               expandableControllerList.add(ExpandableController());
                             }
                           }
+                          int courseCompletionStat = getCompletionStatusForCourse();
                           debugPrint('subjects: $subjectsInPlanner');
                           return Padding(
                             padding: const EdgeInsets.only(left: 2,right: 2,top: 10,bottom: 10),
@@ -393,7 +416,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                           width: double.infinity,
                                           child: ClipRRect(
                                             borderRadius: const BorderRadius.only(topRight: Radius.circular(10),topLeft: Radius.circular(10)),
-                                            child: Image.network(Constants.capricsUploadsAPI + (courseItem!.fileName), fit: BoxFit.cover,),
+                                            child: Image.network(Constants.capricsUploadsAPI + (courseItem.fileName), fit: BoxFit.cover,),
                                           ),
                                         ),
                                         SizedBox(
@@ -436,16 +459,17 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                               ),
                                               Align(
                                                 alignment: Alignment.topCenter,
-                                                child: Text('${(_currentSliderValue).toStringAsFixed(0)} %',
+                                                child: Text(
+                                                  '${((progressStat[1] == 0? 0: progressStat[0]/progressStat[1])*100).toInt()} %',
                                                   style: setTextStyle(12, FontWeight.w500,Colors.white),
-                                                ),),
+                                                ),
+                                              ),
                                               Padding(
                                                 padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 5),
                                                 child: ClipRRect(
                                                   borderRadius: const BorderRadius.all(Radius.circular(10)),
                                                   child: LinearProgressIndicator(
-                                                    semanticsLabel: _currentSliderValue.toString() ,
-                                                    value: _currentSliderValue/100,
+                                                    value: progressStat[1] == 0? 0.0: progressStat[0]/progressStat[1],
                                                     minHeight: 6,
                                                     valueColor: AlwaysStoppedAnimation<Color>(appColorGreen),
                                                     backgroundColor: Colors.white,
@@ -462,72 +486,72 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Padding(
-                                            padding: const EdgeInsets.only(top: 5,bottom: 10),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.end,
-                                              children: [
-                                                IconButton(
-                                                    onPressed: () {},
-                                                    visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
-                                                    padding: const EdgeInsets.all(0),
-                                                    icon: Container(
-                                                        decoration: BoxDecoration(
-                                                            shape: BoxShape.circle,
-                                                            color: appColorBlack
-                                                        ),
-                                                        child: const Padding(
-                                                          padding: EdgeInsets.all(2),
-                                                          child: Icon(Icons.close, color: (Colors.white), size: 12,),
-                                                        ))
-                                                ),
-                                                IconButton(
-                                                  onPressed: () async {
-                                                    // if(accessibleSections.isNotEmpty) {
-                                                    //   showModalBottomSheet(
-                                                    //       context: context,
-                                                    //       builder: (context) => SizedBox(
-                                                    //         width: double.maxFinite,
-                                                    //         child: Column(
-                                                    //           mainAxisSize: MainAxisSize.min,
-                                                    //           children: [
-                                                    //             Padding(
-                                                    //               padding: const EdgeInsets.symmetric(vertical: 20),
-                                                    //               child: getCircularProgressIndicator(),
-                                                    //             ),
-                                                    //           ],
-                                                    //         ),
-                                                    //       )
-                                                    //   );
-                                                    //   List descriptionIds = [];
-                                                    //   for(var subject in subjectsInPlanner) {
-                                                    //     for(var description in (subject.descriptions ?? [])) {
-                                                    //       descriptionIds.add(description.id);
-                                                    //     }
-                                                    //   }
-                                                    //   List subjectPlannerIds = [];
-                                                    //   // for(var description in (subjectInPlanner.descriptions ?? [])) {
-                                                    //   //   descriptionIds.add(description.id);
-                                                    //   // }
-                                                    //   List filteredList = [];
-                                                    //   await getSectionsFilteredList(value.updateProgress, subjectInPlanner.id, descriptionIds).then((list) {
-                                                    //     filteredList = list;
-                                                    //   });
-                                                    //   // setState(() {});
-                                                    //   popScreen(context);
-                                                    //   debugPrint('filtered List 0: $filteredList');
-                                                    //   showMarkCompleteBottomSheet(value.updateProgress, filteredList);
-                                                    // }
-                                                    // else {
-                                                    //   showSnackbar(context, 'You do not have access to any section to mark progress!', duration: 1);
-                                                    // }
-                                                  },
-                                                  visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
-                                                  padding: const EdgeInsets.all(0),
-                                                  icon: const Icon(Icons.check_circle, color: (Colors.green), size: 20,),
-                                                ),
-                                              ],
-                                            ),
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.end,
+                                            children: [
+                                              // IconButton(
+                                              //     onPressed: () {},
+                                              //     visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+                                              //     padding: const EdgeInsets.all(0),
+                                              //     icon: Container(
+                                              //         decoration: BoxDecoration(
+                                              //             shape: BoxShape.circle,
+                                              //             color: appColorBlack
+                                              //         ),
+                                              //         child: const Padding(
+                                              //           padding: EdgeInsets.all(2),
+                                              //           child: Icon(Icons.close, color: (Colors.white), size: 12,),
+                                              //         ))
+                                              // ),
+                                              IconButton(
+                                                onPressed: () async {
+                                                  if(accessibleSections.isNotEmpty) {
+                                                    showModalBottomSheet(
+                                                        context: context,
+                                                        builder: (context) => SizedBox(
+                                                          width: double.maxFinite,
+                                                          child: Column(
+                                                            mainAxisSize: MainAxisSize.min,
+                                                            children: [
+                                                              Padding(
+                                                                padding: const EdgeInsets.symmetric(vertical: 20),
+                                                                child: getCircularProgressIndicator(),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        )
+                                                    );
+                                                    List descriptionIds = [];
+                                                    for(var subject in subjectsInPlanner) {
+                                                      for(var description in (subject.descriptions ?? [])) {
+                                                        descriptionIds.add(description.id);
+                                                      }
+                                                    }
+                                                    List subjectPlannerIds = [];
+                                                    for(var subject in subjectsInPlanner) {
+                                                      subjectPlannerIds.add(subject.id);
+                                                    }
+                                                    List filteredList = [];
+                                                    await getSectionsFilteredList(plannerProgress.updateProgress, subjectsInPlanner).then((list) {
+                                                      filteredList = list;
+                                                    });
+                                                    // setState(() {});
+                                                    popScreen(context);
+                                                    debugPrint('filtered List 0: $filteredList');
+                                                    showMarkCompleteBottomSheet(plannerProgress.updateProgress, filteredList);
+                                                  }
+                                                  else {
+                                                    showSnackbar(context, 'You do not have access to any section to mark progress!', duration: 1);
+                                                  }
+                                                },
+                                                visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+                                                padding: const EdgeInsets.all(0),
+                                                icon: Icon(
+                                                  Icons.check_circle,
+                                                  color: courseCompletionStat == 0? Colors.grey: (courseCompletionStat == 2? Colors.green: Colors.orange),
+                                                  size: 20,),
+                                              ),
+                                            ],
                                           ),
                                           HtmlWidget(
                                             html_parser.parse(courses[index].outcome).outerHtml,
@@ -630,13 +654,16 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                                             descriptionIds.add(description.id);
                                                                           }
                                                                           List filteredList = [];
-                                                                          await getSectionsFilteredList(value.updateProgress, subjectInPlanner.id, descriptionIds).then((list) {
+                                                                          await getSectionsFilteredList(plannerProgress.updateProgress, [subjectInPlanner]).then((list) {
                                                                             filteredList = list;
                                                                           });
+                                                                          // await getSectionsFilteredList(plannerProgress.updateProgress, subjectInPlanner.id, descriptionIds).then((list) {
+                                                                          //   filteredList = list;
+                                                                          // });
                                                                           // setState(() {});
                                                                           popScreen(context);
                                                                           debugPrint('filtered List 0: $filteredList');
-                                                                          showMarkCompleteBottomSheet(value.updateProgress, filteredList);
+                                                                          showMarkCompleteBottomSheet(plannerProgress.updateProgress, filteredList);
                                                                         }
                                                                         else {
                                                                           showSnackbar(context, 'You do not have access to any section to mark progress!', duration: 1);
@@ -706,13 +733,22 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                                             )
                                                                         );
                                                                         List filteredList = [];
-                                                                        await getSectionsFilteredList(value.updateProgress, subjectInPlanner.id, [description?.id]).then((list) {
+                                                                        var tempPlanner = subjectInPlanner.toJson();
+                                                                        List tempDesc = subjectInPlanner.toJson()['descriptions'];
+                                                                        tempDesc.removeWhere((element) => element['_id'] != description?.id);
+                                                                        tempPlanner['descriptions'] = tempDesc;
+                                                                        CoursePlannerModel planner = CoursePlannerModel.fromJson(tempPlanner);
+
+                                                                        await getSectionsFilteredList(plannerProgress.updateProgress, [planner]).then((list) {
                                                                           filteredList = list;
                                                                         });
+                                                                        // await getSectionsFilteredList(plannerProgress.updateProgress, subjectInPlanner.id, [description?.id]).then((list) {
+                                                                        //   filteredList = list;
+                                                                        // });
                                                                         // setState(() {});
                                                                         popScreen(context);
                                                                         debugPrint('filtered List 0: $filteredList');
-                                                                        showMarkCompleteBottomSheet(value.updateProgress, filteredList);
+                                                                        showMarkCompleteBottomSheet(plannerProgress.updateProgress, filteredList);
                                                                       }
                                                                       else {
                                                                         showSnackbar(context, 'You do not have access to any section to mark progress!', duration: 1);
@@ -755,7 +791,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                               debugPrint("in change ${reason.name}");
                               currentIndex = index;
                               getAccessibleSections();
-                              // getCompletionStatusForDescription(subjectIndex, descIndex)
+                              getCourseProgress();
                               setState(() {});
                             }
                         )
@@ -772,7 +808,10 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
               padding: const EdgeInsets.only(top:10,bottom: 10,left: 40,right: 40),
               child:  yellowRoundedButton(() {
                 debugPrint('!@# course id: ${courses[currentIndex].id} // ${courses[currentIndex].name}');
-                nextScreen(context, DailyPlanner(course: courses[currentIndex],));
+                nextScreen(context, DailyPlanner(
+                  course: courses[currentIndex],
+                  courses: courses,
+                ));
               },'View Planner'),
             )
         );
@@ -780,43 +819,42 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
     );
   }
 
-  Future getSectionsFilteredList(updateProgress, subjectPlannerId, descriptionIdList) async{
+  Future getSectionsFilteredList(updateProgress, List<CoursePlannerModel> subjectsInPlanner) async {
     List filteredList = [];
-    bool found = false, allMarked = false;
-    for(var grade in accessibleSections) {
-      debugPrint('###in grade');
-      found = false; allMarked = false;
-      for(String descriptionId in descriptionIdList) {
-        debugPrint('###in description');
-        for(var item in updateProgress) {
-          debugPrint('###in progress');
-          if(item.coursePlannerId == subjectPlannerId &&
-              item.descriptionId == descriptionId &&
-              item.sectionId == grade.id) {
-            debugPrint('###in if');
-            // found = false;
-            allMarked = true;
-            // filteredList.add([subjectPlannerId, descriptionIdList, grade.id, false]);
+    bool found = false/*, found2 = false, found3 = false, found4 =false*/;
+    for(var section in accessibleSections) {
+      for(var planner in subjectsInPlanner) {
+        // found2 = true;
+        for(var description in (planner.descriptions ?? [])) {
+          found = false;
+          for(var item in updateProgress) {
+            if(item.coursePlannerId == planner.id &&
+                item.descriptionId == description.id &&
+                item.sectionId == section.id) {
+              found = true;
+              break;
+            }
+          }
+          if(!found) {
             break;
-          } else {
-            allMarked = false;
           }
         }
-        if(!allMarked) {
-          filteredList.add([subjectPlannerId, descriptionIdList, grade.id, false]);
-          found = false;
+        if(!found) {
           break;
         }
       }
-      if(allMarked) {
-        filteredList.add([subjectPlannerId, descriptionIdList, grade.id, true]);
+      if(!found) {
+        filteredList.add([subjectsInPlanner, section.id, false]);
+      } else {
+        filteredList.add([subjectsInPlanner, section.id, true]);
       }
     }
     return filteredList;
   }
 
+
   showMarkCompleteBottomSheet(updateProgress, filteredList) {
-    debugPrint('filtered list: $filteredList');
+    // debugPrint('filtered list: $filteredList');
     showModalBottomSheet(
         context: context,
         builder: (context) => StatefulBuilder(
@@ -862,7 +900,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                 return Row(
                                   children: [
                                     Checkbox(
-                                      value: filteredList[index][3],
+                                      value: filteredList[index][2],
                                       activeColor: appColorYellow,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(5),
@@ -871,9 +909,9 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                       visualDensity: const VisualDensity(horizontal: -4.0),
                                       onChanged: (val) {
                                         setState(() {
-                                          filteredList[index][3] = val!;
+                                          filteredList[index][2] = val!;
                                         });
-                                        print('on change: $filteredList');
+                                        // debugPrint('on change: $filteredList');
                                       },
                                     ),
                                     Text(accessibleSections[index].sectionName),
@@ -884,44 +922,47 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                         ),
                         Padding(
                           padding: const EdgeInsets.only(top: 10, bottom: 20),
-                          child: bottomSheetsButton(context, 'Save', () async{
+                          child: bottomSheetsButton(context, 'Save', () async {
                             setState(() {saveTapped = true;});
+                            bool found = false;
                             for(var section in filteredList) {
-                              for(String descriptionId in section[1]) {
-                                bool found = false;
-                                if(updateProgress.isNotEmpty) {
-                                  for(CoursePlannerUpdateProgressModel item in updateProgress) {
-                                    if(item.coursePlannerId == section[0] &&
-                                        item.descriptionId == descriptionId &&
-                                        item.sectionId == section[2] && !section[3]) {
-                                      debugPrint('###in 1');
-                                      await deleteCoursePlannerProgressComplete(context, item.id).then((value) {
-                                        if(value) {
-                                          // popScreen(context);
-                                        } else {
-                                          showSnackbar(context, 'Failed to update completion progress!');
+                              for(CoursePlannerModel planner in section[0]) {
+                                for(Descriptions description in (planner.descriptions ?? [])) {
+                                  found = false;
+                                  if(updateProgress.isNotEmpty) {
+                                    for(CoursePlannerUpdateProgressModel item in updateProgress) {
+                                      if(item.coursePlannerId == planner.id &&
+                                          item.descriptionId == description.id &&
+                                          item.sectionId == section[1] && !section[2]) {
+                                        await deleteCoursePlannerProgressComplete(context, item.id).then((value) {
+                                          if(value) {
+                                            // popScreen(context);
+                                          } else {
+                                            showSnackbar(context, 'Failed to update completion progress!');
+                                          }
+                                        });
+                                      }
+                                      else if(section[2]) {
+                                        if(item.coursePlannerId == planner.id &&
+                                            item.descriptionId == description.id &&
+                                            item.sectionId == section[1]) {
+                                          found = true;
                                         }
-                                      });
-                                    }
-                                    else if(section[3]) {
-                                      if(item.coursePlannerId == section[0] &&
-                                          item.descriptionId == descriptionId &&
-                                          item.sectionId == section[2]) {
-                                        found = true;
+                                      }
+                                      else {
+                                        debugPrint('###in 4');
                                       }
                                     }
-                                    else {
-                                      debugPrint('###in 4');
+                                    if(!found && section[2]) {
+                                      await markCoursePlannerProgressComplete(
+                                          context, planner.id, description.id, section[1]);
                                     }
                                   }
-                                  if(!found && section[3]) {
+                                  else if(section[2]){
                                     await markCoursePlannerProgressComplete(
-                                        context, section[0], descriptionId, section[2]);
+                                        context, planner.id, description.id, section[1]);
                                   }
-                                }
-                                else if(section[3]){
-                                  await markCoursePlannerProgressComplete(
-                                  context, section[0], descriptionId, section[2]);
+
                                 }
                               }
                             }
