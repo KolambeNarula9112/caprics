@@ -63,7 +63,7 @@ class _CourseDetailsState extends State<CourseDetails> {
     super.initState();
     getGrades().then((value) => (grades = value));
     getSchoolAdminSubjectsByBranchId().then((value) => schoolAdminSubjects = value);
-    getCourseDetails(context, widget.course.id).then((course) {
+    getCourseDetails(widget.course.id).then((course) {
       courseDetails = course;
       for (int i = 0; i < course.topics.length; i++) {
         // debugPrint('topic length: ${course.topics.length} // current $i');

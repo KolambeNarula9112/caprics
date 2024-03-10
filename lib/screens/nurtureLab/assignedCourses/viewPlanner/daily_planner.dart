@@ -63,7 +63,7 @@ class _DailyPlannerState extends State<DailyPlanner> {
 
   filterCourse() {
     getAccessibleSections();
-    getCourseDetails(context, course.id).then((value) {
+    getCourseDetails(course.id).then((value) {
       courseDetails = value;
     });
     getPlannerByCourseId(course.id).then((value) {
@@ -96,7 +96,7 @@ class _DailyPlannerState extends State<DailyPlanner> {
 
   Future<bool> updateProgressAccess(sectionId) async{
     for(var ele in Constants.sections) {
-      if(ele.keys.first == widget.course.bundleId && ele.values.first.sectionId?.id == sectionId) {
+      if(ele.keys.first == course.bundleId && ele.values.first.sectionId?.id == sectionId) {
         return ele.values.first.updateProgress ?? false;
       }
     }

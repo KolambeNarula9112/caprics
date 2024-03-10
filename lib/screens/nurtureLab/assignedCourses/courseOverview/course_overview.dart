@@ -52,7 +52,7 @@ class _CourseOverviewState extends State<CourseOverview> {
     grades = widget.grades;
     Future.wait(widget.courseList
             .map<Future<CourseDetailsModel>>(
-                (e) => getCourseDetails(context, e.id))
+                (e) => getCourseDetails(e.id))
             .toList())
         .then((value) {
       courseDetailsList = value;

@@ -43,14 +43,13 @@ class ViewPlanner extends StatefulWidget {
 class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStateMixin {
 
   int currentIndex = 0, selectedIndex = 0;
-
   List<ExpandableController> expandableControllerList = [];
   List<String>? selectedGrade;
   CourseModel? selectedCourse;
-  List<String> uniqueGradeIds = [], uniqueSubjectIds = [];
+  List<String> uniqueGradeIds = [];
   late List<GradeModel> grades;
   List<GradeModel> accessibleSections = [];
-  List<List<String>> gradeList = [], subjectList = [], courseNameList=[];
+  List<List<String>> gradeList = [];
   bool gradesFetched =false, subjectsFetched = false;
   List completionStatus= [], progressStat =[0,0];
 
@@ -58,6 +57,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
   bool isVisible = false, found = false, dataFetched = false, saveTapped = false;
   List<CoursePlannerModel> coursePlanner = [];
   List<CourseModel> courses = [];
+  List<CourseModel> filteredCourses = [];
   late PlannerUpdateProgressProvider provider;
 
   @override
@@ -81,6 +81,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
             courses.add(course);
           }
         }
+        filteredCourses = courses;
         getCourseProgress();
         getAccessibleSections();
         dataFetched = true;
@@ -99,28 +100,19 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
           gradeList.add([grade.gradeName, grade.gradeId]);
           uniqueGradeIds.add(grade.gradeId);
         }
-
-        for(var subject in grade.sections) {
-          if(subject.subject != null) {
-            if(!uniqueSubjectIds.contains(subject.subject?.subjectId)){
-              subjectList.add([subject.subject!.name, subject.subject!.subjectId]);
-              uniqueSubjectIds.add(subject.subject!.subjectId);
-            }
-          }
-        }
       }
       if(mounted) {
         setState(() {}
         );
       }
-      debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
+      // debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
     });
   }
 
 
   getCourseProgress() async {
     CourseProgressDetailsProvider courseProgressDetailsModel = Provider.of<CourseProgressDetailsProvider>(context, listen: false);
-    await courseProgressDetailsModel.addCourses([courses[currentIndex]]);
+    await courseProgressDetailsModel.addCourses([filteredCourses[currentIndex]]);
     await courseProgressDetailsModel.getProgressOfCourse();
   }
 
@@ -130,14 +122,14 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
       grades = value;
       for(var grade in grades) {
         for(Map<String, SectionAccessModel> ele in Constants.sections) {
-          if(ele.keys.first == courses[currentIndex].bundleId && ele.values.first.sectionId?.id == grade.id &&
+          if(ele.keys.first == filteredCourses[currentIndex].bundleId && ele.values.first.sectionId?.id == grade.id &&
               (ele.values.first.updateProgress ?? false)) {
             accessibleSections.add(grade);
             break;
           }
         }
       }
-      // debugPrint('accessibleSections: $accessibleSections');
+      // // debugPrint('accessibleSections: $accessibleSections');
       setState(() {});
     });
 
@@ -155,10 +147,10 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
 
   getPlannerCompletionProgress(List<CoursePlannerUpdateProgressModel> updateProgress) {
      // = provider.plannerUpdateProgressGetter;
-    debugPrint('completionStatus1 $updateProgress');
+    // debugPrint('completionStatus1 $updateProgress');
     completionStatus= [];
     for(var planner in coursePlanner) {
-      if(planner.courseId == courses[currentIndex].id) {
+      if(planner.courseId == filteredCourses[currentIndex].id) {
         if(planner.descriptions != null || (planner.descriptions?.isNotEmpty ?? false)) {
           List description = [];
           for(var desc in (planner.descriptions?? [])) {
@@ -182,7 +174,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
         }
       }
     }
-    debugPrint('completionStatus $completionStatus');
+    // debugPrint('completionStatus $completionStatus');
   }
 
   getCompletionStatusForCourse() {
@@ -211,7 +203,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
         int stat = getCompletionStatusForDescription(subjectIndex, i);
         sum += stat;
       }
-      debugPrint('### sum: $sum');
+      // debugPrint('### sum: $sum');
       if((sum == (completionStatus[subjectIndex].length)*2) && accessibleSections.isNotEmpty) {
         return 2;
       } else if(sum == 0) {
@@ -243,7 +235,16 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
   }
 
   filterCourses() {
-
+    filteredCourses = []; currentIndex = 0;
+    for(var course in courses) {
+      if((course.gradeId.id == selectedGrade?[1] || selectedGrade == null) &&
+          (course == selectedCourse || selectedCourse == null)) {
+        filteredCourses.add(course);
+      }
+    }
+    getCourseProgress();
+    getAccessibleSections();
+    setState(() {});
   }
 
   @override
@@ -316,11 +317,9 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                     ));
                               }).toList(),
                               onChanged: (changedGrade) {
-                                setState(() {
-                                  selectedGrade = changedGrade as List<String>;
-                                });
-
-                                // filterCourses();
+                                selectedGrade = changedGrade as List<String>;
+                                filterCourses();
+                                // setState(() {});
                               },
                             ),
                           ),
@@ -348,9 +347,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                       thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
                                   )
                               ),
-                              menuItemStyleData: const MenuItemStyleData(
-                                  height: 40
-                              ),
+                              menuItemStyleData: const MenuItemStyleData(height: 40),
                               hint: Text(
                                 '-- select --',
                                 style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
@@ -364,10 +361,10 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                     ));
                               }).toList(),
                               onChanged: (item) {
-                                setState(() {
-                                  selectedCourse = item as CourseModel;
-                                });
-                                selectedIndex = courses.indexOf(item!);
+                                selectedCourse = item as CourseModel;
+                                selectedIndex = courses.indexOf(item);
+                                filterCourses();
+                                // setState(() {});
                               },
                             ),
                           )
@@ -375,18 +372,22 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                       ),
                     ),
                     CarouselSlider.builder(
-                        itemCount: courses.length,
+                        itemCount: filteredCourses.length,
                         itemBuilder: (context, index, currentIndex){
-                          final courseItem = courses[index];
+                          final courseItem = filteredCourses[index];
                           List<CoursePlannerModel> subjectsInPlanner = [];
                           for(var planner in coursePlanner) {
-                            if(planner.courseId == courses[index].id) {
+                            if(planner.courseId == filteredCourses[index].id) {
                               subjectsInPlanner.add(planner);
                               expandableControllerList.add(ExpandableController());
                             }
                           }
                           int courseCompletionStat = getCompletionStatusForCourse();
-                          debugPrint('subjects: $subjectsInPlanner');
+                          // // debugPrint('subjects: $subjectsInPlanner');
+                          for(int z=0; z< subjectsInPlanner.length; z++) {
+                            // debugPrint('subjects: ${subjectsInPlanner[z].descriptions?.length}');
+                          }
+                          // // debugPrint('subjects: $subjectsInPlanner');
                           return Padding(
                             padding: const EdgeInsets.only(left: 2,right: 2,top: 10,bottom: 10),
                             child: Container(
@@ -537,7 +538,6 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                     });
                                                     // setState(() {});
                                                     popScreen(context);
-                                                    debugPrint('filtered List 0: $filteredList');
                                                     showMarkCompleteBottomSheet(plannerProgress.updateProgress, filteredList);
                                                   }
                                                   else {
@@ -554,7 +554,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                             ],
                                           ),
                                           HtmlWidget(
-                                            html_parser.parse(courses[index].outcome).outerHtml,
+                                            html_parser.parse(filteredCourses[index].outcome).outerHtml,
                                             textStyle: const TextStyle(
                                                 fontFamily: 'Poppins'
                                             ),
@@ -565,9 +565,9 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                             shrinkWrap: true,
                                             physics: const NeverScrollableScrollPhysics(),
                                             itemBuilder: (context, subjectIndex) {
-                                              final subjectInPlanner = subjectsInPlanner[subjectIndex];
+                                              var subjectInPlanner = subjectsInPlanner[subjectIndex];
                                               int subjectStat = getCompletionStatusForSubject(subjectIndex);
-                                              debugPrint('Subject stat: $subjectStat');
+                                              // // debugPrint('Subject stat: $subjectStat');
                                               return Padding(
                                                 padding: const EdgeInsets.only(top: 10, bottom: 10, left: 0, right: 0),
                                                 child: Container(
@@ -662,7 +662,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                                           // });
                                                                           // setState(() {});
                                                                           popScreen(context);
-                                                                          debugPrint('filtered List 0: $filteredList');
+                                                                          // debugPrint('filtered List 0: $filteredList');
                                                                           showMarkCompleteBottomSheet(plannerProgress.updateProgress, filteredList);
                                                                         }
                                                                         else {
@@ -747,7 +747,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                                         // });
                                                                         // setState(() {});
                                                                         popScreen(context);
-                                                                        debugPrint('filtered List 0: $filteredList');
+                                                                        // debugPrint('filtered List 0: $filteredList');
                                                                         showMarkCompleteBottomSheet(plannerProgress.updateProgress, filteredList);
                                                                       }
                                                                       else {
@@ -788,7 +788,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                             viewportFraction: 1.0,
                             enableInfiniteScroll: false,
                             onPageChanged: (index , reason) {
-                              debugPrint("in change ${reason.name}");
+                              // debugPrint("in change ${reason.name}");
                               currentIndex = index;
                               getAccessibleSections();
                               getCourseProgress();
@@ -807,10 +807,10 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
             floatingActionButton: Padding(
               padding: const EdgeInsets.only(top:10,bottom: 10,left: 40,right: 40),
               child:  yellowRoundedButton(() {
-                debugPrint('!@# course id: ${courses[currentIndex].id} // ${courses[currentIndex].name}');
+                // debugPrint('!@# course id: ${filteredCourses[currentIndex].id} // ${filteredCourses[currentIndex].name}');
                 nextScreen(context, DailyPlanner(
-                  course: courses[currentIndex],
-                  courses: courses,
+                  course: filteredCourses[currentIndex],
+                  courses: filteredCourses,
                 ));
               },'View Planner'),
             )
@@ -854,7 +854,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
 
 
   showMarkCompleteBottomSheet(updateProgress, filteredList) {
-    // debugPrint('filtered list: $filteredList');
+    // // debugPrint('filtered list: $filteredList');
     showModalBottomSheet(
         context: context,
         builder: (context) => StatefulBuilder(
@@ -911,7 +911,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                         setState(() {
                                           filteredList[index][2] = val!;
                                         });
-                                        // debugPrint('on change: $filteredList');
+                                        // // debugPrint('on change: $filteredList');
                                       },
                                     ),
                                     Text(accessibleSections[index].sectionName),
@@ -950,7 +950,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                         }
                                       }
                                       else {
-                                        debugPrint('###in 4');
+                                        // debugPrint('###in 4');
                                       }
                                     }
                                     if(!found && section[2]) {

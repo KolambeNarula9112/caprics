@@ -65,7 +65,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
     super.initState();
     Future.wait(widget.courseList
             .map<Future<CourseDetailsModel>>(
-                (e) => getCourseDetails(context, e.id))
+                (e) => getCourseDetails(e.id))
             .toList())
         .then((value) {
       courseDetailsList = value;

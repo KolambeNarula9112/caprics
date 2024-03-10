@@ -1,7 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
-import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/screens/nurtureLab/nurture_lab_search_delegate.dart';
 import 'package:caprics/screens/nurtureLab/qrScan/qr_scanner.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
@@ -16,7 +15,6 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
 import 'package:caprics/models/branchModels/branch.dart';
 import 'package:caprics/services/nurtureLab/get_branches.dart';
