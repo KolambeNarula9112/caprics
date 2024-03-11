@@ -54,7 +54,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
   List completionStatus= [], progressStat =[0,0];
 
   double animationsHeight = 0;
-  bool isVisible = false, found = false, dataFetched = false, saveTapped = false;
+  bool isVisible = false, found = false, dataFetched = false, saveTapped = false, isScrolling = false;
   List<CoursePlannerModel> coursePlanner = [];
   List<CourseModel> courses = [];
   List<CourseModel> filteredCourses = [];
@@ -129,11 +129,9 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
           }
         }
       }
-      // // debugPrint('accessibleSections: $accessibleSections');
+      debugPrint('accessibleSections: $accessibleSections');
       setState(() {});
     });
-
-    // return accessibleSections;
   }
 
   getGradeName(gradeId) {
@@ -482,6 +480,11 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                         ),
                                       ],
                                     ),
+                                    isScrolling?
+                                    Center(child: Padding(
+                                      padding: const EdgeInsets.only(top: 100),
+                                      child: getCircularProgressIndicator(),
+                                    )):
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
                                       child: Column(
@@ -793,6 +796,17 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                               getAccessibleSections();
                               getCourseProgress();
                               setState(() {});
+                            },
+                            onScrolled: (value) {
+                              isScrolling = true;
+                              setState(() {});
+                              if(value != null) {
+                                if((value % 1) == 0) {
+                                  // debugPrint("in scrolled $value");
+                                  isScrolling = false;
+                                  setState(() {});
+                                }
+                              }
                             }
                         )
                     )

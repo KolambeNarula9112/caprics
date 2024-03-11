@@ -10,6 +10,7 @@ import 'package:caprics/widgets/mediaPlayers/pod_video_player.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_highlighter/flutter_highlighter.dart';
@@ -717,7 +718,7 @@ class _LessonPlanState extends State<LessonPlan> {
                       surfaceTintColor: Colors.white,
                       side: BorderSide(
                           color: (skip == 0)?
-                          Colors.grey:
+                          appColorYellow:
                           (skip == gradesList.length? Colors.red: Colors.orange)
                       ),
                     ),
@@ -736,7 +737,11 @@ class _LessonPlanState extends State<LessonPlan> {
                         }
                       }
                       // debugPrint('1. filteredList $filteredList');
-                      showSkipReasonBottomSheet(context, filteredList);
+                      if(filteredList.isNotEmpty) {
+                        showSkipReasonBottomSheet(context, filteredList);
+                      } else {
+                        showSnackbar(context, 'You do not have access to update progress for this course!', duration: 1);
+                      }
                     },
                     child: Text(
                       'Skip',
@@ -744,7 +749,7 @@ class _LessonPlanState extends State<LessonPlan> {
                           15,
                           FontWeight.w600,
                           (skip == 0)?
-                          Colors.grey:
+                          appColorYellow:
                           (skip == gradesList.length? Colors.red: Colors.orange)
                       ),
                     ),
@@ -754,7 +759,7 @@ class _LessonPlanState extends State<LessonPlan> {
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: (complete == 0)?
-                    Colors.grey:
+                    appColorYellow:
                     (complete == gradesList.length? Colors.green: Colors.orange),
                   ),
                   onPressed: () {
@@ -772,7 +777,11 @@ class _LessonPlanState extends State<LessonPlan> {
                       }
                     }
                     // debugPrint('ffffilteredList $filteredList');
-                    showClassCompletionBottomSheet(context, filteredList);
+                    if(filteredList.isNotEmpty) {
+                      showClassCompletionBottomSheet(context, filteredList);
+                    } else {
+                      showSnackbar(context, 'You do not have access to update progress for this course!', duration: 1);
+                    }
                   },
                   child: Text(
                     (complete == 0)?

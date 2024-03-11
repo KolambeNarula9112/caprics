@@ -127,6 +127,7 @@ class _DailyPlannerState extends State<DailyPlanner> {
   }
 
   getMarkedCompleted() async {
+    debugPrint('completeStatus enter: $completeStatus');
     bool found=false; completeStatus = [];
     await getStaffProgress().then((staffProgress) async {
       if(accessibleSections.isNotEmpty) {
@@ -149,7 +150,7 @@ class _DailyPlannerState extends State<DailyPlanner> {
           completeStatus.add(completionForEachGrade);
         }
       }
-      debugPrint('completeStatus: $completeStatus');
+      debugPrint('completeStatus exit: $completeStatus');
       if(mounted) {
         setState(() {});
       }
@@ -230,6 +231,7 @@ class _DailyPlannerState extends State<DailyPlanner> {
   getTopics() {
     details = [];
     expandableControllerList = [];
+    subtopicIds = [];
     for(Details detail in (currentPlanner?.details ?? [])) {
       if(detail.day == isSelected) {
         if(detail.topic != null) {

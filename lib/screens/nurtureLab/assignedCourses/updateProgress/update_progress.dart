@@ -15,6 +15,7 @@ import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:expandable/expandable.dart';
@@ -518,7 +519,11 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                     debugPrint('getting topic list $filteredList');
                                                     // debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
                                                     Navigator.pop(context);
-                                                    showMarkSkipBottomSheet(context, filteredList, subtopicIdList);
+                                                    if(filteredList.isNotEmpty) {
+                                                      showMarkSkipBottomSheet(context, filteredList, subtopicIdList);
+                                                    } else {
+                                                      showSnackbar(context, 'You do not have access to update progress for this course!', duration: 1);
+                                                    }
                                                   },
                                                 ),
                                                 const SizedBox(width: 8),
@@ -558,7 +563,11 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                     debugPrint('getting topic list $filteredList');
                                                     // debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
                                                     Navigator.pop(context);
-                                                    showMarkCompleteBottomSheet(context, filteredList, subtopicIdList);
+                                                    if(filteredList.isNotEmpty) {
+                                                      showMarkCompleteBottomSheet(context, filteredList, subtopicIdList);
+                                                    } else {
+                                                      showSnackbar(context, 'You do not have access to update progress for this course!', duration: 1);
+                                                    }
                                                   },
                                                   child: Icon(
                                                     Icons.check_circle,
@@ -807,7 +816,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         });
                                                                         Navigator.pop(context);
                                                                         // debugPrint('11filteredList $filteredList');
-                                                                        showMarkCompleteBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
+                                                                        showMarkSkipBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
                                                                       },
                                                                       child: Container(
                                                                         decoration: BoxDecoration(
@@ -998,6 +1007,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
   }
 
   showMarkCompleteBottomSheet(context, gradeList, subtopicIdList) {
+    debugPrint('print1 $gradeList');
+    debugPrint('print2 $subtopicIdList');
     bool isSaving =false;
     showModalBottomSheet(
         context: context,
@@ -1120,6 +1131,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
   }
 
   showMarkSkipBottomSheet(context, gradeList, subtopicIdList) {
+    debugPrint('print1 $gradeList');
+    debugPrint('print2 $subtopicIdList');
     bool isSaving =false;
     showModalBottomSheet(
         context: context,
@@ -1214,7 +1227,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                           gradeList[i][2], null, null, subtopicId);
                                       await createStaffProgress(gradeList[i][2], null, null,
                                           subtopicId, "skip");
-                                    } else if(gradeList[i][3] != 1){
+                                    } else if(gradeList[i][3] != 2){
                                       await deleteStaffProgress(gradeList[i][2], null,
                                           null, subtopicId);
                                     }
