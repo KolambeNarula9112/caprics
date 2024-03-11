@@ -119,84 +119,91 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
           Center(child: getCircularProgressIndicator()):
           SingleChildScrollView(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: DropdownButton2(
-                          isExpanded: true,
-                          underline: Container(),
-                          value: selectedSubject,
-                          buttonStyleData: ButtonStyleData(
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                  color: appColorYellow,
-                                  width: 1),
-                              borderRadius: BorderRadius.circular(10),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: DropdownButton2(
+                                isExpanded: true,
+                                underline: Container(),
+                                value: selectedSubject,
+                                buttonStyleData: ButtonStyleData(
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                        color: appColorYellow,
+                                        width: 1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                                iconStyleData: const IconStyleData(
+                                    icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                                hint: Text(
+                                  '-- select --',
+                                  style: setTextStyle(
+                                      12.0, FontWeight.w700, Colors.grey),
+                                ),
+                                items: subjectList.map((subject) {
+                                  return DropdownMenuItem(
+                                      value: subject,
+                                      child: Text(
+                                        subject[0],
+                                        style: setTextStyle(14.0, FontWeight.w400),
+                                      ));
+                                }).toList(),
+                                onChanged: (changedSubject) {
+                                  setState(() {
+                                    selectedSubject = changedSubject as List<String>;
+                                    filterCourses();
+                                  });
+                                },
+                              ),
                             ),
-                          ),
-                          iconStyleData: const IconStyleData(
-                              icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                          hint: Text(
-                            '-- select --',
-                            style: setTextStyle(
-                                12.0, FontWeight.w700, Colors.grey),
-                          ),
-                          items: subjectList.map((subject) {
-                            return DropdownMenuItem(
-                                value: subject,
-                                child: Text(
-                                  subject[0],
-                                  style: setTextStyle(14.0, FontWeight.w400),
-                                ));
-                          }).toList(),
-                          onChanged: (changedSubject) {
-                            setState(() {
-                              selectedSubject = changedSubject as List<String>;
-                              filterCourses();
-                            });
-                          },
+                            const SizedBox(width: 10),
+                          ],
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Center(
-                    child: Container(
-                      // alignment: AlignmentDirectional.center,
-                      decoration: BoxDecoration(
-                          color: appColorYellow.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(100)),
-                      child: TabBar(
-                          controller: tabController,
-                          isScrollable: true,
-                          splashFactory: NoSplash.splashFactory,
-                          dividerColor: Colors.transparent,
-                          indicatorColor: Colors.transparent,
-                          indicatorWeight: 0.1,
-                          padding: const EdgeInsets.all(5),
-                          labelPadding: const EdgeInsets.symmetric(vertical: 0),
-                          labelColor: Colors.black,
-                          labelStyle: setTextStyle(12, FontWeight.w600),
-                          unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
-                          indicator: BoxDecoration(
-                              color: appColorYellow,
-                              borderRadius: BorderRadius.circular(100)),
-                          onTap: (index) {
-                            setState(() {
-                              currentCategory = widget.uniqueCategories[tabController.index];
-                              filterCourses();
-                            });
-                          },
-                          tabs: [
-                            for (int i = 0; (i < widget.uniqueCategories.length && widget.uniqueCategories[i].isAssignedToStudents); i++)
-                              tabBarText(widget.uniqueCategories[i].name, i, tabController.index)
-                          ]),
+                        const SizedBox(height: 10),
+                        Center(
+                          child: Container(
+                            // alignment: AlignmentDirectional.center,
+                            decoration: BoxDecoration(
+                                color: appColorYellow.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(100)),
+                            child: TabBar(
+                                controller: tabController,
+                                isScrollable: true,
+                                splashFactory: NoSplash.splashFactory,
+                                dividerColor: Colors.transparent,
+                                indicatorColor: Colors.transparent,
+                                indicatorWeight: 0.1,
+                                padding: const EdgeInsets.all(5),
+                                labelPadding: const EdgeInsets.symmetric(vertical: 0),
+                                labelColor: Colors.black,
+                                labelStyle: setTextStyle(12, FontWeight.w600),
+                                unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
+                                indicator: BoxDecoration(
+                                    color: appColorYellow,
+                                    borderRadius: BorderRadius.circular(100)),
+                                onTap: (index) {
+                                  setState(() {
+                                    currentCategory = widget.uniqueCategories[tabController.index];
+                                    filterCourses();
+                                  });
+                                },
+                                tabs: [
+                                  for (int i = 0; (i < widget.uniqueCategories.length && widget.uniqueCategories[i].isAssignedToStudents); i++)
+                                    tabBarText(widget.uniqueCategories[i].name, i, tabController.index)
+                                ]),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   filteredCourseList.isEmpty?
@@ -225,17 +232,6 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                           isViewAccess = section.values.first.viewCourse;
                         }
                       }
-
-                      // for(var assignAccess in Constants.assignCourseAccess) {
-                      //   if(assignAccess.keys.first == widget.grade.id) {
-                      //     isAssignAccess = assignAccess.values.first;
-                      //   }
-                      // }
-                      // for(var viewAccess in Constants.viewCourseAccess) {
-                      //   if(viewAccess.keys.first == widget.grade.id) {
-                      //     isViewAccess = viewAccess.values.first;
-                      //   }
-                      // }
 
                       return GestureDetector(
                         onTap: (){

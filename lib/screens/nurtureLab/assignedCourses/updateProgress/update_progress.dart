@@ -94,13 +94,6 @@ class _UpdateProgressState extends State<UpdateProgress> {
           }
         }
       }
-
-      // for (int i = 0; i < widget.courseList.length; i++) {
-      //
-      //   if (!subjectList.contains(widget.courseList[i].subjectId.name)) {
-      //     subjectList.add(widget.courseList[i].subjectId.name);
-      //   }
-      // }
       filteredCourses = widget.courseList;
       // getGradesAndStaffProgressData();
       selectedGrade = (gradeList.isNotEmpty)? gradeList[0] : selectedGrade;
@@ -215,7 +208,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
     if(sum == (totalSubtopic*2)) {
       return Colors.red;
     } else if (sum == 0) {
-      return Colors.grey;
+      return appColorYellow;
     } else {
       return Colors.orange;
     }
@@ -232,7 +225,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
     if(sum == (totalSubtopic*2)) {
       return Colors.green;
     } else if (sum == 0) {
-      return Colors.grey;
+      return appColorYellow;
     } else {
       return Colors.orange;
     }
@@ -476,7 +469,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                   child: Container(
                                                     decoration: BoxDecoration(
                                                       shape: BoxShape.circle,
-                                                      color: skipStatus.isNotEmpty? geCourseSkipStatus(i): Colors.grey,
+                                                      color: skipStatus.isNotEmpty? geCourseSkipStatus(i): appColorYellow,
                                                     ),
                                                     child: const Icon(
                                                       Icons.close,
@@ -571,7 +564,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                   },
                                                   child: Icon(
                                                     Icons.check_circle,
-                                                    color: completionStatus.isNotEmpty? getCourseCompletionStatus(i): Colors.grey,
+                                                    color: completionStatus.isNotEmpty? getCourseCompletionStatus(i): appColorYellow,
                                                     size: 19,
                                                   ),
                                                 ),
@@ -671,15 +664,18 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                               ).then((value) {
                                                                 filteredList = value[1];
                                                               });
-                                                              // debugPrint('getting topic list ${completionStatus[i][j]}');
-                                                              // debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
                                                               Navigator.pop(context);
-                                                              showMarkSkipBottomSheet(context, filteredList, subtopicIdList);
+                                                              if(filteredList.isNotEmpty) {
+                                                                showMarkSkipBottomSheet(context, filteredList, subtopicIdList);
+                                                              } else {
+                                                                showSnackbar(context, 'You do not have access to update progress for this course!', duration: 1);
+                                                              }
+
                                                             },
                                                             child: Container(
                                                               decoration: BoxDecoration(
                                                                 shape: BoxShape.circle,
-                                                                color: (skipStatus.isEmpty || skipStatus[i][j].isEmpty)? Colors.grey:  ((skipStatus[i][j].reduce((sum, e) => sum+e)) == (skipStatus[i][j].length)*2)? Colors.red: ((skipStatus[i][j].reduce((sum, e) => sum+e))==0? Colors.grey: Colors.orange),
+                                                                color: (skipStatus.isEmpty || skipStatus[i][j].isEmpty)? appColorYellow:  ((skipStatus[i][j].reduce((sum, e) => sum+e)) == (skipStatus[i][j].length)*2)? Colors.red: ((skipStatus[i][j].reduce((sum, e) => sum+e))==0? appColorYellow: Colors.orange),
                                                               ),
                                                               child: const Icon(
                                                                 Icons.close,
@@ -723,12 +719,16 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                               // debugPrint('getting topic list ${completionStatus[i][j]}');
                                                               // debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
                                                               Navigator.pop(context);
-                                                              showMarkCompleteBottomSheet(context, filteredList, subtopicIdList);
+                                                              if(filteredList.isNotEmpty) {
+                                                                showMarkCompleteBottomSheet(context, filteredList, subtopicIdList);
+                                                              } else {
+                                                                showSnackbar(context, 'You do not have access to update progress for this course!', duration: 1);
+                                                              }
                                                             },
                                                             // visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
                                                             child: Icon(
                                                               Icons.check_circle,
-                                                              color: (completionStatus.isEmpty || completionStatus[i][j].isEmpty)? Colors.grey:  ((completionStatus[i][j].reduce((sum, e) => sum+e)) == (completionStatus[i][j].length)*2)? Colors.green: ((completionStatus[i][j].reduce((sum, e) => sum+e))==0? Colors.grey: Colors.orange),
+                                                              color: (completionStatus.isEmpty || completionStatus[i][j].isEmpty)? appColorYellow:  ((completionStatus[i][j].reduce((sum, e) => sum+e)) == (completionStatus[i][j].length)*2)? Colors.green: ((completionStatus[i][j].reduce((sum, e) => sum+e))==0? appColorYellow: Colors.orange),
                                                               size: 19,
                                                             ),
                                                           ),
@@ -816,12 +816,16 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         });
                                                                         Navigator.pop(context);
                                                                         // debugPrint('11filteredList $filteredList');
-                                                                        showMarkSkipBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
+                                                                        if(filteredList.isNotEmpty) {
+                                                                          showMarkSkipBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
+                                                                        } else {
+                                                                          showSnackbar(context, 'You do not have access to update progress for this course!', duration: 1);
+                                                                        }
                                                                       },
                                                                       child: Container(
                                                                         decoration: BoxDecoration(
                                                                           shape: BoxShape.circle,
-                                                                          color: skipStatus.isEmpty? Colors.grey: skipStatus[i][j][k] == 2? Colors.red: (skipStatus[i][j][k] == 1 ? Colors.orange: Colors.grey), // Colors.green,
+                                                                          color: skipStatus.isEmpty? appColorYellow: skipStatus[i][j][k] == 2? Colors.red: (skipStatus[i][j][k] == 1 ? Colors.orange: appColorYellow),
                                                                         ),
                                                                         child: const Icon(
                                                                           Icons.close,
@@ -860,11 +864,15 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         });
                                                                         Navigator.pop(context);
                                                                         // debugPrint('11filteredList $filteredList');
-                                                                        showMarkCompleteBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
+                                                                        if(filteredList.isNotEmpty) {
+                                                                          showMarkCompleteBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
+                                                                        } else {
+                                                                          showSnackbar(context, 'You do not have access to update progress for this course!', duration: 1);
+                                                                        }
                                                                       },
                                                                       child: Icon(
                                                                         Icons.check_circle,
-                                                                        color: completionStatus.isEmpty? Colors.grey: completionStatus[i][j][k] == 2? Colors.green: (completionStatus[i][j][k] == 1 ? Colors.orange: Colors.grey), // Colors.green,
+                                                                        color: completionStatus.isEmpty? appColorYellow: completionStatus[i][j][k] == 2? Colors.green: (completionStatus[i][j][k] == 1 ? Colors.orange: appColorYellow),
                                                                         size: 19,
                                                                       ),
                                                                     ),

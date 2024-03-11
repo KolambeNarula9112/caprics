@@ -230,7 +230,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                               ),
                                             ],
                                           ),
-                                          if(currentTab == 0)
+                                          if(currentTab == 0 && student.keys.first.course?.teacherInstruction != null && (student.keys.first.course?.teacherInstruction ?? '').isNotEmpty)
                                             IconButton(
                                                 onPressed: () {
                                                   showDialog(

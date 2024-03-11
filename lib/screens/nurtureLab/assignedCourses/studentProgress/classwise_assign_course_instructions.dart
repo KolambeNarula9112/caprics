@@ -116,7 +116,7 @@ class _ClassAssignCourseInstructionsState extends State<ClassAssignCourseInstruc
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 30, vertical: 30),
                             child: yellowRoundedButton(
-                                (dueDateController.text.isNotEmpty && teachersInstructionsController.text.isNotEmpty) ?
+                                (dueDateController.text.isNotEmpty/* && teachersInstructionsController.text.isNotEmpty*/) ?
                                     () async{
                                   assignTapped = true;
                                   setState(() {});
@@ -152,7 +152,7 @@ class _ClassAssignCourseInstructionsState extends State<ClassAssignCourseInstruc
                                 } :
                                     () {
                                   showSnackbar(
-                                      context, 'Provide due date and teacher\'s instructions!');
+                                      context, 'Provide due date!');
                                 },
                                 'Assign', tapped: assignTapped))
                       ],
