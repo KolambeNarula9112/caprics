@@ -119,6 +119,8 @@ class _DocumentState extends State<Document> {
 
         }
         classId  = ((selectedGrade?[1] == contentItem['classId']['_id']) || selectedGrade?[1] ==null) ;
+      } else {
+        contentId = true; classId = true;
       }
       return (contentId && classId);
     }).toList();

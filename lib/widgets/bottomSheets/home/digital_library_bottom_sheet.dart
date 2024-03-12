@@ -39,7 +39,7 @@ digitalLibraryBottomSheet(context) {
                     padding: const EdgeInsets.only(left: 20,right:20, top: 30,bottom: 20),
                     child: InkWell(
                       onTap: (){
-                        nextScreen(context, const DigitalLibrary());
+                        nextScreenReplacement(context, const DigitalLibrary());
                       },
                       child: Row(
                         children: [
