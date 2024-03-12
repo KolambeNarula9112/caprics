@@ -13,6 +13,7 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_file_downloader/flutter_file_downloader.dart';
 import 'package:flutter_svg_provider/flutter_svg_provider.dart';
 
 class Document extends StatefulWidget {
@@ -28,6 +29,7 @@ class _DocumentState extends State<Document> {
   bool gradesFetched =false, subjectsFetched = false;
 
   List<String> uniqueContentCategoryIds =[];
+  List<bool> contentCategorySelected = [];
   List<ContentCategory> uniqueContentCategory=[];
   List<List<String>> gradeList = [];
   dynamic apiResponse;
@@ -49,6 +51,7 @@ class _DocumentState extends State<Document> {
         if(item.containsKey('contentCategory') && item['contentCategory'] != null) {
           if(!uniqueContentCategoryIds.contains(item['contentCategory']['_id'])) {
             uniqueContentCategoryIds.add(item['contentCategory']['_id']);
+            contentCategorySelected.add(false);
             uniqueContentCategory.add(ContentCategory.fromJson(item['contentCategory']));
           }
         }
@@ -124,13 +127,8 @@ class _DocumentState extends State<Document> {
       }
       return (contentId && classId);
     }).toList();
-    // debugPrint('apiresponse ${apiResponse.length}');
-    setState(() {
-     // loading = true;
-    });
+    setState(() {});
   }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -189,59 +187,50 @@ class _DocumentState extends State<Document> {
                           filterCont();
                         },
                       ),
-                      SizedBox(
-                        height: 60,
-                        child: ListView.builder(
-                                shrinkWrap: true,
-                                scrollDirection: Axis.horizontal,
-                                itemCount: uniqueContentCategory.length,
-                                itemExtent: /*MediaQuery.of(context).size.width-*/
-                                65,
-                                itemBuilder: (context, index) {
-                                  final playListItem = uniqueContentCategory[index];
-                                  return Padding(
-                                    padding: const EdgeInsets.only(left: 5, right: 5, top: 10, bottom: 0),
-                                    child: GestureDetector(
-                                      onTap: (){
-                                        onTapId?.add("${playListItem.id}");
-                                        filterCont();
-                                        // if( playListItem.id == apiResponse['contentCategory']['_id']){
-                                        //   print('@@@');
-                                        // }
-
-                                      },
-                                      child: Container(
-                                        alignment: Alignment.center,
-                                        decoration: BoxDecoration(
-                                          image: DecorationImage(
-                                            image: Svg('assets/icons/doc_elipse.svg',color: getColorFromHexString('${playListItem.colorCode}') )
-                                          ),
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(8.0),
-                                          child: Text('${playListItem.name}',
-                                            style: setTextStyle(8, FontWeight.w700,Colors.white),
-                                            textAlign: TextAlign.center,
-                                          ),
-                                        ),
+                      if(uniqueContentCategory.isNotEmpty)
+                        SizedBox(
+                          height: 60,
+                          child: ListView.builder(
+                            shrinkWrap: true,
+                            scrollDirection: Axis.horizontal,
+                            itemCount: uniqueContentCategory.length,
+                            itemExtent: 65,
+                            itemBuilder: (context, index) {
+                              final playListItem = uniqueContentCategory[index];
+                              return Padding(
+                                padding: const EdgeInsets.only(left: 5, right: 5, top: 10, bottom: 0),
+                                child: GestureDetector(
+                                  onTap: (){
+                                    contentCategorySelected[index] = !contentCategorySelected[index];
+                                    setState(() {});
+                                    onTapId?.add("${playListItem.id}");
+                                    filterCont();
+                                  },
+                                  child: Container(
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      // color: contentCategorySelected[index]? getColorFromHexString('${playListItem.colorCode}'): Colors.red,
+                                      image: DecorationImage(
+                                          image: Svg(
+                                              'assets/icons/doc_elipse.svg',
+                                              color: contentCategorySelected[index]? getColorFromHexString('${playListItem.colorCode}'): Colors.red
+                                          )
                                       ),
                                     ),
-                                  );
-                                  // if(playListItem != null){
-                                  //
-                                  // }
-                                  // else{
-                                  //   return SizedBox(
-                                  //     child: Center(
-                                  //         child: Text('PlayList Data is Empty',
-                                  //           style: setTextStyle(15, FontWeight.w600),
-                                  //         )),
-                                  //   );
-                                  // }
-
-                                }
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: Text(
+                                        '${playListItem.name}',
+                                        style: setTextStyle(8, FontWeight.w700, contentCategorySelected[index]? Colors.white: Colors.black),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                      ),
+                              );
+                            },
+                          ),
+                        ),
                       const SizedBox(height: 10,),
                       (subjectsFetched && gradesFetched)
                           ? GridView.builder(
@@ -259,15 +248,14 @@ class _DocumentState extends State<Document> {
                                 return GestureDetector(
                                   onTap: (){
                                     bool isPDF = gradeItem['documentType'] == 'Pdf';
-                                    gradeItem['thumbnail'] != null
-                                    ? nextScreen(
+                                    gradeItem['thumbnail'] != null?
+                                    nextScreen(
                                         context,
                                          PdfScreen(
                                              file: Constants.capricsUploadsAPI + (isPDF ? gradeItem['document']['fileName'] : gradeItem['thumbnail']['fileName']),
                                              isPDF: isPDF
                                          )
-                                    )
-                                        : null;
+                                    ): null;
                                    },
                                   child: Card(
                                     surfaceTintColor: Colors.white,
@@ -283,23 +271,9 @@ class _DocumentState extends State<Document> {
                                                 padding: const EdgeInsets.all(5.0),
                                                 child: ClipRRect(
                                                     borderRadius: BorderRadius.circular(8),
-                                                    child: gradeItem['thumbnail'] != null
-                                                        ? Image.network(Constants.capricsUploadsAPI + gradeItem['thumbnail']['fileName'], fit: BoxFit.cover,)
-                                                        : Image.asset('assets/images/media1.png',fit: BoxFit.cover,)
-
-                                                   //  (gradeItem['documentType'] == 'Pdf')
-                                                   // ?  Image.network(
-                                                   //    Constants.capricsUploadsAPI + gradeItem['document']['fileName'],
-                                                   //    fit: BoxFit.cover,
-                                                   //    // height: 15,
-                                                   //  )
-                                                   //  : Image.network(
-                                                   //    Constants.capricsUploadsAPI + gradeItem['thumbnail']['fileName'],
-                                                   //    fit: BoxFit.cover,
-                                                   //   // height: 15,
-                                                   //  ),
-                                                   // Image.asset(gradeItem['titleImage'],fit: BoxFit.cover,)
-                                                  // Image.asset('assets/images/media1.png',fit: BoxFit.cover,)
+                                                    child: gradeItem['thumbnail'] != null ?
+                                                    Image.network(Constants.capricsUploadsAPI + gradeItem['thumbnail']['fileName'], fit: BoxFit.cover,) :
+                                                    Image.asset('assets/images/media1.png',fit: BoxFit.cover,)
                                                 ),
                                               ),
                                               Positioned(
@@ -353,12 +327,31 @@ class _DocumentState extends State<Document> {
                                                       style: setTextStyle(10, FontWeight.w600),
                                                     ),
                                                   ),
-                                                  gradeItem['visibility'] == 'Public'
-                                                      ? Image.asset('assets/icons/download_video.png',height: 20,)
-                                                      : const SizedBox()
+                                                  gradeItem['visibility'] == 'Public' ?
+                                                  IconButton(
+                                                      onPressed: (){
+                                                        FileDownloader.downloadFile(
+                                                            url: '${Constants.capricsUploadsAPI} + ${gradeItem['document']['fileName']}' ,
+                                                            name: "THE FILE NAME AFTER DOWNLOADING",//(optional)
+                                                            onProgress: (String? fileName, double progress) {
+                                                              print('FILE fileName HAS PROGRESS $progress');
+                                                            },
+                                                            onDownloadCompleted: (String path) {
+                                                              print('FILE DOWNLOADED TO PATH: $path');
+                                                            },
+                                                            onDownloadError: (String error) {
+                                                              print('DOWNLOAD ERROR: $error');
+                                                            });
+                                                      },
+                                                      padding: const EdgeInsets.all(4),
+                                                      visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+                                                      icon: Image.asset('assets/icons/download_video.png',height: 20,)
+                                                  ):
+                                                  const SizedBox()
                                                 ],
                                               ),
-                                              const SizedBox(height: 5),
+                                              if(gradeItem['visibility'] == 'Public')
+                                                const SizedBox(height: 5,),
                                               Flexible(
                                                 child: Text(
                                                   gradeItem['description'],

@@ -147,26 +147,26 @@ class _LoginState extends State<LoginScreen> {
                       height: 30,
                     ),
                     yellowRoundedButton(loginValidation, 'Log In'),
-                    const SizedBox(
-                      height: 25,
-                    ),
-                    Text(
-                      'OR',
-                      style: setTextStyle(20, FontWeight.w600),
-                    ),
-                    const SizedBox(
-                      height: 18,
-                    ),
-                    GestureDetector(
-                        onTap: () {
-                          nextScreenReplacement(
-                              context, const RegisterScreen());
-                        },
-                        child: Text(
-                          'Registration',
-                          style: setTextStyle(20, FontWeight.w300,
-                              Colors.black.withOpacity(0.58)),
-                        )),
+                    // const SizedBox(
+                    //   height: 25,
+                    // ),
+                    // Text(
+                    //   'OR',
+                    //   style: setTextStyle(20, FontWeight.w600),
+                    // ),
+                    // const SizedBox(
+                    //   height: 18,
+                    // ),
+                    // GestureDetector(
+                    //     onTap: () {
+                    //       nextScreenReplacement(
+                    //           context, const RegisterScreen());
+                    //     },
+                    //     child: Text(
+                    //       'Registration',
+                    //       style: setTextStyle(20, FontWeight.w300,
+                    //           Colors.black.withOpacity(0.58)),
+                    //     )),
                   ],
                 ),
               ),

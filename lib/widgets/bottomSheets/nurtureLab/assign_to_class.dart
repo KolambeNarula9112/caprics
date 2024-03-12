@@ -214,16 +214,6 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName, bundleId) a
                                                             textAlign: TextAlign.center,
                                                             style: setTextStyle(13, FontWeight.w600),
                                                           )),
-                                                      // Container(
-                                                      //   decoration: BoxDecoration(
-                                                      //     shape: BoxShape.circle,
-                                                      //     color: index%2==0? const Color.fromRGBO(169, 249, 192, 1): const Color.fromRGBO(157, 214, 255, 1)
-                                                      //   ),
-                                                      //   child: Padding(
-                                                      //     padding: const EdgeInsets.all(8.0),
-                                                      //     child: Text(sectionCards[index][2], style: setTextStyle(13, FontWeight.w600),),
-                                                      //   ),
-                                                      // )
                                                     ],
                                                   ),
 
@@ -299,12 +289,12 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName, bundleId) a
                                       setState((){
                                       });
                                     },
-                                    validator: (val) {
-                                      if(val!.isEmpty) {
-                                        return 'Teacher\'s instructions are required';
-                                      }
-                                      return null;
-                                    },
+                                    // validator: (val) {
+                                    //   if(val!.isEmpty) {
+                                    //     return 'Teacher\'s instructions are required';
+                                    //   }
+                                    //   return null;
+                                    // },
                                   ),
                                   const SizedBox(height: 15,),
                                   bottomSheetsButton(context, 'Assign',sectionCards.isEmpty? null:  () {
@@ -339,21 +329,6 @@ showAssignToClassBottomSheet(context, gradeId, courseId, courseName, bundleId) a
                                       }
                                       Navigator.pop(context);
                                     }
-                                    // if((finalSelectedList.isEmpty && !atLeastOneCardSelected) || dueDateController.text.isEmpty || teachersInstructionsController.text.isEmpty) {
-                                    //   debugPrint('11!@# selectedStudentList $finalSelectedList');
-                                    //   if(finalSelectedList.isEmpty && !atLeastOneCardSelected) {
-                                    //     debugPrint('in if');
-                                    //     // showSnackbar(context, 'Select at least one student from above grades!');
-                                    //   } else if(dueDateController.text.isEmpty) {
-                                    //     debugPrint('in else if');
-                                    //     // showSnackbar(context, 'Due date is required!');
-                                    //   } else {
-                                    //     debugPrint('in else');
-                                    //     // showSnackbar(context, 'Teacher\'s instructions are required!');
-                                    //   }
-                                    // } else {
-                                    //
-                                    // }
                                   }),
                                   const SizedBox(height: 10,),
                                 ],
