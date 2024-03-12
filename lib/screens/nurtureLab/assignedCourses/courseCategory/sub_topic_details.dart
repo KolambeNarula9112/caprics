@@ -15,20 +15,21 @@ import 'package:caprics/models/courseModels/course.dart';
 import 'package:provider/provider.dart';
 
 class SubTopicDetails extends StatefulWidget {
-  final String topicName, subjectColor;
+  final String topicName;
   final SubTopicModel subtopic;
-  final CourseModel course;
+  final CourseModel? course;
   final Function getStaffProgressByCourseCallback;
-  const SubTopicDetails(this.course, this.topicName, this.subjectColor,
+  final bool viewOnly;
+  const SubTopicDetails(
+      this.course, this.topicName,
       this.subtopic, this.getStaffProgressByCourseCallback ,
-      {super.key});
+      {super.key, this.viewOnly = false});
 
   @override
   State<SubTopicDetails> createState() => _SubTopicDetailsState();
 }
 
-class _SubTopicDetailsState extends State<SubTopicDetails>
-    with SingleTickerProviderStateMixin {
+class _SubTopicDetailsState extends State<SubTopicDetails> with SingleTickerProviderStateMixin {
   late TabController tabController;
 
   @override
@@ -81,12 +82,18 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
                 ),
               ),
               titleSpacing: 0,
-              title: Column(
+              title: widget.viewOnly?
+              Text(
+                widget.topicName,
+                style: setTextStyle(19.0, FontWeight.w600),
+                overflow: TextOverflow.ellipsis,
+              ):
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Text(
-                    '${widget.course.name} > ${widget.topicName}',
+                    '${widget.course?.name} > ${widget.topicName}',
                     style: setTextStyle(12, FontWeight.w400),
                   ),
                   Text(
@@ -137,10 +144,10 @@ class _SubTopicDetailsState extends State<SubTopicDetails>
               Flexible(
                 child: widget.subtopic.tabs.isNotEmpty
                     ? LessonPlan(
-                        widget.subjectColor,
                         widget.course,
                         widget.subtopic.id,
                         widget.subtopic.tabs[tabController.index].page,
+                        widget.viewOnly,
                         widget.getStaffProgressByCourseCallback
                     )
                     : const SizedBox.shrink(),

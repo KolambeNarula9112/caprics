@@ -549,7 +549,6 @@ class _DailyPlannerState extends State<DailyPlanner> {
                                                 SubTopicDetails(
                                                     course,
                                                     currentDetail.topic?.topicName ?? 'Topic-Name',
-                                                    course.subjectId.colorCode,
                                                     passingSubtopic, callbackFunction
                                                 )
                                             );

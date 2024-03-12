@@ -746,7 +746,6 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                             SubTopicDetails(
                                                                 filteredCourses[i],
                                                                 filteredCourseDetailsList[i].topics[j].topicName,
-                                                                filteredCourses[i].subjectId.colorCode,
                                                                 filteredCourseDetailsList[i].topics[j].subTopics[k],
                                                                 getGradesAndProgressCallback
                                                             )

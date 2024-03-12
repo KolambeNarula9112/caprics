@@ -287,6 +287,7 @@ class _MyCoursesState extends State<MyCourses> {
                                   surfaceTintColor: Colors.white,
                                   enableFeedback: false,
                                   color: Colors.white,
+                                  icon: const Icon(Icons.more_vert_rounded, color: Colors.black),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                   position: PopupMenuPosition.under,
                                   itemBuilder: (context) {

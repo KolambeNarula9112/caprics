@@ -857,7 +857,6 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                               SubTopicDetails(
                                                                   widget.course,
                                                                   courseDetails.topics[i].topicName,
-                                                                  widget.course.subjectId.colorCode,
                                                                   courseDetails.topics[i].subTopics[j],
                                                                   getStaffProgressByCourse
                                                               ));

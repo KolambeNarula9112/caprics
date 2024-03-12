@@ -32,12 +32,13 @@ import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_s
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 
 class LessonPlan extends StatefulWidget {
-  String subjectColor, subtopicId;
-  CourseModel course;
+  String subtopicId;
+  CourseModel? course;
   List<PageModel> page;
+  bool viewOnly;
   Function getStaffProgressByCourseCallback;
-  LessonPlan(this.subjectColor, this.course,
-      this.subtopicId, this.page, this.getStaffProgressByCourseCallback,
+  LessonPlan(this.course,
+      this.subtopicId, this.page, this.viewOnly, this.getStaffProgressByCourseCallback,
       {super.key});
 
   @override
@@ -76,7 +77,7 @@ class _LessonPlanState extends State<LessonPlan> {
 
   Future<bool> updateProgressAccess(sectionId) async{
     for(var ele in Constants.sections) {
-      if(ele.keys.first == widget.course.bundleId && ele.values.first.sectionId?.id == sectionId) {
+      if(ele.keys.first == widget.course?.bundleId && ele.values.first.sectionId?.id == sectionId) {
         return ele.values.first.updateProgress ?? false;
       }
     }
@@ -708,94 +709,95 @@ class _LessonPlanState extends State<LessonPlan> {
                 ],
               ),
             const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      surfaceTintColor: Colors.white,
-                      side: BorderSide(
-                          color: (skip == 0)?
-                          appColorYellow:
-                          (skip == gradesList.length? Colors.red: Colors.orange)
+            if(!(widget.viewOnly))
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        surfaceTintColor: Colors.white,
+                        side: BorderSide(
+                            color: (skip == 0)?
+                            appColorYellow:
+                            (skip == gradesList.length? Colors.red: Colors.orange)
+                        ),
+                      ),
+                      onPressed: () async{
+                        List filteredList = [];
+                        for (int ind = 0; ind < gradesList.length; ind++) {
+                          if (gradesList[ind].keys.first.gradeId ==
+                              widget.course?.gradeId.id) {
+                            filteredList.add([
+                              gradesList[ind].keys.first.sectionName,
+                              gradesList[ind][gradesList[ind].keys.first] ==
+                                  CompleteStatus.skip,
+                              gradesList[ind].keys.first.id,
+                              getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
+                            ]);
+                          }
+                        }
+                        // debugPrint('1. filteredList $filteredList');
+                        if(filteredList.isNotEmpty) {
+                          showSkipReasonBottomSheet(context, filteredList);
+                        } else {
+                          showSnackbar(context, 'You do not have access to update progress for this course!', duration: 1);
+                        }
+                      },
+                      child: Text(
+                        'Skip',
+                        style: setTextStyle(
+                            15,
+                            FontWeight.w600,
+                            (skip == 0)?
+                            appColorYellow:
+                            (skip == gradesList.length? Colors.red: Colors.orange)
+                        ),
                       ),
                     ),
-                    onPressed: () async{
+                  ),
+                  const SizedBox(width: 15),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: (complete == 0)?
+                      appColorYellow:
+                      (complete == gradesList.length? Colors.green: Colors.orange),
+                    ),
+                    onPressed: () {
                       List filteredList = [];
                       for (int ind = 0; ind < gradesList.length; ind++) {
                         if (gradesList[ind].keys.first.gradeId ==
-                            widget.course.gradeId.id) {
+                            widget.course?.gradeId.id) {
                           filteredList.add([
                             gradesList[ind].keys.first.sectionName,
                             gradesList[ind][gradesList[ind].keys.first] ==
-                                CompleteStatus.skip,
+                                CompleteStatus.complete,
                             gradesList[ind].keys.first.id,
                             getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
                           ]);
                         }
                       }
-                      // debugPrint('1. filteredList $filteredList');
+                      // debugPrint('ffffilteredList $filteredList');
                       if(filteredList.isNotEmpty) {
-                        showSkipReasonBottomSheet(context, filteredList);
+                        showClassCompletionBottomSheet(context, filteredList);
                       } else {
                         showSnackbar(context, 'You do not have access to update progress for this course!', duration: 1);
                       }
                     },
                     child: Text(
-                      'Skip',
+                      (complete == 0)?
+                      'Mark as complete':
+                      (complete == gradesList.length? 'Completed' :'Completed Partially'),
+                      // (complete != 0 && complete == gradesList.length)? :,
                       style: setTextStyle(
-                          15,
-                          FontWeight.w600,
-                          (skip == 0)?
-                          appColorYellow:
-                          (skip == gradesList.length? Colors.red: Colors.orange)
+                          15, FontWeight.w600,
+                          (complete != 0 && complete == gradesList.length)? Colors.white: Colors.black
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 15),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: (complete == 0)?
-                    appColorYellow:
-                    (complete == gradesList.length? Colors.green: Colors.orange),
-                  ),
-                  onPressed: () {
-                    List filteredList = [];
-                    for (int ind = 0; ind < gradesList.length; ind++) {
-                      if (gradesList[ind].keys.first.gradeId ==
-                          widget.course.gradeId.id) {
-                        filteredList.add([
-                          gradesList[ind].keys.first.sectionName,
-                          gradesList[ind][gradesList[ind].keys.first] ==
-                              CompleteStatus.complete,
-                          gradesList[ind].keys.first.id,
-                          getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
-                        ]);
-                      }
-                    }
-                    // debugPrint('ffffilteredList $filteredList');
-                    if(filteredList.isNotEmpty) {
-                      showClassCompletionBottomSheet(context, filteredList);
-                    } else {
-                      showSnackbar(context, 'You do not have access to update progress for this course!', duration: 1);
-                    }
-                  },
-                  child: Text(
-                    (complete == 0)?
-                    'Mark as complete':
-                    (complete == gradesList.length? 'Completed' :'Completed Partially'),
-                    // (complete != 0 && complete == gradesList.length)? :,
-                    style: setTextStyle(
-                        15, FontWeight.w600,
-                      (complete != 0 && complete == gradesList.length)? Colors.white: Colors.black
-                    ),
-                  ),
-                ),
-              ],
-            ),
+                ],
+              ),
             const SizedBox(height: 30),
           ],
         ),

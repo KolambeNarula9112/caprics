@@ -1,15 +1,17 @@
-class PreparatoryNotesModels {
-  List<PreparatoryNotesData>? data;
+import 'dart:convert';
 
-  PreparatoryNotesModels({
+class DigitalLibraryFolderContentModel {
+  List<FolderContentData>? data;
+
+  DigitalLibraryFolderContentModel({
     this.data
   });
 
-  PreparatoryNotesModels.fromJson(Map<String, dynamic> json) {
+  DigitalLibraryFolderContentModel.fromJson(Map<String, dynamic> json) {
     if (json['data'] != null) {
-      data = <PreparatoryNotesData>[];
+      data = <FolderContentData>[];
       json['data'].forEach((v) {
-        data!.add(PreparatoryNotesData.fromJson(v));
+        data!.add(FolderContentData.fromJson(v));
       });
     }
   }
@@ -23,16 +25,16 @@ class PreparatoryNotesModels {
   }
 }
 
-class PreparatoryNotesData {
+class FolderContentData {
   String? sId;
   String? name;
   String? image;
   FolderId? folderId;
   Class? classCat;
-  List<Contents>? contents;
+  String? contents;
   String? visibility;
 
-  PreparatoryNotesData(
+  FolderContentData(
       {
         this.sId,
         this.name,
@@ -43,18 +45,19 @@ class PreparatoryNotesData {
         this.visibility,
       });
 
-  PreparatoryNotesData.fromJson(Map<String, dynamic> json) {
+  FolderContentData.fromJson(Map<String, dynamic> json) {
     sId = json['_id'];
     name = json['name'];
     image = json['image'];
     folderId = json['folderId'] != null ? FolderId.fromJson(json['folderId']) : null;
     classCat = json['class'] != null ? Class.fromJson(json['class']) : null;
-    if (json['contents'] != null) {
-      contents = <Contents>[];
-      json['contents'].forEach((v) {
-        contents!.add(Contents.fromJson(v));
-      });
-    }
+    contents = jsonEncode(json['contents']);
+    // if (json['contents'] != null) {
+    //   contents = <Contents>[];
+    //   json['contents'].forEach((v) {
+    //     contents!.add(Contents.fromJson(v));
+    //   });
+    // }
     visibility = json['visibility'];
   }
 
@@ -65,9 +68,10 @@ class PreparatoryNotesData {
     data['image'] = image;
     data['folderId'] = folderId!.toJson();
     data['class'] = classCat!.toJson();
-    if (contents != null) {
-      data['contents'] = contents!.map((v) => v.toJson()).toList();
-    }
+    data['contents'] = contents;
+    // if (contents != null) {
+    //   data['contents'] = contents!.map((v) => v.toJson()).toList();
+    // }
     data['visibility'] = visibility;
     return data;
   }
@@ -123,16 +127,15 @@ class Contents {
   String? contentType;
   String? visibility;
 
-  Contents(
-      {
-        this.thumbnail,
-        this.sId,
-        this.title,
-        this.description,
-        this.contentUrl,
-        this.contentType,
-        this.visibility,
-      });
+  Contents({
+    this.thumbnail,
+    this.sId,
+    this.title,
+    this.description,
+    this.contentUrl,
+    this.contentType,
+    this.visibility,
+  });
 
   Contents.fromJson(Map<String, dynamic> json) {
     thumbnail = json['thumbnail'] != null

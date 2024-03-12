@@ -3,8 +3,9 @@ import 'package:caprics/models/digitalLibraryModels/folder_list_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/bottomNavigationBar/media_screen.dart';
 import 'package:caprics/screens/digitalLibrary/documents.dart';
-import 'package:caprics/screens/digitalLibrary/preparatory_notes.dart';
-import 'package:caprics/services/digitalLibraryService/digital_library_service.dart';
+import 'package:caprics/screens/digitalLibrary/digital_library_folder_content.dart';
+import 'package:caprics/screens/landing_screen.dart';
+import 'package:caprics/services/digitalLibraryService/get_digital_library_folders.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -22,11 +23,6 @@ class DigitalLibrary extends StatefulWidget {
 }
 
 class _DigitalLibraryState extends State<DigitalLibrary> {
-  //
-  //
-  // final List<String> selectedBranch = ['Branch1', 'Branch2',];
-  // final List<String> selectedClass = ['class1', 'class2',];
-  // String? branchSelectedStateValue,classSelected;
 
   List digitalLibList = [
     {
@@ -258,10 +254,10 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                           onTap: (){
                             switch(index){
                               case 0:
-                                navigateTo(const Document());
+                                nextScreen(context, const Document());
                                 break;
                               case 1:
-                                navigateTo(const MediaScreen());
+                                nextScreen(context, const LandingScreen(landingIndex: 2));
                                 break;
                             }
                           },
@@ -284,12 +280,13 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                           ),
                         ),
                       );
-                    }),
+                    },
+                ),
                 FutureBuilder<FolderListModels>(
                     future: folderListFuture,
                     builder: (context,snapshot){
                       if (snapshot.connectionState == ConnectionState.waiting) {
-                        return Container(
+                        return SizedBox(
                           height: 200,
                           child: Center(
                             child: CircularProgressIndicator(color: appColorYellow,),),
@@ -333,7 +330,10 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                                         padding: const EdgeInsets.only(left: 5, right: 5, top: 5, bottom: 5),
                                         child: InkWell(
                                           onTap: (){
-                                            nextScreen(context, PreparatoryNotes(id: folderListItem.sId.toString() ,));
+                                            nextScreen(context, DigitalLibraryFolderContent(
+                                              id: folderListItem.sId.toString(),
+                                              title: folderListItem.name ?? 'Digital Library',
+                                            ));
                                           },
                                           child: Container(
                                               decoration: BoxDecoration(
@@ -387,9 +387,6 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
     );
   }
 
-  navigateTo(page) {
-    nextScreen(context, page);
-  }
   searchFunction(){
 
   }

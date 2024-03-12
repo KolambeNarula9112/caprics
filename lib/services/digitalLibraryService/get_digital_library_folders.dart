@@ -5,7 +5,7 @@ import 'package:caprics/services/api/api_path.dart';
 Future<FolderListModels> getFolderList() async {
   APICalls apiCalls = APICalls(path: APIPath.getFolderList, body: {});
   dynamic response = await apiCalls.getData(withHeader: true);
-  print('response@@${response}');
+  // debugPrint('response@@${response}');
   FolderListModels folderListModels = FolderListModels.fromJson(response);
   return folderListModels;
 }

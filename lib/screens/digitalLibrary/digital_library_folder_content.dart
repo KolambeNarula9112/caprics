@@ -1,27 +1,34 @@
+import 'dart:convert';
+
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/models/digitalLibraryModels/preparatory_note_model.dart';
+import 'package:caprics/models/course_details_model.dart';
+import 'package:caprics/models/digitalLibraryModels/digital_library_folder_content.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/services/digitalLibraryService/get_preparatory_notes.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
+import 'package:caprics/services/digitalLibraryService/get_digital_library_folder_content.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 
-class PreparatoryNotes extends StatefulWidget {
-  final String id;
-  const PreparatoryNotes({
+class DigitalLibraryFolderContent extends StatefulWidget {
+  final String id, title;
+  const DigitalLibraryFolderContent({
     super.key,
-    required this.id
+    required this.id,
+    required this.title
   });
 
   @override
-  State<PreparatoryNotes> createState() => _PreparatoryNotesState();
+  State<DigitalLibraryFolderContent> createState() => _DigitalLibraryFolderContentState();
 }
 
-class _PreparatoryNotesState extends State<PreparatoryNotes> {
+class _DigitalLibraryFolderContentState extends State<DigitalLibraryFolderContent> {
 
   List notesList = [
     {
@@ -38,9 +45,9 @@ class _PreparatoryNotesState extends State<PreparatoryNotes> {
     },
   ];
 
-  late Future<PreparatoryNotesModels> preparatoryNotesFuture;
-  PreparatoryNotesModels? preparatoryNotes;
-  List<PreparatoryNotesData>? filteredContent;
+  late Future<DigitalLibraryFolderContentModel> folderContentFuture;
+  DigitalLibraryFolderContentModel? preparatoryNotes;
+  List<FolderContentData>? filteredContent;
 
   late List<GradeModel> grades;
   bool gradesFetched =false;
@@ -48,13 +55,13 @@ class _PreparatoryNotesState extends State<PreparatoryNotes> {
   List<String>? selectedGrade;
   List<String> uniqueGradeIds = [];
   List<List<String>> gradeList = [];
-  late PreparatoryNotesModels preparatoryNotesModels;
+  late DigitalLibraryFolderContentModel preparatoryNotesModels;
 
   @override
   void initState() {
     super.initState();
-    preparatoryNotesFuture = getPreparatoryNotes(folderId: widget.id);
-    getPreparatoryNotes(folderId: widget.id).then((value) {
+    folderContentFuture = getDigitalLibraryFolderContent(folderId: widget.id);
+    getDigitalLibraryFolderContent(folderId: widget.id).then((value) {
       preparatoryNotesModels = value;
       dataFetched = true;
       setState(() {});
@@ -88,33 +95,12 @@ class _PreparatoryNotesState extends State<PreparatoryNotes> {
     setState(() {
     });
   }
-  // filterCont({init = false, classId}) {
-  //   //bool classId = false;
-  //
-  //   filteredContent.clear();
-  //
-  //   if (preparatoryNotes != null){
-  //     for ( PreparatoryNotesData pnm in preparatoryNotes!.data!){
-  //       if (pnm.classCat?.id == classId){
-  //         filteredContent.add(pnm);
-  //       }
-  //     }
-  //   }
-  //
-  // //  preparatoryNotesFuture = getPreparatoryNotes(folderId: widget.id);
-  //
-  // //  filteredContent = [];
-  //
-  //   setState(() {});
-  //
-  // }
-
-
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: getBackButtonAppBar(context, 'Preparatory Notes', back: true, search: true, searchFunction: searchFunction),
+      backgroundColor: Colors.white,
+      appBar: getBackButtonAppBar(context, widget.title, back: true, search: true, searchFunction: searchFunction),
       body: SafeArea(
         child: dataFetched?
         SingleChildScrollView(
@@ -168,11 +154,11 @@ class _PreparatoryNotesState extends State<PreparatoryNotes> {
                   },
                 ),
                 const SizedBox(height: 10,),
-                FutureBuilder<PreparatoryNotesModels>(
-                    future: preparatoryNotesFuture,
+                FutureBuilder<DigitalLibraryFolderContentModel>(
+                    future: folderContentFuture,
                     builder: (context,snapshot){
                       if (snapshot.connectionState == ConnectionState.waiting) {
-                        return Container(
+                        return SizedBox(
                           height: 200,
                           child: Center(
                             child: CircularProgressIndicator(color: appColorYellow,),),
@@ -214,44 +200,54 @@ class _PreparatoryNotesState extends State<PreparatoryNotes> {
                                     itemCount: filteredContent?.length,
                                     itemBuilder: (context, index) {
                                       final gradeItem = filteredContent?[index];
-                                      return Card(
-                                        surfaceTintColor: Colors.white,
-                                        color: Colors.white,
-                                        elevation: 4,
-                                        child: Column(
-                                          children: [
-                                            Flexible(
-                                              child: Stack(
-                                                fit: StackFit.expand,
-                                                children: [
-                                                  Padding(
-                                                    padding: const EdgeInsets.all(5.0),
-                                                    child: ClipRRect(
+                                      return GestureDetector(
+                                        onTap: () async {
+                                          // debugPrint('content: ${jsonDecode(gradeItem?.contents ?? '').runtimeType}');
+                                          if(jsonDecode(gradeItem?.contents ?? '').isNotEmpty) {
+                                            SubTopicModel subtopic = await toSubtopicModelJsonObject(jsonDecode(gradeItem?.contents ?? ''));
+                                            nextScreen(context, SubTopicDetails(null, gradeItem?.name ?? '', subtopic, () {}, viewOnly: true,));
+                                          } else {
+                                            showSnackbar(context, 'There\'s no content available for this planner!', duration: 1);
+                                          }
+                                        },
+                                        child: Card(
+                                          surfaceTintColor: Colors.white,
+                                          color: Colors.white,
+                                          elevation: 4,
+                                          child: Column(
+                                            children: [
+                                              Flexible(
+                                                child: Stack(
+                                                  fit: StackFit.expand,
+                                                  children: [
+                                                    Padding(
+                                                      padding: const EdgeInsets.all(5.0),
+                                                      child: ClipRRect(
                                                         borderRadius: BorderRadius.circular(8),
                                                         child: Image.network(
                                                           Constants.capricsUploadsAPI + ('${gradeItem?.image}'),
                                                           fit: BoxFit.cover,
                                                         ),
-                                                   //     Image.network('${gradeItem?.image}',fit: BoxFit.cover)
-                                                      //  Image.asset(gradeItem['titleImage'],fit: BoxFit.cover,)
+                                                      ),
                                                     ),
-                                                  ),
-                                                ],
+                                                  ],
+                                                ),
                                               ),
-                                            ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
                                       );
                                     }),
                               ),
 
                             if (notesDetails.data!.isEmpty)
-                              Container(
+                              SizedBox(
                                 height: 100,
                                 child: Center(
-                                    child: Text('Notes List is Empty',
-                                      style: setTextStyle(15, FontWeight.w600),
-                                    )),
+                                  child: Text('No content is available!',
+                                    style: setTextStyle(15, FontWeight.w600),
+                                  ),
+                                ),
                               ),
                           ],
                         );
@@ -259,8 +255,8 @@ class _PreparatoryNotesState extends State<PreparatoryNotes> {
                       else{
                         return Container();
                       }
-                    }),
-
+                    },
+                ),
               ],
             ),
           ),
@@ -272,5 +268,45 @@ class _PreparatoryNotesState extends State<PreparatoryNotes> {
   searchFunction(){
 
   }
+
+  toSubtopicModelJsonObject(contents) {
+    List tabs = [];
+    for(int i=0; i< contents.length; i++) {
+      List pages = [];
+      debugPrint('tab ${contents[i]}');
+      for(int j=0; j< contents[i]['plannerContent'].length; j++) {
+        var pageMap = {
+          "_id": contents[i]['plannerContent'][j]['_id'],
+          "tabId": contents[i]['plannerContent'][j]['pTabId'],
+          "type": contents[i]['plannerContent'][j]['type'],
+          "content": contents[i]['plannerContent'][j]['content'],
+          "priorityOrder": contents[i]['plannerContent'][j]['priorityOrder'],
+        };
+        pages.add(pageMap);
+      }
+
+
+      var map = {
+        "_id": contents[i]["_id"],
+        "name": contents[i]["name"],
+        "page": pages
+      };
+      tabs.add(map);
+
+    }
+
+    var jsonObject = {
+      "_id": "ID",
+      "name": "NAME",
+      "description": "DESCRIPTION",
+      "tabs": tabs
+    };
+    // debugPrint('here in toSubtopicModelJsonObject: $jsonObject');
+    SubTopicModel subTopicModel = SubTopicModel.fromJson(jsonObject);
+    return subTopicModel;
+    debugPrint("subtopic: $subTopicModel");
+  }
+
+
 }
 
