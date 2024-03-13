@@ -1,5 +1,6 @@
 class DashboardContentModel {
   Thumbnail? thumbnail;
+  Thumbnail? document;
   String? id;
   BoardId? boardId;
   ClassId? classId;
@@ -12,6 +13,7 @@ class DashboardContentModel {
   ContentCategory? contentCategory;
   String? contentType;
   String? videoType;
+  String? documentType;
   List<String>? tags;
   String? visibility;
   String? createdAt;
@@ -21,6 +23,7 @@ class DashboardContentModel {
 
   DashboardContentModel({
     this.thumbnail,
+    this.document,
     this.id,
     this.boardId,
     this.classId,
@@ -33,6 +36,7 @@ class DashboardContentModel {
     this.contentCategory,
     this.contentType,
     this.videoType,
+    this.documentType,
     this.tags,
     this.visibility,
     this.createdAt,
@@ -44,6 +48,9 @@ class DashboardContentModel {
   DashboardContentModel.fromJson(Map<String, dynamic> json) {
     thumbnail = json['thumbnail'] != null
         ? Thumbnail.fromJson(json['thumbnail'])
+        : null;
+    document = json['document'] != null
+        ? Thumbnail.fromJson(json['document'])
         : null;
     id = json['_id'];
     boardId =
@@ -65,6 +72,7 @@ class DashboardContentModel {
         : null;
     contentType = json['contentType'];
     videoType = json['videoType'];
+    documentType = json['documentType'];
     tags = json['tags'].cast<String>();
     visibility = json['visibility'];
     createdAt = json['createdAt'];
@@ -77,6 +85,9 @@ class DashboardContentModel {
     final Map<String, dynamic> data = <String, dynamic>{};
     if (thumbnail != null) {
       data['thumbnail'] = thumbnail!.toJson();
+    }
+    if (document != null) {
+      data['document'] = document!.toJson();
     }
     data['_id'] = id;
     if (boardId != null) {
@@ -100,6 +111,7 @@ class DashboardContentModel {
     }
     data['contentType'] = contentType;
     data['videoType'] = videoType;
+    data['documentType'] = documentType;
     data['tags'] = tags;
     data['visibility'] = visibility;
     data['createdAt'] = createdAt;

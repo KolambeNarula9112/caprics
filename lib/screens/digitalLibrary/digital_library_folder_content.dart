@@ -30,26 +30,12 @@ class DigitalLibraryFolderContent extends StatefulWidget {
 
 class _DigitalLibraryFolderContentState extends State<DigitalLibraryFolderContent> {
 
-  List notesList = [
-    {
-      'titleImage': 'assets/images/media1.png',
-    },
-    {
-      'titleImage': 'assets/images/media2.png',
-    },
-    {
-      'titleImage': 'assets/images/media1.png',
-    },
-    {
-      'titleImage': 'assets/images/media1.png',
-    },
-  ];
-
   late Future<DigitalLibraryFolderContentModel> folderContentFuture;
-  DigitalLibraryFolderContentModel? preparatoryNotes;
   List<FolderContentData>? filteredContent;
 
   late List<GradeModel> grades;
+  double animationsHeight = 0;
+  TextEditingController searchController = TextEditingController();
   bool gradesFetched =false;
   bool dataFetched = false;
   List<String>? selectedGrade;
@@ -84,12 +70,12 @@ class _DigitalLibraryFolderContentState extends State<DigitalLibraryFolderConten
     });
   }
 
-  filterCont() {
-    bool classId = false;
+  filterCont({search = ''}) {
     filteredContent = preparatoryNotesModels.data!.where((notesItem) {
       debugPrint('### ${selectedGrade}');
       debugPrint('### ${notesItem.classCat?.id}');
-      return (notesItem.classCat?.id == selectedGrade?[1] || selectedGrade == null);
+      return ((notesItem.classCat?.id == selectedGrade?[1] || selectedGrade == null) &&
+                (notesItem.name ?? '').toLowerCase().contains(search.toString().toLowerCase()));
 
     }).toList();
     setState(() {
@@ -105,9 +91,36 @@ class _DigitalLibraryFolderContentState extends State<DigitalLibraryFolderConten
         child: dataFetched?
         SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(
               children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  height: animationsHeight,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          onChanged: (searchInput) {
+                            filterCont(search: searchInput);
+                          },
+                          controller: searchController,
+                          decoration: searchTextInputDecoration.copyWith(
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                            hintText: 'Search...',
+                            hintStyle: setTextStyle(12.0, FontWeight.w700, Colors.grey),
+
+                            enabledBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: animationsHeight == 0? Colors.transparent: appColorYellow, width: 1),
+                                borderRadius: BorderRadius.circular(10)
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 DropdownButton2(
                   isExpanded: true,
                   underline: Container(),
@@ -187,7 +200,8 @@ class _DigitalLibraryFolderContentState extends State<DigitalLibraryFolderConten
                             if(notesDetails!.data!.isNotEmpty)
                               Padding(
                                 padding:const EdgeInsets.symmetric(vertical: 10),
-                                child: GridView.builder(
+                                child: (filteredContent ?? []).isNotEmpty?
+                                GridView.builder(
                                     shrinkWrap: true,
                                     physics: const NeverScrollableScrollPhysics(),
                                     gridDelegate:
@@ -237,7 +251,8 @@ class _DigitalLibraryFolderContentState extends State<DigitalLibraryFolderConten
                                           ),
                                         ),
                                       );
-                                    }),
+                                    }):
+                                Center(child: Text('No Content Found!', style: setTextStyle(15, FontWeight.w500),),),
                               ),
 
                             if (notesDetails.data!.isEmpty)
@@ -265,8 +280,13 @@ class _DigitalLibraryFolderContentState extends State<DigitalLibraryFolderConten
       ),
     );
   }
-  searchFunction(){
 
+  searchFunction() async {
+    animationsHeight = (animationsHeight == 65? 0: 65) ;
+    setState(() {});
+    searchController.clear();
+    FocusScope.of(context).unfocus();
+    await Future.delayed(const Duration(milliseconds: 200));
   }
 
   toSubtopicModelJsonObject(contents) {

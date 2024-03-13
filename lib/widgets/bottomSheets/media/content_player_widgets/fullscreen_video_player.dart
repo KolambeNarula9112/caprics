@@ -95,7 +95,7 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     child: CustomPaint(
                       size: const Size(400, 400),
-                      painter: CurvedPainter(),
+                      painter: MediaBottomSheetPainter(),
                       child: Padding(
                         padding: const EdgeInsets.all(10),
                         child: Text('Tap here to collapse', style: setTextStyle(14, FontWeight.w400),),

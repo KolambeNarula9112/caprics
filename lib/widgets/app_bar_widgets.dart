@@ -32,8 +32,8 @@ getBackButtonAppBar(
     automaticallyImplyLeading: false,
     systemOverlayStyle: const SystemUiOverlayStyle(statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
     scrolledUnderElevation: 0,
-    leading: back == false
-        ? Builder(builder: (context) {
+    leading: back == false ?
+    Builder(builder: (context) {
       return Padding(
         padding: const EdgeInsets.all(5.0),
         child: IconButton(
@@ -45,7 +45,7 @@ getBackButtonAppBar(
           ),
         ),
       );
-    }) :
+    }):
     Padding(
       padding: const EdgeInsets.all(10.0),
       child: IconButton(
