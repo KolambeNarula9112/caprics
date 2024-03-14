@@ -39,6 +39,7 @@ class _DocumentState extends State<Document> {
   List<DashboardContentModel> filteredContent = [];
   bool loading = false, atLeastOneSelected = false, isVisible = false;
   FocusNode searchFocusNode = FocusNode();
+  String lastSearch = '';
   double animationsHeight = 0;
   List<String>? selectedGrade;
   List<String> uniqueGradeIds = [];
@@ -423,31 +424,6 @@ class _DocumentState extends State<Document> {
                                       ),
                                     ),
                                     const SizedBox(height: 5),
-                                    // if(widget.currentCategory.isAssignedToStudents && (isAssignAccess ?? false))
-                                    //   Padding(
-                                    //     padding: const EdgeInsets.only(top: 10, bottom: 5),
-                                    //     child: Row(
-                                    //       mainAxisAlignment: MainAxisAlignment.end,
-                                    //       children: [
-                                    //         InkWell(
-                                    //           onTap: () {
-                                    //             showAssignToClassBottomSheet(context, filteredCourses[index].gradeId.id, filteredCourses[index].id, filteredCourses[index].name);
-                                    //           },
-                                    //           child: Container(
-                                    //             decoration: BoxDecoration(
-                                    //                 borderRadius: BorderRadius.circular(20),
-                                    //                 color: Colors.black
-                                    //             ),
-                                    //             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                    //             child: Text(
-                                    //               'Assign',
-                                    //               style: setTextStyle(15, FontWeight.w500, Colors.white),
-                                    //             ),
-                                    //           ),
-                                    //         ),
-                                    //       ],
-                                    //     ),
-                                    //   ),
                                   ],
                                 ),
                               ),
@@ -470,13 +446,15 @@ class _DocumentState extends State<Document> {
     );
   }
 
-
-
   searchFunction() async {
     animationsHeight = (animationsHeight == 65? 0: 65) ;
+    if(animationsHeight == 65) {
+      searchController = TextEditingController(text: lastSearch);
+    } else {
+      lastSearch = searchController.text;
+      searchController.clear();
+    }
     setState(() {});
-    searchController.clear();
     FocusScope.of(context).unfocus();
-    await Future.delayed(const Duration(milliseconds: 200));
   }
 }

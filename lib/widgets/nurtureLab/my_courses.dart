@@ -32,6 +32,7 @@ class MyCourses extends StatefulWidget {
 
 class _MyCoursesState extends State<MyCourses> {
   List moreItemList = ['View', 'Edit'];
+  String searchInput = '';
   late Future coursesFuture;
   List<AssignedCoursesAllCategoriesModel> allCategories = [];
   List<CourseCategoryModel> categories = [];
@@ -101,6 +102,7 @@ class _MyCoursesState extends State<MyCourses> {
     getCourseProgress();
     return Consumer2<CreatedCourseProvider, CourseProgressDetailsProvider>(
       builder: (context, createdCoursesProvider, courseProgressProvider, child) {
+        List<CreatedCourseModel> filteredCreatedCourses = [];
         courseProgressList = courseProgressProvider.courseProgressListGetter;
         for(CourseProgressModel courseProgress in courseProgressList) {
           List progress = [0,0];
@@ -111,6 +113,10 @@ class _MyCoursesState extends State<MyCourses> {
           overallCourseProgress.add({courseProgress.courseId!: progress});
         }
         createdCourses = createdCoursesProvider.createdCourseGetter;
+        filteredCreatedCourses = createdCourses.where((element) {
+          return (element.name?.toLowerCase().contains(searchInput.toLowerCase()) ?? false);
+        }).toList();
+
         return SingleChildScrollView(
           child: categoriesFetched?
           Padding(
@@ -121,7 +127,7 @@ class _MyCoursesState extends State<MyCourses> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: TextFormField(
-                    decoration: textInputDecoration.copyWith(
+                    decoration: filterDropDownDecoration.copyWith(
                       contentPadding:
                       const EdgeInsets.symmetric(horizontal: 20),
                       hintText: 'Search...',
@@ -133,6 +139,10 @@ class _MyCoursesState extends State<MyCourses> {
                         ImageIcon(AssetImage('assets/icons/search.png')),
                       ),
                     ),
+                    onChanged: (val) {
+                      searchInput = val;
+                      setState(() {});
+                    },
                   ),
                 ),
                 Padding(
@@ -147,6 +157,7 @@ class _MyCoursesState extends State<MyCourses> {
                     style: setTextStyle(20, FontWeight.w500),
                   ),
                 ):
+                (filteredCreatedCourses.isNotEmpty?
                 GridView.builder(
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,
@@ -154,18 +165,18 @@ class _MyCoursesState extends State<MyCourses> {
                         mainAxisSpacing: 5,
                         mainAxisExtent: 230
                     ),
-                    itemCount: createdCourses.length,
+                    itemCount: filteredCreatedCourses.length,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemBuilder: (context, index) {
                       List progress = [0,1];
                       for(Map<String, List> element in overallCourseProgress) {
-                        if(element.keys.first == createdCourses[index].id) {
+                        if(element.keys.first == filteredCreatedCourses[index].id) {
                           progress = element[element.keys.first]!;
                           break;
                         }
                       }
-                      var currentCourse = createdCourses[index];
+                      var currentCourse = filteredCreatedCourses[index];
                       return Card(
                         surfaceTintColor: Colors.white,
                         color: Colors.white,
@@ -208,8 +219,7 @@ class _MyCoursesState extends State<MyCourses> {
                                   ),
                                 ),
                                 Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 12, vertical: 5),
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                                     child: Column(
                                         crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -245,78 +255,55 @@ class _MyCoursesState extends State<MyCourses> {
                                               getCircularPercentIndicatorWidget(progress[0]/(progress[1]==0?1:progress[1]), '${(progress[0]/(progress[1]==0?1:progress[1])*100).toInt()}%'),
                                             ],
                                           ),
-                                          const SizedBox(height: 4),
-                                          // Row(
-                                          //   mainAxisSize: MainAxisSize.min,
-                                          //   children: [
-                                          //     ElevatedButton(
-                                          //         style: ElevatedButton.styleFrom(
-                                          //             visualDensity: const VisualDensity(horizontal: -4, vertical: -2),
-                                          //             textStyle: setTextStyle(12, FontWeight.w500)
-                                          //         ),
-                                          //         onPressed: (){
-                                          //           nextScreen(context, AddCourse(categories: categories, isEdit: true,createdCourse: currentCourse,));
-                                          //         },
-                                          //         child: const Text('Edit')
-                                          //     ),
-                                          //     const Expanded(child: SizedBox()),
-                                          //     ElevatedButton(
-                                          //         style: ElevatedButton.styleFrom(
-                                          //             visualDensity: const VisualDensity(horizontal: -4, vertical: -2),
-                                          //             textStyle: setTextStyle(12, FontWeight.w500)
-                                          //         ),
-                                          //         onPressed: (){
-                                          //           Map<String, dynamic> courseModelJson = currentCourse.toJson();
-                                          //           courseModelJson['courseCategoryId'] = courseModelJson['courseCategoryId']['_id'];
-                                          //           CourseModel course = CourseModel.fromJson(courseModelJson);
-                                          //           nextScreen(context, CourseDetails(course, getCategoryWidget(currentCourse.courseCategoryId!.id, categories), currentCourse.courseCategoryId!));
-                                          //         },
-                                          //         child: const Text('View')
-                                          //     ),
-                                          //   ],
-                                          // )
+                                          const SizedBox(height: 4)
                                         ]
                                     )
                                 ),
                               ],
                             ),
                             Positioned(
-                                right: -5,
-                                top: -5,
-                                child:PopupMenuButton(
-                                  surfaceTintColor: Colors.white,
-                                  enableFeedback: false,
-                                  color: Colors.white,
-                                  icon: const Icon(Icons.more_vert_rounded, color: Colors.black),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                  position: PopupMenuPosition.under,
-                                  itemBuilder: (context) {
-                                    return moreItemList.map((e) {
-                                      int index = moreItemList.indexOf(e);
-                                      onEdit() {
-                                        nextScreenReplacement(context, AddCourse(categories: categories, isEdit: true,createdCourse: currentCourse,));                                        }
+                              right: -5,
+                              top: -5,
+                              child:PopupMenuButton(
+                                surfaceTintColor: Colors.white,
+                                enableFeedback: false,
+                                color: Colors.white,
+                                icon: const Icon(Icons.more_vert_rounded, color: Colors.black),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                position: PopupMenuPosition.under,
+                                itemBuilder: (context) {
+                                  return moreItemList.map((e) {
+                                    int index = moreItemList.indexOf(e);
+                                    onEdit() {
+                                      nextScreenReplacement(context, AddCourse(categories: categories, isEdit: true,createdCourse: currentCourse,));                                        }
 
-                                      onView() {
-                                        Map<String, dynamic> courseModelJson = currentCourse.toJson();
-                                        courseModelJson['courseCategoryId'] = courseModelJson['courseCategoryId']['_id'];
-                                        CourseModel course = CourseModel.fromJson(courseModelJson);
-                                        nextScreenReplacement(context, CourseDetails(course, getCategoryWidget(currentCourse.courseCategoryId!.id, categories), currentCourse.courseCategoryId!));
-                                      }
+                                    onView() {
+                                      Map<String, dynamic> courseModelJson = currentCourse.toJson();
+                                      courseModelJson['courseCategoryId'] = courseModelJson['courseCategoryId']['_id'];
+                                      debugPrint('my course data: $courseModelJson');
+                                      CourseModel course = CourseModel.fromJson(courseModelJson);
+                                      nextScreenReplacement(context, CourseDetails(course, getCategoryWidget(currentCourse.courseCategoryId!.id, categories), currentCourse.courseCategoryId!));
+                                    }
 
-                                      return CustomPopupMenuItem(
-                                        e,
-                                        onTap: e == 'View'? onView: onEdit,
-                                        index: index,
-                                        length: moreItemList.length,
-                                      );
-                                    }).toList();
-                                  },
-                                ),
+                                    return CustomPopupMenuItem(
+                                      e,
+                                      onTap: e == 'View'? onView: onEdit,
+                                      index: index,
+                                      length: moreItemList.length,
+                                    );
+                                  }).toList();
+                                },
+                              ),
                             )
                           ],
                         ),
                       );
                     }
+                ):
+                Text(
+                  'No courses found!',
+                  style: setTextStyle(20, FontWeight.w500),
+                )
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),

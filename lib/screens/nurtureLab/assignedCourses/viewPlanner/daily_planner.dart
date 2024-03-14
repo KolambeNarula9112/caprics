@@ -19,6 +19,7 @@ import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
+import 'package:caprics/widgets/not_found_alert_dialog.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -487,7 +488,7 @@ class _DailyPlannerState extends State<DailyPlanner> {
                                                   if(filteredList.isNotEmpty) {
                                                     showClassCompletionBottomSheet(context, filteredList, currentDetail.id);
                                                   } else {
-                                                    showSnackbar(context, 'You do not have access to any sections!');
+                                                    showNotFoundAlertDialog(context, 'You do not have access to any sections!', 1);
                                                   }
                                                 },
                                                 child: Icon(

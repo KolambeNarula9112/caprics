@@ -10,11 +10,13 @@ import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
+import 'package:caprics/widgets/not_found_alert_dialog.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 class DigitalLibraryFolderContent extends StatefulWidget {
   final String id, title;
@@ -36,8 +38,8 @@ class _DigitalLibraryFolderContentState extends State<DigitalLibraryFolderConten
   late List<GradeModel> grades;
   double animationsHeight = 0;
   TextEditingController searchController = TextEditingController();
-  bool gradesFetched =false;
-  bool dataFetched = false;
+  bool gradesFetched =false, dataFetched = false;
+  String lastSearch = '';
   List<String>? selectedGrade;
   List<String> uniqueGradeIds = [];
   List<List<String>> gradeList = [];
@@ -221,7 +223,7 @@ class _DigitalLibraryFolderContentState extends State<DigitalLibraryFolderConten
                                             SubTopicModel subtopic = await toSubtopicModelJsonObject(jsonDecode(gradeItem?.contents ?? ''));
                                             nextScreen(context, SubTopicDetails(null, gradeItem?.name ?? '', subtopic, () {}, viewOnly: true,));
                                           } else {
-                                            showSnackbar(context, 'There\'s no content available for this planner!', duration: 1);
+                                            showNotFoundAlertDialog(context, 'There\'s no content available for this planner!', 1);
                                           }
                                         },
                                         child: Card(
@@ -283,10 +285,14 @@ class _DigitalLibraryFolderContentState extends State<DigitalLibraryFolderConten
 
   searchFunction() async {
     animationsHeight = (animationsHeight == 65? 0: 65) ;
+    if(animationsHeight == 65) {
+      searchController = TextEditingController(text: lastSearch);
+    } else {
+      lastSearch = searchController.text;
+      searchController.clear();
+    }
     setState(() {});
-    searchController.clear();
     FocusScope.of(context).unfocus();
-    await Future.delayed(const Duration(milliseconds: 200));
   }
 
   toSubtopicModelJsonObject(contents) {
@@ -326,7 +332,5 @@ class _DigitalLibraryFolderContentState extends State<DigitalLibraryFolderConten
     return subTopicModel;
     debugPrint("subtopic: $subTopicModel");
   }
-
-
 }
 

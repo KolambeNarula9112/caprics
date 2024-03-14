@@ -17,6 +17,7 @@ import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
+import 'package:caprics/widgets/not_found_alert_dialog.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -54,11 +55,12 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
   List completionStatus= [], progressStat =[0,0];
 
   double animationsHeight = 0;
-  bool isVisible = false, found = false, dataFetched = false, saveTapped = false, isScrolling = false;
+  bool isVisible = false, found = false, dataFetched = false, saveTapped = false, isScrolling = false, isExpanded = false;
   List<CoursePlannerModel> coursePlanner = [];
   List<CourseModel> courses = [];
   List<CourseModel> filteredCourses = [];
   late PlannerUpdateProgressProvider provider;
+  String courseOutcome = '';
 
   @override
   void initState() {
@@ -82,6 +84,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
           }
         }
         filteredCourses = courses;
+        // courseOutcome = (filteredCourses[currentIndex].outcome.isNotEmpty && filteredCourses[currentIndex].outcome.length>150)? filteredCourses[currentIndex].outcome.substring(0, 150): filteredCourses[currentIndex].outcome;
         getCourseProgress();
         getAccessibleSections();
         dataFetched = true;
@@ -108,7 +111,6 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
       // debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
     });
   }
-
 
   getCourseProgress() async {
     CourseProgressDetailsProvider courseProgressDetailsModel = Provider.of<CourseProgressDetailsProvider>(context, listen: false);
@@ -381,6 +383,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                             }
                           }
                           int courseCompletionStat = getCompletionStatusForCourse();
+                          courseOutcome = (filteredCourses[index].outcome.isNotEmpty && filteredCourses[index].outcome.length>150)? filteredCourses[index].outcome.substring(0, 150): filteredCourses[index].outcome;
                           // // debugPrint('subjects: $subjectsInPlanner');
                           for(int z=0; z< subjectsInPlanner.length; z++) {
                             // debugPrint('subjects: ${subjectsInPlanner[z].descriptions?.length}');
@@ -544,7 +547,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                     showMarkCompleteBottomSheet(plannerProgress.updateProgress, filteredList);
                                                   }
                                                   else {
-                                                    showSnackbar(context, 'You do not have access to any section to mark progress!', duration: 1);
+                                                    showNotFoundAlertDialog(context, 'You do not have access to any section to mark progress!', 1);
                                                   }
                                                 },
                                                 visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
@@ -556,12 +559,43 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                               ),
                                             ],
                                           ),
-                                          HtmlWidget(
-                                            html_parser.parse(filteredCourses[index].outcome).outerHtml,
-                                            textStyle: const TextStyle(
-                                                fontFamily: 'Poppins'
+                                          if(filteredCourses[index].outcome.isNotEmpty)
+                                            Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                                  children: [
+                                                    HtmlWidget(
+                                                      html_parser.parse(
+                                                          (isExpanded || filteredCourses[index].outcome.length <= 150)? filteredCourses[index].outcome: filteredCourses[index].outcome.substring(0, 150)
+                                                      ).outerHtml,
+                                                      textStyle: const TextStyle(
+                                                          fontFamily: 'Poppins'
+                                                      ),
+                                                    ),
+                                                    if(filteredCourses[index].outcome.length > 150)
+                                                      GestureDetector(
+                                                        onTap: () {
+                                                          isExpanded = !isExpanded;
+                                                          setState(() {});
+                                                        },
+                                                        child: Text(
+                                                          isExpanded ? 'Read Less' : 'Read More',
+                                                          style: TextStyle(
+                                                            color: appColorYellow,
+                                                            fontWeight: FontWeight.bold,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                  ],
+                                                )
                                             ),
-                                          ),
+                                          // HtmlWidget(
+                                          //   html_parser.parse(filteredCourses[index].outcome).outerHtml,
+                                          //   textStyle: const TextStyle(
+                                          //       fontFamily: 'Poppins'
+                                          //   ),
+                                          // ),
                                           const SizedBox(height: 5),
                                           ListView.builder(
                                             itemCount: subjectsInPlanner.length,
@@ -669,7 +703,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                                           showMarkCompleteBottomSheet(plannerProgress.updateProgress, filteredList);
                                                                         }
                                                                         else {
-                                                                          showSnackbar(context, 'You do not have access to any section to mark progress!', duration: 1);
+                                                                          showNotFoundAlertDialog(context, 'You do not have access to any section to mark progress!', 1);
                                                                         }
                                                                       },
                                                                       visualDensity: const VisualDensity(vertical: -4, horizontal: -4),
@@ -745,16 +779,11 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                                         await getSectionsFilteredList(plannerProgress.updateProgress, [planner]).then((list) {
                                                                           filteredList = list;
                                                                         });
-                                                                        // await getSectionsFilteredList(plannerProgress.updateProgress, subjectInPlanner.id, [description?.id]).then((list) {
-                                                                        //   filteredList = list;
-                                                                        // });
-                                                                        // setState(() {});
                                                                         popScreen(context);
-                                                                        // debugPrint('filtered List 0: $filteredList');
                                                                         showMarkCompleteBottomSheet(plannerProgress.updateProgress, filteredList);
                                                                       }
                                                                       else {
-                                                                        showSnackbar(context, 'You do not have access to any section to mark progress!', duration: 1);
+                                                                        showNotFoundAlertDialog(context, 'You do not have access to any section to mark progress!', 1);
                                                                       }
                                                                     },
                                                                     visualDensity: const VisualDensity(vertical: -4, horizontal: -4),

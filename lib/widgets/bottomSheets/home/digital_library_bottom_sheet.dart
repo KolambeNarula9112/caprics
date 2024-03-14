@@ -57,7 +57,7 @@ digitalLibraryBottomSheet(context) {
                     padding: const EdgeInsets.symmetric(horizontal: 20,),
                     child: InkWell(
                       onTap: (){
-
+                        Constants.singOut(context);
                       },
                       child: Row(
                         children: [

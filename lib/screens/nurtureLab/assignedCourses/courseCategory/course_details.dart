@@ -17,8 +17,8 @@ import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/widgets/bottomSheets/nurtureLab/knowledge.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/mediaPlayers/pod_video_player.dart';
+import 'package:caprics/widgets/not_found_alert_dialog.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
@@ -58,11 +58,21 @@ class _CourseDetailsState extends State<CourseDetails> {
   int totalSubtopics = 0, totalSkipped = 0, totalCompleted = 0;
   late final PodPlayerController podPlayerController;
   String courseOutcome = '';
+  String gradeName = '';
 
   @override
   initState() {
     super.initState();
-    getGrades().then((value) => (grades = value));
+    getGrades().then((value) {
+      grades = value;
+      for(var grade in value) {
+        if(grade.gradeId == widget.course.gradeId.id) {
+          gradeName = grade.gradeName;
+          break;
+        }
+      }
+      setState(() {});
+    });
     getSchoolAdminSubjectsByBranchId().then((value) => schoolAdminSubjects = value);
     getCourseDetails(widget.course.id).then((course) {
       courseDetails = course;
@@ -103,15 +113,6 @@ class _CourseDetailsState extends State<CourseDetails> {
     await getStaffProgressByCourse();
   }
 
-  getGradeName(gradeId) {
-    for(var grade in grades) {
-      if(grade.gradeId == gradeId) {
-        return grade.gradeName;
-      }
-    }
-    return 'Grade-Name';
-  }
-
   getSchoolAdminSubjectName(subjectId) {
     for(var subject in schoolAdminSubjects) {
       if(subject.id == subjectId){
@@ -120,7 +121,6 @@ class _CourseDetailsState extends State<CourseDetails> {
     }
     return 'Subject-Name';
   }
-
 
   getStaffProgressByCourse() async{
     staffProgressResponse = await getStaffProgress();
@@ -388,8 +388,9 @@ class _CourseDetailsState extends State<CourseDetails> {
                                 )
                         ),
                       );
-                    } else {
-                      showSnackbar(context, 'You do not have access to update progress for this course!', duration: 1);
+                    }
+                    else {
+                      showNotFoundAlertDialog(context, 'You do not have access to update progress for this course!', 1);
                     }
                   },
                   icon: Icon(
@@ -512,7 +513,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                         ),
                       );
                     } else {
-                      showSnackbar(context, 'You do not have access to update progress for this course!', duration: 1);
+                      showNotFoundAlertDialog(context, 'You do not have access to update progress for this course!', 1);
                     }
 
                   },
@@ -559,7 +560,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 5, vertical: 2),
                             child: Text(
-                              getGradeName(widget.course.gradeId.id),
+                              gradeName,
                               style: setTextStyle(10, FontWeight.w500),
                             ),
                           ),
@@ -622,27 +623,27 @@ class _CourseDetailsState extends State<CourseDetails> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 HtmlWidget(
-                                  html_parser.parse(courseOutcome).outerHtml,
+                                  html_parser.parse(
+                                      (isExpanded || widget.course.outcome.length <= 150)? widget.course.outcome: widget.course.outcome.substring(0, 150)
+                                  ).outerHtml,
                                   textStyle: const TextStyle(
                                       fontFamily: 'Poppins'
                                   ),
                                 ),
-                                GestureDetector(
-                                  onTap: () {
-                                    isExpanded = !isExpanded;
-                                    courseOutcome =  isExpanded?
-                                    widget.course.outcome:
-                                    ((widget.course.outcome.isNotEmpty && widget.course.outcome.length>150)? widget.course.outcome.substring(0, 150): widget.course.outcome);
-                                    setState(() {});
+                                if(widget.course.outcome.length > 150)
+                                  GestureDetector(
+                                    onTap: () {
+                                      isExpanded = !isExpanded;
+                                      setState(() {});
                                     },
-                                  child: Text(
-                                    isExpanded ? 'Read Less' : 'Read More',
-                                    style: TextStyle(
-                                      color: appColorYellow,
-                                      fontWeight: FontWeight.bold,
+                                    child: Text(
+                                      isExpanded ? 'Read Less' : 'Read More',
+                                      style: TextStyle(
+                                        color: appColorYellow,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
-                                ),
                               ],
                             )
                         )

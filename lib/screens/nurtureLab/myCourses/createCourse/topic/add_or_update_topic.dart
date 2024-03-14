@@ -2,7 +2,7 @@ import 'package:caprics/dummyData/dummy_data.dart';
 import 'package:caprics/helperFunctions/delta_json_to_list.dart';
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/services/nurtureLab/myCourses/topic/create_topic.dart';
+import 'package:caprics/services/nurtureLab/myCourses/topic/create_or_patch_topic.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_methodologies.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_skills.dart';
@@ -255,7 +255,7 @@ class _AddOrUpdateTopicState extends State<AddOrUpdateTopic> {
                       const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                       child: yellowRoundedButton(() {
                         if(
-                          quillController.document.isEmpty() || topicNameController.text.isEmpty /*||
+                          topicNameController.text.isEmpty /*|| quillController.document.isEmpty() ||
                           selectedSkill.isEmpty || selectedMethodology.isEmpty*/
                         ) {
                           showError = true;
