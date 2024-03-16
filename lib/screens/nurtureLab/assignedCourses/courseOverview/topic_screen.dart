@@ -232,7 +232,6 @@ class _TopicScreenState extends State<TopicScreen> {
                                       SubTopicDetails(
                                           widget.course,
                                           topic.topicName,
-                                          widget.course.subjectId.colorCode,
                                           subtopic,
                                           () {}
                                       ));

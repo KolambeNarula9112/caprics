@@ -17,6 +17,7 @@ import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/widgets/bottomSheets/nurtureLab/knowledge.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/mediaPlayers/pod_video_player.dart';
+import 'package:caprics/widgets/not_found_alert_dialog.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:expandable/expandable.dart';
@@ -57,13 +58,23 @@ class _CourseDetailsState extends State<CourseDetails> {
   int totalSubtopics = 0, totalSkipped = 0, totalCompleted = 0;
   late final PodPlayerController podPlayerController;
   String courseOutcome = '';
+  String gradeName = '';
 
   @override
   initState() {
     super.initState();
-    getGrades().then((value) => (grades = value));
+    getGrades().then((value) {
+      grades = value;
+      for(var grade in value) {
+        if(grade.gradeId == widget.course.gradeId.id) {
+          gradeName = grade.gradeName;
+          break;
+        }
+      }
+      setState(() {});
+    });
     getSchoolAdminSubjectsByBranchId().then((value) => schoolAdminSubjects = value);
-    getCourseDetails(context, widget.course.id).then((course) {
+    getCourseDetails(widget.course.id).then((course) {
       courseDetails = course;
       for (int i = 0; i < course.topics.length; i++) {
         // debugPrint('topic length: ${course.topics.length} // current $i');
@@ -81,29 +92,25 @@ class _CourseDetailsState extends State<CourseDetails> {
   getGradesByCourse() async{
     await getGrades().then((value) async {
       grades = [];
+      debugPrint('in 1');
       for(GradeModel grade in value) {
+        debugPrint('in 2');
         if(grade.gradeId == widget.course.gradeId.id) {
+          debugPrint('in 3');
           for(Map<String, SectionAccessModel> section in Constants.sections) {
             if(section.keys.first == widget.course.bundleId && section.values.first.sectionId?.id == grade.id
                 && (section.values.first.updateProgress ?? false)) {
+              debugPrint('in 4');
               grades.add(grade);
+              break;
             }
           }
 
         }
       }
     });
-    // debugPrint('grades $grades');
+    debugPrint('grades $grades');
     await getStaffProgressByCourse();
-  }
-
-  getGradeName(gradeId) {
-    for(var grade in grades) {
-      if(grade.gradeId == gradeId) {
-        return grade.gradeName;
-      }
-    }
-    return 'Grade-Name';
   }
 
   getSchoolAdminSubjectName(subjectId) {
@@ -114,7 +121,6 @@ class _CourseDetailsState extends State<CourseDetails> {
     }
     return 'Subject-Name';
   }
-
 
   getStaffProgressByCourse() async{
     staffProgressResponse = await getStaffProgress();
@@ -270,14 +276,15 @@ class _CourseDetailsState extends State<CourseDetails> {
                 IconButton(
                   visualDensity: const VisualDensity(horizontal: -4.0),
                   onPressed: () async{
-                    for(int i =0; i<gradesMarked.length; i++) {
-                      if(gradeWiseCompletionStatus[i]==(totalSubtopics/grades.length)) {
-                        gradesMarked[i] = true;
-                      } else {
-                        gradesMarked[i] = false;
+                    if(grades.isNotEmpty) {
+                      for(int i =0; i<gradesMarked.length; i++) {
+                        if(gradeWiseCompletionStatus[i]==(totalSubtopics/grades.length)) {
+                          gradesMarked[i] = true;
+                        } else {
+                          gradesMarked[i] = false;
+                        }
                       }
-                    }
-                    showModalBottomSheet(
+                      showModalBottomSheet(
                         context: context,
                         builder: (context) =>  StatefulBuilder(
                             builder: (context, setState) =>
@@ -380,133 +387,142 @@ class _CourseDetailsState extends State<CourseDetails> {
                                   ),
                                 )
                         ),
-                    );
+                      );
+                    }
+                    else {
+                      showNotFoundAlertDialog(context, 'You do not have access to update progress for this course!', 1);
+                    }
                   },
                   icon: Icon(
                     Icons.check_circle,
                     size: 20,
-                    color: ((totalCompleted==totalSubtopics) && !skipClicked && totalSubtopics!=0)? Colors.green: (totalCompleted==0)? Colors.grey: Colors.orange,
+                    color: ((totalCompleted==totalSubtopics) && !skipClicked && totalSubtopics!=0)? Colors.green: (totalCompleted==0)? appColorYellow: Colors.orange,
                   ),
                 ),
                 IconButton(
                   visualDensity: const VisualDensity(horizontal: -4.0),
                   onPressed: () async {
-                    for(int i =0; i<gradesMarked.length; i++) {
-                      if(gradeWiseSkippedStatus[i]==(totalSubtopics/grades.length)) {
-                        gradesMarked[i] = true;
-                      } else {
-                        gradesMarked[i] = false;
+                    if(grades.isNotEmpty) {
+                      for(int i =0; i<gradesMarked.length; i++) {
+                        if(gradeWiseSkippedStatus[i]==(totalSubtopics/grades.length)) {
+                          gradesMarked[i] = true;
+                        } else {
+                          gradesMarked[i] = false;
+                        }
                       }
-                    }
-                    showModalBottomSheet(
-                      context: context,
-                      builder: (context) =>  StatefulBuilder(
-                          builder: (context, setState) =>
-                              SizedBox(
-                                width: double.maxFinite,
-                                child: Stack(
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    Positioned(
-                                      top: -35,
-                                      right: 15,
-                                      child: InkWell(
-                                        onTap: () {
-                                          Navigator.pop(context);
-                                        },
-                                        child: const Icon(
-                                          Icons.close,
-                                          size: 35,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                    Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        const SizedBox(height: 10,),
-                                        Row(
-                                          children: [
-                                            Padding(
-                                              padding:
-                                              const EdgeInsets.symmetric(horizontal: 10),
-                                              child: IconButton(
-                                                onPressed: () {
-                                                  Navigator.pop(context);
-                                                },
-                                                icon: SvgPicture.asset(
-                                                  'assets/icons/backArrow.svg',
-                                                  height: 18,
-                                                ),
-                                              ),
-                                            ),
-                                            Text(
-                                              'Classes Skip',
-                                              style: setTextStyle(20, FontWeight.w600),
-                                            ),
-                                          ],
-                                        ),
-                                        const Divider(),
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              for (int i = 0; i < grades.length; i++)
-                                                Row(
-                                                  children: [
-                                                    Checkbox(
-                                                      value: gradesMarked[i],
-                                                      activeColor: appColorYellow,
-                                                      shape: RoundedRectangleBorder(
-                                                        borderRadius: BorderRadius.circular(5),
-                                                      ),
-                                                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                      visualDensity: const VisualDensity(horizontal: -4.0),
-                                                      onChanged: (val) {
-                                                        gradesMarked[i] = !gradesMarked[i];
-                                                        setState(() {});
-                                                      },
-                                                    ),
-                                                    const SizedBox(width: 10),
-                                                    Text(
-                                                      grades[i].sectionName,
-                                                      style: setTextStyle(17, FontWeight.w400),
-                                                    )
-                                                  ],
-                                                ),
-                                              bottomSheetsButton(context, 'Save', () async{
-                                                setState(() {
-                                                  skipClicked = true;
-                                                  // debugPrint('1 skipClicked $skipClicked');
-                                                });
-                                                await markSkipOrComplete('skip');
-                                                await getStaffProgressByCourse();
-                                                setState(() {
-                                                  skipClicked = false;
-                                                  // debugPrint('2 skipClicked $skipClicked');
-                                                });
-                                                Navigator.pop(context);
-                                              }, tapped: skipClicked),
-                                              const SizedBox(height: 20,)
-                                            ],
+                      showModalBottomSheet(
+                        context: context,
+                        builder: (context) =>  StatefulBuilder(
+                            builder: (context, setState) =>
+                                SizedBox(
+                                  width: double.maxFinite,
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      Positioned(
+                                        top: -35,
+                                        right: 15,
+                                        child: InkWell(
+                                          onTap: () {
+                                            Navigator.pop(context);
+                                          },
+                                          child: const Icon(
+                                            Icons.close,
+                                            size: 35,
+                                            color: Colors.white,
                                           ),
                                         ),
-                                      ],
-                                    )
-                                  ],
-                                ),
-                              )
-                      ),
-                    );
+                                      ),
+                                      Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const SizedBox(height: 10,),
+                                          Row(
+                                            children: [
+                                              Padding(
+                                                padding:
+                                                const EdgeInsets.symmetric(horizontal: 10),
+                                                child: IconButton(
+                                                  onPressed: () {
+                                                    Navigator.pop(context);
+                                                  },
+                                                  icon: SvgPicture.asset(
+                                                    'assets/icons/backArrow.svg',
+                                                    height: 18,
+                                                  ),
+                                                ),
+                                              ),
+                                              Text(
+                                                'Classes Skip',
+                                                style: setTextStyle(20, FontWeight.w600),
+                                              ),
+                                            ],
+                                          ),
+                                          const Divider(),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                for (int i = 0; i < grades.length; i++)
+                                                  Row(
+                                                    children: [
+                                                      Checkbox(
+                                                        value: gradesMarked[i],
+                                                        activeColor: appColorYellow,
+                                                        shape: RoundedRectangleBorder(
+                                                          borderRadius: BorderRadius.circular(5),
+                                                        ),
+                                                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                        visualDensity: const VisualDensity(horizontal: -4.0),
+                                                        onChanged: (val) {
+                                                          gradesMarked[i] = !gradesMarked[i];
+                                                          setState(() {});
+                                                        },
+                                                      ),
+                                                      const SizedBox(width: 10),
+                                                      Text(
+                                                        grades[i].sectionName,
+                                                        style: setTextStyle(17, FontWeight.w400),
+                                                      )
+                                                    ],
+                                                  ),
+                                                bottomSheetsButton(context, 'Save', () async{
+                                                  setState(() {
+                                                    skipClicked = true;
+                                                    // debugPrint('1 skipClicked $skipClicked');
+                                                  });
+                                                  await markSkipOrComplete('skip');
+                                                  await getStaffProgressByCourse();
+                                                  setState(() {
+                                                    skipClicked = false;
+                                                    // debugPrint('2 skipClicked $skipClicked');
+                                                  });
+                                                  Navigator.pop(context);
+                                                }, tapped: skipClicked),
+                                                const SizedBox(height: 20,)
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      )
+                                    ],
+                                  ),
+                                )
+                        ),
+                      );
+                    } else {
+                      showNotFoundAlertDialog(context, 'You do not have access to update progress for this course!', 1);
+                    }
+
                   },
                   icon: Text(
                     (totalSkipped>0 && totalSubtopics!=0)? 'Skipped': 'Skip',
                     style: TextStyle(
-                        color: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? Colors.grey: Colors.orange,
+                        color: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? appColorYellow: Colors.orange,
                         decoration: TextDecoration.underline,
-                        decorationColor: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? Colors.grey: Colors.orange,
+                        decorationColor: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? appColorYellow: Colors.orange,
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
                         fontFamily: 'Poppins'
@@ -544,7 +560,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 5, vertical: 2),
                             child: Text(
-                              getGradeName(widget.course.gradeId.id),
+                              gradeName,
                               style: setTextStyle(10, FontWeight.w500),
                             ),
                           ),
@@ -607,27 +623,27 @@ class _CourseDetailsState extends State<CourseDetails> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 HtmlWidget(
-                                  html_parser.parse(courseOutcome).outerHtml,
+                                  html_parser.parse(
+                                      (isExpanded || widget.course.outcome.length <= 150)? widget.course.outcome: widget.course.outcome.substring(0, 150)
+                                  ).outerHtml,
                                   textStyle: const TextStyle(
                                       fontFamily: 'Poppins'
                                   ),
                                 ),
-                                GestureDetector(
-                                  onTap: () {
-                                    isExpanded = !isExpanded;
-                                    courseOutcome =  isExpanded?
-                                    widget.course.outcome:
-                                    ((widget.course.outcome.isNotEmpty && widget.course.outcome.length>150)? widget.course.outcome.substring(0, 150): widget.course.outcome);
-                                    setState(() {});
+                                if(widget.course.outcome.length > 150)
+                                  GestureDetector(
+                                    onTap: () {
+                                      isExpanded = !isExpanded;
+                                      setState(() {});
                                     },
-                                  child: Text(
-                                    isExpanded ? 'Read Less' : 'Read More',
-                                    style: TextStyle(
-                                      color: appColorYellow,
-                                      fontWeight: FontWeight.bold,
+                                    child: Text(
+                                      isExpanded ? 'Read Less' : 'Read More',
+                                      style: TextStyle(
+                                        color: appColorYellow,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
-                                ),
                               ],
                             )
                         )
@@ -842,7 +858,6 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                               SubTopicDetails(
                                                                   widget.course,
                                                                   courseDetails.topics[i].topicName,
-                                                                  widget.course.subjectId.colorCode,
                                                                   courseDetails.topics[i].subTopics[j],
                                                                   getStaffProgressByCourse
                                                               ));

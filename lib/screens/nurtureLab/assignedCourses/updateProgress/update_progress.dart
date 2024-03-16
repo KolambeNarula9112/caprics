@@ -14,7 +14,9 @@ import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
+import 'package:caprics/widgets/not_found_alert_dialog.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:expandable/expandable.dart';
@@ -65,7 +67,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
     super.initState();
     Future.wait(widget.courseList
             .map<Future<CourseDetailsModel>>(
-                (e) => getCourseDetails(context, e.id))
+                (e) => getCourseDetails(e.id))
             .toList())
         .then((value) {
       courseDetailsList = value;
@@ -93,13 +95,6 @@ class _UpdateProgressState extends State<UpdateProgress> {
           }
         }
       }
-
-      // for (int i = 0; i < widget.courseList.length; i++) {
-      //
-      //   if (!subjectList.contains(widget.courseList[i].subjectId.name)) {
-      //     subjectList.add(widget.courseList[i].subjectId.name);
-      //   }
-      // }
       filteredCourses = widget.courseList;
       // getGradesAndStaffProgressData();
       selectedGrade = (gradeList.isNotEmpty)? gradeList[0] : selectedGrade;
@@ -183,8 +178,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
     if(mounted) {
       setState(() {});
     }
-    debugPrint('HERE: $completionStatus');
-    debugPrint('HERE: $skipStatus');
+    // debugPrint('HERE: $completionStatus');
+    // debugPrint('HERE: $skipStatus');
   }
 
   filterCourses() {
@@ -253,17 +248,17 @@ class _UpdateProgressState extends State<UpdateProgress> {
                 child: TextFormField(
                   onChanged: (searchInput){
                     filteredCourses = widget.courseList.where((course) =>
-                        (course.name.toLowerCase().contains(searchInput.toLowerCase())  && course.gradeId.id == selectedGrade?[1] && course.subjectId.name == selectedSubject?[1])
+                        (course.name.toLowerCase().contains(searchInput.toLowerCase())  && course.gradeId.id == selectedGrade?[1] && course.subjectId.id == selectedSubject?[1])
                     ).toList();
                     filteredCourseDetailsList = courseDetailsList.where((course) {
                       int index = courseDetailsList.indexOf(course);
                       return (widget.courseList[index].name.toLowerCase().contains(searchInput.toLowerCase())
                           && (widget.courseList[index].gradeId.id == selectedGrade?[1])
-                          && (widget.courseList[index].subjectId.name == selectedSubject?[1])
+                          && (widget.courseList[index].subjectId.id == selectedSubject?[1])
                       );
                     }).toList();
-                    getCompletionStatusForAllCourses();
                     setState(() {});
+                    getCompletionStatusForAllCourses();
                   },
                   controller: searchController,
                   decoration: searchTextInputDecoration.copyWith(
@@ -518,7 +513,11 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                     debugPrint('getting topic list $filteredList');
                                                     // debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
                                                     Navigator.pop(context);
-                                                    showMarkSkipBottomSheet(context, filteredList, subtopicIdList);
+                                                    if(filteredList.isNotEmpty) {
+                                                      showMarkSkipBottomSheet(context, filteredList, subtopicIdList);
+                                                    } else {
+                                                      showNotFoundAlertDialog(context, 'You do not have access to update progress for this course!', 1);
+                                                    }
                                                   },
                                                 ),
                                                 const SizedBox(width: 8),
@@ -558,7 +557,11 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                     debugPrint('getting topic list $filteredList');
                                                     // debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
                                                     Navigator.pop(context);
-                                                    showMarkCompleteBottomSheet(context, filteredList, subtopicIdList);
+                                                    if(filteredList.isNotEmpty) {
+                                                      showMarkCompleteBottomSheet(context, filteredList, subtopicIdList);
+                                                    } else {
+                                                      showNotFoundAlertDialog(context, 'You do not have access to update progress for this course!', 1);
+                                                    }
                                                   },
                                                   child: Icon(
                                                     Icons.check_circle,
@@ -662,10 +665,13 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                               ).then((value) {
                                                                 filteredList = value[1];
                                                               });
-                                                              // debugPrint('getting topic list ${completionStatus[i][j]}');
-                                                              // debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
                                                               Navigator.pop(context);
-                                                              showMarkSkipBottomSheet(context, filteredList, subtopicIdList);
+                                                              if(filteredList.isNotEmpty) {
+                                                                showMarkSkipBottomSheet(context, filteredList, subtopicIdList);
+                                                              } else {
+                                                                showNotFoundAlertDialog(context, 'You do not have access to update progress for this course!', 1);
+                                                              }
+
                                                             },
                                                             child: Container(
                                                               decoration: BoxDecoration(
@@ -711,12 +717,13 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                               ).then((value) {
                                                                 filteredList = value[0];
                                                               });
-                                                              // debugPrint('getting topic list ${completionStatus[i][j]}');
-                                                              // debugPrint('getting topic list sum ${completionStatus[i][j].reduce((sum, e) => sum+e)}');
                                                               Navigator.pop(context);
-                                                              showMarkCompleteBottomSheet(context, filteredList, subtopicIdList);
+                                                              if(filteredList.isNotEmpty) {
+                                                                showMarkCompleteBottomSheet(context, filteredList, subtopicIdList);
+                                                              } else {
+                                                                showNotFoundAlertDialog(context, 'You do not have access to update progress for this course!', 1);
+                                                              }
                                                             },
-                                                            // visualDensity: const VisualDensity(horizontal: -4.0, vertical: -4.0),
                                                             child: Icon(
                                                               Icons.check_circle,
                                                               color: (completionStatus.isEmpty || completionStatus[i][j].isEmpty)? Colors.grey:  ((completionStatus[i][j].reduce((sum, e) => sum+e)) == (completionStatus[i][j].length)*2)? Colors.green: ((completionStatus[i][j].reduce((sum, e) => sum+e))==0? Colors.grey: Colors.orange),
@@ -737,7 +744,6 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                             SubTopicDetails(
                                                                 filteredCourses[i],
                                                                 filteredCourseDetailsList[i].topics[j].topicName,
-                                                                filteredCourses[i].subjectId.colorCode,
                                                                 filteredCourseDetailsList[i].topics[j].subTopics[k],
                                                                 getGradesAndProgressCallback
                                                             )
@@ -807,12 +813,16 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         });
                                                                         Navigator.pop(context);
                                                                         // debugPrint('11filteredList $filteredList');
-                                                                        showMarkCompleteBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
+                                                                        if(filteredList.isNotEmpty) {
+                                                                          showMarkSkipBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
+                                                                        } else {
+                                                                          showNotFoundAlertDialog(context, 'You do not have access to update progress for this course!', 1);
+                                                                        }
                                                                       },
                                                                       child: Container(
                                                                         decoration: BoxDecoration(
                                                                           shape: BoxShape.circle,
-                                                                          color: skipStatus.isEmpty? Colors.grey: skipStatus[i][j][k] == 2? Colors.red: (skipStatus[i][j][k] == 1 ? Colors.orange: Colors.grey), // Colors.green,
+                                                                          color: skipStatus.isEmpty? Colors.grey: skipStatus[i][j][k] == 2? Colors.red: (skipStatus[i][j][k] == 1 ? Colors.orange: Colors.grey),
                                                                         ),
                                                                         child: const Icon(
                                                                           Icons.close,
@@ -851,11 +861,15 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         });
                                                                         Navigator.pop(context);
                                                                         // debugPrint('11filteredList $filteredList');
-                                                                        showMarkCompleteBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
+                                                                        if(filteredList.isNotEmpty) {
+                                                                          showMarkCompleteBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
+                                                                        } else {
+                                                                          showNotFoundAlertDialog(context, 'You do not have access to update progress for this course!', 1);
+                                                                        }
                                                                       },
                                                                       child: Icon(
                                                                         Icons.check_circle,
-                                                                        color: completionStatus.isEmpty? Colors.grey: completionStatus[i][j][k] == 2? Colors.green: (completionStatus[i][j][k] == 1 ? Colors.orange: Colors.grey), // Colors.green,
+                                                                        color: completionStatus.isEmpty? Colors.grey: completionStatus[i][j][k] == 2? Colors.green: (completionStatus[i][j][k] == 1 ? Colors.orange: Colors.grey),
                                                                         size: 19,
                                                                       ),
                                                                     ),
@@ -970,7 +984,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
       }
       grades.add(map);
     }
-    debugPrint('grades $grades');
+    // debugPrint('grades $grades');
     filteredList = await getFilteredList(classId);
     return filteredList;
   }
@@ -998,6 +1012,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
   }
 
   showMarkCompleteBottomSheet(context, gradeList, subtopicIdList) {
+    // debugPrint('print1 $gradeList');
+    // debugPrint('print2 $subtopicIdList');
     bool isSaving =false;
     showModalBottomSheet(
         context: context,
@@ -1120,6 +1136,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
   }
 
   showMarkSkipBottomSheet(context, gradeList, subtopicIdList) {
+    debugPrint('print1 $gradeList');
+    debugPrint('print2 $subtopicIdList');
     bool isSaving =false;
     showModalBottomSheet(
         context: context,
@@ -1214,7 +1232,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                           gradeList[i][2], null, null, subtopicId);
                                       await createStaffProgress(gradeList[i][2], null, null,
                                           subtopicId, "skip");
-                                    } else if(gradeList[i][3] != 1){
+                                    } else if(gradeList[i][3] != 2){
                                       await deleteStaffProgress(gradeList[i][2], null,
                                           null, subtopicId);
                                     }

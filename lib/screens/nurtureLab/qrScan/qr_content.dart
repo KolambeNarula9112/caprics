@@ -36,7 +36,13 @@ class _QRContentState extends State<QRContent> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   PodVideoPlayerWidget(
-                      podPlayerController: initializePodPlayer(PodPlayerVideoSource.network, qrContentItem['contentId']['contentUrl'], true),
+                      podPlayerController: initializePodPlayer(
+                          qrContentItem['contentId']['videoType'] == 'Youtube'?
+                          PodPlayerVideoSource.youtube: (
+                              qrContentItem['contentId']['videoType'] == 'Vimeo'?
+                              PodPlayerVideoSource.vimeo: PodPlayerVideoSource.network
+                          ),
+                          qrContentItem['contentId']['contentUrl'], true),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(20),

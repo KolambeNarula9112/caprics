@@ -27,6 +27,7 @@ createOrPatchSubtopic(context, subtopicName, description, topicId, isPatch, subt
   }
   debugPrint('response of create subtopic: $response');
   if(response['status'] == 'success') {
+    await Future.delayed(const Duration(seconds: 1));
     Provider.of<CreatedCourseProvider>(context, listen: false).getCreatedCourses();
     Provider.of<SubtopicsByTopicProvider>(context, listen: false).getSubtopicsByTopic(topicId);
     Provider.of<CourseProgressDetailsProvider>(context, listen: false).getProgressOfCourse();

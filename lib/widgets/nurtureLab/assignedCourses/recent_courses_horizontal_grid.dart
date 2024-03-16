@@ -231,8 +231,7 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
                                 ),
                               ),
                               Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 5),
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                                   child: Column(
                                       crossAxisAlignment:
                                       CrossAxisAlignment.start,

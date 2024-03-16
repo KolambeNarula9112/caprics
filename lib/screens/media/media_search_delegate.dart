@@ -1,4 +1,8 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/models/gradeModels/grade.dart';
+import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
+import 'package:caprics/models/subjectModels/school_admin_subject_model.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/search_delegate_app_bar_theme.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -11,18 +15,48 @@ import 'package:speech_to_text/speech_to_text.dart';
 class MediaSearchDelegate extends SearchDelegate {
 
   List searchHistory = [];
+  List<DashboardContentModel> content;
+  List<DashboardContentModel> filteredContent = [];
+  List<GradeModel> grades;
+  List<SchoolAdminSubjectModel> subjects;
+
   final SpeechToText _speechToText = SpeechToText();
   bool speechEnabled = false;
   String speechText = '';
 
-  MediaSearchDelegate({required this.searchHistory});
+  MediaSearchDelegate({required this.searchHistory, required this.content, required this.grades, required this.subjects});
 
 
   initSpeech() async {
     speechEnabled = await _speechToText.initialize();
   }
 
+  getGradeName(gradeId) {
+    for(var grade in grades) {
+      if(grade.gradeId.toString() == gradeId) {
+        return grade.gradeName;
+      }
+    }
+    return 'Grade-Name';
+  }
 
+  getSubjectName(subjectId) {
+    for(var subject in subjects) {
+      if(subject.id == subjectId){
+        return subject.name;
+      }
+    }
+    return 'Subject-Name';
+  }
+
+  getSubjectColorCode(subjectId) {
+    for(var subject in subjects) {
+      if(subject.id == subjectId){
+        return subject.colorCode;
+      }
+    }
+    return '274e13';
+  }
 
   getSearchHistory() async {
     SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
@@ -129,45 +163,21 @@ class MediaSearchDelegate extends SearchDelegate {
       setSearchHistory();
     }
 
-    List resultList = [
-      {
-        'titleImage': 'assets/images/media1.png',
-        'soundImage': 'assets/icons/playVideo.png',
-        'dec': "Maths",
-      },
-      {
-        'titleImage': 'assets/images/media2.png',
-        'soundImage': 'assets/icons/playMusic.png',
-        'dec': "Poems",
-      },
-      {
-        'titleImage': 'assets/images/media1.png',
-        'soundImage': 'assets/icons/playVideo.png',
-        'dec': "Maths",
-      },
-      {
-        'titleImage': 'assets/images/media1.png',
-        'soundImage': 'assets/icons/playVideo.png',
-        'dec': "Maths",
-      },
-      {
-        'titleImage': 'assets/images/media2.png',
-        'soundImage': 'assets/icons/playMusic.png',
-        'dec': "Poems",
-      },
-      {
-        'titleImage': 'assets/images/media1.png',
-        'soundImage': 'assets/icons/playVideo.png',
-        'dec': "Maths",
-      },
-    ];
+    filteredContent = [...content];
 
-    return ListView.builder(
+
+    filteredContent.removeWhere((element) {
+      return !(element.title?.toLowerCase().contains(query.toLowerCase()) ?? false);
+    });
+
+
+    return filteredContent.isNotEmpty?
+      ListView.builder(
         shrinkWrap: true,
-        itemCount: resultList.length,
+        itemCount: filteredContent.length,
         itemExtent: 220,
         itemBuilder: (context, index) {
-          final gradeItem = resultList[index];
+          DashboardContentModel contentItem = filteredContent[index];
           return Card(
             surfaceTintColor: Colors.white,
             color: Colors.white,
@@ -183,10 +193,20 @@ class MediaSearchDelegate extends SearchDelegate {
                         padding: const EdgeInsets.all(0),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(gradeItem['titleImage'],fit: BoxFit.cover,),
+                          child: contentItem.thumbnail == null?
+                          Image.asset('assets/images/media1.png', fit: BoxFit.cover):
+                          Image.network(Constants.capricsUploadsAPI + contentItem.thumbnail!.fileName! ,fit: BoxFit.cover,),
                         ),
                       ),
-                      Image.asset(gradeItem['soundImage'], scale: 1.5,),
+                      contentItem.contentType == 'Audio'?
+                      Image.asset(
+                        'assets/icons/playMusic.png',
+                        scale: 1.5,
+                      ) :
+                      Image.asset(
+                        'assets/icons/playVideo.png',
+                        scale: 1.5,
+                      ),
                       Positioned(
                         top: 10,
                         left: 10,
@@ -197,7 +217,7 @@ class MediaSearchDelegate extends SearchDelegate {
                           ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            child: Text('Grade', style: setTextStyle(10, FontWeight.w500),),
+                            child: Text(getGradeName(contentItem.classId?.id), style: setTextStyle(10, FontWeight.w500),),
                           ),
                         ),
                       ),
@@ -207,11 +227,11 @@ class MediaSearchDelegate extends SearchDelegate {
                         child: Container(
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(40),
-                              color: appColorSkyBlue
+                              color: getColorFromHexString(getSubjectColorCode(contentItem.subjectId?.id))
                           ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            child: Text('Math', style: setTextStyle(10, FontWeight.w500),),
+                            child: Text(getSubjectName(contentItem.subjectId?.id), style: setTextStyle(10, FontWeight.w500),),
                           ),
                         ),
                       ),
@@ -228,24 +248,32 @@ class MediaSearchDelegate extends SearchDelegate {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Flexible(child: Text('Poem on my school | My Pride | Proficient Poet', maxLines: 2, overflow: TextOverflow.ellipsis, style: setTextStyle(12, FontWeight.w500,appColorBlack.withOpacity(.80)),)),
+                            Flexible(
+                                child: Text(
+                                  contentItem.title ?? 'Title',
+                                  maxLines: 2, overflow: TextOverflow.ellipsis,
+                                  style: setTextStyle(12, FontWeight.w500,appColorBlack.withOpacity(.80)),
+                                )
+                            ),
                             const SizedBox(width: 10,),
-                            InkWell(
-                                onTap: (){
-                                //  menuBottomSheet();
-                                },
-                                child: const Icon(Icons.more_vert_rounded)),
+                            // InkWell(
+                            //     onTap: (){
+                            //     },
+                            //     child: const Icon(Icons.more_vert_rounded)),
                           ],
                         ),
                         const SizedBox(height: 5,),
-                        Flexible(child: Text('Lorem ipsum dolor sit amet consecrate Lorem ipsum dolor sit amet consectetur.', style: setTextStyle(12, FontWeight.w400))),
+                        Flexible(child: Text(
+                            contentItem.description ?? 'description',
+                            style: setTextStyle(12, FontWeight.w400))),
                       ]
                   ),
                 ),
               ],
             ),
           );
-        });
+        }):
+      Center(child: Text('No content found!', style: setTextStyle(14, FontWeight.w500)));
   }
 
   @override

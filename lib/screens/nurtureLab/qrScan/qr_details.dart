@@ -42,11 +42,8 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    getQrContentFuture = getQRContent(widget.qrCodeId);
+    getQrContentFuture = getQRContent(context, widget.qrCodeId);
     getCategories().then((value) {
-      if(value == 'error') {
-        Navigator.pop(context);
-      }
       assignedCoursesAllCategoriesModel = value;
       for (int i = 0; i < assignedCoursesAllCategoriesModel.length; i++) {
         for (int j = 0; j < assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds.length; j++) {
@@ -61,7 +58,9 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
           }
         }
       }
-     setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
     });
     getGrades().then((value) {
       gradeList = value;
@@ -273,7 +272,7 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
               // debugPrint('on tap// ${contentItem['courseId']}');
             }:
             (){
-              showSnackbar(context, 'You do not have access to this course!');
+              showSnackbar(context, 'You do not have access to this course!', duration: 1);
             },
             child: Card(
               surfaceTintColor: Colors.white,
@@ -430,7 +429,7 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                 case 'Document':
                   var uri = Uri.parse(Constants.capricsUploadsAPI + contentItem['contentId']['document']['fileName']);
                   await launchUrl(uri).onError((error, stackTrace) {
-                    showSnackbar(context, 'Url Not Found!');
+                    showSnackbar(context, 'Url Not Found!', duration: 1);
                     return false;
                   });
                   break;
@@ -546,7 +545,7 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
               // var uri = Uri.parse('https://www.africau.edu/images/default/sample.pdf');
               var uri = Uri.parse(Constants.capricsUploadsAPI + contentItem['link']);
               await launchUrl(uri).onError((error, stackTrace) {
-                showSnackbar(context, 'Url Not Found!');
+                showSnackbar(context, 'Url Not Found!', duration: 1);
                 return false;
               });
             },

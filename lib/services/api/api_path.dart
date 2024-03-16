@@ -49,6 +49,11 @@ class APIPath {
   static String createOrGetOrDeleteContent = 'course-content';
   static String reorderContentPriority = 'course-content/priority';
   static String createContent = 'course-content';
+  static String getAllCoursesViewPlanner = 'course-planner/read';
+  static String getViewPlannerByCourseId = 'course/planner';
+  static String getAllCoursePlannerUpdateProgress = 'course-planner-update/read';
+  static String createCoursePlannerUpdateProgress = 'course-planner-update/create';
+  static String deleteCoursePlannerUpdateProgress = 'course-planner-update/delete';
 
   //PROFILE
   static String getEmployeeDetails = 'staff/readByUserId';
@@ -79,7 +84,7 @@ class APIPath {
   // DIGITAL LIBRARY
   static String getFolderList = 'school-admin/folders/read';
   static String getDocument = 'content/readByContentType?contentType[0]=Document';
-  static String getPreparatoryNotes = 'school-admin/planner/readByFolderId?folderId=';
+  static String getDigitalLibraryContentByFolderId = 'school-admin/planner/readByFolderId?folderId=';
 
 
 

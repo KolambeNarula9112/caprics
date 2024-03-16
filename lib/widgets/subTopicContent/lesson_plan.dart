@@ -10,6 +10,7 @@ import 'package:caprics/widgets/mediaPlayers/pod_video_player.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_highlighter/flutter_highlighter.dart';
@@ -31,12 +32,13 @@ import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_s
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 
 class LessonPlan extends StatefulWidget {
-  String subjectColor, subtopicId;
-  CourseModel course;
+  String subtopicId;
+  CourseModel? course;
   List<PageModel> page;
+  bool viewOnly;
   Function getStaffProgressByCourseCallback;
-  LessonPlan(this.subjectColor, this.course,
-      this.subtopicId, this.page, this.getStaffProgressByCourseCallback,
+  LessonPlan(this.course,
+      this.subtopicId, this.page, this.viewOnly, this.getStaffProgressByCourseCallback,
       {super.key});
 
   @override
@@ -46,7 +48,7 @@ class LessonPlan extends StatefulWidget {
 class _LessonPlanState extends State<LessonPlan> {
   List<DomainModel> allDomains = [];
   List<TaxanomyModel> allTaxanomy = [];
-  Map<String, ContentModel> gotContents = {};
+  Map<String, ContentIdModel> gotContents = {};
   bool domainFetched = false, taxanomyFetched = false, gradesFetched = false;
   List<Map<GradeModel, CompleteStatus>> gradesList = [];
   int complete = 0, skip =0;
@@ -75,7 +77,7 @@ class _LessonPlanState extends State<LessonPlan> {
 
   Future<bool> updateProgressAccess(sectionId) async{
     for(var ele in Constants.sections) {
-      if(ele.keys.first == widget.course.bundleId && ele.values.first.sectionId?.id == sectionId) {
+      if(ele.keys.first == widget.course?.bundleId && ele.values.first.sectionId?.id == sectionId) {
         return ele.values.first.updateProgress ?? false;
       }
     }
@@ -139,7 +141,7 @@ class _LessonPlanState extends State<LessonPlan> {
     for (int i = 0; i < widget.page.length; i++) {
       // debugPrint('Content ID: ${widget.page[i].contentId}');
       if (widget.page[i].contentId.isNotEmpty) {
-        ContentModel con = await getContent(widget.page[i].contentId);
+        ContentIdModel con = await getContent(widget.page[i].contentId);
         gotContents[widget.page[i].contentId] = con;
       }
     }
@@ -341,8 +343,13 @@ class _LessonPlanState extends State<LessonPlan> {
                         borderRadius:
                             const BorderRadius.all(Radius.circular(16))),
                     child: Column(
-                      children: [ControlButtons(sourceUrl: Constants.capricsUploadsAPI +
-                          jsonDecode(page.content)['file'])],
+                      children: [
+                        ControlButtons(
+                            sourceUrl: Constants.capricsUploadsAPI + (
+                                jsonDecode(page.content)['file'] ?? (gotContents[page.contentId]?.contentUrl ?? '')
+                            )
+                        )
+                      ],
                     ))),
           );
           break;
@@ -350,9 +357,24 @@ class _LessonPlanState extends State<LessonPlan> {
       case "video":
         {
           // debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
-          contentWidget = PodVideoPlayerWidget(
+          if(jsonDecode(page.content)['file'] != null) {
+            contentWidget = PodVideoPlayerWidget(
               podPlayerController: initializePodPlayer(PodPlayerVideoSource.network, jsonDecode(page.content)['file'], false),
-          );
+            );
+          } else {
+            contentWidget = PodVideoPlayerWidget(
+              podPlayerController: initializePodPlayer(
+                  gotContents[page.contentId]?.videoType == 'Vimeo'?
+                  PodPlayerVideoSource.vimeo:
+                  (
+                      gotContents[page.contentId]?.videoType == 'Youtube'?
+                      PodPlayerVideoSource.youtube: PodPlayerVideoSource.network
+                  ),
+                  gotContents[page.contentId]?.contentUrl ?? '',
+                  false),
+            );
+          }
+
           break;
         }
       case "orderedlist":
@@ -365,8 +387,8 @@ class _LessonPlanState extends State<LessonPlan> {
                   children: [
                     Text(
                       "${m + 1}. ",
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w600),
+                      // style: const TextStyle(
+                      //     fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(
                       width: 5,
@@ -457,18 +479,18 @@ class _LessonPlanState extends State<LessonPlan> {
                           opacity: 0.7,
                           child: Image.network(
                             Constants.capricsUploadsAPI +
-                                gotContents[page.contentId]!.thumbnail,
+                                (gotContents[page.contentId]?.thumbnail?.fileName ?? ''),
                           ),
                         ),
                       ],
                     ),
                     Text(
-                      gotContents[page.contentId]!.title,
+                      (gotContents[page.contentId]?.title ?? 'Title'),
                       style:
                           const TextStyle(decoration: TextDecoration.underline),
                     ),
                     Text(
-                      gotContents[page.contentId]!.description,
+                      (gotContents[page.contentId]?.description ?? 'Description'),
                     ),
                   ],
                 ),
@@ -707,86 +729,95 @@ class _LessonPlanState extends State<LessonPlan> {
                 ],
               ),
             const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      surfaceTintColor: Colors.white,
-                      side: BorderSide(
-                          color: (skip == 0)?
-                          Colors.grey:
-                          (skip == gradesList.length? Colors.red: Colors.orange)
+            if(!(widget.viewOnly))
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        surfaceTintColor: Colors.white,
+                        side: BorderSide(
+                            color: (skip == 0)?
+                            appColorYellow:
+                            (skip == gradesList.length? Colors.red: Colors.orange)
+                        ),
+                      ),
+                      onPressed: () async{
+                        List filteredList = [];
+                        for (int ind = 0; ind < gradesList.length; ind++) {
+                          if (gradesList[ind].keys.first.gradeId ==
+                              widget.course?.gradeId.id) {
+                            filteredList.add([
+                              gradesList[ind].keys.first.sectionName,
+                              gradesList[ind][gradesList[ind].keys.first] ==
+                                  CompleteStatus.skip,
+                              gradesList[ind].keys.first.id,
+                              getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
+                            ]);
+                          }
+                        }
+                        // debugPrint('1. filteredList $filteredList');
+                        if(filteredList.isNotEmpty) {
+                          showSkipReasonBottomSheet(context, filteredList);
+                        } else {
+                          showSnackbar(context, 'You do not have access to update progress for this course!', duration: 1);
+                        }
+                      },
+                      child: Text(
+                        'Skip',
+                        style: setTextStyle(
+                            15,
+                            FontWeight.w600,
+                            (skip == 0)?
+                            appColorYellow:
+                            (skip == gradesList.length? Colors.red: Colors.orange)
+                        ),
                       ),
                     ),
-                    onPressed: () async{
+                  ),
+                  const SizedBox(width: 15),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: (complete == 0)?
+                      appColorYellow:
+                      (complete == gradesList.length? Colors.green: Colors.orange),
+                    ),
+                    onPressed: () {
                       List filteredList = [];
                       for (int ind = 0; ind < gradesList.length; ind++) {
                         if (gradesList[ind].keys.first.gradeId ==
-                            widget.course.gradeId.id) {
+                            widget.course?.gradeId.id) {
                           filteredList.add([
                             gradesList[ind].keys.first.sectionName,
                             gradesList[ind][gradesList[ind].keys.first] ==
-                                CompleteStatus.skip,
+                                CompleteStatus.complete,
                             gradesList[ind].keys.first.id,
                             getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
                           ]);
                         }
                       }
-                      // debugPrint('1. filteredList $filteredList');
-                      showSkipReasonBottomSheet(context, filteredList);
+                      // debugPrint('ffffilteredList $filteredList');
+                      if(filteredList.isNotEmpty) {
+                        showClassCompletionBottomSheet(context, filteredList);
+                      } else {
+                        showSnackbar(context, 'You do not have access to update progress for this course!', duration: 1);
+                      }
                     },
                     child: Text(
-                      'Skip',
+                      (complete == 0)?
+                      'Mark as complete':
+                      (complete == gradesList.length? 'Completed' :'Completed Partially'),
+                      // (complete != 0 && complete == gradesList.length)? :,
                       style: setTextStyle(
-                          15,
-                          FontWeight.w600,
-                          (skip == 0)?
-                          Colors.grey:
-                          (skip == gradesList.length? Colors.green: Colors.orange)
+                          15, FontWeight.w600,
+                          (complete != 0 && complete == gradesList.length)? Colors.white: Colors.black
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 15),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: (complete == 0)?
-                    Colors.grey:
-                    (complete == gradesList.length? Colors.green: Colors.orange),
-                  ),
-                  onPressed: () {
-                    List filteredList = [];
-                    for (int ind = 0; ind < gradesList.length; ind++) {
-                      if (gradesList[ind].keys.first.gradeId ==
-                          widget.course.gradeId.id) {
-                        filteredList.add([
-                          gradesList[ind].keys.first.sectionName,
-                          gradesList[ind][gradesList[ind].keys.first] ==
-                              CompleteStatus.complete,
-                          gradesList[ind].keys.first.id,
-                          getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
-                        ]);
-                      }
-                    }
-                    // debugPrint('ffffilteredList $filteredList');
-                    showClassCompletionBottomSheet(context, filteredList);
-                  },
-                  child: Text(
-                    (complete == 0)?
-                    'Mark as complete':
-                    (complete == gradesList.length? 'Completed' :'Completed Partially'),
-                    // (complete != 0 && complete == gradesList.length)? :,
-                    style: setTextStyle(
-                        15, FontWeight.w600,
-                      (complete != 0 && complete == gradesList.length)? Colors.white: Colors.black
-                    ),
-                  ),
-                ),
-              ],
-            ),
+                ],
+              ),
             const SizedBox(height: 30),
           ],
         ),
@@ -862,7 +893,8 @@ class _LessonPlanState extends State<LessonPlan> {
                                               setState(() {
                                                 classes[i][1] = val!;
                                               });
-                                            }),
+                                            },
+                                        ),
                                         const SizedBox(
                                           width: 10,
                                         ),

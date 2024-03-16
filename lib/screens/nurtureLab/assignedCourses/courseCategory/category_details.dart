@@ -138,10 +138,10 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                           child: TextFormField(
                             onChanged: (searchInput){
                               filteredCourses = courses.where((course) =>
-                                  (course.name.toLowerCase().contains(searchInput.toLowerCase())
-                                      && (course.gradeId.id == selectedGrade?[1])
-                                      && (course.subjectId.name == selectedSubject?[1])
-                                  )
+                              (course.name.toLowerCase().contains(searchInput.toLowerCase())
+                                  && (course.gradeId.id == selectedGrade?[1])
+                                  && (course.subjectId.id == selectedSubject?[1])
+                              )
                               ).toList();
                               setState(() {});
                             },
