@@ -276,6 +276,8 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                         }
                                         if(selectedAtLeastOne || assignedSelectAll){
                                           bool failFlag = false;
+                                          unAssignTapped = true;
+                                          setState(() {});
                                           for (var student in searchFilteredStudentList) {
                                             if ((student[student.keys.first] ?? false) || assignedSelectAll) {
                                               updateStudentsWithAssignedCourse(
@@ -293,7 +295,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                             }
                                           }
                                           if(failFlag){
-                                            unAssignTapped = true;
+                                            unAssignTapped = false;
                                             setState(() {});
                                             showSnackbar(context, 'Could not un-assign students right now.\nPlease try again!');
                                           } else{

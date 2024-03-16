@@ -41,6 +41,6 @@ getContent(String contentId) async {
   APICalls apiCalls = APICalls(path: '${APIPath.getContent}/$contentId');
   dynamic response = await apiCalls.getData(withHeader: true);
   debugPrint('content: ${APIPath.getContent}/$contentId');
-  ContentModel content = ContentModel.fromJson(response['content']);
+  ContentIdModel content = ContentIdModel.fromJson(response['content']);
   return content;
 }

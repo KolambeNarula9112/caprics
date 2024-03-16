@@ -1,3 +1,5 @@
+import 'package:caprics/models/mediaModels/thumbnail.dart';
+
 class DashboardContentModel {
   Thumbnail? thumbnail;
   Thumbnail? document;
@@ -118,28 +120,6 @@ class DashboardContentModel {
     data['createdByName'] = createdByName;
     data['createdBy'] = createdBy;
     data['__v'] = v;
-    return data;
-  }
-}
-
-class Thumbnail {
-  String? originalName;
-  String? fileName;
-  String? filePath;
-
-  Thumbnail({this.originalName, this.fileName, this.filePath});
-
-  Thumbnail.fromJson(Map<String, dynamic> json) {
-    originalName = json['originalName'];
-    fileName = json['fileName'];
-    filePath = json['filePath'];
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['originalName'] = originalName;
-    data['fileName'] = fileName;
-    data['filePath'] = filePath;
     return data;
   }
 }

@@ -22,87 +22,91 @@ class DraggableBottomSheetState extends State<DraggableBottomSheet> {
     super.initState();
     // getController();
   }
-
-
-
-
   @override
   Widget build(BuildContext context) {
     return Consumer<FloatingPlayerWidgetProvider>(
       builder: (context, value, child) {
-        return AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-            height: value.getHeightOfBottomSheet,
-            decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(20),
-              topRight: Radius.circular(20),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.0),
-                spreadRadius: 5,
-                blurRadius: 7,
-                offset: const Offset(0, 0),
+        return WillPopScope(
+          child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+              height: value.getHeightOfBottomSheet,
+              decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(20),
+                topRight: Radius.circular(20),
               ),
-            ],
-            ),
-            child: value.getHeightOfBottomSheet == MediaQuery.of(context).size.height?
-            FullScreenVideoPlayer():
-            (
-            value.getHeightOfBottomSheet == 60?
-            GestureDetector(
-              onTap: () {
-                // getController();
-                value.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
-              },
-              child: Container(
-                // height: 60,
-                width: double.maxFinite,
-                alignment: AlignmentDirectional.centerStart,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: 100,
-                      child: value.contentQueueGetter[0].thumbnail != null?
-                      Image.network(
-                        Constants.capricsUploadsAPI + (value.contentQueueGetter[0].thumbnail?.fileName ?? ''),
-                        fit: BoxFit.cover,
-                      ):
-                      Image.asset(
-                        'assets/images/media1.png',
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(value.contentQueueGetter[0].title ?? 'Title',
-                            style: setTextStyle(15, FontWeight.w600)),
-                        Text(value.contentQueueGetter[0].description ?? 'Description',
-                            style: setTextStyle(12, FontWeight.w500))
-                      ],
-                    ),
-                    const Expanded(child: SizedBox()),
-                    IconButton(
-                      onPressed: () {
-                        value.setBottomPlayerVisibilityStatus(false);
-                        value.flushQueue(true);
-                      },
-                      alignment: AlignmentDirectional.center,
-                      icon: const Icon(Icons.close, size: 30,),
-                    )
-                  ],
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.0),
+                  spreadRadius: 5,
+                  blurRadius: 7,
+                  offset: const Offset(0, 0),
                 ),
+              ],
               ),
-            ):
-            SizedBox()
-            )
-          );
+              child: value.getHeightOfBottomSheet == MediaQuery.of(context).size.height?
+              FullScreenVideoPlayer():
+              (
+              value.getHeightOfBottomSheet == 60?
+              GestureDetector(
+                onTap: () {
+                  // getController();
+                  value.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
+                },
+                child: Container(
+                  // height: 60,
+                  width: double.maxFinite,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 100,
+                        child: value.contentQueueGetter[0].thumbnail != null?
+                        Image.network(
+                          Constants.capricsUploadsAPI + (value.contentQueueGetter[0].thumbnail?.fileName ?? ''),
+                          fit: BoxFit.cover,
+                        ):
+                        Image.asset(
+                          'assets/images/media1.png',
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(value.contentQueueGetter[0].title ?? 'Title',
+                              style: setTextStyle(15, FontWeight.w600)),
+                          Text(value.contentQueueGetter[0].description ?? 'Description',
+                              style: setTextStyle(12, FontWeight.w500))
+                        ],
+                      ),
+                      const Expanded(child: SizedBox()),
+                      IconButton(
+                        onPressed: () {
+                          value.setBottomPlayerVisibilityStatus(false);
+                          value.flushQueue(true);
+                        },
+                        alignment: AlignmentDirectional.center,
+                        icon: const Icon(Icons.close, size: 30,),
+                      )
+                    ],
+                  ),
+                ),
+              ):
+              SizedBox()
+              )
+            ),
+            onWillPop: () async {
+              value.setTooltipStatus(true);
+              await Future.delayed(const Duration(seconds: 2));
+              value.setTooltipStatus(false);
+              return (!value.bottomPlayerVisibilityStatus);
+            }
+        );
       },
     );
   }

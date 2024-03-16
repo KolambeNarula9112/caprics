@@ -1,4 +1,6 @@
 
+import 'package:caprics/models/mediaModels/thumbnail.dart';
+
 class RecentViewedContentModel {
   String? sId;
   String? userId;
@@ -92,32 +94,6 @@ class ContentId {
     data['videoType'] = videoType;
     data['visibility'] = visibility;
     data['contentCategory'] = contentCategory;
-    return data;
-  }
-}
-
-class Thumbnail {
-  String? originalName;
-  String? fileName;
-  String? filePath;
-
-  Thumbnail({
-    this.originalName,
-    this.fileName,
-    this.filePath
-  });
-
-  Thumbnail.fromJson(Map<String, dynamic> json) {
-    originalName = json['originalName'];
-    fileName = json['fileName'];
-    filePath = json['filePath'];
-  }
-
-  Map<String, dynamic> toJson() {
-    final data = <String, dynamic>{};
-    data['originalName'] = originalName;
-    data['fileName'] = fileName;
-    data['filePath'] = filePath;
     return data;
   }
 }

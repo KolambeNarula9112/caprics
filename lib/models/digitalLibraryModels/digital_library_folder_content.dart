@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:caprics/models/mediaModels/thumbnail.dart';
+
 class DigitalLibraryFolderContentModel {
   List<FolderContentData>? data;
 
@@ -34,16 +36,15 @@ class FolderContentData {
   String? contents;
   String? visibility;
 
-  FolderContentData(
-      {
-        this.sId,
-        this.name,
-        this.image,
-        this.folderId,
-        this.classCat,
-        this.contents,
-        this.visibility,
-      });
+  FolderContentData({
+    this.sId,
+    this.name,
+    this.image,
+    this.folderId,
+    this.classCat,
+    this.contents,
+    this.visibility,
+  });
 
   FolderContentData.fromJson(Map<String, dynamic> json) {
     sId = json['_id'];
@@ -160,28 +161,6 @@ class Contents {
     data['contentUrl'] = contentUrl;
     data['contentType'] = contentType;
     data['visibility'] = visibility;
-    return data;
-  }
-}
-
-class Thumbnail {
-  String? originalName;
-  String? fileName;
-  String? filePath;
-
-  Thumbnail({this.originalName, this.fileName, this.filePath});
-
-  Thumbnail.fromJson(Map<String, dynamic> json) {
-    originalName = json['originalName'];
-    fileName = json['fileName'];
-    filePath = json['filePath'];
-  }
-
-  Map<String, dynamic> toJson() {
-    final data = <String, dynamic>{};
-    data['originalName'] = originalName;
-    data['fileName'] = fileName;
-    data['filePath'] = filePath;
     return data;
   }
 }

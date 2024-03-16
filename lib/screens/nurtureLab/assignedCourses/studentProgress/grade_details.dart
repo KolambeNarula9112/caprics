@@ -217,7 +217,10 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                         child: Text('No courses available!', style: setTextStyle(18, FontWeight.w500),),
                       )):
                       (statusCount.isEmpty)?
-                      Center(child: getCircularProgressIndicator()):
+                      Center(child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 20),
+                        child: getCircularProgressIndicator(),
+                      )):
                       ListView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -258,7 +261,7 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
                                             padding: const EdgeInsets.all(5.0),
                                             child: ClipRRect(
                                                 borderRadius: BorderRadius.circular(10),
-                                                child: courseThumbnailWidget(filteredCourseList[index].fileName.split('.').last, filteredCourseList[index].fileName, 16/9)
+                                                child: courseThumbnailWidget(filteredCourseList[index].fileName.split('.').last, filteredCourseList[index].fileName, 1.35)
                                             ),
                                           ),
                                           Positioned(

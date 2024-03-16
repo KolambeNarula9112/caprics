@@ -17,9 +17,10 @@ initializePodPlayer(source, videoPath, autoPlay) {
       )..initialise();
     case PodPlayerVideoSource.vimeo:
       debugPrint('@@@ entered vimeo');
+      String id = videoPath.toString().split('/').toList().last;
       return PodPlayerController(
           playVideoFrom: PlayVideoFrom.vimeo(
-              videoPath),
+              id),
           podPlayerConfig: PodPlayerConfig(
               autoPlay: autoPlay,
               videoQualityPriority: [1080, 720, 360]

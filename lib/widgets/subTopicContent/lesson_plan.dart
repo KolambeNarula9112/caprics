@@ -48,7 +48,7 @@ class LessonPlan extends StatefulWidget {
 class _LessonPlanState extends State<LessonPlan> {
   List<DomainModel> allDomains = [];
   List<TaxanomyModel> allTaxanomy = [];
-  Map<String, ContentModel> gotContents = {};
+  Map<String, ContentIdModel> gotContents = {};
   bool domainFetched = false, taxanomyFetched = false, gradesFetched = false;
   List<Map<GradeModel, CompleteStatus>> gradesList = [];
   int complete = 0, skip =0;
@@ -141,7 +141,7 @@ class _LessonPlanState extends State<LessonPlan> {
     for (int i = 0; i < widget.page.length; i++) {
       // debugPrint('Content ID: ${widget.page[i].contentId}');
       if (widget.page[i].contentId.isNotEmpty) {
-        ContentModel con = await getContent(widget.page[i].contentId);
+        ContentIdModel con = await getContent(widget.page[i].contentId);
         gotContents[widget.page[i].contentId] = con;
       }
     }
@@ -343,8 +343,13 @@ class _LessonPlanState extends State<LessonPlan> {
                         borderRadius:
                             const BorderRadius.all(Radius.circular(16))),
                     child: Column(
-                      children: [ControlButtons(sourceUrl: Constants.capricsUploadsAPI +
-                          jsonDecode(page.content)['file'])],
+                      children: [
+                        ControlButtons(
+                            sourceUrl: Constants.capricsUploadsAPI + (
+                                jsonDecode(page.content)['file'] ?? (gotContents[page.contentId]?.contentUrl ?? '')
+                            )
+                        )
+                      ],
                     ))),
           );
           break;
@@ -352,9 +357,24 @@ class _LessonPlanState extends State<LessonPlan> {
       case "video":
         {
           // debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
-          contentWidget = PodVideoPlayerWidget(
+          if(jsonDecode(page.content)['file'] != null) {
+            contentWidget = PodVideoPlayerWidget(
               podPlayerController: initializePodPlayer(PodPlayerVideoSource.network, jsonDecode(page.content)['file'], false),
-          );
+            );
+          } else {
+            contentWidget = PodVideoPlayerWidget(
+              podPlayerController: initializePodPlayer(
+                  gotContents[page.contentId]?.videoType == 'Vimeo'?
+                  PodPlayerVideoSource.vimeo:
+                  (
+                      gotContents[page.contentId]?.videoType == 'Youtube'?
+                      PodPlayerVideoSource.youtube: PodPlayerVideoSource.network
+                  ),
+                  gotContents[page.contentId]?.contentUrl ?? '',
+                  false),
+            );
+          }
+
           break;
         }
       case "orderedlist":
@@ -367,8 +387,8 @@ class _LessonPlanState extends State<LessonPlan> {
                   children: [
                     Text(
                       "${m + 1}. ",
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w600),
+                      // style: const TextStyle(
+                      //     fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(
                       width: 5,
@@ -459,18 +479,18 @@ class _LessonPlanState extends State<LessonPlan> {
                           opacity: 0.7,
                           child: Image.network(
                             Constants.capricsUploadsAPI +
-                                gotContents[page.contentId]!.thumbnail,
+                                (gotContents[page.contentId]?.thumbnail?.fileName ?? ''),
                           ),
                         ),
                       ],
                     ),
                     Text(
-                      gotContents[page.contentId]!.title,
+                      (gotContents[page.contentId]?.title ?? 'Title'),
                       style:
                           const TextStyle(decoration: TextDecoration.underline),
                     ),
                     Text(
-                      gotContents[page.contentId]!.description,
+                      (gotContents[page.contentId]?.description ?? 'Description'),
                     ),
                   ],
                 ),

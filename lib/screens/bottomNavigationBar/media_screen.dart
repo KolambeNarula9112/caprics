@@ -87,8 +87,8 @@ class _MediaScreenState extends State<MediaScreen>  {
             }
           }
         }
-        debugPrint('###1 $gradesInFetchedContent');
-        debugPrint('###2 $contentCategories');
+        // debugPrint('###1 $gradesInFetchedContent');
+        // debugPrint('###2 $contentCategories');
         dataFetched = true;
         setState(() {});
       } else {

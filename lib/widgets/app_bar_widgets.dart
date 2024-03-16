@@ -110,7 +110,7 @@ getBackButtonAppBar(
                 horizontal: -4.0,
               ),
               onPressed: filterFunction,
-              icon: ImageIcon(
+              icon: const ImageIcon(
                 AssetImage('assets/icons/filter_border.png'),
                 size: 21,
               ),
@@ -199,7 +199,7 @@ getBackButtonSliverAppBar(
     //   );
     // }),
     leading: Padding(
-      padding: const EdgeInsets.all(0),
+      padding: const EdgeInsets.all(10),
       child: IconButton(
         onPressed: () {
           if (Navigator.of(context).canPop()) {
