@@ -1,13 +1,17 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/auth/login_screen.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
+import 'package:caprics/widgets/mediaPlayers/video_player_view.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:caprics/widgets/textWidgets/intro_welcome_text.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:chewie/chewie.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 
 class IntroSlides extends StatefulWidget {
   const IntroSlides({super.key});
@@ -17,6 +21,9 @@ class IntroSlides extends StatefulWidget {
 }
 
 class _IntroSlidesState extends State<IntroSlides> {
+  late VideoPlayerController videoPlayerController;
+  late ChewieController chewieController;
+  bool videoDone = false;
 
   List introSlides = [
     ['assets/appIntroSlides/slide1.png', 'Free courses for you to find your way to learning.'],
@@ -24,26 +31,62 @@ class _IntroSlidesState extends State<IntroSlides> {
     ['assets/appIntroSlides/slide3.png', 'Study according to the study plan, make study more motivated.'],
   ];
   int currentIndex = 0;
+  @override
+  void initState() {
+    super.initState();
+    videoDone = false;
+    videoPlayerController = VideoPlayerController.asset(
+        'assets/intro_video.mp4'
+    );
+    chewieController = ChewieController(
+        showControlsOnInitialize: false,
+        showControls: false,
+        autoPlay: true,
+        autoInitialize: true,
+        allowedScreenSleep: false,
+        zoomAndPan: true,
+        customControls: const CupertinoControls(
+          backgroundColor: Colors.transparent,
+          iconColor: Colors.white,
+        ),
+        videoPlayerController: videoPlayerController,
+      aspectRatio: Constants.width/Constants.height
+    );
+
+    videoPlayerController.addListener(() {
+      if(videoPlayerController.value.position == videoPlayerController.value.duration) {
+        videoPlayerController.dispose();
+        chewieController.dispose();
+        videoDone = true;
+        setState(() {});
+        debugPrint('video ended');
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        appBar: appBar,
-        backgroundColor: Colors.white,
-        body: Column(
+    return Scaffold(
+      appBar: appBar,
+      backgroundColor: Colors.white,
+      body: !videoDone ?
+      Chewie(
+        controller: chewieController,
+      ):
+      SafeArea(
+        child: Column(
           children: [
             const SizedBox(height: 30,),
             GestureDetector(
-              onTap: () {
+              onTap: currentIndex != (introSlides.length -1)? () {
                 nextScreenReplacement(context, const LoginScreen());
-              },
+              }: null,
               child: Align(
                 alignment: Alignment.centerRight,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 30.0),
                   child: Text(
-                    'Skip',
+                    currentIndex != (introSlides.length -1)? 'Skip': '',
                     style: setTextStyle(18, FontWeight.w400),
                   ),
                 ),

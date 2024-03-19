@@ -19,7 +19,7 @@ AppBar appBar = AppBar(
 getBackButtonAppBar(
     context,
     title, {
-      back = false,
+      back = true,
       edit = false, editFunction = func,
       search = false, searchFunction = func,
       filter = false, filterFunction = func,

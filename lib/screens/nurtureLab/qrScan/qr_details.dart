@@ -171,41 +171,42 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
             return Center(child: CircularProgressIndicator(color: appColorYellow));
           } else {
             // debugPrint('### ${snapshot.data}');
-            final SplayTreeMap<int, dynamic> orderedContentMap = snapshot.data;
+            final SplayTreeMap<int, dynamic> orderedContentMap = snapshot.data[0];
+            String description = '';
+            description = snapshot.data[1];
             return CustomScrollView(
               slivers: [
                 getBackButtonSliverAppBar(context, 'QR Code'),
                 SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      Container(
-                        width: double.maxFinite,
-                        decoration: const BoxDecoration(
-                          color: Color.fromRGBO(248, 248, 248, 1),
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Description',
-                              style: setTextStyle(18, FontWeight.w600),
-                            ),
-                            const Text(
-                              'Lorem ipsum dolor sit amet consectetur. Vel et dui id orci vehicula donec vehicula placerat tortor. lorem ipsum dolor sit amet consectetur. Vel et dui id orci vehicula donec vehicula placerat Read more...',
-                              style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w400,
-                                  fontFamily: 'Poppins',
-                                  fontStyle: FontStyle.italic
+                      if(description != '')
+                        Container(
+                          width: double.maxFinite,
+                          decoration: const BoxDecoration(
+                            color: Color.fromRGBO(248, 248, 248, 1),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Description',
+                                style: setTextStyle(18, FontWeight.w600),
                               ),
-                              maxLines: 5,
-                              overflow: TextOverflow.ellipsis,
-                            )
-                          ],
+                              Text(
+                                description,
+                                style: setTextStyle(13, FontWeight.w400).copyWith(
+                                    fontStyle: FontStyle.italic
+                                ),
+                                maxLines: 5,
+                                overflow: TextOverflow.ellipsis,
+                              )
+                            ],
+                          ),
                         ),
-                      ),
                       const SizedBox(height: 20),
+                      orderedContentMap.isNotEmpty?
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: ListView.builder(
@@ -223,6 +224,10 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
 
                           },
                         ),
+                      ):
+                      Text(
+                        'No content found!',
+                        style: setTextStyle(18, FontWeight.w600),
                       ),
                     ],
                   ),

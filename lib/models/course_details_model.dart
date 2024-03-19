@@ -44,7 +44,7 @@ class CourseDetailsModel {
       accessibility = [];
     }
     language = json['language'];
-    level = json['level'];
+    level = json['level'] ?? 'LEVEL';
     durationUnit = json['durationUnit'];
     durationValue = json['durationValue'];
     knowledgeGained = List.from(json['knowledgeGained'])
