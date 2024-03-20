@@ -50,7 +50,7 @@ class _IntroSlidesState extends State<IntroSlides> {
           iconColor: Colors.white,
         ),
         videoPlayerController: videoPlayerController,
-      aspectRatio: Constants.width/Constants.height
+      aspectRatio: Constants.width/(Constants.height-38)
     );
 
     videoPlayerController.addListener(() {
