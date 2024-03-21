@@ -9,6 +9,7 @@ import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -81,6 +82,8 @@ class _CapricsState extends State<Caprics> {
 
   @override
   Widget build(BuildContext context) {
+    Constants.height = MediaQuery.of(context).size.height;
+    Constants.width = MediaQuery.of(context).size.width;
     return FutureBuilder(
         future: getSignInStatus(),
         builder: (context, snapshot) {
