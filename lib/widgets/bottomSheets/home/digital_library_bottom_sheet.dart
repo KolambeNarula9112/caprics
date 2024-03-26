@@ -92,7 +92,7 @@ digitalLibraryBottomSheet(context) {
                     ),
                   ),
                   Text(
-                    'v 2.0.290.12',
+                    'v 1.0.1',
                     style: setTextStyle(12, FontWeight.w500,),
                   ),
                   const SizedBox(height: 20,)
