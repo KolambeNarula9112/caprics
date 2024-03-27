@@ -93,7 +93,9 @@ class _LandingScreenState extends State<LandingScreen> {
       backgroundColor: Colors.white,
       body: Center(
         child: branchesFetched?
+        (showNurtureLab?
         const NurtureLabScreen():
+        const SizedBox.shrink()):
         // (showNurtureLab ?
         // navigationScreens.elementAt(_selectedIndex) :
         // navigationScreensWithoutNurtureLab.elementAt(_selectedIndex)) :
