@@ -352,15 +352,12 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                 Flexible(
                                                   child: Text(
                                                     filteredCourses[index].name,
-                                                    maxLines: 2,
-                                                    overflow:
-                                                    TextOverflow.ellipsis,
                                                     style: setTextStyle(14, FontWeight.w600),
                                                   ),
                                                 ),
                                               ],
                                             ),
-                                            const SizedBox(height: 10),
+                                            const SizedBox(height: 3),
                                             Row(
                                               children: [
                                                 SvgPicture.asset(
@@ -374,6 +371,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                 ),
                                               ],
                                             ),
+                                            const SizedBox(height: 3),
                                             Row(
                                               mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,
@@ -389,23 +387,23 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                     style: setTextStyle(10, FontWeight.w500),
                                                   ),
                                                 ),
-                                                Row(
-                                                  mainAxisAlignment: MainAxisAlignment.end,
-                                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                                  children: [
-                                                    (index % 2) == 0 ?
-                                                    const ImageIcon(
-                                                      AssetImage('assets/icons/loop.png'),
-                                                      color: Color.fromRGBO(155, 155, 155, 1),
-                                                    ):
-                                                    ImageIcon(
-                                                      const AssetImage('assets/icons/loopDone.png'),
-                                                      color: appColorYellow,
-                                                    ),
-                                                    const SizedBox(width: 3),
-                                                    getCircularPercentIndicatorWidget(progress[0]/(progress[1]==0?1:progress[1]), '${(progress[0]/(progress[1]==0?1:progress[1])*100).toInt()}%'),
-                                                  ],
+                                              ],
+                                            ),
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.end,
+                                              crossAxisAlignment: CrossAxisAlignment.end,
+                                              children: [
+                                                (index % 2) == 0 ?
+                                                const ImageIcon(
+                                                  AssetImage('assets/icons/loop.png'),
+                                                  color: Color.fromRGBO(155, 155, 155, 1),
+                                                ):
+                                                ImageIcon(
+                                                  const AssetImage('assets/icons/loopDone.png'),
+                                                  color: appColorYellow,
                                                 ),
+                                                const SizedBox(width: 3),
+                                                getCircularPercentIndicatorWidget(progress[0]/(progress[1]==0?1:progress[1]), '${(progress[0]/(progress[1]==0?1:progress[1])*100).toInt()}%'),
                                               ],
                                             ),
                                             if(widget.currentCategory.isAssignedToStudents)

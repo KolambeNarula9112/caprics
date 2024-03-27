@@ -232,56 +232,57 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: appColorYellow.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(100),
-                      ),
-                      child: TabBar(
-                          controller: tabController,
-                          splashFactory: NoSplash.splashFactory,
-                          dividerColor: Colors.transparent,
-                          indicatorColor: Colors.transparent, indicatorWeight: 0.1,
-                          padding: const EdgeInsets.all(5),
-                          labelPadding: const EdgeInsets.symmetric(horizontal: 0),
-                          labelColor: Colors.black,
-                          labelStyle: setTextStyle(12, FontWeight.w600),
-                          unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
-                          indicatorSize: TabBarIndicatorSize.tab,
-                          indicator: BoxDecoration(
-                              color: appColorYellow,
-                              borderRadius: BorderRadius.circular(100)
-                          ),
-                          onTap: (index) {
-                            setState(() {});
-                            },
-                          tabs: Constants.isCapricsOffered?
-                          [
-                            tabBarText('Assigned Courses', 0, tabController.index),
-                            tabBarText('My Courses', 1, tabController.index),
-                          ]:
-                          [
-                            tabBarText('My Courses', 0, tabController.index),
-                          ]
-                      ),
-                    ),
-                  ),
-                  Flexible(
-                    child: TabBarView(
-                      controller: tabController,
-                      physics: const NeverScrollableScrollPhysics(),
-                      children: Constants.isCapricsOffered?
-                      [
-                        AssignedCourses(),
-                        MyCourses(),
-                      ]:
-                      [
-                        MyCourses(),
-                      ],
-                    ),
-                  )
+                  AssignedCourses(),
+                  // Padding(
+                  //   padding: const EdgeInsets.only(left: 20, right: 20, bottom: 10),
+                  //   child: Container(
+                  //     decoration: BoxDecoration(
+                  //       color: appColorYellow.withOpacity(0.1),
+                  //       borderRadius: BorderRadius.circular(100),
+                  //     ),
+                  //     child: TabBar(
+                  //         controller: tabController,
+                  //         splashFactory: NoSplash.splashFactory,
+                  //         dividerColor: Colors.transparent,
+                  //         indicatorColor: Colors.transparent, indicatorWeight: 0.1,
+                  //         padding: const EdgeInsets.all(5),
+                  //         labelPadding: const EdgeInsets.symmetric(horizontal: 0),
+                  //         labelColor: Colors.black,
+                  //         labelStyle: setTextStyle(12, FontWeight.w600),
+                  //         unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
+                  //         indicatorSize: TabBarIndicatorSize.tab,
+                  //         indicator: BoxDecoration(
+                  //             color: appColorYellow,
+                  //             borderRadius: BorderRadius.circular(100)
+                  //         ),
+                  //         onTap: (index) {
+                  //           setState(() {});
+                  //           },
+                  //         tabs: Constants.isCapricsOffered?
+                  //         [
+                  //           tabBarText('Assigned Courses', 0, tabController.index),
+                  //           tabBarText('My Courses', 1, tabController.index),
+                  //         ]:
+                  //         [
+                  //           tabBarText('My Courses', 0, tabController.index),
+                  //         ]
+                  //     ),
+                  //   ),
+                  // ),
+                  // Flexible(
+                  //   child: TabBarView(
+                  //     controller: tabController,
+                  //     physics: const NeverScrollableScrollPhysics(),
+                  //     children: Constants.isCapricsOffered?
+                  //     [
+                  //       AssignedCourses(),
+                  //       MyCourses(),
+                  //     ]:
+                  //     [
+                  //       MyCourses(),
+                  //     ],
+                  //   ),
+                  // )
                 ],
               ):
               Center(

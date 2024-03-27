@@ -517,17 +517,28 @@ class _CourseDetailsState extends State<CourseDetails> {
                     }
 
                   },
-                  icon: Text(
-                    (totalSkipped>0 && totalSubtopics!=0)? 'Skipped': 'Skip',
-                    style: TextStyle(
-                        color: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? appColorYellow: Colors.orange,
-                        decoration: TextDecoration.underline,
-                        decorationColor: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? appColorYellow: Colors.orange,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        fontFamily: 'Poppins'
+                  icon: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? appColorYellow: Colors.orange,
+                    ),
+                    child: const Icon(
+                      Icons.close,
+                      color: Colors.white,
+                      size: 16,
                     ),
                   ),
+                  // Text(
+                  //   (totalSkipped>0 && totalSubtopics!=0)? 'Skipped': 'Skip',
+                  //   style: TextStyle(
+                  //       color: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? appColorYellow: Colors.orange,
+                  //       decoration: TextDecoration.underline,
+                  //       decorationColor: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? appColorYellow: Colors.orange,
+                  //       fontSize: 13,
+                  //       fontWeight: FontWeight.w400,
+                  //       fontFamily: 'Poppins'
+                  //   ),
+                  // ),
                 ),
                 const SizedBox(
                   width: 10,
@@ -578,40 +589,81 @@ class _CourseDetailsState extends State<CourseDetails> {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
                     children: [
+                      widget.course.outcome.isNotEmpty?
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            widget.course.outcome.isNotEmpty? 'Course Outcome': '',
-                            style: setTextStyle(18, FontWeight.w600),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Course Outcome',
+                                style: setTextStyle(18, FontWeight.w600),
+                              )
+                            ],
                           ),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(26),
+                                      color: getColorFromHexString(widget.course.subjectId.colorCode)),
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  child: Text(
+                                    getSchoolAdminSubjectName(widget.course.subjectId.id),
+                                    style: setTextStyle(10, FontWeight.w500),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+
+                                    const Icon(
+                                      Icons.access_time_rounded,
+                                      size: 18,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      '${widget.course.durationValue} ${widget.course.durationUnit}',
+                                      style: setTextStyle(14, FontWeight.w400),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          )
+                        ],
+                      ):
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Container(
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(26),
+                                color: getColorFromHexString(widget.course.subjectId.colorCode)),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            child: Text(
+                              getSchoolAdminSubjectName(widget.course.subjectId.id),
+                              style: setTextStyle(10, FontWeight.w500),
+                            ),
+                          ),
+                          const SizedBox(width: 5),
                           Row(
                             children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(26),
-                                    color: getColorFromHexString(widget.course.subjectId.colorCode)),
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                child: Text(
-                                  getSchoolAdminSubjectName(widget.course.subjectId.id),
-                                  style: setTextStyle(10, FontWeight.w500),
-                                ),
+                              const SizedBox(width: 5),
+                              const Icon(
+                                Icons.access_time_rounded,
+                                size: 18,
                               ),
                               const SizedBox(width: 5),
-                              Row(
-                                children: [
-                                  const SizedBox(width: 5),
-                                  const Icon(
-                                    Icons.access_time_rounded,
-                                    size: 18,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    '${widget.course.durationValue} ${widget.course.durationUnit}',
-                                    style: setTextStyle(14, FontWeight.w400),
-                                  ),
-                                ],
-                              )
+                              Text(
+                                '${widget.course.durationValue} ${widget.course.durationUnit}',
+                                style: setTextStyle(14, FontWeight.w400),
+                              ),
                             ],
                           )
                         ],

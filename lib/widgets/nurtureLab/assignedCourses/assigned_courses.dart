@@ -96,25 +96,128 @@ class _AssignedCoursesState extends State<AssignedCourses> {
               }
 
               return gradesFetched ?
-                Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 30),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
+                  const SizedBox(height: 10),
+                  if(lessonPlanCategory != null && courses.isNotEmpty)
+                    Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () {
+                                  List<CourseModel> listCourses = getCategoryCourses(lessonPlanCategory!.id, courses);
+                                  nextScreen(
+                                      context,
+                                      CourseOverview(
+                                        courseList: listCourses,
+                                        lessonPlanCategory: lessonPlanCategory!,
+                                        currentBranchId: Constants.currentBranchId,
+                                        grades: grades,
+                                      ));
+                                },
+                                child: Container(
+                                  alignment: AlignmentDirectional.center,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(10),
+                                    color: appColorCream,
+                                    boxShadow: [
+                                      BoxShadow(
+                                          color: Colors.grey.withOpacity(0.4),
+                                          blurRadius: 10,
+                                          spreadRadius: 2,
+                                          offset: const Offset(0, 2))
+                                    ],
+                                  ),
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                        height: 28,
+                                        child: Image.asset(
+                                          'assets/icons/LPO.png',
+                                          fit: BoxFit.fill,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                          child: Text(
+                                            'Course Overview',
+                                            maxLines: 2,
+                                            style: setTextStyle(12, FontWeight.w600),
+                                            overflow: TextOverflow.ellipsis,
+                                          ))
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () {
+                                  List<CourseModel> listCourses = getCategoryCourses(lessonPlanCategory!.id, courses);
+                                  nextScreen(
+                                      context,
+                                      UpdateProgress(
+                                        courseList: listCourses,
+                                        lessonPlanCategory: lessonPlanCategory!,
+                                        currentBranchId: Constants.currentBranchId,
+                                        grades: grades,
+                                      ));
+                                },
+                                child: Container(
+                                  alignment: AlignmentDirectional.center,
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      color: appColorCream,
+                                      boxShadow: [
+                                        BoxShadow(
+                                            color: Colors.grey.withOpacity(0.4),
+                                            blurRadius: 10,
+                                            spreadRadius: 2,
+                                            offset: const Offset(0, 2))
+                                      ]),
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                          height: 28,
+                                          child: Image.asset(
+                                            'assets/icons/UP.png',
+                                            fit: BoxFit.fill,
+                                          )
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          'Update Progress',
+                                          maxLines: 2,
+                                          style: setTextStyle(12, FontWeight.w600),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            )
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
+                  if(courses.isNotEmpty)
+                    Column(
+                      children: [
+                        GestureDetector(
                           onTap: () {
-                            List<CourseModel> listCourses = getCategoryCourses(lessonPlanCategory!.id, courses);
-                            nextScreen(
-                                context,
-                                CourseOverview(
-                                  courseList: listCourses,
-                                  lessonPlanCategory: lessonPlanCategory!,
-                                  currentBranchId: Constants.currentBranchId,
-                                  grades: grades,
-                                ));
+                            nextScreen(context, ViewPlanner(courses: courses,));
                           },
                           child: Container(
                             alignment: AlignmentDirectional.center,
@@ -129,125 +232,32 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                     offset: const Offset(0, 2))
                               ],
                             ),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
                             child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 SizedBox(
-                                    height: 28,
-                                    child: Image.asset(
-                                      'assets/icons/LPO.png',
-                                      fit: BoxFit.fill,
-                                    ),
+                                  height: 30,
+                                  child: Image.asset(
+                                    'assets/icons/view_planner.png',
+                                    fit: BoxFit.fill,
+                                  ),
                                 ),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: 10),
                                 Flexible(
                                     child: Text(
-                                      'Course Overview',
+                                      'View Planner',
                                       maxLines: 2,
-                                      style: setTextStyle(12, FontWeight.w600),
+                                      style: setTextStyle(15, FontWeight.w600),
                                       overflow: TextOverflow.ellipsis,
                                     ))
                               ],
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            List<CourseModel> listCourses = getCategoryCourses(lessonPlanCategory!.id, courses);
-                            nextScreen(
-                                context,
-                                UpdateProgress(
-                                  courseList: listCourses,
-                                  lessonPlanCategory: lessonPlanCategory!,
-                                  currentBranchId: Constants.currentBranchId,
-                                  grades: grades,
-                                ));
-                          },
-                          child: Container(
-                            alignment: AlignmentDirectional.center,
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                color: appColorCream,
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: Colors.grey.withOpacity(0.4),
-                                      blurRadius: 10,
-                                      spreadRadius: 2,
-                                      offset: const Offset(0, 2))
-                                ]),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                SizedBox(
-                                    height: 28,
-                                    child: Image.asset(
-                                      'assets/icons/UP.png',
-                                      fit: BoxFit.fill,
-                                    )
-                                ),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    'Update Progress',
-                                    maxLines: 2,
-                                    style: setTextStyle(12, FontWeight.w600),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
-                        ),
-                      )
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  GestureDetector(
-                    onTap: () {
-                     nextScreen(context, ViewPlanner(courses: courses,));
-                    },
-                    child: Container(
-                      alignment: AlignmentDirectional.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: appColorCream,
-                        boxShadow: [
-                          BoxShadow(
-                              color: Colors.grey.withOpacity(0.4),
-                              blurRadius: 10,
-                              spreadRadius: 2,
-                              offset: const Offset(0, 2))
-                        ],
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            height: 30,
-                            child: Image.asset(
-                              'assets/icons/view_planner.png',
-                              fit: BoxFit.fill,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Flexible(
-                              child: Text(
-                                'View Planner',
-                                maxLines: 2,
-                                style: setTextStyle(15, FontWeight.w600),
-                                overflow: TextOverflow.ellipsis,
-                              ))
-                        ],
-                      ),
+                        const SizedBox(height: 20),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 20),
                   Text(
                     'Course  ${categories.length > 1 ? 'Categories' : 'Category'}',
                     style: setTextStyle(20, FontWeight.w600),
@@ -323,7 +333,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                       );
                     },
                   ):
-                  const Center(child: Text('No categories available!')),
+                  Center(child: Text('No ${categories.length > 1 ? 'categories' : 'category'} available!')),
                   const SizedBox(height: 20),
                   RecentCoursesHorizontalGrid(title: 'Recent Courses', categories: categories, courses: courses, grades: grades),
                   const SizedBox(height: 20),
@@ -335,7 +345,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                   ),
                 ],
               ):
-                const SizedBox();
+              const SizedBox();
             }
             return const Center(child: Text('Failed to load categories!'),);
           },

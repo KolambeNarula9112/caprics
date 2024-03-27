@@ -766,7 +766,7 @@ class _LessonPlanState extends State<LessonPlan> {
                         }
                       },
                       child: Text(
-                        'Skip',
+                        (skip == gradesList.length && skip !=0 )? 'Skipped': 'Skip',
                         style: setTextStyle(
                             15,
                             FontWeight.w600,
