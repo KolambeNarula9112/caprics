@@ -57,6 +57,7 @@ class _SubTopicDetailsState extends State<SubTopicDetails> with SingleTickerProv
               automaticallyImplyLeading: false,
               floating: true,
               scrolledUnderElevation: 0,
+              // collapsedHeight: 100,
               backgroundColor: Colors.white,
               systemOverlayStyle: const SystemUiOverlayStyle(
                   statusBarColor: Colors.white,

@@ -9,8 +9,10 @@ import 'package:caprics/stateManagementProviders/profile/floating_player_widget_
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:video_player/video_player.dart';
 
 class LandingScreen extends StatefulWidget {
   final dynamic landingIndex;
@@ -20,21 +22,54 @@ class LandingScreen extends StatefulWidget {
   State<LandingScreen> createState() => _LandingScreenState();
 }
 
-class _LandingScreenState extends State<LandingScreen> {
+class _LandingScreenState extends State<LandingScreen> with WidgetsBindingObserver {
 
   int _selectedIndex = 0;
   bool showNurtureLab =false, branchesFetched = false;
+  late VideoPlayerController videoPlayerController;
+  late ChewieController chewieController;
+  bool videoDone = false;
 
 
   static List<Widget> navBarTitles = [];
   static List<Widget> navBarTitlesWithoutNurtureLab = [];
   static List<Widget> navBarIcons = [];
   static List<Widget> navBarIconsWithoutNurtureLab = [];
+  bool showVideo = false;
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    videoDone = false;
+    videoPlayerController = VideoPlayerController.asset(
+        'assets/intro_video.mp4'
+    );
+    chewieController = ChewieController(
+        showControlsOnInitialize: false,
+        showControls: false,
+        autoPlay: true,
+        autoInitialize: true,
+        allowedScreenSleep: false,
+        zoomAndPan: true,
+        customControls: const CupertinoControls(
+          backgroundColor: Colors.transparent,
+          iconColor: Colors.white,
+        ),
+        videoPlayerController: videoPlayerController,
+        aspectRatio: Constants.width/(Constants.height-38)
+    );
+
+    videoPlayerController.addListener(() {
+      if(videoPlayerController.value.position == videoPlayerController.value.duration) {
+        videoPlayerController.dispose();
+        chewieController.dispose();
+        videoDone = true;
+        setState(() {});
+        debugPrint('video ended');
+      }
+    });
+    WidgetsBinding.instance.addObserver(this);
     _selectedIndex = widget.landingIndex;
     getBranches().then((branches) {
       for(Branch branch in branches) {
@@ -49,6 +84,31 @@ class _LandingScreenState extends State<LandingScreen> {
       branchesFetched = true;
       setState(() {});
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch(state) {
+      case AppLifecycleState.resumed:
+        debugPrint("app in resumed");
+        break;
+      case AppLifecycleState.inactive:
+        debugPrint("app in inactive");
+        break;
+      case AppLifecycleState.paused:
+        debugPrint("app in paused");
+        break;
+      case AppLifecycleState.detached:
+        showVideo = true;
+        setState(() {});
+        debugPrint("app in detached");
+        break;
+      case AppLifecycleState.hidden:
+        debugPrint("app in hidden");
+        break;
+      default:
+
+    }
   }
 
   static List<dynamic> navigationScreens = [
@@ -94,7 +154,12 @@ class _LandingScreenState extends State<LandingScreen> {
       body: Center(
         child: branchesFetched?
         (showNurtureLab?
-        const NurtureLabScreen():
+        (!videoDone ?
+        Chewie(
+          controller: chewieController,
+        ):
+        const NurtureLabScreen()
+        ) :
         const SizedBox.shrink()):
         // (showNurtureLab ?
         // navigationScreens.elementAt(_selectedIndex) :

@@ -116,6 +116,5 @@ class _CapricsState extends State<Caprics> {
           return const SizedBox.shrink();
         }
     );
-
   }
 }

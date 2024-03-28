@@ -373,8 +373,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                             ),
                                             const SizedBox(height: 3),
                                             Row(
-                                              mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
                                                 Container(
                                                   decoration: BoxDecoration(
