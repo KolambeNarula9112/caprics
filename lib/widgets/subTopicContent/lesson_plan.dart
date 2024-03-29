@@ -308,20 +308,24 @@ class _LessonPlanState extends State<LessonPlan> {
                 },
                 child: Align(
                     alignment: Alignment.center,
-                    child: Image.network(
+                    child: jsonDecode(page.content) != null? Image.network(
                       Constants.capricsUploadsAPI +
                           jsonDecode(page.content)['image'],
                       fit: BoxFit.fill,
                       height: 150,
-                    )),
+                    ):
+                  const SizedBox.shrink(),
+                ),
               ),
               const SizedBox(
                 height: 20,
               ),
+              jsonDecode(page.content) != null?
               Text(
                 jsonDecode(page.content)['caption'] ?? '',
                 style: setTextStyle(15, FontWeight.w500),
-              )
+              ):
+              const SizedBox.shrink()
             ],
           );
           break;
