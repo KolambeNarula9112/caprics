@@ -25,7 +25,7 @@ login(context, email, password) async{
     Constants.accessTokenValue = response['accessToken'];
     Constants.userIdValue = response['user']['_id'];
     if(response['user']['usertype'] == 'Staff') {
-      nextScreenReplacement(context, const LandingScreen());
+      nextScreenReplacement(context, const LandingScreen(showVideo: false));
     } else {
       showSnackbar(context, 'Only staff can login to the app!');
     }

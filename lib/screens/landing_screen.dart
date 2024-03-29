@@ -16,13 +16,14 @@ import 'package:video_player/video_player.dart';
 
 class LandingScreen extends StatefulWidget {
   final dynamic landingIndex;
-  const LandingScreen({this.landingIndex = 0, super.key});
+  final bool showVideo;
+  const LandingScreen({this.landingIndex = 0, this.showVideo = true, super.key});
 
   @override
   State<LandingScreen> createState() => _LandingScreenState();
 }
 
-class _LandingScreenState extends State<LandingScreen> with WidgetsBindingObserver {
+class _LandingScreenState extends State<LandingScreen> {
 
   int _selectedIndex = 0;
   bool showNurtureLab =false, branchesFetched = false;
@@ -39,9 +40,9 @@ class _LandingScreenState extends State<LandingScreen> with WidgetsBindingObserv
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    videoDone = false;
+    showVideo = widget.showVideo;
+    debugPrint('in init video done $videoDone // show video $showVideo');
     videoPlayerController = VideoPlayerController.asset(
         'assets/intro_video.mp4'
     );
@@ -69,7 +70,6 @@ class _LandingScreenState extends State<LandingScreen> with WidgetsBindingObserv
         debugPrint('video ended');
       }
     });
-    WidgetsBinding.instance.addObserver(this);
     _selectedIndex = widget.landingIndex;
     getBranches().then((branches) {
       for(Branch branch in branches) {
@@ -84,31 +84,6 @@ class _LandingScreenState extends State<LandingScreen> with WidgetsBindingObserv
       branchesFetched = true;
       setState(() {});
     });
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    switch(state) {
-      case AppLifecycleState.resumed:
-        debugPrint("app in resumed");
-        break;
-      case AppLifecycleState.inactive:
-        debugPrint("app in inactive");
-        break;
-      case AppLifecycleState.paused:
-        debugPrint("app in paused");
-        break;
-      case AppLifecycleState.detached:
-        showVideo = true;
-        setState(() {});
-        debugPrint("app in detached");
-        break;
-      case AppLifecycleState.hidden:
-        debugPrint("app in hidden");
-        break;
-      default:
-
-    }
   }
 
   static List<dynamic> navigationScreens = [
@@ -151,20 +126,22 @@ class _LandingScreenState extends State<LandingScreen> with WidgetsBindingObserv
     ];
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Center(
-        child: branchesFetched?
-        (showNurtureLab?
-        (!videoDone ?
-        Chewie(
-          controller: chewieController,
-        ):
-        const NurtureLabScreen()
-        ) :
-        const SizedBox.shrink()):
-        // (showNurtureLab ?
-        // navigationScreens.elementAt(_selectedIndex) :
-        // navigationScreensWithoutNurtureLab.elementAt(_selectedIndex)) :
-        getCircularProgressIndicator(),
+      body: SafeArea(
+        child: Center(
+          child:
+          (!videoDone && showVideo) ?
+          Chewie(
+            controller: chewieController,
+          ):
+          branchesFetched?
+          (showNurtureLab?
+          const NurtureLabScreen() :
+          const SizedBox.shrink()):
+          // (showNurtureLab ?
+          // navigationScreens.elementAt(_selectedIndex) :
+          // navigationScreensWithoutNurtureLab.elementAt(_selectedIndex)) :
+          getCircularProgressIndicator(),
+        ),
       ),
       // bottomNavigationBar: branchesFetched?
       // Padding(
