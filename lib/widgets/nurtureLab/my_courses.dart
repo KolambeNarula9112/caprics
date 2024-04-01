@@ -6,9 +6,11 @@ import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/createCourseModels/created_course_model.dart';
+import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_course.dart';
+import 'package:caprics/screens/nurtureLab/myCourses/createCourse/topic/topics_view.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
@@ -31,7 +33,7 @@ class MyCourses extends StatefulWidget {
 }
 
 class _MyCoursesState extends State<MyCourses> {
-  List moreItemList = ['View', 'Edit'];
+  List moreItemList = ['View', 'Edit Course', 'Edit Content'];
   String searchInput = '';
   late Future coursesFuture;
   List<AssignedCoursesAllCategoriesModel> allCategories = [];
@@ -274,8 +276,17 @@ class _MyCoursesState extends State<MyCourses> {
                                 itemBuilder: (context) {
                                   return moreItemList.map((e) {
                                     int index = moreItemList.indexOf(e);
-                                    onEdit() {
+                                    onEditCourse() {
                                       nextScreenReplacement(context, AddCourse(categories: categories, isEdit: true,createdCourse: currentCourse,));                                        }
+
+                                    onEditContent() {
+                                      var currentCourseJson = currentCourse.toJson();
+                                      currentCourseJson['classId'] = currentCourseJson['classId']['_id'];
+                                      currentCourseJson['subjectId'] = currentCourseJson['subjectId']['_id'];
+                                      currentCourseJson['courseCategoryId'] = currentCourseJson['courseCategoryId']['_id'];
+                                      NewCourseModel newCourse = NewCourseModel.fromJson(currentCourseJson);
+                                      nextScreenReplacement(context, TopicsView(newCourse: newCourse));
+                                    }
 
                                     onView() {
                                       Map<String, dynamic> courseModelJson = currentCourse.toJson();
@@ -287,7 +298,7 @@ class _MyCoursesState extends State<MyCourses> {
 
                                     return CustomPopupMenuItem(
                                       e,
-                                      onTap: e == 'View'? onView: onEdit,
+                                      onTap: e == 'View'? onView: (e == 'Edit Course'? onEditCourse: onEditContent),
                                       index: index,
                                       length: moreItemList.length,
                                     );
