@@ -28,29 +28,6 @@ class EditQualification extends StatefulWidget {
 }
 
 class _EditQualificationState extends State<EditQualification> {
-
-  List qualificationList = [
-    {
-      'universityName': 'National Institute of Technology',
-      'courseName': 'B.S.C, Computer Science ',
-      'year': '2016-2019',
-      'grade': '8',
-    },
-  ];
-  List experienceList = [
-    {
-      'name': 'Lorem Ipsum',
-      'employmentName': 'Deep',
-      'experience': '20-6-20 - Present, 1 year',
-      'city': 'Noida',
-    },
-    {
-      'name': 'Lorem Ipsum',
-      'employmentName': 'Deep',
-      'experience': '20-6-20 - Present, 1 year',
-      'city': 'Noida',
-    },
-  ];
   final _editFormKey = GlobalKey<FormState>();
   late TextEditingController expController;
 
@@ -60,7 +37,9 @@ class _EditQualificationState extends State<EditQualification> {
   void initState() {
     super.initState();
     data = widget.employeeDetailsModels;
-    expController = TextEditingController(text:'${widget.employeeDetailsModels.staff?.yearsOfExperience}');
+    expController = widget.employeeDetailsModels.staff?.yearsOfExperience != null?
+    TextEditingController(text:'${widget.employeeDetailsModels.staff?.yearsOfExperience}'):
+    TextEditingController();
   }
 
   @override

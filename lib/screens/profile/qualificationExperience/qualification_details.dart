@@ -10,8 +10,8 @@ import 'package:provider/provider.dart';
 import 'edit_qualifications.dart';
 
 class QualificationExperience extends StatefulWidget {
-  EmployeeDetailsModels?  employeeDetailsModels;
-  QualificationExperience({
+  final EmployeeDetailsModels?  employeeDetailsModels;
+  const QualificationExperience({
     this.employeeDetailsModels,
     super.key
   });
@@ -21,28 +21,6 @@ class QualificationExperience extends StatefulWidget {
 }
 
 class _QualificationExperienceState extends State<QualificationExperience> {
-  List qualificationList = [
-    {
-      'universityName': 'National Institute of Technology',
-      'courseName': 'B.S.C, Computer Science ',
-      'year': '2016-2019',
-      'grade': '8',
-    },
-  ];
-  List experienceList = [
-    {
-      'name': 'Lorem Ipsum',
-      'employmentName': 'Deep',
-      'experience': '20-6-20 - Present, 1 year',
-      'city': 'Noida',
-    },
-    {
-      'name': 'Lorem Ipsum',
-      'employmentName': 'Deep',
-      'experience': '20-6-20 - Present, 1 year',
-      'city': 'Noida',
-    },
-  ];
 
   late EmployeeDetailsModels  data;
 
@@ -72,14 +50,14 @@ class _QualificationExperienceState extends State<QualificationExperience> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text('Total Years of Experience',style: setTextStyle(15, FontWeight.w500),),
-                                Text('${value.employeeDetails?.staff?.yearsOfExperience}',style: setTextStyle(13, FontWeight.w400),),
+                                Text(value.employeeDetails?.staff?.yearsOfExperience ?? '',style: setTextStyle(13, FontWeight.w400),),
                               ],
                             ),
                           ),
                           Text('Qualification',style: setTextStyle(17, FontWeight.w600),),
                           Padding(
                               padding: const EdgeInsets.only(top: 15),
-                              child:(value.employeeDetails?.staff?.qualification == null || value.employeeDetails?.staff?.qualification!.length == 0)
+                              child:(value.employeeDetails?.staff?.qualification == null || (value.employeeDetails?.staff?.qualification ?? []).isEmpty)
                                   ? Align(
                                   alignment: Alignment.center,
                                   child: Text('Qualification Data is Empty',style: setTextStyle(13, FontWeight.w400),))

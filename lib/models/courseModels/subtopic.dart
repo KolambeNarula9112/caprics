@@ -11,7 +11,7 @@ class SubtopicModel {
   late final String id;
   late final String topicId;
   late final String name;
-  late final String description;
+  String? description;
   late final String createdAt;
   late final String createdBy;
   late final int V;

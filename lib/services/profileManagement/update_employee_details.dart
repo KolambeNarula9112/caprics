@@ -1,20 +1,14 @@
 import 'package:caprics/services/api/api_calls.dart';
+
 const constantPath = 'staff/updateByUserId';
 const imageFile = 'file';
+
 updateEmployeeDetails(context,id,jsonUpdateData, {path = constantPath}) async {
-  // var jsonUpdateAboutMe = {
-  //   'aboutMe': aboutMe
-  // };
-  
   APICalls apiCalls = APICalls(path: '$path/$id',body:jsonUpdateData );
   dynamic response = await apiCalls.putData(withHeader: true);
-  //print(('updateME@@ ${response}'));
   if(response["status"] == "success") {
-   // showSnackbar(context, response['message']);
   return response;
-
   } else {
- //   showSnackbar(context, response['message']);
     return 'failed';
   }
 }
@@ -40,20 +34,3 @@ updateDetailsWithImage(context,id,jsonUpdateData, {path = constantPath , filePat
     return 'failed';
   }
 }
-
-
-// updateQualificatinsDetails(context,id,jsonUpdateData) async {
-//   // var jsonUpdateAboutMe = {
-//   //   'aboutMe': aboutMe
-//   // };
-//
-//   APICalls apiCalls = APICalls(path: '${APIPath.updateAboutMe}/$id',body:jsonUpdateData );
-//   dynamic response = await apiCalls.putData(withHeader: true);
-//   //print(('updateME@@ ${response}'));
-//   if(response["status"] == "success") {
-//     return response;
-//
-//   } else {
-//     return 'failed';
-//   }
-// }

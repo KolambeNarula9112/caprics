@@ -114,8 +114,7 @@ class _SubtopicsViewState extends State<SubtopicsView> {
                                         ],
                                       ),
                                       Text(
-                                        // 'Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry\'s standard ',
-                                        currentSubtopic.description,
+                                        currentSubtopic.description ?? '',
                                         style: setTextStyle(13, FontWeight.w400),
                                       )
                                     ],

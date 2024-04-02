@@ -18,8 +18,8 @@ import 'package:provider/provider.dart';
 
 class AddQualifications extends StatefulWidget {
   final bool edit;
-  Qualification?  qualificationDetails;
-   AddQualifications({
+  final Qualification?  qualificationDetails;
+   const AddQualifications({
     this.qualificationDetails,
      this.edit = false,
     super.key
@@ -65,7 +65,7 @@ class _AddQualificationsState extends State<AddQualifications> {
       getDegreeDetails().then((value){
         degreeDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          degreeList.add([val.code, val.id]);
+          degreeList.add([val.code, val.sId]);
         }
         if(mounted) {
           setState(() {
@@ -283,7 +283,7 @@ class _AddQualificationsState extends State<AddQualifications> {
                                             context: context,
                                             initialDate: DateTime.now(),
                                             firstDate: DateTime(1900),
-                                            lastDate: DateTime.now());
+                                            lastDate: DateTime(2030));
 
                                         if (pickedDate != null) {
                                           String formattedDate =
@@ -292,7 +292,7 @@ class _AddQualificationsState extends State<AddQualifications> {
                                             endDateController.text = formattedDate; //set output date to TextField value.
                                           });
                                         } else {
-                                          print("Date is not selected");
+                                          debugPrint("Date is not selected");
                                         }
                                       },
                                     ),

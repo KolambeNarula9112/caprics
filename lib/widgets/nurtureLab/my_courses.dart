@@ -50,7 +50,6 @@ class _MyCoursesState extends State<MyCourses> {
   void initState() {
     super.initState();
     // coursesFuture = getAllCreatedCourses();
-    debugPrint('### json ');
     CreatedCourseProvider createdCourseProvider = Provider.of<CreatedCourseProvider>(context, listen: false);
     createdCourseProvider.getCreatedCourses();
     getCategories().then((value) {
@@ -195,7 +194,11 @@ class _MyCoursesState extends State<MyCourses> {
                                         padding: const EdgeInsets.all(5.0),
                                         child: ClipRRect(
                                           borderRadius: BorderRadius.circular(10),
-                                          child: Image.network(Constants.capricsUploadsAPI + (currentCourse.fileName ?? ''), fit: BoxFit.cover),
+                                          child: Image.network(
+                                              ((currentCourse.fileName ?? '').contains('s3') && currentCourse.fileName != null)?
+                                              currentCourse.fileName!:
+                                              Constants.capricsUploadsAPI + (currentCourse.fileName ?? ''),
+                                              fit: BoxFit.cover),
                                         ),
                                       ),
                                       Positioned(
@@ -277,7 +280,8 @@ class _MyCoursesState extends State<MyCourses> {
                                   return moreItemList.map((e) {
                                     int index = moreItemList.indexOf(e);
                                     onEditCourse() {
-                                      nextScreenReplacement(context, AddCourse(categories: categories, isEdit: true,createdCourse: currentCourse,));                                        }
+                                      nextScreenReplacement(context, AddCourse(categories: categories, isEdit: true,createdCourse: currentCourse,));
+                                    }
 
                                     onEditContent() {
                                       var currentCourseJson = currentCourse.toJson();

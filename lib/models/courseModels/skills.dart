@@ -7,9 +7,8 @@ class SkillsModel {
     required this.id,
     this.colorCode
   });
-  late final String name;
-  late final String fileName;
-  late final String id;
+  // late final String name;
+  String? fileName, id, name;
   String? colorCode;
 
   SkillsModel.fromJson(Map<String, dynamic> json) {

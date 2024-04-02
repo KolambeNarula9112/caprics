@@ -12,16 +12,11 @@ import 'package:caprics/stateManagementProviders/nurtureLab/myCourse/get_topics_
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/custom_popup_menu_item.dart';
-import 'package:caprics/widgets/nurtureLab/my_courses.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
-
-import 'add_or_update_topic.dart';
 
 class TopicsView extends StatefulWidget {
   final NewCourseModel newCourse;
@@ -183,7 +178,9 @@ class _TopicsViewState extends State<TopicsView> {
                                                         height: 40,
                                                         padding: const EdgeInsets.all(5),
                                                         child: Image.network(
-                                                            Constants.capricsUploadsAPI + skill.fileName,
+                                                            ((skill.fileName ?? '').contains('s3') && skill.fileName != null)?
+                                                            skill.fileName!:
+                                                            Constants.capricsUploadsAPI + (skill.fileName ?? ''),
                                                             fit: BoxFit.fill
                                                         ),
                                                       ),

@@ -113,7 +113,7 @@ class _EmergencyContactState extends State<EmergencyContact> {
                                   CircleAvatar(
                                     radius: 25,
                                     backgroundColor: Colors.grey,
-                                    backgroundImage: NetworkImage(Constants.capricsUploadsAPI + (emergencyItem.profilePic ?? '')),
+                                    backgroundImage: NetworkImage((emergencyItem.profilePic ?? '')),
                                   ),
                                   const SizedBox(height: 5,),
                                   Text('${emergencyItem.fName} ${emergencyItem.lName}',style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),

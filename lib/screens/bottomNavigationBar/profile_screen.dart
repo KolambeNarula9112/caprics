@@ -259,37 +259,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         child: CircleAvatar(
                                           radius: 33,
                                           backgroundColor: Colors.grey,
-                                          backgroundImage: NetworkImage(Constants.capricsUploadsAPI + (value.employeeDetails?.staff?.userId!.profilePic ?? '')),
+                                          backgroundImage: NetworkImage((value.employeeDetails?.staff?.userId!.profilePic ?? '')),
                                         ),
                                       ),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              '${value.employeeDetails?.staff?.userId?.fName ?? 'FName'} ${value.employeeDetails?.staff?.userId?.lName ?? 'LName'}',
-                                              style: setTextStyle(16, FontWeight.w600),
-                                            ),
-                                            Text(
-                                              value.employeeDetails?.staff?.userId?.email ?? 'email',
-                                              style: setTextStyle(12, FontWeight.w400),
-                                            ),
-                                            Text(
-                                                '${value.employeeDetails?.staff?.userId?.mobileNumber ?? 'mobileNumber'}',
-                                                style: setTextStyle(10, FontWeight.w400,)),
-                                          ],
+                                      Expanded(
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                '${value.employeeDetails?.staff?.userId?.fName ?? ''} ${value.employeeDetails?.staff?.userId?.lName ?? ''}',
+                                                style: setTextStyle(16, FontWeight.w600),
+                                              ),
+                                              Text(
+                                                '${value.employeeDetails?.staff?.userId?.email}',
+                                                style: setTextStyle(12, FontWeight.w400),
+                                              ),
+                                              Text(
+                                                  '${value.employeeDetails?.staff?.userId?.mobileNumber ?? ''}',
+                                                  style: setTextStyle(10, FontWeight.w400,)),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                      const Spacer(),
-                                      InkWell(
-                                          onTap: () {
+                                      // Expanded(child: SizedBox()),
+                                      IconButton(
+                                          visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+                                          onPressed:  () {
                                             nextScreen(context, EditAbout(employeeDetailsDetails: value.employeeDetails,));
                                           },
-                                          child: Image.asset(
+                                          icon: Image.asset(
                                             'assets/profileIcons/edit.png',
                                             height: 15,
-                                          ))
+                                          )
+                                      )
                                     ],
                                   ),
                                   const SizedBox(height: 10,),

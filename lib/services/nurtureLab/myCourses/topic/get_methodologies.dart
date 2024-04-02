@@ -13,6 +13,6 @@ Future<List<MethodologyModel>> getMethodologies() async{
       methodologies.add(MethodologyModel.fromJson(methodology));
     }
   }
-  debugPrint('result of get methodologies: $methodologies');
+  // debugPrint('result of get methodologies: $methodologies');
   return methodologies;
 }

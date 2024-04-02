@@ -56,7 +56,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
   Country country= countries.firstWhere((element) => element.code == 'IN');
 
 
-  late bool isSwitched = false ;
+  late bool isSwitched = false, phoneError = false;
   late EmergencyContacts  employeeData;
 
 
@@ -111,7 +111,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
       getSalutationsDetails().then((value){
         salutationsDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          salutationsList.add([val.code, val.id]);
+          salutationsList.add([val.code, val.sId]);
         }
         if(mounted) {
           setState(() {
@@ -122,7 +122,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
       getRelationsDetails().then((value){
         relationsDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          relationsList.add([val.code, val.id]);
+          relationsList.add([val.code, val.sId]);
         }
         if(mounted) {
           setState(() {
@@ -152,7 +152,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
       getSalutationsDetails().then((value){
         salutationsDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          salutationsList.add([val.code, val.id]);
+          salutationsList.add([val.code, val.sId]);
         }
         for(var salutations in salutationsList) {
           if(salutations[1] == employeeData.salutation?.id) {
@@ -170,7 +170,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
       getRelationsDetails().then((value){
         relationsDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          relationsList.add([val.code, val.id]);
+          relationsList.add([val.code, val.sId]);
         }
         for(var relations in relationsList) {
 
@@ -407,47 +407,66 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
                             children: [
                               Container(
                                 decoration: containerBorder(),
-                                child:IntlPhoneField(
-                                  controller: mobileController,
-                                  initialCountryCode: 'IN',
-                                  dropdownIcon: const Icon(Icons.keyboard_arrow_down_rounded,
-                                    color:Colors.black,),
-                                  showCountryFlag: false,
-                                  cursorColor: Colors.white,
-                                  textAlignVertical: TextAlignVertical.center,
-                                  dropdownTextStyle: setTextStyle(13, FontWeight.w500),
-                                  style: setTextStyle(13, FontWeight.w500),
-                                  disableLengthCheck: true,
-                                  autovalidateMode: AutovalidateMode.disabled,
-                                  pickerDialogStyle: PickerDialogStyle(
-                                      countryCodeStyle: setTextStyle(13, FontWeight.w500),
-                                      countryNameStyle: setTextStyle(13, FontWeight.w500),
-                                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                                      searchFieldPadding: const EdgeInsets.all(0),
-                                      searchFieldCursorColor: Colors.black,
-                                      listTileDivider: const Divider(height: 0,)
-                                  ),
-                                  decoration: const InputDecoration(
-                                    enabled: false,
-                                    isDense: true,
-                                    enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
-                                    focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
-                                    labelStyle: TextStyle(color: Colors.grey),
-                                  ),
+                                child:Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    IntlPhoneField(
+                                      controller: mobileController,
+                                      initialCountryCode: 'IN',
+                                      dropdownIcon: const Icon(Icons.keyboard_arrow_down_rounded,
+                                        color:Colors.black,),
+                                      showCountryFlag: false,
+                                      cursorColor: Colors.black,
+                                      textAlignVertical: TextAlignVertical.center,
+                                      dropdownTextStyle: setTextStyle(13, FontWeight.w500),
+                                      style: setTextStyle(13, FontWeight.w500),
+                                      disableLengthCheck: true,
+                                      autovalidateMode: AutovalidateMode.disabled,
+                                      pickerDialogStyle: PickerDialogStyle(
+                                          countryCodeStyle: setTextStyle(13, FontWeight.w500),
+                                          countryNameStyle: setTextStyle(13, FontWeight.w500),
+                                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                                          searchFieldPadding: const EdgeInsets.all(0),
+                                          searchFieldCursorColor: Colors.black,
+                                          listTileDivider: const Divider(height: 0,)
+                                      ),
+                                      decoration: const InputDecoration(
+                                        enabled: false,
+                                        isDense: true,
+                                        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
+                                        focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.transparent)),
+                                        labelStyle: TextStyle(color: Colors.grey),
+                                      ),
 
-                                  //validateMobile(pho),
-                                  onChanged: (no){
-                                    setState(() {
-                                    });
-                                  },
-                                  onCountryChanged: (cntry){
-                                    setState(() {
-                                      if(mobileController.text.length > cntry.maxLength) {
-                                        mobileController.text = mobileController.text.substring(0, cntry.maxLength);
-                                      }
-                                      country = cntry;
-                                    });
-                                  },
+                                      //validateMobile(pho),
+                                      onChanged: (no){
+                                        setState(() {
+                                        });
+                                      },
+                                      onCountryChanged: (cntry){
+                                        setState(() {
+                                          if(mobileController.text.length > cntry.maxLength) {
+                                            mobileController.text = mobileController.text.substring(0, cntry.maxLength);
+                                          }
+                                          country = cntry;
+                                        });
+                                      },
+                                    ),
+                                    Visibility(
+                                      visible: phoneError,
+                                      child: const Padding(
+                                        padding: EdgeInsets.only(left: 15),
+                                        child: Text(
+                                            'Please enter phone no.',
+                                          style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w400,
+                                            color: Colors.red
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                  ],
                                 ),
                               ),
                               textFieldTitle(title:'Phone No')
@@ -524,7 +543,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
                                   style: setTextStyle(14, FontWeight.w500),
                                   decoration: editInputDecoration,
                                   validator: (email){
-                                    if(email!.isEmpty) return 'Please enter email';
+                                    if(email!.isEmpty) return null;
                                     return RegExp(
                                         r"^[a-zA-Z0-9.a-zA-Z0-9!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
                                         .hasMatch(email)
@@ -581,18 +600,32 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
 
   }
   saveAbout() {
-    if(_emergencyFormKey.currentState!.validate() && image != null){
+    setState(() {
+      phoneError = false;
+    });
+    if(mobileController.text.isEmpty) {
+      phoneError = true;
+      setState(() {});
+    }
+    if(_emergencyFormKey.currentState!.validate() && !phoneError){
       Map<String,String> jsonUserEditData = {
-        'salutation': selectedSalutations?[1],
-        'fName': firstNameController.text,
-        'lName': lastNameController.text,
-        'occupation': occupationController.text,
-        'relation': selectedRelations?[1],
-        'mobileNo': mobileController.text,
-        'email': emailController.text,
-        'makePrimary': isSwitched.toString(),
-        'tabName': 'emergencyContacts',
+          'fName': firstNameController.text,
+          'lName': lastNameController.text,
+          'occupation': occupationController.text,
+          'mobileNo': mobileController.text,
+          'makePrimary': isSwitched.toString(),
+          'tabName': 'emergencyContacts',
       };
+      if(selectedSalutations != null) {
+        jsonUserEditData.addAll({'salutation': selectedSalutations?[1]});
+      }
+      if(selectedRelations != null) {
+        jsonUserEditData.addAll({'relation': selectedRelations?[1]});
+      }
+      if(emailController.text.isNotEmpty) {
+        jsonUserEditData.addAll({'email': emailController.text});
+      }
+
       if(widget.edit){
         jsonUserEditData.addAll({
           'editId': employeeData.id!
@@ -606,7 +639,7 @@ class _EditEmergencyContactsState extends State<EditEmergencyContacts> {
           filePath: image,
       ).then((val) {
         Provider.of<UpdateProvider>(context, listen: false).updateAbout(context);
-        showSnackbar(context, 'data has been Update.');
+        showSnackbar(context, 'data has been Updated.');
         Navigator.pop(context);
       });
     }

@@ -10,7 +10,6 @@ import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
-import 'package:path/path.dart' as Path;
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
@@ -22,8 +21,8 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:provider/provider.dart';
 
 class EditAbout extends StatefulWidget {
-  EmployeeDetailsModels?  employeeDetailsDetails;
-  EditAbout({
+  final EmployeeDetailsModels?  employeeDetailsDetails;
+  const EditAbout({
     this.employeeDetailsDetails,
     super.key
   });
@@ -34,16 +33,12 @@ class EditAbout extends StatefulWidget {
 
 class _EditAboutState extends State<EditAbout> {
   final _editFormKey = GlobalKey<FormState>();
-  late TextEditingController firstNameController,lastNameController,emailController,mobileController;
+  TextEditingController firstNameController = TextEditingController();
+  TextEditingController lastNameController = TextEditingController();
+  TextEditingController emailController = TextEditingController();
+  TextEditingController mobileController = TextEditingController();
   Country country= countries.firstWhere((element) => element.code == 'IN');
-  final List<String> items = [
-    'a',
-    'b',
-    'c',
-  ];
   String? selectedStateValue;
-
-  // ImageUpload
   String? base64Image;
   String proofTitle = 'Upload your Certificate';
   File? image;
@@ -81,20 +76,27 @@ class _EditAboutState extends State<EditAbout> {
     super.initState();
 
     employeeDetailsData = widget.employeeDetailsDetails!;
-    firstNameController = TextEditingController(text: '${employeeDetailsData.staff?.userId?.fName}');
-    lastNameController = TextEditingController(text: '${employeeDetailsData.staff?.userId?.lName}');
-    emailController = TextEditingController(text: '${employeeDetailsData.staff?.userId?.email}');
-    mobileController = TextEditingController(text: '${employeeDetailsData.staff?.userId!.mobileNumber}');
+    if(employeeDetailsData.staff?.userId?.fName != null) {
+      firstNameController = TextEditingController(text: '${employeeDetailsData.staff?.userId?.fName}');
+    }
+    if(employeeDetailsData.staff?.userId?.lName != null) {
+      lastNameController = TextEditingController(text: '${employeeDetailsData.staff?.userId?.lName}');
+    }
+    if(employeeDetailsData.staff?.userId?.email != null) {
+      emailController = TextEditingController(text: '${employeeDetailsData.staff?.userId?.email}');
+    }
+    if(employeeDetailsData.staff?.userId?.mobileNumber != null) {
+      mobileController = TextEditingController(text: '${employeeDetailsData.staff?.userId?.mobileNumber}');
+    }
 
     getSalutationsDetails().then((value){
       salutationsDetails = value;
       for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-        salutationsList.add([val.code, val.id]);
+        salutationsList.add([val.code, val.sId]);
       }
       for(var salutations in salutationsList) {
         if(salutations[1] == employeeDetailsData.staff?.salutation?.id) {
           selectedSalutations = salutations;
-        //  print('idddddname@${salutations[1]}');
           break;
         }
       }
@@ -108,8 +110,6 @@ class _EditAboutState extends State<EditAbout> {
   }
   @override
   Widget build(BuildContext context) {
-    final fileName = image != null ? Path.basename(proofTitle) : 'Upload';
-    print('namephoto@@ ${fileName}');
 
     return Consumer<UpdateProvider>(
         builder: (context,value,child){
@@ -124,21 +124,11 @@ class _EditAboutState extends State<EditAbout> {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Column(
                       children: [
-                        // ClipRRect(
-                        //     borderRadius: BorderRadius.circular(10000),
-                        //     child: Image.file(File(image!.path),fit: BoxFit.fill, width: 50, height: 50,)),
-                        // Container(
-                        //   decoration: BoxDecoration(
-                        //     color: Colors.red,
-                        //     shape: BoxShape.circle
-                        //   ),
-                        //   child:
-                        // ),
                         GestureDetector(
                           onTap: (){
                             showDialog(context: context, builder: (context){
                               return AlertDialog(
-                                title: const Text("Select a Image"),
+                                title: const Text("Select an Image"),
                                 titleTextStyle: setTextStyle(15, FontWeight.w500),
                                 actionsOverflowButtonSpacing: 20,
                                 actions: [
@@ -161,7 +151,8 @@ class _EditAboutState extends State<EditAbout> {
                                           pickImage(ImageSource.camera,setState);
                                           Navigator.pop(context);
                                         },
-                                        child: const Text("Take Photo...",)
+                                        child: Text("Take Photo...",
+                                          style: setTextStyle(15, FontWeight.w500),)
                                     ),
                                     const SizedBox(height: 20,),
                                     InkWell(
@@ -180,21 +171,29 @@ class _EditAboutState extends State<EditAbout> {
                           child: CircleAvatar(
                             radius: 55,
                             backgroundColor: appColorYellow,
-                            child: image == null?
-                            CircleAvatar(
-                                radius: 52,
-                                backgroundColor: Colors.white,
-                                child: Container(
-                                    padding: const EdgeInsets.all(3),
-                                    decoration:const BoxDecoration(shape: BoxShape.circle, color: Colors.grey),
-                                    child: const Image(image: AssetImage('assets/profileIcons/upload.png'),height: 25,)
-                                )
-                            ):
+                            child: image != null?
                             CircleAvatar(
                                 radius: 52,
                                 backgroundColor: appColorYellow,
                                 foregroundImage: FileImage(File(image!.path))
-                            ),
+                            ):
+                            ((image == null && employeeDetailsData.staff?.userId?.profilePic !=null )?
+                              CircleAvatar(
+                                    radius: 52,
+                                    backgroundColor: appColorYellow,
+                                    foregroundImage: NetworkImage((employeeDetailsData.staff?.userId?.profilePic ?? ''))
+                                ):
+                                CircleAvatar(
+                                    radius: 52,
+                                    backgroundColor: Colors.white,
+                                    child: Container(
+                                        padding: const EdgeInsets.all(3),
+                                        decoration:const BoxDecoration(shape: BoxShape.circle, color: Colors.grey),
+                                        child: const Image(image: AssetImage('assets/profileIcons/upload.png'),height: 25,)
+                                    )
+                                )
+                            )
+
                           ),
                         ),
                         Padding(
@@ -278,12 +277,6 @@ class _EditAboutState extends State<EditAbout> {
                                             cursorColor: Colors.black,
                                             style: setTextStyle(14, FontWeight.w500),
                                             decoration: editInputDecoration,
-                                            validator: (value) {
-                                              if (value!.isEmpty) {
-                                                return 'Please enter Name';
-                                              }
-                                              return null;
-                                            },
                                           ),
                                         ),
                                         textFieldTitle(title:'First Name')
@@ -302,12 +295,6 @@ class _EditAboutState extends State<EditAbout> {
                                             cursorColor: Colors.black,
                                             style: setTextStyle(14, FontWeight.w500),
                                             decoration: editInputDecoration,
-                                            validator: (value) {
-                                              if (value!.isEmpty) {
-                                                return 'Please enter Last Name';
-                                              }
-                                              return null;
-                                            },
                                           ),
                                         ),
                                         textFieldTitle(title:'Last Name')
@@ -327,7 +314,7 @@ class _EditAboutState extends State<EditAbout> {
                                             style: setTextStyle(14, FontWeight.w500),
                                             decoration: editInputDecoration,
                                             validator: (email){
-                                              if(email!.isEmpty) return 'Please enter email';
+                                              if(email!.isEmpty) return null;
                                               return RegExp(
                                                   r"^[a-zA-Z0-9.a-zA-Z0-9!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
                                                   .hasMatch(email)
@@ -414,20 +401,30 @@ class _EditAboutState extends State<EditAbout> {
 
   }
   editUpdate() {
-    if(_editFormKey.currentState!.validate() && image != null){
-      Map<String,String> jsonUserEditData = {
-        'fName': firstNameController.text,
-        'lName': lastNameController.text,
-        'email': emailController.text,
-        'mobileNumber': mobileController.text,
-        'salutation': selectedSalutations?[1],
-      };
+    if(_editFormKey.currentState!.validate()) {
+      Map<String,String> jsonUserEditData = {};
+
+      if(firstNameController.text.isNotEmpty) {
+        jsonUserEditData.addAll({'fName': firstNameController.text});
+      }
+      if(lastNameController.text.isNotEmpty) {
+        jsonUserEditData.addAll({'lName': lastNameController.text});
+      }
+      if(emailController.text.isNotEmpty) {
+        jsonUserEditData.addAll({'email': emailController.text});
+      }
+      if(mobileController.text.isNotEmpty) {
+        jsonUserEditData.addAll({'mobileNumber': mobileController.text});
+      }
+      if(selectedSalutations != null) {
+        jsonUserEditData.addAll({'salutation': selectedSalutations?[1]});
+      }
       updateDetailsWithImage(
           context,
           Constants.userIdValue,
           jsonUserEditData,
           filePath: image,
-         imageFile: 'profilePic'
+          imageFile: 'profilePic'
       ).then((val) {
         Provider.of<UpdateProvider>(context, listen: false).updateAbout(context);
         Navigator.pop(context);

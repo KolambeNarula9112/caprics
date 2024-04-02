@@ -65,7 +65,7 @@ class _AddExperienceState extends State<AddExperience> {
       getEmployeeTypeDetails().then((value){
         employeeTypeDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          employeeTypeList.add([val.code, val.id]);
+          employeeTypeList.add([val.code, val.sId]);
         }
         if(mounted) {
           setState(() {
@@ -299,7 +299,7 @@ class _AddExperienceState extends State<AddExperience> {
                                           context: context,
                                           initialDate: DateTime.now(),
                                           firstDate: DateTime(1900),
-                                          lastDate: DateTime.now());
+                                          lastDate: DateTime(2030));
 
                                       if (pickedDate != null) {
                                         String formattedDate =

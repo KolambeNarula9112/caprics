@@ -83,7 +83,7 @@ class _AddOrUpdateSubtopicState extends State<AddOrUpdateSubtopic> {
       body: isDataFetched?
       CustomScrollView(
         slivers: [
-          getBackButtonSliverAppBar(context, 'Add Sub-Topic'),
+          getBackButtonSliverAppBar(context, widget.isPatch? 'Update Sub-Topic' : 'Add Sub-Topic'),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -106,13 +106,20 @@ class _AddOrUpdateSubtopicState extends State<AddOrUpdateSubtopic> {
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: Image.network(
-                              Constants.capricsUploadsAPI + newCourse.fileName!,
-                              fit: BoxFit.cover,
-                            )
+                          SizedBox(
+                            width: 100,
+                            height: 90,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Image.network(
+                                ((newCourse.fileName ?? '').contains('s3') && newCourse.fileName != null)?
+                                newCourse.fileName!:
+                                Constants.capricsUploadsAPI + (newCourse.fileName ?? ''),
+                                fit: BoxFit.cover,
+                              ),
+                            ),
                           ),
                           Flexible(
                             child: Padding(
@@ -123,7 +130,7 @@ class _AddOrUpdateSubtopicState extends State<AddOrUpdateSubtopic> {
                                 children: [
                                   Text(newCourse.name!, style: setTextStyle(14, FontWeight.w600),softWrap: true, maxLines: 2, overflow: TextOverflow.ellipsis,),
                                   Text('$gradeName $subjectName', style: setTextStyle(12, FontWeight.w400),),
-                                  Text(schoolData[0]['description']!, softWrap: true, maxLines: 2, style: setTextStyle(10, FontWeight.w400), overflow: TextOverflow.ellipsis,)
+                                  // Text(schoolData[0]['description']!, softWrap: true, maxLines: 2, style: setTextStyle(10, FontWeight.w400), overflow: TextOverflow.ellipsis,)
                                 ],
                               ),
                             ),
@@ -163,18 +170,12 @@ class _AddOrUpdateSubtopicState extends State<AddOrUpdateSubtopic> {
                     },
                     minLines: 5,
                     maxLines: 20,
-                    validator: (val) {
-                      if(val!.isEmpty) {
-                        return 'Teacher\'s instructions are required';
-                      }
-                      return null;
-                    },
                   ),
                   const SizedBox(height: 15,),
                   Visibility(
                     visible: showError,
                     child: Text(
-                      'One or more fields are missing!',
+                      'Subtopic name is required!',
                       style: setTextStyle(12, FontWeight.normal, const Color.fromRGBO(240, 41, 41, 1)),
                     ),
                   ),
@@ -182,7 +183,7 @@ class _AddOrUpdateSubtopicState extends State<AddOrUpdateSubtopic> {
                     padding:
                     const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                     child: yellowRoundedButton(() {
-                      if(subtopicNameController.text.isEmpty || descriptionController.text.isEmpty) {
+                      if(subtopicNameController.text.isEmpty) {
                         showError = true;
                         setState(() {});
                       } else {

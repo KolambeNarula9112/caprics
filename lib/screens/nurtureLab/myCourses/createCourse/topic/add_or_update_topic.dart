@@ -71,7 +71,9 @@ class _AddOrUpdateTopicState extends State<AddOrUpdateTopic> {
       for(var skill in value) {
         skillList.add([skill.name, skill.id]);
       }
-      setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
       // skillList = value;
     });
     getMethodologies().then((value) {
@@ -98,7 +100,7 @@ class _AddOrUpdateTopicState extends State<AddOrUpdateTopic> {
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
-            getBackButtonSliverAppBar(context, 'Add Topic'),
+            getBackButtonSliverAppBar(context,widget.isPatch? 'Update Topic': 'Add Topic'),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -121,12 +123,19 @@ class _AddOrUpdateTopicState extends State<AddOrUpdateTopic> {
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.network(
-                                Constants.capricsUploadsAPI + newCourse.fileName!,
-                                fit: BoxFit.cover,
+                            SizedBox(
+                              width: 100,
+                              height: 90,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: Image.network(
+                                  ((newCourse.fileName ?? '').contains('s3') && newCourse.fileName != null)?
+                                  newCourse.fileName!:
+                                  Constants.capricsUploadsAPI + (newCourse.fileName ?? ''),
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                             ),
                             Flexible(
@@ -138,8 +147,7 @@ class _AddOrUpdateTopicState extends State<AddOrUpdateTopic> {
                                   children: [
                                     Text(newCourse.name!, style: setTextStyle(14, FontWeight.w600),softWrap: true, maxLines: 2, overflow: TextOverflow.ellipsis,),
                                     Text('$gradeName $subjectName', style: setTextStyle(12, FontWeight.w400),),
-                                    // Html(data: newCourse.outcome, shrinkWrap: true,),
-                                    Text(schoolData[0]['description']!, softWrap: true, maxLines: 2, style: setTextStyle(10, FontWeight.w400), overflow: TextOverflow.ellipsis,)
+                                    // Text(schoolData[0]['description']!, softWrap: true, maxLines: 2, style: setTextStyle(10, FontWeight.w400), overflow: TextOverflow.ellipsis,)
                                   ],
                                 ),
                               ),

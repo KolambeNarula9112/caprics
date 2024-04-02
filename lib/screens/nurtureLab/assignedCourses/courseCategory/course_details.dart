@@ -134,22 +134,16 @@ class _CourseDetailsState extends State<CourseDetails> {
     gradeWiseCompletionStatus = List.filled(grades.length, 0);
     gradeWiseSkippedStatus = List.filled(grades.length, 0);
     for(TopicModel topic in courseDetails.topics) {
-      // debugPrint('1 topic');
       for(SubTopicModel subTopic in topic.subTopics) {
-        // debugPrint('2 subtopic');
         totalSubtopics++;
         for(GradeModel grade in grades) {
-          // debugPrint('3 grade');
           for(int i=0; i<staffProgressResponse.length; i++) {
-            // debugPrint('4 staff progress');
             if (staffProgressResponse[i]['subtopicId'] == subTopic.id && staffProgressResponse[i]['sectionId'] == grade.id) {
               int gradeIndex = grades.indexOf(grade);
               if(staffProgressResponse[i]['completeStatus'] == 'completed') {
-                // debugPrint('completed');
                 gradeWiseCompletionStatus[gradeIndex]++;
                 totalCompleted++;
               } else {
-                // debugPrint('skipped');
                 gradeWiseSkippedStatus[gradeIndex]++;
                 totalSkipped++;
               }
@@ -160,8 +154,6 @@ class _CourseDetailsState extends State<CourseDetails> {
       }
     }
     totalSubtopics *= (grades.isEmpty? 1: grades.length);
-    debugPrint('### $totalCompleted // $totalSkipped // $totalSubtopics');
-    // debugPrint('### $gradeWiseCompletionStatus // $gradeWiseSkippedStatus');
     if(mounted) {
       setState(() {
         courseFetched = true;
@@ -170,15 +162,9 @@ class _CourseDetailsState extends State<CourseDetails> {
   }
 
   markSkipOrComplete(status) async{
-    // debugPrint('grades: $grades');
     for(TopicModel topic in courseDetails.topics) {
-      // debugPrint('inside topic ${topic.topicName}');
       for(SubTopicModel subTopic in topic.subTopics) {
-        // debugPrint('inside subtopic ${subTopic.name}');
         for(GradeModel grade in grades) {
-          // debugPrint('1 here $gradeWiseSkippedStatus $gradeWiseCompletionStatus');
-          // debugPrint('1 here $totalSubtopics // $totalCompleted // $totalSkipped');
-          // debugPrint('1 here $gradesMarked');
           int i = grades.indexOf(grade);
           if(gradesMarked[i] ) {
             await deleteStaffProgress(grade.id, null,
@@ -191,11 +177,9 @@ class _CourseDetailsState extends State<CourseDetails> {
             await deleteStaffProgress(grade.id, null,
                 null, subTopic.id);
           }
-          // debugPrint('2 here');
         }
       }
     }
-    // debugPrint('out of marking');
   }
 
   getCourseContentPreviewWidget(dataType) {
@@ -205,7 +189,9 @@ class _CourseDetailsState extends State<CourseDetails> {
       case 'jpg':
       case 'gif':
         return Image.network(
-          Constants.capricsUploadsAPI + widget.course.fileName,
+          ((widget.course.fileName ?? '').contains('s3'))?
+          widget.course.fileName:
+          Constants.capricsUploadsAPI + (widget.course.fileName ?? ''),
           fit: BoxFit.cover,
         );
       case 'mp4':
@@ -846,7 +832,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                                     height: 40,
                                                                     padding: const EdgeInsets.all(5),
                                                                     child: Image.network(
-                                                                        Constants.capricsUploadsAPI + skill.fileName,
+                                                                        Constants.capricsUploadsAPI + (skill.fileName ?? ''),
                                                                         fit: BoxFit.fill
                                                                     ),
                                                                   ),

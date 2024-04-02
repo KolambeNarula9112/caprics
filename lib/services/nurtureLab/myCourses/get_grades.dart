@@ -13,14 +13,14 @@ Future<List<GradeModel>> getGrades() async {
   List<GradeModel> gradesList =
       List.from(response['grades']).map((e) => GradeModel.fromJson(e)).toList();
   // debugPrint('get grades: $gradesList');
-  gradesList.removeWhere((element) {
-    for(var id in element.branchId) {
-      if(id == Constants.currentBranchId) {
-        return false;
-      }
-    }
-    return true;
-  });
+  // gradesList.removeWhere((element) {
+  //   for(var id in element.branchId) {
+  //     if(id == Constants.currentBranchId) {
+  //       return false;
+  //     }
+  //   }
+  //   return true;
+  // });
   // debugPrint('get grades: $gradesList');
   return gradesList;
 }
