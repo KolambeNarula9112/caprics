@@ -7,7 +7,7 @@ import 'package:caprics/screens/profile/employment_details.dart';
 import 'package:caprics/screens/profile/honours_awards.dart';
 import 'package:caprics/screens/profile/my_publication.dart';
 import 'package:caprics/screens/profile/personalDetails/personal_details.dart';
-import 'package:caprics/screens/profile/qualificationExperience/qualification_details.dart';
+import 'package:caprics/screens/profile/qualificationAndExperience/qualification_and_experience_details.dart';
 import 'package:caprics/screens/profile/skills.dart';
 import 'package:caprics/screens/profile/update_password.dart';
 import 'package:caprics/screens/profile/volunteer_experience.dart';
@@ -448,7 +448,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     ),
                                     InkWell(
                                       onTap: () {
-                                        nextScreen(context, QualificationExperience(employeeDetailsModels: value.employeeDetails,)
+                                        nextScreen(context, QualificationAndExperience(employeeDetailsModels: value.employeeDetails,)
                                         );
                                       },
                                       child: detailsItems('assets/profileIcons/qualifications.png', 'Qualification & Experience', visibilty: false),

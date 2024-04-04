@@ -134,16 +134,19 @@ class _LandingScreenState extends State<LandingScreen> {
             controller: chewieController,
           ):
           branchesFetched?
-          // (showNurtureLab?
-          // const NurtureLabScreen() :
-          // const SizedBox.shrink()):
+          (Constants.prod?
+          (showNurtureLab?
+          const NurtureLabScreen() :
+          const SizedBox.shrink()):
           (showNurtureLab ?
           navigationScreens.elementAt(_selectedIndex) :
-          navigationScreensWithoutNurtureLab.elementAt(_selectedIndex)) :
+          navigationScreensWithoutNurtureLab.elementAt(_selectedIndex))) :
           getCircularProgressIndicator(),
         ),
       ),
-      bottomNavigationBar: branchesFetched?
+      bottomNavigationBar: Constants.prod?
+      null:
+      (branchesFetched && videoDone?
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: Stack(
@@ -152,19 +155,19 @@ class _LandingScreenState extends State<LandingScreen> {
           children: [
             Container(
               height: 60,
-                decoration: BoxDecoration(
+              decoration: BoxDecoration(
                   border: Border.all(color: Colors.white),
                   borderRadius: BorderRadius.circular(100),
                   color: const Color.fromRGBO(248, 248, 248, 1),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.grey.withOpacity(0.5),
-                      offset: const Offset(1, 10),
-                      blurRadius: 40,
-                      spreadRadius: 1
+                        color: Colors.grey.withOpacity(0.5),
+                        offset: const Offset(1, 10),
+                        blurRadius: 40,
+                        spreadRadius: 1
                     )
                   ]
-                ),
+              ),
               child: Row(
                 // crossAxisAlignment: CrossAxisAlignment.end,
                 children: showNurtureLab? navBarTitles: navBarTitlesWithoutNurtureLab,
@@ -177,7 +180,7 @@ class _LandingScreenState extends State<LandingScreen> {
               child: SizedBox(
                 height: 65,
                 child: Row(
-                  children: showNurtureLab? navBarIcons: navBarIconsWithoutNurtureLab
+                    children: showNurtureLab? navBarIcons: navBarIconsWithoutNurtureLab
                 ),
               ),
             ),
@@ -185,6 +188,7 @@ class _LandingScreenState extends State<LandingScreen> {
         ),
       ) :
       const SizedBox.shrink()
+      )
     );
   }
 

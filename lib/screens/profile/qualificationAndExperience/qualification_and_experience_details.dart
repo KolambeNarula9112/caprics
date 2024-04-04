@@ -7,20 +7,20 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'edit_qualifications.dart';
+import 'edit_qualifications_and_experience.dart';
 
-class QualificationExperience extends StatefulWidget {
+class QualificationAndExperience extends StatefulWidget {
   final EmployeeDetailsModels?  employeeDetailsModels;
-  const QualificationExperience({
+  const QualificationAndExperience({
     this.employeeDetailsModels,
     super.key
   });
 
   @override
-  State<QualificationExperience> createState() => _QualificationExperienceState();
+  State<QualificationAndExperience> createState() => _QualificationAndExperienceState();
 }
 
-class _QualificationExperienceState extends State<QualificationExperience> {
+class _QualificationAndExperienceState extends State<QualificationAndExperience> {
 
   late EmployeeDetailsModels  data;
 
@@ -57,11 +57,11 @@ class _QualificationExperienceState extends State<QualificationExperience> {
                           Text('Qualification',style: setTextStyle(17, FontWeight.w600),),
                           Padding(
                               padding: const EdgeInsets.only(top: 15),
-                              child:(value.employeeDetails?.staff?.qualification == null || (value.employeeDetails?.staff?.qualification ?? []).isEmpty)
-                                  ? Align(
+                              child:(value.employeeDetails?.staff?.qualification == null || (value.employeeDetails?.staff?.qualification ?? []).isEmpty) ?
+                              Align(
                                   alignment: Alignment.center,
-                                  child: Text('Qualification Data is Empty',style: setTextStyle(13, FontWeight.w400),))
-                                  : ListView.builder(
+                                  child: Text('Qualification Data is Empty',style: setTextStyle(13, FontWeight.w400),)) :
+                              ListView.builder(
                                       shrinkWrap: true,
                                       physics: const NeverScrollableScrollPhysics(),
                                       itemCount: value.employeeDetails?.staff?.qualification?.length,
@@ -80,11 +80,12 @@ class _QualificationExperienceState extends State<QualificationExperience> {
                                               children: [
                                                 Text('${identificationsItem?.school}',style: setTextStyle(12, FontWeight.w600),),
                                                 Text('${identificationsItem?.degree?.code}',style: setTextStyle(12, FontWeight.w400),),
-                                                identificationsItem?.startDate != null && identificationsItem?.endDate != null ?
                                                 Text(
-                                                  '${DateFormat('yyyy').format(DateTime.parse('${identificationsItem?.startDate}'))}'
-                                                      '- ${DateFormat('yyyy').format(DateTime.parse('${identificationsItem?.endDate}'))}',
-                                                  style: setTextStyle(12, FontWeight.w400),) : const Text(''),
+                                                  '${(identificationsItem?.startDate != null && identificationsItem?.startDate != "")?
+                                                      DateFormat('yyyy').format(DateTime.parse('${identificationsItem?.startDate}')): ''}'
+                                                      '${(identificationsItem?.endDate != null && identificationsItem?.endDate != "")?
+                                                      ' - ${DateFormat('yyyy').format(DateTime.parse('${identificationsItem?.endDate}'))}': ''}',
+                                                  style: setTextStyle(12, FontWeight.w400)),
                                                 Text('${identificationsItem?.score}',style: setTextStyle(12, FontWeight.w400),),
                                               ],
                                             ),
@@ -96,11 +97,11 @@ class _QualificationExperienceState extends State<QualificationExperience> {
                           Text('Experience',style: setTextStyle(17, FontWeight.w600),),
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 15),
-                            child: (value.employeeDetails?.staff?.experience == null || value.employeeDetails?.staff?.experience!.length == 0)
-                                ?  Align(
+                            child: (value.employeeDetails?.staff?.experience == null || value.employeeDetails?.staff?.experience!.length == 0) ?
+                            Align(
                                 alignment: Alignment.center,
-                                child: Text('Experience Data is Empty',style: setTextStyle(13, FontWeight.w400),))
-                                : ListView.builder(
+                                child: Text('Experience Data is Empty',style: setTextStyle(13, FontWeight.w400),)) :
+                            ListView.builder(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
                               itemCount: value.employeeDetails?.staff?.experience!.length,
@@ -124,11 +125,12 @@ class _QualificationExperienceState extends State<QualificationExperience> {
                                             Text('${experienceListItem?.employerName}',style: setTextStyle(12, FontWeight.w400),),
                                           ],
                                         ),
-                                        experienceListItem?.startDate != null && experienceListItem?.endDate != null ?
                                         Text(
-                                          '${DateFormat('yyyy').format(DateTime.parse('${experienceListItem?.startDate}'))}'
-                                              '- ${DateFormat('yyyy').format(DateTime.parse('${experienceListItem?.endDate}'))}',
-                                          style: setTextStyle(12, FontWeight.w400),) : const Text(''),
+                                          '${(experienceListItem?.startDate != null && experienceListItem?.startDate != "")?
+                                          DateFormat('yyyy').format(DateTime.parse('${experienceListItem?.startDate}')): ''}'
+                                              '${(experienceListItem?.endDate != null && experienceListItem?.endDate != "")?
+                                          ' - ${DateFormat('yyyy').format(DateTime.parse('${experienceListItem?.endDate}'))}': ''}',
+                                          style: setTextStyle(12, FontWeight.w400),),
                                         Text('${experienceListItem?.location}',style: setTextStyle(12, FontWeight.w400),),
                                       ],
                                     ),

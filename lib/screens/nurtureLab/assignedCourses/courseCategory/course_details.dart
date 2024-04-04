@@ -832,6 +832,8 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                                     height: 40,
                                                                     padding: const EdgeInsets.all(5),
                                                                     child: Image.network(
+                                                                        (skill.fileName ?? '').contains('s3')?
+                                                                        (skill.fileName ?? ''):
                                                                         Constants.capricsUploadsAPI + (skill.fileName ?? ''),
                                                                         fit: BoxFit.fill
                                                                     ),
@@ -870,6 +872,8 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                                     height: 40,
                                                                     padding: const EdgeInsets.all(5),
                                                                     child: Image.network(
+                                                                      method.fileName.contains('s3')?
+                                                                      method.fileName:
                                                                       Constants.capricsUploadsAPI + method.fileName,
                                                                     ),
                                                                   ),

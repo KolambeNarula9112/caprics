@@ -1,6 +1,6 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/profileManagementsModels/degree_details_models.dart';
 import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
-import 'package:caprics/models/profileManagementsModels/employee_types_models.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/services/profileManagement/get_employee_details_service.dart';
 import 'package:caprics/services/profileManagement/update_employee_details.dart';
@@ -16,56 +16,47 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-class AddExperience extends StatefulWidget {
+class AddOrEditQualifications extends StatefulWidget {
   final bool edit;
-  Experience?  experienceDetails;
-  AddExperience({
-    this.experienceDetails,
-    this.edit = false,
+  final Qualification?  qualificationDetails;
+   const AddOrEditQualifications({
+    this.qualificationDetails,
+     this.edit = false,
     super.key
   });
 
   @override
-  State<AddExperience> createState() => _AddExperienceState();
+  State<AddOrEditQualifications> createState() => _AddOrEditQualificationsState();
 }
 
-class _AddExperienceState extends State<AddExperience> {
-
-  final _experienceFormKey = GlobalKey<FormState>();
-  final List<String> titleItems = [
-    'Stick pool Club',
-    'Hcl',
-    'Samsung',
-  ];
-  final List<String> employmentTypetems = [
-    'Bsc',
-    'CSE',
-  ];
-  late TextEditingController titleController,empNameController,startDateController,endDateController,locationsController;
+class _AddOrEditQualificationsState extends State<AddOrEditQualifications> {
+  final _qualificationFormKey = GlobalKey<FormState>();
+  late TextEditingController schoolController = TextEditingController() ,
+      studyController = TextEditingController(),
+      startDateController = TextEditingController(),
+      endDateController = TextEditingController(),
+      scoreController = TextEditingController();
   String? selectedStateValue,degreeSelectedValue;
 
-  late final EmployeeTypeModels employeeTypeDetails;
-  late Experience  experienceData;
+  late bool isPursuingValue = false ;
+
+  late final DegreeDetailsModels degreeDetails;
+  late Qualification  qualificationData;
 
   // degree
-  List? selectedEmployeeType;
-  final List<List<String>> employeeTypeList = [];
+  List? selectedDegree;
+  final List<List<String>> degreeList = [];
+
 
   @override
   void initState() {
     super.initState();
+    if(widget.qualificationDetails == null){
 
-    if(widget.experienceDetails == null){
-      titleController = TextEditingController();
-      empNameController = TextEditingController();
-      startDateController = TextEditingController();
-      endDateController = TextEditingController();
-      locationsController = TextEditingController();
-
-      getEmployeeTypeDetails().then((value){
-        employeeTypeDetails = value;
+      getDegreeDetails().then((value){
+        degreeDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          employeeTypeList.add([val.code, val.sId]);
+          degreeList.add([val.code, val.sId]);
         }
         if(mounted) {
           setState(() {
@@ -74,20 +65,30 @@ class _AddExperienceState extends State<AddExperience> {
       });
     }
     else{
-      experienceData = widget.experienceDetails!;
-      titleController = TextEditingController(text: '${experienceData.title}');
-      empNameController = TextEditingController(text: '${experienceData.employerName}');
-      startDateController = TextEditingController(text:DateFormat('yyyy-MM-dd').format(DateTime.parse('${experienceData.startDate}')));
-      endDateController = TextEditingController(text: DateFormat('yyyy-MM-dd').format(DateTime.parse('${experienceData.endDate}')));
-      locationsController = TextEditingController(text: '${experienceData.location}');
-      getEmployeeTypeDetails().then((value){
-        employeeTypeDetails = value;
+      qualificationData = widget.qualificationDetails!;
+      schoolController = TextEditingController(text: '${qualificationData.school}');
+      studyController = TextEditingController(text: '${qualificationData.fieldOfStudy}');
+      if(qualificationData.startDate != null && qualificationData.startDate != "") {
+        startDateController = TextEditingController(text: DateFormat('dd-MM-yy').format(DateTime.parse('${qualificationData.startDate}')));
+      }
+      if(qualificationData.endDate != null && qualificationData.endDate != "") {
+        endDateController = TextEditingController(text: DateFormat('dd-MM-yy').format(DateTime.parse('${qualificationData.endDate}')));
+      }
+      scoreController = TextEditingController(text: '${qualificationData.score}');
+      if(qualificationData.isCurrent == true){
+        isPursuingValue = true;
+      }
+      else{
+        isPursuingValue = false;
+      }
+      getDegreeDetails().then((value){
+        degreeDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          employeeTypeList.add([val.code, val.id]);
+          degreeList.add([val.code, val.sId]);
         }
-        for(var degree in employeeTypeList) {
-          if(degree[1] == experienceData.employmentType) {
-            selectedEmployeeType = degree;
+        for(var degree in degreeList) {
+          if(degree[1] == qualificationData.degree?.id) {
+            selectedDegree = degree;
             break;
           }
         }
@@ -105,13 +106,13 @@ class _AddExperienceState extends State<AddExperience> {
         builder: (context,value,child){
           return Scaffold(
               backgroundColor: Colors.white,
-              appBar: getBackButtonAppBar(context, widget.experienceDetails != null ? 'Edit Experience' : 'Add Experience',),
+              appBar: getBackButtonAppBar(context, widget.qualificationDetails != null ? 'Edit Qualification' : 'Add Qualification',),
               body: SafeArea(
                   child: SingleChildScrollView(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                       child: Form(
-                        key: _experienceFormKey,
+                        key: _qualificationFormKey,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           mainAxisSize: MainAxisSize.min,
@@ -124,19 +125,19 @@ class _AddExperienceState extends State<AddExperience> {
                                   Container(
                                     decoration: containerBorder(),
                                     child: TextFormField(
-                                      controller: titleController,
+                                      controller: schoolController,
                                       cursorColor: Colors.black,
                                       style: setTextStyle(14, FontWeight.w500),
                                       decoration: editInputDecoration,
                                       validator: (value) {
                                         if (value!.isEmpty) {
-                                          return 'Please enter Title';
+                                          return 'Please enter School/University';
                                         }
                                         return null;
                                       },
                                     ),
                                   ),
-                                  textFieldTitle(title:'Title')
+                                  textFieldTitle(title:'School/University')
                                 ],
                               ),
                             ),
@@ -150,7 +151,7 @@ class _AddExperienceState extends State<AddExperience> {
                                       child: DropdownButton2(
                                         underline: Container(),
                                         isExpanded: true,
-                                        items: employeeTypeList.map(( item) =>
+                                        items: degreeList.map(( item) =>
                                             DropdownMenuItem(
                                               value: item,
                                               child: Text(
@@ -159,10 +160,10 @@ class _AddExperienceState extends State<AddExperience> {
                                             ))
                                             .toList(),
                                         hint: const Text('----'),
-                                        value: selectedEmployeeType,
+                                        value: selectedDegree,
                                         onChanged: (value) {
                                           setState(() {
-                                            selectedEmployeeType = value as List<String>;
+                                            selectedDegree = value as List<String>;
                                           });
                                         },
                                         buttonStyleData: const ButtonStyleData(
@@ -191,7 +192,7 @@ class _AddExperienceState extends State<AddExperience> {
                                       ),
                                     )
                                 ),
-                                textFieldTitle(title:'Employment Type')
+                                textFieldTitle(title:'Degree')
                               ],
                             ),
                             Padding(
@@ -202,19 +203,19 @@ class _AddExperienceState extends State<AddExperience> {
                                   Container(
                                     decoration: containerBorder(),
                                     child: TextFormField(
-                                      controller: empNameController,
+                                      controller: studyController,
                                       cursorColor: Colors.black,
                                       style: setTextStyle(14, FontWeight.w500),
                                       decoration: editInputDecoration,
                                       validator: (value) {
                                         if (value!.isEmpty) {
-                                          return 'Please enter Employer Name';
+                                          return 'Please enter Field of study';
                                         }
                                         return null;
                                       },
                                     ),
                                   ),
-                                  textFieldTitle(title:'Employer Name')
+                                  textFieldTitle(title:'Field of study')
                                 ],
                               ),
                             ),
@@ -224,68 +225,7 @@ class _AddExperienceState extends State<AddExperience> {
                                 Container(
                                   decoration: containerBorder(),
                                   child: TextFormField(
-                                    controller: locationsController,
-                                    cursorColor: Colors.black,
-                                    style: setTextStyle(14, FontWeight.w500),
-                                    decoration: editInputDecoration,
-                                    validator: (value) {
-                                      if (value!.isEmpty) {
-                                        return 'Please enter Location';
-                                      }
-                                      return null;
-                                    },
-                                  ),
-                                ),
-                                textFieldTitle(title:'Location')
-                              ],
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 25),
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  Container(
-                                    decoration: containerBorder(),
-                                    child: TextFormField(
-                                      controller: startDateController,
-                                      style: TextStyle(color: appColorBlack,),
-                                      decoration:
-                                      withIconInputDecoration(
-                                        const ImageIcon(
-                                          AssetImage("assets/profileIcons/calender.png"),
-                                          color: Colors.grey,
-                                        ),),
-                                      readOnly: true,
-                                      onTap: () async {
-                                        DateTime? pickedDate = await showDatePicker(
-                                            context: context,
-                                            initialDate: DateTime.now(),
-                                            firstDate: DateTime(1900),
-                                            lastDate: DateTime.now());
-
-                                        if (pickedDate != null) {
-                                          String formattedDate =
-                                          DateFormat('dd-MMM-yyyy').format(pickedDate);
-                                          setState(() {
-                                            startDateController.text = formattedDate; //set output date to TextField value.
-                                          });
-                                        } else {
-                                          print("Date is not selected");
-                                        }
-                                      },
-                                    ),
-                                  ),
-                                  textFieldTitle(title:'Start Date')
-                                ],
-                              ),
-                            ),
-                            Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                Container(
-                                  decoration: containerBorder(),
-                                  child: TextFormField(
-                                    controller: endDateController,
+                                    controller: startDateController,
                                     style: TextStyle(color: appColorBlack,),
                                     decoration:
                                     withIconInputDecoration(
@@ -299,13 +239,13 @@ class _AddExperienceState extends State<AddExperience> {
                                           context: context,
                                           initialDate: DateTime.now(),
                                           firstDate: DateTime(1900),
-                                          lastDate: DateTime(2030));
+                                          lastDate: DateTime.now());
 
                                       if (pickedDate != null) {
                                         String formattedDate =
-                                        DateFormat('dd-MMM-yyyy').format(pickedDate);
+                                       DateFormat('dd-MM-yy').format(pickedDate);
                                         setState(() {
-                                          endDateController.text = formattedDate; //set output date to TextField value.
+                                          startDateController.text = formattedDate; //set output date to TextField value.
                                         });
                                       } else {
                                         print("Date is not selected");
@@ -313,10 +253,91 @@ class _AddExperienceState extends State<AddExperience> {
                                     },
                                   ),
                                 ),
-                                textFieldTitle(title:'End Date')
+                                textFieldTitle(title:'Start Date')
                               ],
                             ),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 25,bottom: 10),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                    decoration: containerBorder(),
+                                    child: TextFormField(
+                                      controller: endDateController,
+                                      style: TextStyle(color: appColorBlack,),
+                                      decoration:
+                                      withIconInputDecoration(
+                                        const ImageIcon(
+                                          AssetImage("assets/profileIcons/calender.png"),
+                                          color: Colors.grey,
+                                        ),),
+                                      readOnly: true,
+                                      onTap: () async {
+                                        DateTime? pickedDate = await showDatePicker(
+                                            context: context,
+                                            initialDate: DateTime.now(),
+                                            firstDate: DateTime(1900),
+                                            lastDate: DateTime(2030));
 
+                                        if (pickedDate != null) {
+                                          String formattedDate =
+                                          DateFormat('dd-MM-yy').format(pickedDate);
+                                          setState(() {
+                                            endDateController.text = formattedDate; //set output date to TextField value.
+                                          });
+                                        } else {
+                                          debugPrint("Date is not selected");
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                  textFieldTitle(title:'End Date')
+                                ],
+                              ),
+                            ),
+                            Row(
+                              children: <Widget>[
+                                Checkbox(
+                                  visualDensity: const VisualDensity(horizontal: -4,vertical: -4),
+                                  value: isPursuingValue,
+                                  checkColor: Colors.black,
+                                  activeColor: Colors.grey,
+                                  side: const BorderSide(color: Colors.grey),
+                                  onChanged: (bool? value) {
+                                    setState(() {
+                                      isPursuingValue = value!;
+                                    });
+                                  },
+                                ),
+                                Text('Currently Pursuing', style: setTextStyle(13, FontWeight.w500)), //Text
+                              ], //<Widget>[]
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 25),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                    decoration: containerBorder(),
+                                    child: TextFormField(
+                                      controller: scoreController,
+                                      keyboardType: TextInputType.number,
+                                      cursorColor: Colors.black,
+                                      style: setTextStyle(14, FontWeight.w500),
+                                      decoration: editInputDecoration,
+                                      validator: (value) {
+                                        if (value!.isEmpty) {
+                                          return 'Please enter Score';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                  textFieldTitle(title:'Score')
+                                ],
+                              ),
+                            ),
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 30,vertical: 20),
                               child: yellowRoundedButton(addFunction, 'Add'),
@@ -329,21 +350,23 @@ class _AddExperienceState extends State<AddExperience> {
               )
           );
         });
+
   }
   addFunction() {
-    if(_experienceFormKey.currentState!.validate()){
+    if(_qualificationFormKey.currentState!.validate()){
       var jsonUserEditData = {
-        'title': titleController.text,
-        'employmentType': selectedEmployeeType?[1],
-        'employerName': empNameController.text,
-        'location': locationsController.text,
-        'startDate': startDateController.text,
-        'endDate': endDateController.text,
-        'tabName': 'experience',
+      'school': schoolController.text,
+      'degree': selectedDegree?[1],
+      'fieldOfStudy': studyController.text,
+      'startDate': startDateController.text,
+      'endDate': endDateController.text,
+      'score': scoreController.text,
+      'isCurrent': isPursuingValue,
+      'tabName': 'qualification',
       };
       if(widget.edit){
         jsonUserEditData.addAll({
-          'editId': experienceData.id
+          'editId': qualificationData.id
         });
       }
       updateEmployeeDetails(
@@ -356,7 +379,6 @@ class _AddExperienceState extends State<AddExperience> {
         showSnackbar(context, 'data has been Update.');
         Navigator.pop(context);
       });
-
     }
   }
 }

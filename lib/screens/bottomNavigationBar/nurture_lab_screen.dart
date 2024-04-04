@@ -231,8 +231,11 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
               branchList[currentBranch].erpModules.contains('LMS')?
               Column(
                 mainAxisSize: MainAxisSize.min,
-                children: [
-                  // AssignedCourses(),
+                children: Constants.prod?
+                [
+                  AssignedCourses()
+                ]:
+                [
                   Padding(
                     padding: const EdgeInsets.only(left: 20, right: 20, bottom: 10),
                     child: Container(

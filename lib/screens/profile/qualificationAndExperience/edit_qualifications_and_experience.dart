@@ -1,6 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
-import 'package:caprics/screens/profile/qualificationExperience/add_qualifications.dart';
+import 'package:caprics/screens/profile/qualificationAndExperience/add_or_edit_qualifications.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/services/profileManagement/update_employee_details.dart';
 import 'package:caprics/stateManagementProviders/profile/about_me_provider.dart';
@@ -14,7 +14,7 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'add_experience.dart';
+import 'add_or_edit_experience.dart';
 
 class EditQualification extends StatefulWidget {
   final EmployeeDetailsModels  employeeDetailsModels;
@@ -90,7 +90,7 @@ class _EditQualificationState extends State<EditQualification> {
                           Text('Qualification',style: setTextStyle(17, FontWeight.w600),),
                           InkWell(
                             onTap: (){
-                              nextScreen(context, AddQualifications());
+                              nextScreen(context, AddOrEditQualifications());
                             },
                             child: Container(
                               padding: const EdgeInsets.only(left: 5,right: 5),
@@ -109,11 +109,12 @@ class _EditQualificationState extends State<EditQualification> {
                       ),
                       Padding(
                         padding: const EdgeInsets.only(top: 15),
-                        child:(value.employeeDetails?.staff?.qualification == null || value.employeeDetails?.staff?.qualification!.length == 0)
-                            ? Align(
+                        child:(value.employeeDetails?.staff?.qualification == null || value.employeeDetails?.staff?.qualification!.length == 0) ?
+                        Align(
                             alignment: Alignment.center,
-                            child: Text('Qualification Data is Empty',style: setTextStyle(13, FontWeight.w400),))
-                            : ListView.builder(
+                            child: Text('Qualification Data is Empty',style: setTextStyle(13, FontWeight.w400),)
+                        ) :
+                        ListView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: value.employeeDetails?.staff?.qualification?.length,
@@ -136,7 +137,7 @@ class _EditQualificationState extends State<EditQualification> {
                                         const Spacer(),
                                         InkWell(
                                             onTap: (){
-                                              nextScreen(context, AddQualifications(qualificationDetails: qualificationsItem, edit: true));
+                                              nextScreen(context, AddOrEditQualifications(qualificationDetails: qualificationsItem, edit: true));
                                             },
                                             child: Image.asset('assets/profileIcons/edit.png')),
                                         const SizedBox(width: 15,),
@@ -148,12 +149,12 @@ class _EditQualificationState extends State<EditQualification> {
                                       ],
                                     ),
                                     Text('${qualificationsItem?.degree?.code}',style: setTextStyle(12, FontWeight.w400),),
-                                    (qualificationsItem?.startDate != null && qualificationsItem?.endDate != null)
-                                        ?  Text(
-                                      '${DateFormat('yyyy').format(DateTime.parse(DateFormat('yyyy-MM-dd').format(DateTime.parse('${qualificationsItem?.startDate}'))))}'
-                                          '- ${DateFormat('yyyy').format(DateTime.parse('${qualificationsItem?.endDate}'))}',
-                                      style: setTextStyle(12, FontWeight.w400),)
-                                        : const Text('null') ,
+                                    Text(
+                                      '${(qualificationsItem?.startDate != null && qualificationsItem?.startDate != "")?
+                                      DateFormat('yyyy').format(DateTime.parse(DateFormat('yyyy-MM-dd').format(DateTime.parse('${qualificationsItem?.startDate}')))): ''}'
+                                          '${(qualificationsItem?.endDate != null && qualificationsItem?.endDate != "")?
+                                      ' - ${DateFormat('yyyy').format(DateTime.parse('${qualificationsItem?.endDate}'))}': ''}',
+                                      style: setTextStyle(12, FontWeight.w400),),
                                     Text('${qualificationsItem?.score}',style: setTextStyle(12, FontWeight.w400),),
                                   ],
                                 ),

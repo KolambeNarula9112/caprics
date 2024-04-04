@@ -1,4 +1,5 @@
 import 'package:caprics/models/gradeModels/section.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:flutter/material.dart';
 
 class GradeModel{
@@ -28,7 +29,18 @@ class GradeModel{
 
   GradeModel.fromJson(Map<String, dynamic> json){
     id = json['_id'];
-    branchId = json['branchId']; //.cast<String>();
+    if(json['branchId'].runtimeType == String) {
+      branchId = json['branchId'];
+    } else {
+      for(var id in json['branchId']) {
+        if(id == Constants.userIdValue) {
+          branchId = id;
+          break;
+        }
+      }
+    }
+
+     //.cast<String>();
     gradeId = json['classId'];
     sectionName = json['sectionName'];
     classTeacherId = json['classTeacherId'];
