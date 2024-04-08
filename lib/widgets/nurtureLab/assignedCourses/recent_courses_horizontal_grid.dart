@@ -115,6 +115,8 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(100),
                   child: Image.network(
+                    widget.categories[i].logo.contains('s3')?
+                    widget.categories[i].logo:
                     Constants.capricsUploadsAPI + widget.categories[i].logo,
                     fit: BoxFit.cover,
                     height: 15,
@@ -240,16 +242,16 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
                                             Flexible(child: Text(courses[index].name, maxLines: 2, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
-                                            const SizedBox(width: 10,),
-                                            Container(
-                                              decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(26),
-                                                  color: getColorFromHexString(courses[index].subjectId.colorCode)
-                                              ),
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                              child: Text(getSchoolAdminSubjectName(courses[index].subjectId.id), style: setTextStyle(10, FontWeight.w500),),
-                                            )
                                           ],
+                                        ),
+                                        const SizedBox(height: 5),
+                                        Container(
+                                          decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(26),
+                                              color: getColorFromHexString(courses[index].subjectId.colorCode)
+                                          ),
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                          child: Text(getSchoolAdminSubjectName(courses[index].subjectId.id), style: setTextStyle(10, FontWeight.w500),),
                                         ),
                                         const SizedBox(height: 10,),
                                         Row(

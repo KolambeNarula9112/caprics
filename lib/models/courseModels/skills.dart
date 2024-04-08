@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 class SkillsModel {
   SkillsModel({
     required this.name,
@@ -7,9 +5,8 @@ class SkillsModel {
     required this.id,
     this.colorCode
   });
-  // late final String name;
-  String? fileName, id, name;
-  String? colorCode;
+
+  String? fileName, id, name, colorCode;
 
   SkillsModel.fromJson(Map<String, dynamic> json) {
     name = json['name'];

@@ -13,6 +13,8 @@ courseThumbnailWidget(dataType, fileName, aspectRatio) {
       return AspectRatio(
         aspectRatio: aspectRatio,
         child: Image.network(
+          fileName.contains('s3')?
+          fileName:
           Constants.capricsUploadsAPI + fileName,
           fit: BoxFit.cover,
         ),
@@ -22,7 +24,7 @@ courseThumbnailWidget(dataType, fileName, aspectRatio) {
           url: Constants.capricsUploadsAPI + fileName,
           dataSourceType: DataSourceType.network,
           aspectRatio: aspectRatio,
-        startDuration: Duration(milliseconds: 0),
+        startDuration: const Duration(milliseconds: 0),
       );
   }
 }

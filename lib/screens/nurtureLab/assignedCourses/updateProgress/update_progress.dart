@@ -16,7 +16,6 @@ import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/not_found_alert_dialog.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:expandable/expandable.dart';
@@ -130,14 +129,14 @@ class _UpdateProgressState extends State<UpdateProgress> {
         // debugPrint('HERE in topics');
         completionStatus[i].add([]);
         skipStatus[i].add([]);
-        for(int k=0; k<filteredCourseDetailsList[i].topics[j].subTopics.length; k++) {
+        for(int k=0; k< (filteredCourseDetailsList[i].topics[j].subTopics?.length ?? 0); k++) {
           // debugPrint('HERE in subtopics');
           List completedFilteredList = [];
           List skippedFilteredList = [];
           int completedCount = 0, completeStat= -1;
           int skippedCount = 0, skippedStat= -1;
           await getGradesAndProgress(
-              [filteredCourseDetailsList[i].topics[j].subTopics[k].id],
+              [filteredCourseDetailsList[i].topics[j].subTopics?[k].id],
               filteredCourseDetailsList[i].classId,
               filteredCourses[i].bundleId
           ).then((value) {
@@ -496,8 +495,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                     );
                                                     List subtopicIdList = [];
                                                     for(int j=0; j<filteredCourseDetailsList[i].topics.length; j++) {
-                                                      for(int subtopicIndex =0; subtopicIndex < filteredCourseDetailsList[i].topics[j].subTopics.length; subtopicIndex++) {
-                                                        subtopicIdList.add(filteredCourseDetailsList[i].topics[j].subTopics[subtopicIndex].id);
+                                                      for(int subtopicIndex =0; subtopicIndex < (filteredCourseDetailsList[i].topics[j].subTopics?.length ?? 0); subtopicIndex++) {
+                                                        subtopicIdList.add(filteredCourseDetailsList[i].topics[j].subTopics?[subtopicIndex].id);
                                                       }
                                                     }
                                                     List filteredList = [];
@@ -540,8 +539,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                     );
                                                     List subtopicIdList = [];
                                                     for(int j=0; j<filteredCourseDetailsList[i].topics.length; j++) {
-                                                      for(int subtopicIndex =0; subtopicIndex < filteredCourseDetailsList[i].topics[j].subTopics.length; subtopicIndex++) {
-                                                        subtopicIdList.add(filteredCourseDetailsList[i].topics[j].subTopics[subtopicIndex].id);
+                                                      for(int subtopicIndex =0; subtopicIndex < (filteredCourseDetailsList[i].topics[j].subTopics?.length ?? 0); subtopicIndex++) {
+                                                        subtopicIdList.add(filteredCourseDetailsList[i].topics[j].subTopics?[subtopicIndex].id);
                                                       }
                                                     }
                                                     List filteredList = [];
@@ -604,7 +603,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                     children: [
                                                       Flexible(
                                                         child: Text(
-                                                          filteredCourseDetailsList[i].topics[j].topicName,
+                                                          filteredCourseDetailsList[i].topics[j].topicName ?? "",
                                                           style: setTextStyle(15, FontWeight.w500,),
                                                           maxLines: 3,
                                                           overflow: TextOverflow.ellipsis,
@@ -652,8 +651,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                   )
                                                               );
                                                               List subtopicIdList = [];
-                                                              for(int subtopicIndex =0; subtopicIndex < filteredCourseDetailsList[i].topics[j].subTopics.length; subtopicIndex++) {
-                                                                subtopicIdList.add(filteredCourseDetailsList[i].topics[j].subTopics[subtopicIndex].id);
+                                                              for(int subtopicIndex =0; subtopicIndex < (filteredCourseDetailsList[i].topics[j].subTopics?.length ?? 0); subtopicIndex++) {
+                                                                subtopicIdList.add(filteredCourseDetailsList[i].topics[j].subTopics?[subtopicIndex].id);
                                                               }
                                                               List filteredList = [];
                                                               await getGradesAndStaffProgressData();
@@ -704,8 +703,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                   )
                                                               );
                                                               List subtopicIdList = [];
-                                                              for(int subtopicIndex =0; subtopicIndex < filteredCourseDetailsList[i].topics[j].subTopics.length; subtopicIndex++) {
-                                                                subtopicIdList.add(filteredCourseDetailsList[i].topics[j].subTopics[subtopicIndex].id);
+                                                              for(int subtopicIndex =0; subtopicIndex < (filteredCourseDetailsList[i].topics[j].subTopics?.length ?? 0); subtopicIndex++) {
+                                                                subtopicIdList.add(filteredCourseDetailsList[i].topics[j].subTopics?[subtopicIndex].id);
                                                               }
                                                               List filteredList = [];
                                                               await getGradesAndStaffProgressData();
@@ -736,15 +735,15 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                     ],
                                                   ),
                                                   const SizedBox(height: 10),
-                                                  for (int k = 0; k < filteredCourseDetailsList[i].topics[j].subTopics.length; k++)
+                                                  for (int k = 0; k < (filteredCourseDetailsList[i].topics[j].subTopics?.length ?? 0); k++)
                                                     GestureDetector(
                                                       onTap: () {
                                                         nextScreen(
                                                             context,
                                                             SubTopicDetails(
                                                                 filteredCourses[i],
-                                                                filteredCourseDetailsList[i].topics[j].topicName,
-                                                                filteredCourseDetailsList[i].topics[j].subTopics[k],
+                                                                filteredCourseDetailsList[i].topics[j].topicName ?? '',
+                                                                filteredCourseDetailsList[i].topics[j].subTopics![k],
                                                                 getGradesAndProgressCallback
                                                             )
                                                         );
@@ -767,14 +766,16 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                             Row(
                                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                               children: [
-                                                                Text(
-                                                                  filteredCourseDetailsList[i].topics[j].subTopics[k].name,
-                                                                  style: setTextStyle(16, FontWeight.w500),
+                                                                Flexible(
+                                                                  child: Text(
+                                                                    filteredCourseDetailsList[i].topics[j].subTopics?[k].name ?? '',
+                                                                    style: setTextStyle(16, FontWeight.w500),
+                                                                  ),
                                                                 ),
                                                                 Row(
                                                                   children: [
                                                                     for (int l = 0; l < ((courseOverview?.subtopicLevel?.length) ?? 0); l++)
-                                                                      if (courseOverview?.subtopicLevel?[l].subTopicId?.id == filteredCourseDetailsList[i].topics[j].subTopics[k].id)
+                                                                      if (courseOverview?.subtopicLevel?[l].subTopicId?.id == filteredCourseDetailsList[i].topics[j].subTopics?[k].id)
                                                                         GestureDetector(
                                                                           onTap: () {
                                                                             nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.subtopicLevel![l].categories!, filteredCourses[i], 0));
@@ -784,6 +785,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                             size: 15,
                                                                           ),
                                                                         ),
+                                                                    const SizedBox(width: 5),
                                                                     InkWell(
                                                                       onTap: () async{
                                                                         showModalBottomSheet(
@@ -804,7 +806,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         List filteredList = [];
                                                                         await getGradesAndStaffProgressData();
                                                                         await getGradesAndProgress(
-                                                                            [filteredCourseDetailsList[i].topics[j].subTopics[k].id],
+                                                                            [filteredCourseDetailsList[i].topics[j].subTopics?[k].id],
                                                                             filteredCourseDetailsList[i].classId,
                                                                             filteredCourses[i].bundleId,
                                                                             search: 'skip'
@@ -814,7 +816,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         Navigator.pop(context);
                                                                         // debugPrint('11filteredList $filteredList');
                                                                         if(filteredList.isNotEmpty) {
-                                                                          showMarkSkipBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
+                                                                          showMarkSkipBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics?[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
                                                                         } else {
                                                                           showNotFoundAlertDialog(context, 'You do not have access to update progress for this course!', 1);
                                                                         }
@@ -852,7 +854,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         List filteredList = [];
                                                                         await getGradesAndStaffProgressData();
                                                                         await getGradesAndProgress(
-                                                                            [filteredCourseDetailsList[i].topics[j].subTopics[k].id],
+                                                                            [filteredCourseDetailsList[i].topics[j].subTopics?[k].id],
                                                                             filteredCourseDetailsList[i].classId,
                                                                             filteredCourses[i].bundleId,
                                                                             search: 'completed'
@@ -862,7 +864,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                         Navigator.pop(context);
                                                                         // debugPrint('11filteredList $filteredList');
                                                                         if(filteredList.isNotEmpty) {
-                                                                          showMarkCompleteBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
+                                                                          showMarkCompleteBottomSheet(context, filteredList, [filteredCourseDetailsList[i].topics[j].subTopics?[k].id]); //filteredCourseDetailsList[i].topics[j], filteredCourseDetailsList[i].classId, true, k
                                                                         } else {
                                                                           showNotFoundAlertDialog(context, 'You do not have access to update progress for this course!', 1);
                                                                         }
@@ -878,9 +880,9 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                 )
                                                               ],
                                                             ),
-                                                            filteredCourseDetailsList[i].topics[j].subTopics[k].description.isNotEmpty?
+                                                            (filteredCourseDetailsList[i].topics[j].subTopics?[k].description ?? '').isNotEmpty?
                                                             Text(
-                                                              filteredCourseDetailsList[i].topics[j].subTopics[k].description,
+                                                              filteredCourseDetailsList[i].topics[j].subTopics?[k].description ?? '',
                                                               style: setTextStyle(
                                                                   13, FontWeight.w400),
                                                               softWrap: true,

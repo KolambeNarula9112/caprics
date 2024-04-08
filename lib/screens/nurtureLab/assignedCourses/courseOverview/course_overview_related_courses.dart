@@ -58,7 +58,9 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
           }
         }
       }
-      setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
       courseProgressDetailsModel = Provider.of<CourseProgressDetailsProvider>(context, listen: false);
       courseProgressDetailsModel.addCourses(allCourses);
       courseProgressDetailsModel.getProgressOfCourse();
@@ -231,8 +233,11 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
                         },
                         tabs: [
                           for (int i = 0; i < widget.categories.length; i++)
-                            tabBarText(widget.categories[i].categoryId!.name, 0,
-                                tabController.index),
+                            if(widget.categories[i].categoryId?.name != null)
+                              tabBarText(widget.categories[i].categoryId?.name, 0,
+                                tabController.index)
+                          else
+                            const SizedBox.shrink(),
                         ]),
                   ),
                   const SizedBox(height: 10),

@@ -256,6 +256,7 @@ class _AddOrEditQualificationsState extends State<AddOrEditQualifications> {
                                 textFieldTitle(title:'Start Date')
                               ],
                             ),
+                            !isPursuingValue?
                             Padding(
                               padding: const EdgeInsets.only(top: 25,bottom: 10),
                               child: Stack(
@@ -295,7 +296,8 @@ class _AddOrEditQualificationsState extends State<AddOrEditQualifications> {
                                   textFieldTitle(title:'End Date')
                                 ],
                               ),
-                            ),
+                            ):
+                            SizedBox.shrink(),
                             Row(
                               children: <Widget>[
                                 Checkbox(

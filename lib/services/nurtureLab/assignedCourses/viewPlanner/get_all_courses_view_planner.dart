@@ -1,7 +1,6 @@
 import 'package:caprics/models/viewPlannerModels/course_planner.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
-import 'package:flutter/material.dart';
 
 Future getAllCoursesViewPlanner() async {
   APICalls apiCalls = APICalls(path: APIPath.getAllCoursesViewPlanner);

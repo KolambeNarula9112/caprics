@@ -1,8 +1,6 @@
 import 'package:caprics/models/courseModels/course_knowledge_gained.dart';
 import 'package:caprics/models/courseModels/grade.dart';
 import 'package:caprics/models/courseModels/subject.dart';
-import 'package:flutter/material.dart';
-import 'dart:convert' as convert;
 
 
 class CourseModel {
@@ -82,7 +80,7 @@ class CourseModel {
     language = json['language'] ?? 'language';
     level = json['level'] ?? 'level';
     durationUnit = json['durationUnit'] ?? 'durationUnit';
-    durationValue = json['durationValue'] ?? 'durationValue';
+    durationValue = json['durationValue'] ?? -1;
     knowledgeGained = List.from(json['knowledgeGained'])
         .map((e) => CourseKnowledgeGained.fromJson(e))
         .toList();

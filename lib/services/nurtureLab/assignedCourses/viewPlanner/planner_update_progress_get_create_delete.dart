@@ -11,7 +11,7 @@ Future getAllCoursePlannerUpdateProgress() async {
   // debugPrint('response of get planner update progress: $response');
   if(response['success']) {
     List<CoursePlannerUpdateProgressModel> coursePlannerUpdateProgressModel = List<CoursePlannerUpdateProgressModel>.from(response['data'].map((e) => CoursePlannerUpdateProgressModel.fromJson(e))).toList();
-    debugPrint('response of get planner update progress: $coursePlannerUpdateProgressModel');
+    // debugPrint('response of get planner update progress: $coursePlannerUpdateProgressModel');
     return coursePlannerUpdateProgressModel;
   } else {
     return false;

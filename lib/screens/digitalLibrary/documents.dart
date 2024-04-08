@@ -1,11 +1,10 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
-// import 'package:caprics/models/digitalLibraryModels/content_category.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/models/subjectModels/master_subject_model.dart';
 import 'package:caprics/screens/digitalLibrary/view_content.dart';
-import 'package:caprics/services/digitalLibraryService/documents_service_library.dart';
+import 'package:caprics/services/digitalLibrary/documents_service_library.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/utility/constants.dart';
@@ -16,7 +15,6 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_file_downloader/flutter_file_downloader.dart';
-import 'package:flutter_svg_provider/flutter_svg_provider.dart';
 
 class Document extends StatefulWidget {
   const Document({super.key});

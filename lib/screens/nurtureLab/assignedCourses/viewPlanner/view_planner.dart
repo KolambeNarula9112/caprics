@@ -6,6 +6,7 @@ import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/viewPlannerModels/course_planner.dart';
 import 'package:caprics/models/viewPlannerModels/course_planner_update_progress.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/viewPlanner/daily_activities.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/viewPlanner/daily_planner.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/viewPlanner/planner_update_progress_get_create_delete.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/viewPlanner/get_all_courses_view_planner.dart';
@@ -381,11 +382,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                           }
                           int courseCompletionStat = getCompletionStatusForCourse();
                           courseOutcome = (filteredCourses[index].outcome.isNotEmpty && filteredCourses[index].outcome.length>150)? filteredCourses[index].outcome.substring(0, 150): filteredCourses[index].outcome;
-                          // // debugPrint('subjects: $subjectsInPlanner');
-                          for(int z=0; z< subjectsInPlanner.length; z++) {
-                            // debugPrint('subjects: ${subjectsInPlanner[z].descriptions?.length}');
-                          }
-                          // // debugPrint('subjects: $subjectsInPlanner');
+
                           return Padding(
                             padding: const EdgeInsets.only(left: 2,right: 2,top: 10,bottom: 10),
                             child: Container(
@@ -415,7 +412,9 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                           width: double.infinity,
                                           child: ClipRRect(
                                             borderRadius: const BorderRadius.only(topRight: Radius.circular(10),topLeft: Radius.circular(10)),
-                                            child: Image.network(Constants.capricsUploadsAPI + (courseItem.fileName), fit: BoxFit.cover,),
+                                            child: courseItem.fileName.contains('s3')?
+                                            Image.network((courseItem.fileName), fit: BoxFit.cover):
+                                            Image.network(Constants.capricsUploadsAPI + (courseItem.fileName), fit: BoxFit.cover),
                                           ),
                                         ),
                                         SizedBox(
@@ -453,7 +452,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                                 child: Text(
                                                   courseItem.name,
-                                                  style: setTextStyle(14, FontWeight.w600,Colors.white),
+                                                  style: setTextStyle(14, FontWeight.w600, Colors.white),
                                                 ),
                                               ),
                                               Align(
@@ -785,7 +784,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                           const SizedBox(height: 10),
                                           GestureDetector(
                                             onTap: () {
-
+                                              nextScreen(context, DailyActivities(courseId: filteredCourses[index].id));
                                             },
                                             child: Container(
                                                 decoration: BoxDecoration(

@@ -1,19 +1,17 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/digitalLibraryModels/folder_list_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/screens/bottomNavigationBar/media_screen.dart';
 import 'package:caprics/screens/digitalLibrary/documents.dart';
 import 'package:caprics/screens/digitalLibrary/digital_library_folder_content.dart';
 import 'package:caprics/screens/landing_screen.dart';
-import 'package:caprics/services/digitalLibraryService/documents_service_library.dart';
-import 'package:caprics/services/digitalLibraryService/get_digital_library_folders.dart';
+import 'package:caprics/services/digitalLibrary/documents_service_library.dart';
+import 'package:caprics/services/digitalLibrary/get_digital_library_folders.dart';
 import 'package:caprics/services/media/dashboardContent/media_dashboard_content.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
@@ -323,7 +321,7 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                               ),
 
                             if (folderListDetails.data!.isEmpty)
-                              Container(
+                              SizedBox(
                                 height: 100,
                                 child: Center(
                                     child: Text('Folder List is Empty',

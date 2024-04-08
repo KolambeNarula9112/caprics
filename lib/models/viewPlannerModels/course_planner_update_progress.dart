@@ -12,6 +12,8 @@ class CoursePlannerUpdateProgressModel {
     id = json['_id'];
     coursePlannerId = json['coursePlannerId']['_id'];
     descriptionId = json['descriptionId'];
-    sectionId = json['sectionId']['_id'];
+    if(json['sectionId'] != null) {
+      sectionId = json['sectionId']['_id'];
+    }
   }
 }

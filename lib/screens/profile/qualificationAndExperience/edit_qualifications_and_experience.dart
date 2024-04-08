@@ -90,7 +90,7 @@ class _EditQualificationState extends State<EditQualification> {
                           Text('Qualification',style: setTextStyle(17, FontWeight.w600),),
                           InkWell(
                             onTap: (){
-                              nextScreen(context, AddOrEditQualifications());
+                              nextScreen(context, const AddOrEditQualifications());
                             },
                             child: Container(
                               padding: const EdgeInsets.only(left: 5,right: 5),
