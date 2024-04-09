@@ -40,8 +40,15 @@ class _AssignedCoursesState extends State<AssignedCourses> {
     getGrades().then((value) {
       grades = value;
       gradesFetched = true;
-      setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
     });
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
   }
 
   @override

@@ -12,7 +12,9 @@ class SchoolAdminSubjectModel {
   });
 
   SchoolAdminSubjectModel.fromJson(Map<String, dynamic> json) {
-    id = json['subjectId']['_id'];
+    if(json['subjectId'] != null) {
+      id = json['subjectId']['_id'];
+    }
     name = json['subjectName'];
     subjectCode = json['subjectCode'];
     colorCode = json['colorCode'];

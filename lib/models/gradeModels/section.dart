@@ -47,7 +47,7 @@ class Subject {
 
   Subject.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
-    subjectId = json['subjectId'];
+    subjectId = json['subjectId'] ?? '';
     name = json['subjectName'];
     subjectCode = json['subjectCode'];
     colorCode = json['colorCode'];

@@ -934,7 +934,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                                     children: [
                                                                       for (int l = 0; l < ((courseOverview?.subtopicLevel?.length) ?? 0); l++)
                                                                         if (courseOverview?.subtopicLevel?[l].subTopicId?.id == courseDetails.topics[i].subTopics?[j].id)
-                                                                          GestureDetector(
+                                                                          InkWell(
                                                                             onTap: () {
                                                                               nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.subtopicLevel![l].categories!, widget.course, 0));
                                                                             },
@@ -943,7 +943,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                                               size: 15,
                                                                             ),
                                                                           ),
-                                                                      const SizedBox(width: 8),
+                                                                      const SizedBox(width: 5),
                                                                       const Icon(Icons.keyboard_arrow_right)
                                                                     ],
                                                                   )

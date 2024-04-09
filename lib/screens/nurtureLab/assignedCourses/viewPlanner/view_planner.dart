@@ -2,7 +2,6 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
 import 'package:caprics/models/courseModels/course.dart';
-import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/viewPlannerModels/course_planner.dart';
 import 'package:caprics/models/viewPlannerModels/course_planner_update_progress.dart';
@@ -54,8 +53,8 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
   List<GradeModel> accessibleSections = [];
   List<List<String>> gradeList = [];
   bool gradesFetched =false, subjectsFetched = false;
-  List completionStatus= [], progressStat =[0,0];
-
+  List completionStatus= [];
+  double completionProgressPercentage = 0;
   double animationsHeight = 0;
   bool isVisible = false, found = false, dataFetched = false, saveTapped = false, isScrolling = false, isExpanded = false;
   List<CoursePlannerModel> coursePlanner = [];
@@ -148,14 +147,17 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
   }
 
   getPlannerCompletionProgress(List<CoursePlannerUpdateProgressModel> updateProgress) {
+    int totalSubjectWeightage = 0, totalCompletedDescriptionsWeightage = 0;
     completionStatus= [];
+    completionProgressPercentage = 0;
     for(var planner in coursePlanner) {
       if(planner.courseId == filteredCourses[currentIndex].id) {
         if(planner.descriptions != null || (planner.descriptions?.isNotEmpty ?? false)) {
           List description = [];
-          for(var desc in (planner.descriptions?? [])) {
+          for(Descriptions desc in (planner.descriptions?? [])) {
             bool found = false; List grade = [];
             for(GradeModel section in accessibleSections) {
+              found = false;
               for(var progress in updateProgress) {
                 if(progress.descriptionId == desc.id && section.id == progress.sectionId) {
                   found = true;
@@ -163,6 +165,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                 }
               }
               if(found) {
+                totalCompletedDescriptionsWeightage += ((desc.weightage ?? 0)*(planner.subjectWeightage ?? 0));
                 grade.add(1);
               } else {
                 grade.add(0);
@@ -172,8 +175,18 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
           }
           completionStatus.add(description);
         }
+        if(planner.subjectWeightage != null) {
+          totalSubjectWeightage += (planner.subjectWeightage as int);
+        }
       }
     }
+    if(totalSubjectWeightage !=0 && accessibleSections.isNotEmpty) {
+      completionProgressPercentage = totalCompletedDescriptionsWeightage/(totalSubjectWeightage*accessibleSections.length);
+    }
+    // debugPrint('total weightage: $totalSubjectWeightage');
+    // debugPrint('total weightage completed: $totalCompletedDescriptionsWeightage');
+    // debugPrint('total weightage percent: $completionProgressPercentage');
+    // debugPrint('completion status: $completionStatus');
   }
 
   getCompletionStatusForCourse() {
@@ -188,7 +201,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
     }
     if(sum == 0) {
       return 0;
-    } else if (sum == ((accessibleSections.length)*(totalDescription))) {
+    } else if (sum == totalDescription) {
       return 2;
     } else {
       return 1;
@@ -248,15 +261,8 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
    var height = MediaQuery.of(context).size.height;
-    return Consumer2<PlannerUpdateProgressProvider, CourseProgressDetailsProvider>(
-      builder: (context, plannerProgress, courseProgress, _) {
-        progressStat = [0, 0];
-        for(CourseProgressModel progress in courseProgress.courseProgressList) {
-          for(int i=0; i<(progress.courseProgress?.length ?? 0); i++) {
-            progressStat[0] += progress.courseProgress?[i].progress?[0];
-            progressStat[1] += progress.courseProgress?[i].progress?[1];
-          }
-        }
+    return Consumer<PlannerUpdateProgressProvider>(
+      builder: (context, plannerProgress, _) {
         getPlannerCompletionProgress(plannerProgress.updateProgress);
         return Scaffold(
             backgroundColor: Colors.white,
@@ -458,7 +464,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                               Align(
                                                 alignment: Alignment.topCenter,
                                                 child: Text(
-                                                  '${((progressStat[1] == 0? 0: progressStat[0]/progressStat[1])*100).toInt()} %',
+                                                  '${((completionProgressPercentage)).toInt()} %',
                                                   style: setTextStyle(12, FontWeight.w500,Colors.white),
                                                 ),
                                               ),
@@ -467,7 +473,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                 child: ClipRRect(
                                                   borderRadius: const BorderRadius.all(Radius.circular(10)),
                                                   child: LinearProgressIndicator(
-                                                    value: progressStat[1] == 0? 0.0: progressStat[0]/progressStat[1],
+                                                    value: completionProgressPercentage/100,
                                                     minHeight: 6,
                                                     valueColor: AlwaysStoppedAnimation<Color>(appColorGreen),
                                                     backgroundColor: Colors.white,
@@ -1037,6 +1043,5 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
     setState(() {
     });
   }
-
 
 }

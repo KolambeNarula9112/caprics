@@ -1,6 +1,7 @@
 class CoursePlannerModel {
   String? id;
   String? courseId;
+  int? subjectWeightage;
   SubjectId? subjectId;
   int? priorityOrder;
   List<Descriptions>? descriptions;
@@ -8,6 +9,7 @@ class CoursePlannerModel {
   CoursePlannerModel({
     this.id,
     this.courseId,
+    this.subjectWeightage,
     this.subjectId,
     this.priorityOrder,
     this.descriptions
@@ -16,6 +18,7 @@ class CoursePlannerModel {
   CoursePlannerModel.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
     courseId = json['courseId'];
+    subjectWeightage = json['subjectWeightage'];
     subjectId = json['subjectId'] != null
         ? SubjectId.fromJson(json['subjectId'])
         : null;
@@ -32,6 +35,7 @@ class CoursePlannerModel {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['_id'] = id;
     data['courseId'] = courseId;
+    data['subjectWeightage'] = subjectWeightage;
     if (subjectId != null) {
       data['subjectId'] = subjectId!.toJson();
     }
@@ -98,20 +102,22 @@ class SubjectId {
 }
 
 class Descriptions {
-  String? text;
-  String? id;
+  String? text, id;
+  int? weightage;
 
-  Descriptions({this.text, this.id});
+  Descriptions({this.text, this.id, this.weightage});
 
   Descriptions.fromJson(Map<String, dynamic> json) {
     text = json['text'];
     id = json['_id'];
+    weightage = json['weightage'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['text'] = text;
     data['_id'] = id;
+    data['weightage'] = weightage;
     return data;
   }
 }

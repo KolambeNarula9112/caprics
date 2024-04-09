@@ -71,7 +71,7 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
         setState(() {}
         );
       }
-      debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
+      // debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
     });
     getDocuments().then((value) {
       documentContentLength = value.length;
@@ -87,7 +87,7 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: getBackButtonAppBar(context, 'Digital Library', back: true),
+      appBar: getBackButtonAppBar(context, 'Digi Lab', back: true),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
