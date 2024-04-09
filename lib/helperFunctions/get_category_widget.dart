@@ -17,6 +17,8 @@ getCategoryWidget(String id, categories) {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(100),
                 child: Image.network(
+                  categories[i].logo.contains('s3')?
+                  categories[i].logo:
                   Constants.capricsUploadsAPI + categories[i].logo,
                   fit: BoxFit.cover,
                   height: 15,

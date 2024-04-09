@@ -48,7 +48,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
     getBranches().then((list) {
       branchList = list;
       branchesFetched = true;
-      selectedBranch = branchList[currentBranch].name;
+      selectedBranch = branchList[currentBranch].shortNickName ?? '';
       Constants.currentBranchId = branchList[currentBranch].id;
       Constants.isCapricsOffered = branchList[currentBranch].isCapricsOffered;
       tabController = TabController(
@@ -186,7 +186,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                               selectedBranch = val;
                               Constants.currentBranchId = branchList[currentBranch].id;
                               Constants.isCapricsOffered = branchList[currentBranch].isCapricsOffered;
-                              branchList[currentBranch].erpModules.contains('LMS');
+                              (branchList[currentBranch].erpModules ?? []).contains('LMS');
                               tabController = TabController(
                                 length: branchList[currentBranch].isCapricsOffered? 2: 1,
                                 vsync: this,
@@ -198,9 +198,9 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                             return branchList.map((branch) {
                               return PopupMenuItem(
                                 height: 40,
-                                value: branch.name,
+                                value: branch.shortNickName,
                                 child: Text(
-                                  branch.name,
+                                  branch.shortNickName ?? '',
                                   style: setTextStyle(14.0, FontWeight.w400),
                                 ),
                                 onTap: () {
@@ -228,7 +228,7 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
             )
           ],
           body: (
-              branchList[currentBranch].erpModules.contains('LMS')?
+              (branchList[currentBranch].erpModules ?? []).contains('LMS')?
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: Constants.prod?

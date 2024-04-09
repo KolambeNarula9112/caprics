@@ -40,8 +40,15 @@ class _AssignedCoursesState extends State<AssignedCourses> {
     getGrades().then((value) {
       grades = value;
       gradesFetched = true;
-      setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
     });
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
   }
 
   @override
@@ -211,52 +218,52 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                         const SizedBox(height: 20),
                       ],
                     ),
-                  // if(courses.isNotEmpty )
-                  //   Column(
-                  //     children: [
-                  //       GestureDetector(
-                  //         onTap: () {
-                  //           nextScreen(context, ViewPlanner(courses: courses,));
-                  //         },
-                  //         child: Container(
-                  //           alignment: AlignmentDirectional.center,
-                  //           decoration: BoxDecoration(
-                  //             borderRadius: BorderRadius.circular(10),
-                  //             color: appColorCream,
-                  //             boxShadow: [
-                  //               BoxShadow(
-                  //                   color: Colors.grey.withOpacity(0.4),
-                  //                   blurRadius: 10,
-                  //                   spreadRadius: 2,
-                  //                   offset: const Offset(0, 2))
-                  //             ],
-                  //           ),
-                  //           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                  //           child: Row(
-                  //             mainAxisAlignment: MainAxisAlignment.start,
-                  //             children: [
-                  //               SizedBox(
-                  //                 height: 30,
-                  //                 child: Image.asset(
-                  //                   'assets/icons/view_planner.png',
-                  //                   fit: BoxFit.fill,
-                  //                 ),
-                  //               ),
-                  //               const SizedBox(width: 10),
-                  //               Flexible(
-                  //                   child: Text(
-                  //                     'View Planner',
-                  //                     maxLines: 2,
-                  //                     style: setTextStyle(15, FontWeight.w600),
-                  //                     overflow: TextOverflow.ellipsis,
-                  //                   ))
-                  //             ],
-                  //           ),
-                  //         ),
-                  //       ),
-                  //       const SizedBox(height: 20),
-                  //     ],
-                  //   ),
+                  if(courses.isNotEmpty && !Constants.prod)
+                    Column(
+                      children: [
+                        GestureDetector(
+                          onTap: () {
+                            nextScreen(context, ViewPlanner(courses: courses,));
+                          },
+                          child: Container(
+                            alignment: AlignmentDirectional.center,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              color: appColorCream,
+                              boxShadow: [
+                                BoxShadow(
+                                    color: Colors.grey.withOpacity(0.4),
+                                    blurRadius: 10,
+                                    spreadRadius: 2,
+                                    offset: const Offset(0, 2))
+                              ],
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                SizedBox(
+                                  height: 30,
+                                  child: Image.asset(
+                                    'assets/icons/view_planner.png',
+                                    fit: BoxFit.fill,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Flexible(
+                                    child: Text(
+                                      'View Planner',
+                                      maxLines: 2,
+                                      style: setTextStyle(15, FontWeight.w600),
+                                      overflow: TextOverflow.ellipsis,
+                                    ))
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
                   Text(
                     'Course  ${categories.length > 1 ? 'Categories' : 'Category'}',
                     style: setTextStyle(20, FontWeight.w600),

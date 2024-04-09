@@ -73,7 +73,7 @@ class _LandingScreenState extends State<LandingScreen> {
     _selectedIndex = widget.landingIndex;
     getBranches().then((branches) {
       for(Branch branch in branches) {
-        if(branch.erpModules.contains('LMS')) {
+        if((branch.erpModules ?? []).contains('LMS')) {
           showNurtureLab = true;
           break;
         }
@@ -98,18 +98,18 @@ class _LandingScreenState extends State<LandingScreen> {
     const MediaScreen(),
     const ProfileScreen()
   ];
-  TextStyle selectedStyle = setTextStyle(14, FontWeight.w700), unselectedStyle = setTextStyle(13, FontWeight.w400);
+  TextStyle selectedStyle = setTextStyle(14, FontWeight.w700), unselectedStyle = setTextStyle(14, FontWeight.w400);
   @override
   Widget build(BuildContext context) {
     navBarTitles = [
       bottomNavbarTitle(9, 0, 'Home'),
       bottomNavbarTitle(11, 1, 'Nurture Lab'),
-      bottomNavbarTitle(11, 2, 'Media'),
+      bottomNavbarTitle(11, 2, 'Digi Lab'),
       bottomNavbarTitle(9, 3, 'Profile'),
     ];
     navBarTitlesWithoutNurtureLab = [
       bottomNavbarTitle(10, 0, 'Home'),
-      bottomNavbarTitle(10, 1, 'Media'),
+      bottomNavbarTitle(10, 1, 'Digi Lab'),
       bottomNavbarTitle(10, 2, 'Profile'),
     ];
 

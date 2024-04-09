@@ -1,19 +1,24 @@
 class Branch {
   Branch({
-    required this.name,
-    required this.logo,
+    this.name,
+    this.logo,
     required this.id,
     required this.isCapricsOffered,
-    required this.erpModules,
+    this.erpModules,
   });
 
-  late final String name, logo, id;
+  String? name, logo, branchId, category, type, shortNickName;
+  late final String id;
   late final bool isCapricsOffered;
-  late final List<String> erpModules;
+  List<String>? erpModules;
 
   Branch.fromJson(Map<String, dynamic> json) {
     name = json['name'];
-    logo = json['logo'] ?? 'logo';
+    logo = json['logo'] ;
+    branchId = json['branchId'];
+    category = json['category'];
+    type = json['type'];
+    shortNickName = json['shortNickName'];
     id = json['_id'];
     isCapricsOffered = json['isCapricsOffer'];
     if(json['erpModules'] != null) {
@@ -28,6 +33,10 @@ class Branch {
     data['name'] = name;
     data['logo'] = logo;
     data['_id'] = id;
+    data['branchId'] = branchId;
+    data['category'] = category;
+    data['type'] = type;
+    data['shortNickName'] = shortNickName;
     data['erpModules'] = erpModules;
     data['isCapricsOffer'] = isCapricsOffered;
     return data;

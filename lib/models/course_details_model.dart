@@ -30,27 +30,27 @@ class CourseDetailsModel {
   late final String id;
 
   CourseDetailsModel.fromJson(Map<String, dynamic> json) {
-    boardId = json['boardId'];
-    classId = json['classId'];
-    subjectId = json['subjectId'];
-    courseCategoryId = json['courseCategoryId'];
-    versionId = json['versionId'];
-    name = json['name'];
+    boardId = json['boardId'] ?? 'boardId';
+    classId = json['classId'] ?? 'classId';
+    subjectId = json['subjectId'] ?? 'subjectId';
+    courseCategoryId = json['courseCategoryId'] ?? 'courseCategoryId';
+    versionId = json['versionId'] ?? 'versionId';
+    name = json['name'] ?? 'name';
     fileName = json['fileName'] ?? "";
-    modeOfDelivery = json['modeOfDelivery'];
+    modeOfDelivery = json['modeOfDelivery'] ?? 'modeOfDelivery';
     if(json['accessibility'] != null) {
       accessibility = List<String>.from(json['accessibility'].map((e) => e)).toList();
     } else {
       accessibility = [];
     }
-    language = json['language'];
+    language = json['language'] ?? 'language';
     level = json['level'] ?? 'LEVEL';
-    durationUnit = json['durationUnit'];
-    durationValue = json['durationValue'];
+    durationUnit = json['durationUnit'] ?? 'durationUnit';
+    durationValue = json['durationValue'] ?? -1;
     knowledgeGained = List.from(json['knowledgeGained'])
         .map((e) => CourseKnowledgeGained.fromJson(e))
         .toList();
-    outcome = json['outcome'];
+    outcome = json['outcome'] ?? 'outcome';
     topics =
         List.from(json['topics']).map((e) => TopicModel.fromJson(e)).toList();
     id = json['_id'];
@@ -74,25 +74,29 @@ class TopicModel {
     required this.id,
     required this.duration
   });
-  late final String topicName;
-  late final String learningObjective;
-  late final List<SkillsModel> skills;
-  late final List<MethodologyModel> methodologies;
-  late final List<SubTopicModel> subTopics;
-  late final String id;
-  late final int duration;
+  String? topicName;
+  String? learningObjective;
+  List<SkillsModel>? skills;
+  List<MethodologyModel>? methodologies;
+  List<SubTopicModel>? subTopics;
+  String? id;
+  int? duration;
 
   TopicModel.fromJson(Map<String, dynamic> json) {
     topicName = json['topicName'];
     learningObjective = json['learningObjective'];
-    skills =
-        List.from(json['skills']).map((e) => SkillsModel.fromJson(e)).toList();
-    methodologies = List.from(json['methodologies'])
-        .map((e) => MethodologyModel.fromJson(e))
-        .toList();
-    subTopics = List.from(json['subTopics'])
-        .map((e) => SubTopicModel.fromJson(e))
-        .toList();
+    if(json['skills'] != null) {
+      skills = List.from(json['skills']).map((e) => SkillsModel.fromJson(e)).toList();
+    }
+    if(json['methodologies'] != null) {
+      methodologies = List.from(json['methodologies'])
+          .map((e) => MethodologyModel.fromJson(e))
+          .toList();
+    }
+    if(json['subTopics'] != null) {
+      subTopics = List.from(json['subTopics']).map((e) => SubTopicModel.fromJson(e)).toList();
+    }
+
     id = json['_id'];
     duration = json['duration'] ?? -1;
   }

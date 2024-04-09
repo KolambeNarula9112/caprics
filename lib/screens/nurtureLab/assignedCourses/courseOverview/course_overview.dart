@@ -386,7 +386,7 @@ class _CourseOverviewState extends State<CourseOverview> {
                                                                         ),
                                                                         height: 35,
                                                                         padding: const EdgeInsets.all(3),
-                                                                        child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId!.logo ?? ''))),
+                                                                        child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId!.logo))),
                                                                       ),
                                                                       const SizedBox(width: 4),
                                                                       Flexible(
@@ -404,7 +404,7 @@ class _CourseOverviewState extends State<CourseOverview> {
                                                     const SizedBox(height: 10),
                                                     Column(
                                                         children: filteredCourseDetailsList[index].topics.map((TopicModel topic) {
-                                                          int topicDuration = topic.duration == -1? topic.subTopics.length: topic.duration;
+                                                          int? topicDuration = topic.duration == -1? topic.subTopics?.length: topic.duration;
                                                           return Column(
                                                             children: [
                                                               GestureDetector(
@@ -418,7 +418,8 @@ class _CourseOverviewState extends State<CourseOverview> {
                                                                       border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1)),
                                                                       boxShadow: [
                                                                         BoxShadow(color: Colors.grey.withOpacity(0.4), offset: const Offset(0, 0), blurRadius: 4, spreadRadius: 0.1)
-                                                                      ]),
+                                                                      ]
+                                                                  ),
                                                                   padding: const EdgeInsets.all(10),
                                                                   child: Column(
                                                                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -431,11 +432,11 @@ class _CourseOverviewState extends State<CourseOverview> {
                                                                               crossAxisAlignment: CrossAxisAlignment.start,
                                                                               children: [
                                                                                 Text(
-                                                                                  topic.topicName,
+                                                                                  topic.topicName ?? '',
                                                                                   style: setTextStyle(16, FontWeight.w500),
                                                                                 ),
                                                                                 Text(
-                                                                                  '$topicDuration ${topicDuration > 1 ? widget.lessonPlanCategory.subTopicAliasPlural : widget.lessonPlanCategory.subTopicAliasSingular}',
+                                                                                  '$topicDuration ${(topicDuration ?? -1) > 1 ? widget.lessonPlanCategory.subTopicAliasPlural : widget.lessonPlanCategory.subTopicAliasSingular}',
                                                                                   style: setTextStyle(13, FontWeight.w400),
                                                                                 )
                                                                               ],
@@ -466,7 +467,7 @@ class _CourseOverviewState extends State<CourseOverview> {
                                                                                   child: Container(
                                                                                     decoration: BoxDecoration(
                                                                                       borderRadius: BorderRadius.circular(20),
-                                                                                      color: getColorFromHexString(e.categoryId?.colorCode),
+                                                                                      color:e.categoryId?.colorCode ==null? Colors.red:  getColorFromHexString(e.categoryId?.colorCode),
                                                                                     ),
                                                                                     child: Row(
                                                                                       mainAxisSize: MainAxisSize.min,
@@ -477,12 +478,12 @@ class _CourseOverviewState extends State<CourseOverview> {
                                                                                           ),
                                                                                           height: 35,
                                                                                           padding: const EdgeInsets.all(3),
-                                                                                          child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId!.logo ?? ''))),
+                                                                                          child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId?.logo ?? ''))),
                                                                                         ),
                                                                                         const SizedBox(width: 4),
                                                                                         Flexible(
                                                                                           child: Text(
-                                                                                            '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.topicAliasPlural : e.categoryId!.topicAliasSingular}',
+                                                                                            '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.topicAliasPlural : e.categoryId?.topicAliasSingular}',
                                                                                             style: setTextStyle(13, FontWeight.w500),
                                                                                             overflow: TextOverflow.ellipsis,
                                                                                           ),

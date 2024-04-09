@@ -47,7 +47,7 @@ digitalLibraryBottomSheet(context) {
                             Image.asset('assets/icons/document.png',height: 30,width: 30,),
                             const SizedBox(width: 15,),
                             Text(
-                              'Digital Library',
+                              'Digi Lab',
                               style: setTextStyle(16, FontWeight.w500,),
                             ),
                           ],

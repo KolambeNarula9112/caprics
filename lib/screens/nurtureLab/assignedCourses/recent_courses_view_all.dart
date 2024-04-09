@@ -145,11 +145,11 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
 
     return Consumer2<CourseProgressDetailsProvider, RecentCoursesProvider>(
         builder: (context, courseProgress, recentCourses, child) {
-          return SafeArea(
-            child: Scaffold(
-              backgroundColor: Colors.white,
-              body: courses.isNotEmpty?
-              CustomScrollView(
+          return Scaffold(
+            backgroundColor: Colors.white,
+            body: courses.isNotEmpty?
+            SafeArea(
+              child: CustomScrollView(
                 slivers: [
                   getBackButtonSliverAppBar(context, 'Recent Courses'),
                   SliverToBoxAdapter(
@@ -272,9 +272,9 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
                     getCircularProgressIndicator(),
                   )
                 ],
-              ):
-              const Text('data')
-            ),
+              ),
+            ):
+            const Text('data')
           );
         }
     );

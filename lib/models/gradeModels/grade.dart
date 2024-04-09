@@ -1,6 +1,5 @@
 import 'package:caprics/models/gradeModels/section.dart';
 import 'package:caprics/utility/constants.dart';
-import 'package:flutter/material.dart';
 
 class GradeModel{
   late final String id;

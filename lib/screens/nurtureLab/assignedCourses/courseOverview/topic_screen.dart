@@ -54,67 +54,65 @@ class _TopicScreenState extends State<TopicScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 children: [
-                  if(topic.learningObjective.isNotEmpty)
+                  if((topic.learningObjective ?? '').isNotEmpty)
                     HtmlWidget(
-                      html_parser.parse(
-                          topic.learningObjective).outerHtml,
+                      html_parser.parse(topic.learningObjective).outerHtml,
                       textStyle: const TextStyle(
                           fontFamily: 'Poppins'
                       ),
                     ),
-                  if (topic.skills.isNotEmpty)
-                    Column(
+                  if ((topic.skills ?? []).isNotEmpty)
+                    Row(
                       children: [
-                        const SizedBox(height: 20,),
-                        Row(
-                          children: [
-                            Text('Skills',
-                                style: setTextStyle(16, FontWeight.w600)),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Wrap(
-                                    spacing: 8,
-                                    children: topic.skills.map((skill) {
-                                      return Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(20),
-                                          color: skill.colorCode != null? getColorFromHexString(skill.colorCode): Colors.red,
-                                        ),
-                                        padding: const EdgeInsets.all(2),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Container(
-                                              decoration: const BoxDecoration(
-                                                shape: BoxShape.circle,
-                                              ),
-                                              height: 35,
-                                              padding: const EdgeInsets.all(3),
-                                              child: ClipRRect(
-                                                borderRadius: BorderRadius.circular(100),
-                                                child: Image.network(Constants.capricsUploadsAPI + (skill.fileName ?? '')),
-                                              ),
+                        Text('Skills',
+                            style: setTextStyle(16, FontWeight.w600)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Wrap(
+                                spacing: 8,
+                                children: (topic.skills ?? []).map((skill) {
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(20),
+                                      color: skill.colorCode != null? getColorFromHexString(skill.colorCode): Colors.red,
+                                    ),
+                                    padding: const EdgeInsets.all(2),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          decoration: const BoxDecoration(
+                                            shape: BoxShape.circle,
+                                          ),
+                                          height: 35,
+                                          padding: const EdgeInsets.all(3),
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(100),
+                                            child: Image.network(
+                                                (skill.fileName ?? '').contains('s3')?
+                                                (skill.fileName ?? ''):
+                                                Constants.capricsUploadsAPI + (skill.fileName ?? '')
                                             ),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              (skill.name ?? ''),
-                                              style: setTextStyle(13, FontWeight.w500),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                            const SizedBox(width: 8),
-                                          ],
+                                          ),
                                         ),
-                                      );
-                                    }).toList()),
-                              ),
-                            ),
-                          ],
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          (skill.name ?? ''),
+                                          style: setTextStyle(13, FontWeight.w500),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(width: 8),
+                                      ],
+                                    ),
+                                  );
+                                }).toList()),
+                          ),
                         ),
                       ],
                     ),
-                  if (topic.methodologies.isNotEmpty)
+                  if ((topic.methodologies ?? []).isNotEmpty)
                     Column(
                       children: [
                         const SizedBox(
@@ -132,7 +130,7 @@ class _TopicScreenState extends State<TopicScreen> {
                                 scrollDirection: Axis.horizontal,
                                 child: Wrap(
                                   spacing: 8,
-                                  children: topic.methodologies.map((method) {
+                                  children: (topic.methodologies ?? []).map((method) {
                                     return Container(
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(20),
@@ -152,8 +150,10 @@ class _TopicScreenState extends State<TopicScreen> {
                                               borderRadius:
                                                   BorderRadius.circular(100),
                                               child: Image.network(
-                                                  Constants.capricsUploadsAPI +
-                                                      (method.fileName)),
+                                                  method.fileName.contains('s3')?
+                                                  method.fileName:
+                                                  Constants.capricsUploadsAPI + (method.fileName)
+                                              ),
                                             ),
                                           ),
                                           const SizedBox(width: 4),
@@ -188,284 +188,142 @@ class _TopicScreenState extends State<TopicScreen> {
                               scrollDirection: Axis.horizontal,
                               child: Wrap(
                                   spacing: 8,
-                                  children: courseOverview?.topicLevel?[ind].categories?.map((e) => Container(
-                                                decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(20),
-                                                  color: getColorFromHexString(e.categoryId?.colorCode),
-                                                ),
-                                                child: Row(
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  children: [
-                                                    Container(
-                                                      decoration: const BoxDecoration(
-                                                        shape: BoxShape.circle,
-                                                      ),
-                                                      height: 35,
-                                                      padding: const EdgeInsets.all(3),
-                                                      child: ClipRRect(
-                                                          borderRadius: BorderRadius.circular(100),
-                                                          child: Image.network(Constants.capricsUploadsAPI + (e.categoryId?.logo ?? ''))),
-                                                    ),
-                                                    const SizedBox(width: 4),
-                                                    Flexible(
-                                                      child: Text(
-                                                        '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.topicAliasPlural : e.categoryId!.topicAliasSingular}',
-                                                        style: setTextStyle(13, FontWeight.w500),
-                                                        overflow: TextOverflow.ellipsis,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 8),
-                                                  ],
-                                                ),
-                                              ))
-                                          .toList() ??
-                                      []),
+                                  children: courseOverview?.topicLevel?[ind].categories?.map((e) => GestureDetector(
+                                    onTap: () {
+                                      int index = courseOverview?.topicLevel?[ind].categories?.indexOf(e) ?? 0;
+                                      nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.topicLevel![ind].categories!, widget.course, index));
+                                    },
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        color: e.categoryId?.colorCode == null? Colors.red: getColorFromHexString(e.categoryId?.colorCode),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Container(
+                                            decoration: const BoxDecoration(
+                                              shape: BoxShape.circle,
+                                            ),
+                                            height: 35,
+                                            padding: const EdgeInsets.all(3),
+                                            child: ClipRRect(
+                                                borderRadius: BorderRadius.circular(100),
+                                                child: Image.network(Constants.capricsUploadsAPI + (e.categoryId?.logo ?? ''))),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Flexible(
+                                            child: Text(
+                                              '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.topicAliasPlural : e.categoryId?.topicAliasSingular}',
+                                              style: setTextStyle(13, FontWeight.w500),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                        ],
+                                      ),
+                                    ),
+                                  )).toList() ?? []
+                              ),
                             ),
                           ),
                         ],
                       ),
                   Column(
-                      children: topic.subTopics.map((subtopic) => GestureDetector(
-                                onTap: () {
-                                  nextScreen(
-                                      context,
-                                      SubTopicDetails(
-                                          widget.course,
-                                          topic.topicName,
-                                          subtopic,
-                                          () {}
-                                      ));
-                                },
-                                child: Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 10),
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        boxShadow: [
-                                          BoxShadow(color: Colors.grey.withOpacity(0.4), offset: const Offset(0, 0), blurRadius: 4, spreadRadius: 0.1)
-                                        ],
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))),
-                                    padding: const EdgeInsets.all(10),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text(
-                                              subtopic.name,
-                                              style: setTextStyle(16, FontWeight.w600),
-                                            ),
-                                            const Icon(Icons.keyboard_arrow_right_rounded)
-                                          ],
-                                        ),
-                                        if (subtopic.description.isNotEmpty)
-                                          Text(
-                                            subtopic.description,
-                                            style: setTextStyle(
-                                                13, FontWeight.w100),
-                                            softWrap: true,
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        // const SizedBox(height: 15),
-                                        for (int i = 0; i < ((courseOverview?.subtopicLevel?.length) ?? 0); i++)
-                                          if (courseOverview?.subtopicLevel?[i].subTopicId?.id == subtopic.id)
-                                            SingleChildScrollView(
-                                              scrollDirection: Axis.horizontal,
-                                              child: Wrap(
-                                                  spacing: 8,
-                                                  children: courseOverview?.subtopicLevel?[i].categories?.map((e) =>
-                                                      GestureDetector(
-                                                        onTap: () {
-                                                          int index = courseOverview?.subtopicLevel?[i].categories?.indexOf(e) ?? 0;
-                                                          nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.subtopicLevel![i].categories!, widget.course, index));
-                                                        },
-                                                        child: Container(
-                                                          decoration: BoxDecoration(
-                                                            borderRadius: BorderRadius.circular(20),
-                                                            color: getColorFromHexString(e.categoryId?.colorCode),
-                                                          ),
-                                                          child: Row(
-                                                            mainAxisSize: MainAxisSize.min,
-                                                            children: [
-                                                              Container(
-                                                                decoration: const BoxDecoration(
-                                                                  shape: BoxShape.circle,
-                                                                ),
-                                                                height: 35,
-                                                                padding: const EdgeInsets.all(3),
-                                                                child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId?.logo ?? ''))),
-                                                              ),
-                                                              const SizedBox(width: 4),
-                                                              Flexible(
-                                                                child: Text(
-                                                                  '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.subTopicAliasPlural : e.categoryId!.subTopicAliasSingular}',
-                                                                  style: setTextStyle(13, FontWeight.w500),
-                                                                  overflow: TextOverflow.ellipsis,
-                                                                ),
-                                                              ),
-                                                              const SizedBox(width: 8),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                      )).toList() ?? []),
-                                            ),
-                                        // Row(
-                                        //   mainAxisAlignment:
-                                        //       MainAxisAlignment.spaceBetween,
-                                        //   children: [
-                                        //     Container(
-                                        //       decoration: BoxDecoration(
-                                        //         borderRadius:
-                                        //             BorderRadius.circular(20),
-                                        //         color: appColorLightRed,
-                                        //         // backgroundBlendMode: BlendMode.color
-                                        //       ),
-                                        //       padding: const EdgeInsets.all(2),
-                                        //       child: Row(
-                                        //         mainAxisSize: MainAxisSize.min,
-                                        //         children: [
-                                        //           Container(
-                                        //             decoration:
-                                        //                 const BoxDecoration(
-                                        //               shape: BoxShape.circle,
-                                        //               color: Color.fromRGBO(
-                                        //                   255, 226, 226, 1),
-                                        //             ),
-                                        //             height: 35,
-                                        //             padding:
-                                        //                 const EdgeInsets.all(5),
-                                        //             child: Image.asset(
-                                        //                 'assets/icons/learningsCount.png'),
-                                        //           ),
-                                        //           const SizedBox(
-                                        //             width: 4,
-                                        //           ),
-                                        //           Text(
-                                        //             '3 Learnings',
-                                        //             style: setTextStyle(
-                                        //                 13, FontWeight.w500),
-                                        //             overflow:
-                                        //                 TextOverflow.ellipsis,
-                                        //           ),
-                                        //           const SizedBox(
-                                        //             width: 4,
-                                        //           ),
-                                        //         ],
-                                        //       ),
-                                        //     ),
-                                        //     const SizedBox(
-                                        //       width: 5,
-                                        //     ),
-                                        //     Flexible(
-                                        //       child: Container(
-                                        //         decoration: BoxDecoration(
-                                        //           borderRadius:
-                                        //               BorderRadius.circular(20),
-                                        //           color: const Color.fromRGBO(
-                                        //               211, 237, 255, 1),
-                                        //         ),
-                                        //         padding:
-                                        //             const EdgeInsets.all(2),
-                                        //         child: Row(
-                                        //           mainAxisSize:
-                                        //               MainAxisSize.min,
-                                        //           children: [
-                                        //             Container(
-                                        //               decoration:
-                                        //                   const BoxDecoration(
-                                        //                 shape: BoxShape.circle,
-                                        //                 color: Color.fromRGBO(
-                                        //                     181, 223, 253, 1),
-                                        //               ),
-                                        //               height: 35,
-                                        //               padding:
-                                        //                   const EdgeInsets.all(
-                                        //                       5),
-                                        //               child: Image.asset(
-                                        //                   'assets/icons/topicCount.png'),
-                                        //             ),
-                                        //             const SizedBox(
-                                        //               width: 4,
-                                        //             ),
-                                        //             Flexible(
-                                        //               child: Text(
-                                        //                 '1 Topic',
-                                        //                 style: setTextStyle(13,
-                                        //                     FontWeight.w500),
-                                        //                 overflow: TextOverflow
-                                        //                     .ellipsis,
-                                        //               ),
-                                        //             ),
-                                        //             const SizedBox(
-                                        //               width: 4,
-                                        //             ),
-                                        //           ],
-                                        //         ),
-                                        //       ),
-                                        //     ),
-                                        //     const SizedBox(
-                                        //       width: 5,
-                                        //     ),
-                                        //     Flexible(
-                                        //       child: Container(
-                                        //         decoration: BoxDecoration(
-                                        //           borderRadius:
-                                        //               BorderRadius.circular(20),
-                                        //           color: const Color.fromRGBO(
-                                        //               169, 251, 218, 1),
-                                        //         ),
-                                        //         padding:
-                                        //             const EdgeInsets.all(2),
-                                        //         child: Row(
-                                        //           mainAxisSize:
-                                        //               MainAxisSize.min,
-                                        //           children: [
-                                        //             Container(
-                                        //               decoration:
-                                        //                   const BoxDecoration(
-                                        //                 shape: BoxShape.circle,
-                                        //                 color: Color.fromRGBO(
-                                        //                     206, 249, 219, 1),
-                                        //               ),
-                                        //               height: 35,
-                                        //               padding:
-                                        //                   const EdgeInsets.all(
-                                        //                       5),
-                                        //               child: Image.asset(
-                                        //                   'assets/icons/courseCount.png'),
-                                        //             ),
-                                        //             const SizedBox(
-                                        //               width: 4,
-                                        //             ),
-                                        //             Flexible(
-                                        //                 child: Text(
-                                        //               '2 Course',
-                                        //               style: setTextStyle(
-                                        //                   13, FontWeight.w500),
-                                        //               overflow:
-                                        //                   TextOverflow.ellipsis,
-                                        //             )),
-                                        //             const SizedBox(
-                                        //               width: 4,
-                                        //             ),
-                                        //           ],
-                                        //         ),
-                                        //       ),
-                                        //     ),
-                                        //   ],
-                                        // )
-                                      ],
+                      children: (topic.subTopics ?? []).map((subtopic) => GestureDetector(
+                        onTap: () {
+                          nextScreen(
+                              context,
+                              SubTopicDetails(
+                                  widget.course,
+                                  topic.topicName ?? '',
+                                  subtopic,
+                                      () {}
+                              ));
+                          },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                boxShadow: [
+                                  BoxShadow(color: Colors.grey.withOpacity(0.4), offset: const Offset(0, 0), blurRadius: 4, spreadRadius: 0.1)
+                                ],
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))),
+                            padding: const EdgeInsets.all(10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        subtopic.name,
+                                        style: setTextStyle(16, FontWeight.w600),
+                                      ),
                                     ),
-                                  ),
+                                    const Icon(Icons.keyboard_arrow_right_rounded)
+                                  ],
                                 ),
-                              ))
-                          .toList())
-                  // for(int i=0; i<7; i++)
-                  // ,
+                                if (subtopic.description.isNotEmpty)
+                                  Text(
+                                    subtopic.description,
+                                    style: setTextStyle(13, FontWeight.w100),
+                                    softWrap: true,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                // const SizedBox(height: 15),
+                                for (int i = 0; i < ((courseOverview?.subtopicLevel?.length) ?? 0); i++)
+                                  if (courseOverview?.subtopicLevel?[i].subTopicId?.id == subtopic.id)
+                                    SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: Wrap(
+                                          spacing: 8,
+                                          children: courseOverview?.subtopicLevel?[i].categories?.map((e) =>
+                                              GestureDetector(
+                                                onTap: () {
+                                                  int index = courseOverview?.subtopicLevel?[i].categories?.indexOf(e) ?? 0;
+                                                  nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.subtopicLevel![i].categories!, widget.course, index));
+                                                },
+                                                child: Container(
+                                                  decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(20),
+                                                    color: getColorFromHexString(e.categoryId?.colorCode),
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisSize: MainAxisSize.min,
+                                                    children: [
+                                                      Container(
+                                                        decoration: const BoxDecoration(
+                                                          shape: BoxShape.circle,
+                                                        ),
+                                                        height: 35,
+                                                        padding: const EdgeInsets.all(3),
+                                                        child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId?.logo ?? ''))),
+                                                      ),
+                                                      const SizedBox(width: 4),
+                                                      Flexible(
+                                                        child: Text(
+                                                          '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.subTopicAliasPlural : e.categoryId!.subTopicAliasSingular}',
+                                                          style: setTextStyle(13, FontWeight.w500),
+                                                          overflow: TextOverflow.ellipsis,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(width: 8),
+                                                    ],
+                                                  ),
+                                                ),
+                                              )).toList() ?? []),
+                                    )
+                              ],
+                            ),
+                          ),
+                        ),
+                      )).toList()
+                  )
                 ],
               ),
             ),

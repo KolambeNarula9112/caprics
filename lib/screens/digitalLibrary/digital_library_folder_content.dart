@@ -1,22 +1,19 @@
 import 'dart:convert';
-
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/models/digitalLibraryModels/digital_library_folder_content.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
-import 'package:caprics/services/digitalLibraryService/get_digital_library_folder_content.dart';
+import 'package:caprics/services/digitalLibrary/get_digital_library_folder_content.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/not_found_alert_dialog.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 class DigitalLibraryFolderContent extends StatefulWidget {
   final String id, title;
@@ -327,10 +324,8 @@ class _DigitalLibraryFolderContentState extends State<DigitalLibraryFolderConten
       "description": "DESCRIPTION",
       "tabs": tabs
     };
-    // debugPrint('here in toSubtopicModelJsonObject: $jsonObject');
     SubTopicModel subTopicModel = SubTopicModel.fromJson(jsonObject);
     return subTopicModel;
-    debugPrint("subtopic: $subTopicModel");
   }
 }
 

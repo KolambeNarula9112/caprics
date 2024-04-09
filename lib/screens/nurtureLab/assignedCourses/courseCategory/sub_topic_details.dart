@@ -145,11 +145,11 @@ class _SubTopicDetailsState extends State<SubTopicDetails> with SingleTickerProv
               Flexible(
                 child: widget.subtopic.tabs.isNotEmpty
                     ? LessonPlan(
-                        widget.course,
-                        widget.subtopic.id,
-                        widget.subtopic.tabs[tabController.index].page,
-                        widget.viewOnly,
-                        widget.getStaffProgressByCourseCallback
+                        course: widget.course,
+                        subtopicId: widget.subtopic.id,
+                        page: widget.subtopic.tabs[tabController.index].page,
+                        viewOnly: widget.viewOnly,
+                        getStaffProgressByCourseCallback: widget.getStaffProgressByCourseCallback
                     )
                     : const SizedBox.shrink(),
               )

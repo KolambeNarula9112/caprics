@@ -530,7 +530,7 @@ class _DailyPlannerState extends State<DailyPlanner> {
                                           SubTopicModel? passingSubtopic;
                                           for(var topic in courseDetails.topics) {
                                             if(topic.id == currentDetail.topic?.id) {
-                                              for(var subtopic in topic.subTopics) {
+                                              for(var subtopic in (topic.subTopics ?? [])) {
                                                 if(subtopic.id == currentDetail.id) {
                                                   passingSubtopic = subtopic;
                                                   break;

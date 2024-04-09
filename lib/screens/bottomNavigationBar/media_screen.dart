@@ -90,11 +90,15 @@ class _MediaScreenState extends State<MediaScreen>  {
         // debugPrint('###1 $gradesInFetchedContent');
         // debugPrint('###2 $contentCategories');
         dataFetched = true;
-        setState(() {});
+        if(mounted) {
+          setState(() {});
+        }
       } else {
         failedToGetData = true;
         dataFetched = true;
-        setState(() {});
+        if(mounted) {
+          setState(() {});
+        }
       }
     });
     getGrades().then((value) {
@@ -143,6 +147,11 @@ class _MediaScreenState extends State<MediaScreen>  {
       }
     }
     return '274e13';
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
   }
 
   @override

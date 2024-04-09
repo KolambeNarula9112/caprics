@@ -37,9 +37,14 @@ class LessonPlan extends StatefulWidget {
   List<PageModel> page;
   bool viewOnly;
   Function getStaffProgressByCourseCallback;
-  LessonPlan(this.course,
-      this.subtopicId, this.page, this.viewOnly, this.getStaffProgressByCourseCallback,
-      {super.key});
+  LessonPlan({
+    this.course,
+    required this.subtopicId,
+    required this.page,
+    required this.viewOnly,
+    required this.getStaffProgressByCourseCallback,
+    super.key
+  });
 
   @override
   State<LessonPlan> createState() => _LessonPlanState();
