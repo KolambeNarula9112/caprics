@@ -101,7 +101,7 @@ class _CapricsState extends State<Caprics> {
           }
           else if(snapshot.hasData) {
             if(snapshot.data == true) {
-              return const LandingScreen();
+              return const LandingScreen(showVideo: true,);
             }
             else {
               if(firstTimeLogin){
@@ -116,6 +116,5 @@ class _CapricsState extends State<Caprics> {
           return const SizedBox.shrink();
         }
     );
-
   }
 }

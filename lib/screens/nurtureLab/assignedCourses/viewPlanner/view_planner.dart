@@ -22,6 +22,7 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:dots_indicator/dots_indicator.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
@@ -146,8 +147,6 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
   }
 
   getPlannerCompletionProgress(List<CoursePlannerUpdateProgressModel> updateProgress) {
-     // = provider.plannerUpdateProgressGetter;
-    // debugPrint('completionStatus1 $updateProgress');
     completionStatus= [];
     for(var planner in coursePlanner) {
       if(planner.courseId == filteredCourses[currentIndex].id) {
@@ -174,7 +173,6 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
         }
       }
     }
-    // debugPrint('completionStatus $completionStatus');
   }
 
   getCompletionStatusForCourse() {
@@ -203,7 +201,6 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
         int stat = getCompletionStatusForDescription(subjectIndex, i);
         sum += stat;
       }
-      // debugPrint('### sum: $sum');
       if((sum == (completionStatus[subjectIndex].length)*2) && accessibleSections.isNotEmpty) {
         return 2;
       } else if(sum == 0) {
@@ -491,25 +488,11 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.end,
                                         children: [
                                           Row(
                                             mainAxisAlignment: MainAxisAlignment.end,
                                             children: [
-                                              // IconButton(
-                                              //     onPressed: () {},
-                                              //     visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
-                                              //     padding: const EdgeInsets.all(0),
-                                              //     icon: Container(
-                                              //         decoration: BoxDecoration(
-                                              //             shape: BoxShape.circle,
-                                              //             color: appColorBlack
-                                              //         ),
-                                              //         child: const Padding(
-                                              //           padding: EdgeInsets.all(2),
-                                              //           child: Icon(Icons.close, color: (Colors.white), size: 12,),
-                                              //         ))
-                                              // ),
                                               IconButton(
                                                 onPressed: () async {
                                                   if(accessibleSections.isNotEmpty) {
@@ -590,12 +573,6 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                   ],
                                                 )
                                             ),
-                                          // HtmlWidget(
-                                          //   html_parser.parse(filteredCourses[index].outcome).outerHtml,
-                                          //   textStyle: const TextStyle(
-                                          //       fontFamily: 'Poppins'
-                                          //   ),
-                                          // ),
                                           const SizedBox(height: 5),
                                           ListView.builder(
                                             itemCount: subjectsInPlanner.length,
@@ -805,9 +782,27 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                               );
                                             },
                                           ),
+                                          const SizedBox(height: 10),
+                                          GestureDetector(
+                                            onTap: () {
+
+                                            },
+                                            child: Container(
+                                                decoration: BoxDecoration(
+                                                    shape: BoxShape.circle,
+                                                    color: appColorYellow.withOpacity(0.2)
+                                                ),
+                                                padding: const EdgeInsets.all(10),
+                                                child: ImageIcon(
+                                                  const AssetImage('assets/icons/knowledge.png'),
+                                                  color: appColorYellow,
+                                                  size: 40,
+                                                )),
+                                          ),
                                         ],
                                       ),
-                                    )
+                                    ),
+
                                   ],
                                 ),
                               ),
@@ -820,7 +815,6 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                             viewportFraction: 1.0,
                             enableInfiniteScroll: false,
                             onPageChanged: (index , reason) {
-                              // debugPrint("in change ${reason.name}");
                               currentIndex = index;
                               getAccessibleSections();
                               getCourseProgress();
@@ -831,14 +825,30 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                               setState(() {});
                               if(value != null) {
                                 if((value % 1) == 0) {
-                                  // debugPrint("in scrolled $value");
                                   isScrolling = false;
                                   setState(() {});
                                 }
                               }
                             }
                         )
-                    )
+                    ),
+                    DotsIndicator(
+                      decorator: DotsDecorator(
+                          activeColor: appColorYellow,
+                          color: const Color.fromRGBO(227, 227, 227, 1),
+                          size: const Size(12, 5),
+                          activeSize: const Size(32,5),
+                          activeShape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(4)
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          spacing: const EdgeInsets.symmetric(horizontal: 3)
+                      ),
+                      dotsCount: filteredCourses.length,
+                      position: currentIndex,
+                    ),
                   ],
                 ),
               ):

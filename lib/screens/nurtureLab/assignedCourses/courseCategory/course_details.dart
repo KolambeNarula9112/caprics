@@ -134,22 +134,16 @@ class _CourseDetailsState extends State<CourseDetails> {
     gradeWiseCompletionStatus = List.filled(grades.length, 0);
     gradeWiseSkippedStatus = List.filled(grades.length, 0);
     for(TopicModel topic in courseDetails.topics) {
-      // debugPrint('1 topic');
       for(SubTopicModel subTopic in topic.subTopics) {
-        // debugPrint('2 subtopic');
         totalSubtopics++;
         for(GradeModel grade in grades) {
-          // debugPrint('3 grade');
           for(int i=0; i<staffProgressResponse.length; i++) {
-            // debugPrint('4 staff progress');
             if (staffProgressResponse[i]['subtopicId'] == subTopic.id && staffProgressResponse[i]['sectionId'] == grade.id) {
               int gradeIndex = grades.indexOf(grade);
               if(staffProgressResponse[i]['completeStatus'] == 'completed') {
-                // debugPrint('completed');
                 gradeWiseCompletionStatus[gradeIndex]++;
                 totalCompleted++;
               } else {
-                // debugPrint('skipped');
                 gradeWiseSkippedStatus[gradeIndex]++;
                 totalSkipped++;
               }
@@ -160,8 +154,6 @@ class _CourseDetailsState extends State<CourseDetails> {
       }
     }
     totalSubtopics *= (grades.isEmpty? 1: grades.length);
-    debugPrint('### $totalCompleted // $totalSkipped // $totalSubtopics');
-    // debugPrint('### $gradeWiseCompletionStatus // $gradeWiseSkippedStatus');
     if(mounted) {
       setState(() {
         courseFetched = true;
@@ -170,15 +162,9 @@ class _CourseDetailsState extends State<CourseDetails> {
   }
 
   markSkipOrComplete(status) async{
-    // debugPrint('grades: $grades');
     for(TopicModel topic in courseDetails.topics) {
-      // debugPrint('inside topic ${topic.topicName}');
       for(SubTopicModel subTopic in topic.subTopics) {
-        // debugPrint('inside subtopic ${subTopic.name}');
         for(GradeModel grade in grades) {
-          // debugPrint('1 here $gradeWiseSkippedStatus $gradeWiseCompletionStatus');
-          // debugPrint('1 here $totalSubtopics // $totalCompleted // $totalSkipped');
-          // debugPrint('1 here $gradesMarked');
           int i = grades.indexOf(grade);
           if(gradesMarked[i] ) {
             await deleteStaffProgress(grade.id, null,
@@ -191,11 +177,9 @@ class _CourseDetailsState extends State<CourseDetails> {
             await deleteStaffProgress(grade.id, null,
                 null, subTopic.id);
           }
-          // debugPrint('2 here');
         }
       }
     }
-    // debugPrint('out of marking');
   }
 
   getCourseContentPreviewWidget(dataType) {
@@ -205,7 +189,9 @@ class _CourseDetailsState extends State<CourseDetails> {
       case 'jpg':
       case 'gif':
         return Image.network(
-          Constants.capricsUploadsAPI + widget.course.fileName,
+          ((widget.course.fileName ?? '').contains('s3'))?
+          widget.course.fileName:
+          Constants.capricsUploadsAPI + (widget.course.fileName ?? ''),
           fit: BoxFit.cover,
         );
       case 'mp4':
@@ -517,17 +503,28 @@ class _CourseDetailsState extends State<CourseDetails> {
                     }
 
                   },
-                  icon: Text(
-                    (totalSkipped>0 && totalSubtopics!=0)? 'Skipped': 'Skip',
-                    style: TextStyle(
-                        color: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? appColorYellow: Colors.orange,
-                        decoration: TextDecoration.underline,
-                        decorationColor: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? appColorYellow: Colors.orange,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        fontFamily: 'Poppins'
+                  icon: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? appColorYellow: Colors.orange,
+                    ),
+                    child: const Icon(
+                      Icons.close,
+                      color: Colors.white,
+                      size: 16,
                     ),
                   ),
+                  // Text(
+                  //   (totalSkipped>0 && totalSubtopics!=0)? 'Skipped': 'Skip',
+                  //   style: TextStyle(
+                  //       color: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? appColorYellow: Colors.orange,
+                  //       decoration: TextDecoration.underline,
+                  //       decorationColor: (totalSkipped==totalSubtopics && !completeClicked && totalSubtopics!=0)? Colors.red: (totalSkipped==0)? appColorYellow: Colors.orange,
+                  //       fontSize: 13,
+                  //       fontWeight: FontWeight.w400,
+                  //       fontFamily: 'Poppins'
+                  //   ),
+                  // ),
                 ),
                 const SizedBox(
                   width: 10,
@@ -578,40 +575,81 @@ class _CourseDetailsState extends State<CourseDetails> {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
                     children: [
+                      widget.course.outcome.isNotEmpty?
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            widget.course.outcome.isNotEmpty? 'Course Outcome': '',
-                            style: setTextStyle(18, FontWeight.w600),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Course Outcome',
+                                style: setTextStyle(18, FontWeight.w600),
+                              )
+                            ],
                           ),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(26),
+                                      color: getColorFromHexString(widget.course.subjectId.colorCode)),
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  child: Text(
+                                    getSchoolAdminSubjectName(widget.course.subjectId.id),
+                                    style: setTextStyle(10, FontWeight.w500),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+
+                                    const Icon(
+                                      Icons.access_time_rounded,
+                                      size: 18,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      '${widget.course.durationValue} ${widget.course.durationUnit}',
+                                      style: setTextStyle(14, FontWeight.w400),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          )
+                        ],
+                      ):
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Container(
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(26),
+                                color: getColorFromHexString(widget.course.subjectId.colorCode)),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            child: Text(
+                              getSchoolAdminSubjectName(widget.course.subjectId.id),
+                              style: setTextStyle(10, FontWeight.w500),
+                            ),
+                          ),
+                          const SizedBox(width: 5),
                           Row(
                             children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(26),
-                                    color: getColorFromHexString(widget.course.subjectId.colorCode)),
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                child: Text(
-                                  getSchoolAdminSubjectName(widget.course.subjectId.id),
-                                  style: setTextStyle(10, FontWeight.w500),
-                                ),
+                              const SizedBox(width: 5),
+                              const Icon(
+                                Icons.access_time_rounded,
+                                size: 18,
                               ),
                               const SizedBox(width: 5),
-                              Row(
-                                children: [
-                                  const SizedBox(width: 5),
-                                  const Icon(
-                                    Icons.access_time_rounded,
-                                    size: 18,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    '${widget.course.durationValue} ${widget.course.durationUnit}',
-                                    style: setTextStyle(14, FontWeight.w400),
-                                  ),
-                                ],
-                              )
+                              Text(
+                                '${widget.course.durationValue} ${widget.course.durationUnit}',
+                                style: setTextStyle(14, FontWeight.w400),
+                              ),
                             ],
                           )
                         ],
@@ -794,7 +832,9 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                                     height: 40,
                                                                     padding: const EdgeInsets.all(5),
                                                                     child: Image.network(
-                                                                        Constants.capricsUploadsAPI + skill.fileName,
+                                                                        (skill.fileName ?? '').contains('s3')?
+                                                                        (skill.fileName ?? ''):
+                                                                        Constants.capricsUploadsAPI + (skill.fileName ?? ''),
                                                                         fit: BoxFit.fill
                                                                     ),
                                                                   ),
@@ -832,6 +872,8 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                                     height: 40,
                                                                     padding: const EdgeInsets.all(5),
                                                                     child: Image.network(
+                                                                      method.fileName.contains('s3')?
+                                                                      method.fileName:
                                                                       Constants.capricsUploadsAPI + method.fileName,
                                                                     ),
                                                                   ),

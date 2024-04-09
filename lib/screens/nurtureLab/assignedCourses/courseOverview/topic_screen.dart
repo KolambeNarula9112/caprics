@@ -94,12 +94,12 @@ class _TopicScreenState extends State<TopicScreen> {
                                               padding: const EdgeInsets.all(3),
                                               child: ClipRRect(
                                                 borderRadius: BorderRadius.circular(100),
-                                                child: Image.network(Constants.capricsUploadsAPI + (skill.fileName)),
+                                                child: Image.network(Constants.capricsUploadsAPI + (skill.fileName ?? '')),
                                               ),
                                             ),
                                             const SizedBox(width: 4),
                                             Text(
-                                              skill.name,
+                                              (skill.name ?? ''),
                                               style: setTextStyle(13, FontWeight.w500),
                                               overflow: TextOverflow.ellipsis,
                                             ),
@@ -204,7 +204,7 @@ class _TopicScreenState extends State<TopicScreen> {
                                                       padding: const EdgeInsets.all(3),
                                                       child: ClipRRect(
                                                           borderRadius: BorderRadius.circular(100),
-                                                          child: Image.network(Constants.capricsUploadsAPI + (e.categoryId!.logo ?? ''))),
+                                                          child: Image.network(Constants.capricsUploadsAPI + (e.categoryId?.logo ?? ''))),
                                                     ),
                                                     const SizedBox(width: 4),
                                                     Flexible(
@@ -297,7 +297,7 @@ class _TopicScreenState extends State<TopicScreen> {
                                                                 ),
                                                                 height: 35,
                                                                 padding: const EdgeInsets.all(3),
-                                                                child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId!.logo ?? ''))),
+                                                                child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId?.logo ?? ''))),
                                                               ),
                                                               const SizedBox(width: 4),
                                                               Flexible(

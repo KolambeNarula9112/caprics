@@ -57,7 +57,7 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
                                     backgroundColor: appColorYellow,
                                     child: CircleAvatar(
                                       radius: 33,
-                                      backgroundImage: NetworkImage(Constants.capricsUploadsAPI+ (data.staff?.userId!.profilePic ?? '')),
+                                      backgroundImage: NetworkImage((data.staff?.userId!.profilePic ?? '')),
                                     ),
                                   ),
                                   Padding(
@@ -121,12 +121,12 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
                       ),
 
                       Padding(
-                        padding: const EdgeInsets.only(top: 15),
-                        child:(value.employeeDetails?.staff?.manager == null || value.employeeDetails?.staff?.manager!.length == 0)
-                            ? Align(
+                        padding: const EdgeInsets.only(top: 15, left: 10, right: 10),
+                        child:(value.employeeDetails?.staff?.manager == null || value.employeeDetails?.staff?.manager!.length == 0) ?
+                        Align(
                             alignment: Alignment.center,
-                            child: Text('manager Data is Empty',style: setTextStyle(13, FontWeight.w400),))
-                            : GridView.builder(
+                            child: Text('manager Data is Empty',style: setTextStyle(13, FontWeight.w400),)) :
+                        GridView.builder(
                             scrollDirection: Axis.vertical,
                             physics: const NeverScrollableScrollPhysics(),
                             shrinkWrap: true,
@@ -154,56 +154,18 @@ class _EmploymentDetailsState extends State<EmploymentDetails> {
                                     CircleAvatar(
                                       radius: 25,
                                       backgroundColor: Colors.grey,
-                                      //backgroundImage: NetworkImage(Constants.capricsUploadsAPI+ (data.staff?.userId!.profilePic ?? '')),
+                                      backgroundImage: NetworkImage((data.staff?.userId!.profilePic ?? '')),
                                     ),
                                     const SizedBox(height: 5,),
-                                    Text('${item!.manager}',style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
-                                    Text('${item.managerType?.code}',style: setTextStyle(10, FontWeight.w500,Colors.black.withOpacity(.50)),),
+                                    if(item!.manager != null)
+                                      Text('${item.manager}',style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
+                                    if(item.managerType?.code != null)
+                                      Text('${item.managerType?.code}',style: setTextStyle(10, FontWeight.w500,Colors.black.withOpacity(.50)),),
                                   ],
                                 ),
                               );
                             }),
                       ),
-                      // Padding(
-                      //   padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
-                      //   child: GridView.builder(
-                      //       scrollDirection: Axis.vertical,
-                      //       physics: const NeverScrollableScrollPhysics(),
-                      //       shrinkWrap: true,
-                      //       itemCount: data.staff?.manager?.length,
-                      //       // The length Of the array
-                      //       gridDelegate:
-                      //       const SliverGridDelegateWithFixedCrossAxisCount(
-                      //         crossAxisCount: 3,
-                      //         crossAxisSpacing: 15,
-                      //         childAspectRatio: 1,
-                      //         mainAxisSpacing: 10,
-                      //       ),
-                      //       // The size of the grid box
-                      //       itemBuilder: (context, index) {
-                      //         final item = data.staff?.manager?[index];
-                      //
-                      //         return Container(
-                      //           decoration: BoxDecoration(
-                      //               border: Border.all(color: appColorYellow),
-                      //               borderRadius: BorderRadius.circular(12)
-                      //           ),
-                      //           child: Column(
-                      //             mainAxisAlignment: MainAxisAlignment.center,
-                      //             children: [
-                      //               CircleAvatar(
-                      //                 radius: 25,
-                      //                 backgroundColor: Colors.grey,
-                      //                 //backgroundImage: NetworkImage(Constants.capricsUploadsAPI+ (data.staff?.userId!.profilePic ?? '')),
-                      //               ),
-                      //               const SizedBox(height: 5,),
-                      //               Text('${item!.manager}',style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),
-                      //               Text('${item.managerType?.code}',style: setTextStyle(10, FontWeight.w500,Colors.black.withOpacity(.50)),),
-                      //             ],
-                      //           ),
-                      //         );
-                      //       }),
-                      // ),
                     ],
                   );
                 }

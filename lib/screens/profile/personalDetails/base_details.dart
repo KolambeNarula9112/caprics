@@ -35,26 +35,10 @@ class BasicDetails extends StatefulWidget {
 
 class _BasicDetailsState extends State<BasicDetails> {
   final _editFormKey = GlobalKey<FormState>();
-  late TextEditingController dobController,childreenController;
-  final List<String> bloodItems = [
-    'O+',
-    'O-',
-    'A+',
-    'A-',
-    'AB',
-    'B+',
-    'B-',
-  ];
-  final List<String> maitalStatusItems = [
-    'Unmarried ',
-    'Married',
-  ];
+  late TextEditingController dobController, childrenController;
 
 
-  String? bloodSelectedStateValue,countryName,maitalStatusStateValue;
-
-
-  // ImageUpload
+  String? bloodSelectedStateValue,countryName,maritalStatusStateValue;
   String? base64Image;
   String proofTitle = 'Upload your Certificate';
   File? image;
@@ -82,24 +66,14 @@ class _BasicDetailsState extends State<BasicDetails> {
 
   late EmployeeDetailsModels  employeeData;
   // gender
-  List? selectedGender = [];
-  final List<List<String>> genderList = [];
+  List? selectedGender, selectedBloodGroup, selectedMarital, selectedNationality;
+  final List<List<String>> genderList = [],
+      bloodGroupList = [],
+      maritalList = [],
+      nationalityList = [];
   late final GenderDetailsModels genderDetails;
-
-  // bloodGroup
-  List? selectedBloodGroup = [];
-  final List<List<String>> bloodGroupList = [];
   late final BloodGroupDetailsModels bloodGroupDetails;
-
-  // maritalGroup
-  List? selectedMarital = [];
-  final List<List<String>> maritalList = [];
   late final MaritalDetailsModels maritalDetails;
-
-  // nationality
-  // maritalGroup
-  List? selectedNationality = [];
-  final List<List<String>> nationalityList = [];
   late final NationalityDetailsModels nationalityDetails;
 
   @override
@@ -108,9 +82,12 @@ class _BasicDetailsState extends State<BasicDetails> {
     employeeData = widget.employeeDetailsModels;
     getGenderDetails().then((value){
       genderDetails = value;
-      for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-        genderList.add([val.code, val.id]);
+      if(value.lookupTypes != null && (value.lookupTypes ?? []).isNotEmpty) {
+        for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+          genderList.add([val.code, val.sId]);
+        }
       }
+
       for(var genderGroup in genderList) {
         if(genderGroup[1] == employeeData.staff?.gender?.id) {
           selectedGender = genderGroup;
@@ -125,9 +102,12 @@ class _BasicDetailsState extends State<BasicDetails> {
 
     getBloodGroupDetails().then((value){
       bloodGroupDetails = value;
-      for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-        bloodGroupList.add([val.code, val.id]);
+      if(value.lookupTypes != null && (value.lookupTypes ?? []).isNotEmpty) {
+        for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+          bloodGroupList.add([val.code, val.sId]);
+        }
       }
+
       for(var bloodGroup in bloodGroupList) {
         if(bloodGroup[1] == employeeData.staff?.bloodGroup?.id) {
           selectedBloodGroup = bloodGroup;
@@ -142,12 +122,15 @@ class _BasicDetailsState extends State<BasicDetails> {
 
     getMaritalDetails().then((value){
       maritalDetails = value;
-      for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-        maritalList.add([val.code, val.id]);
+      if(value.lookupTypes != null && (value.lookupTypes ?? []).isNotEmpty) {
+        for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+          maritalList.add([val.code, val.sId]);
+        }
       }
-      for(var maritalGroup in maritalList) {
-        if(maritalGroup[1] == employeeData.staff?.maritalStatus?.id) {
-          selectedMarital = maritalGroup;
+
+      for(int i=0; i<maritalList.length; i++) {
+        if(maritalList[i][1] == employeeData.staff?.maritalStatus?.id) {
+          selectedMarital = maritalList[i];
           break;
         }
       }
@@ -159,12 +142,15 @@ class _BasicDetailsState extends State<BasicDetails> {
 
     getNationalityDetails().then((value){
       nationalityDetails = value;
-      for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-        nationalityList.add([val.code, val.id]);
+      if(value.lookupTypes != null && (value.lookupTypes ?? []).isNotEmpty) {
+        for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
+          nationalityList.add([val.code, val.sId]);
+        }
       }
-      for(var nationalityGroup in nationalityList) {
-        if(nationalityGroup[1] == employeeData.staff?.nationality?.id) {
-          selectedNationality = nationalityGroup;
+
+      for(int i=0; i<nationalityList.length; i++) {
+        if(nationalityList[i][1] == employeeData.staff?.nationality?.id) {
+          selectedNationality = nationalityList[i];
           break;
         }
       }
@@ -174,8 +160,15 @@ class _BasicDetailsState extends State<BasicDetails> {
       }
     });
 
-    dobController = TextEditingController(text:DateFormat('dd-MMM-yyyy').format(DateTime.parse('${employeeData.staff?.dob}')));
-    childreenController = TextEditingController(text:employeeData.staff!.noOfChildren.toString());
+    if(employeeData.staff?.dob != null) {
+      dobController = TextEditingController(text:DateFormat('dd-MMM-yyyy').format(DateTime.parse('${employeeData.staff?.dob}')));
+    } else {
+      dobController = TextEditingController();
+    }
+
+    childrenController = employeeData.staff!.noOfChildren != null?
+    TextEditingController(text:employeeData.staff!.noOfChildren.toString()):
+    TextEditingController();
   }
   @override
   Widget build(BuildContext context) {
@@ -212,7 +205,8 @@ class _BasicDetailsState extends State<BasicDetails> {
                                   pickImage(ImageSource.camera,setState);
                                   Navigator.pop(context);
                                 },
-                                child: const Text("Take Photo...",)
+                                child: Text("Take Photo...",
+                                  style: setTextStyle(15, FontWeight.w500),)
                             ),
                             const SizedBox(height: 20,),
                             InkWell(
@@ -231,24 +225,28 @@ class _BasicDetailsState extends State<BasicDetails> {
                   child: CircleAvatar(
                     radius: 55,
                     backgroundColor: appColorYellow,
-                    child: image == null?
+                    child: image != null?
+                    CircleAvatar(
+                        radius: 52,
+                        backgroundColor: appColorYellow,
+                        foregroundImage: FileImage(File(image!.path))
+                    ):
+                    ((image == null && employeeData.staff?.userId?.profilePic !=null )?
+                    CircleAvatar(
+                        radius: 52,
+                        backgroundColor: appColorYellow,
+                        foregroundImage: NetworkImage((employeeData.staff?.userId?.profilePic ?? ''))
+                    ):
                     CircleAvatar(
                         radius: 52,
                         backgroundColor: Colors.white,
                         child: Container(
                             padding: const EdgeInsets.all(3),
-                            decoration:const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.grey
-                            ),
+                            decoration:const BoxDecoration(shape: BoxShape.circle, color: Colors.grey),
                             child: const Image(image: AssetImage('assets/profileIcons/upload.png'),height: 25,)
                         )
-                    ):
-                    CircleAvatar(
-                        radius: 52,
-                        backgroundColor: appColorYellow,
-                        foregroundImage: FileImage(File(image!.path))
-                    ),
+                    )
+                    )
                   ),
                 ),
                 Padding(
@@ -299,29 +297,6 @@ class _BasicDetailsState extends State<BasicDetails> {
                               textFieldTitle(title:'DOB')
                             ],
                           ),
-                          // Stack(
-                          //   clipBehavior: Clip.none,
-                          //   children: [
-                          //     Container(
-                          //       decoration: containerBoader(),
-                          //       child:
-                          //
-                          //       TextFormField(
-                          //         controller: dobController,
-                          //         cursorColor: Colors.black,
-                          //         style: setTextStyle(14, FontWeight.w500),
-                          //         decoration: editInputDecoration,
-                          //         validator: (value) {
-                          //           if (value!.isEmpty) {
-                          //             return 'Please enter Name';
-                          //           }
-                          //           return null;
-                          //         },
-                          //       ),
-                          //     ),
-                          //     textFieldTitle(title:'DOB')
-                          //   ],
-                          // ),
 
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 25),
@@ -553,24 +528,19 @@ class _BasicDetailsState extends State<BasicDetails> {
                                 Container(
                                   decoration: containerBorder(),
                                   child: TextFormField(
-                                    controller: childreenController,
+                                    controller: childrenController,
                                     cursorColor: Colors.black,
                                     keyboardType: TextInputType.number,
                                     style: setTextStyle(14, FontWeight.w500),
                                     decoration: editInputDecoration,
-                                    validator: (value) {
-                                      if (value!.isEmpty) {
-                                        return 'Please enter Last Name';
-                                      }
-                                      return null;
-                                    },
+
                                   ),
                                 ),
                                 textFieldTitle(title:'No. of Children')
                               ],
                             ),
                           ),
-                          yellowRoundedButton(nextFunction, 'Next'),
+                          yellowRoundedButton(nextFunction, 'Save'),
                         ],
                       )),
                 ),
@@ -581,14 +551,35 @@ class _BasicDetailsState extends State<BasicDetails> {
   }
   nextFunction() {
     if(_editFormKey.currentState!.validate() && image != null){
-      Map<String,String> jsonUserEditData = {
-        'dob': dobController.text,
-       // 'gender': selectedGender?[1],
-        'bloodGroup': selectedBloodGroup?[1],
-        'nationality': selectedNationality?[1],
-        'maritalStatus': selectedMarital?[1],
-        'noOfChildren': childreenController.text,
-      };
+      Map<String,String> jsonUserEditData = {};
+
+      if(dobController.text.isNotEmpty) {
+        jsonUserEditData.addAll({'dob': dobController.text});
+      }
+      if(selectedGender !=null) {
+        jsonUserEditData.addAll({'gender': selectedGender?[1]});
+      }
+      if(selectedBloodGroup !=null) {
+        jsonUserEditData.addAll({'bloodGroup': selectedBloodGroup?[1]});
+      }
+      if(selectedNationality !=null) {
+        jsonUserEditData.addAll({'nationality': selectedNationality?[1]});
+      }
+      if(selectedMarital !=null) {
+        jsonUserEditData.addAll({'maritalStatus': selectedMarital?[1]});
+      }
+      if(childrenController.text.isNotEmpty) {
+        jsonUserEditData.addAll({'noOfChildren': childrenController.text});
+      }
+
+      // {
+      //   'dob': dobController.text,
+      //   'gender': selectedGender?[1],
+      //   'bloodGroup': selectedBloodGroup?[1],
+      //   'nationality': selectedNationality?[1],
+      //   'maritalStatus': selectedMarital?[1],
+      //   'noOfChildren': childrenController.text,
+      // };
       updateDetailsWithImage(
           context,
           Constants.userIdValue,

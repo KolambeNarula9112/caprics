@@ -13,6 +13,6 @@ Future<List<SkillsModel>> getSkills() async{
       skills.add(SkillsModel.fromJson(skill));
     }
   }
-  debugPrint('result of get skills: $skills');
+  // debugPrint('result of get skills: $skills');
   return skills;
 }

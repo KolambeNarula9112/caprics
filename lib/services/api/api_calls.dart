@@ -85,7 +85,6 @@ class APICalls {
     return convert.jsonDecode((response!.body));
   }
 
-// <<<<<<< HEAD
 
   Future multipartPutListData(
       {bool withHeader = false, required Map<String, String> multipartBody}) async {
@@ -134,16 +133,15 @@ class APICalls {
     //     filename: e!.path,
     //     contentType: MediaType('image', 'jpeg'),
     //   )));
-
-    request.files.add(http.MultipartFile(
-      //'file',
-      fileImage,
-      // 'profilePic',
-      file!.readAsBytes().asStream(),
-      file!.lengthSync(),
-      filename: file!.path,
-      contentType: MediaType('image', 'jpeg'),
-    ));
+    if(file != null) {
+      request.files.add(http.MultipartFile(
+        fileImage,
+        file!.readAsBytes().asStream(),
+        file!.lengthSync(),
+        filename: file!.path,
+        contentType: MediaType('image', 'jpeg'),
+      ));
+    }
 
     request.fields.addAll(multipartBody);
     if (withHeader) {
@@ -156,8 +154,9 @@ class APICalls {
     streamedResponse = await request.send();
     response = await http.Response.fromStream(streamedResponse!);
     // debugPrint('### ${response!.body}');
-    return convert.jsonDecode((response!.body));}
-// =======
+    return convert.jsonDecode((response!.body));
+  }
+
   Future multipartPatchData(
       {bool withHeader = false, required Map<String, String> multipartBody}) async {
     var request = http.MultipartRequest(

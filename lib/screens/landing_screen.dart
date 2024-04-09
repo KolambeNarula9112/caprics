@@ -9,12 +9,15 @@ import 'package:caprics/stateManagementProviders/profile/floating_player_widget_
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:video_player/video_player.dart';
 
 class LandingScreen extends StatefulWidget {
   final dynamic landingIndex;
-  const LandingScreen({this.landingIndex = 0, super.key});
+  final bool showVideo;
+  const LandingScreen({this.landingIndex = 0, this.showVideo = false, super.key});
 
   @override
   State<LandingScreen> createState() => _LandingScreenState();
@@ -24,17 +27,49 @@ class _LandingScreenState extends State<LandingScreen> {
 
   int _selectedIndex = 0;
   bool showNurtureLab =false, branchesFetched = false;
+  late VideoPlayerController videoPlayerController;
+  late ChewieController chewieController;
+  bool videoDone = false;
 
 
   static List<Widget> navBarTitles = [];
   static List<Widget> navBarTitlesWithoutNurtureLab = [];
   static List<Widget> navBarIcons = [];
   static List<Widget> navBarIconsWithoutNurtureLab = [];
+  bool showVideo = false;
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
+    showVideo = widget.showVideo;
+    debugPrint('in init video done $videoDone // show video $showVideo');
+    videoPlayerController = VideoPlayerController.asset(
+        'assets/intro_video.mp4'
+    );
+    chewieController = ChewieController(
+        showControlsOnInitialize: false,
+        showControls: false,
+        autoPlay: true,
+        autoInitialize: true,
+        allowedScreenSleep: false,
+        zoomAndPan: true,
+        customControls: const CupertinoControls(
+          backgroundColor: Colors.transparent,
+          iconColor: Colors.white,
+        ),
+        videoPlayerController: videoPlayerController,
+        aspectRatio: Constants.width/(Constants.height-38)
+    );
+
+    videoPlayerController.addListener(() {
+      if(videoPlayerController.value.position == videoPlayerController.value.duration) {
+        videoPlayerController.dispose();
+        chewieController.dispose();
+        videoDone = true;
+        setState(() {});
+        debugPrint('video ended');
+      }
+    });
     _selectedIndex = widget.landingIndex;
     getBranches().then((branches) {
       for(Branch branch in branches) {
@@ -91,13 +126,27 @@ class _LandingScreenState extends State<LandingScreen> {
     ];
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Center(
-        child: branchesFetched? (showNurtureLab
-                  ? navigationScreens.elementAt(_selectedIndex)
-                  : navigationScreensWithoutNurtureLab.elementAt(_selectedIndex))
-              : getCircularProgressIndicator(),
+      body: SafeArea(
+        child: Center(
+          child:
+          (!videoDone && showVideo) ?
+          Chewie(
+            controller: chewieController,
+          ):
+          branchesFetched?
+          (Constants.prod?
+          (showNurtureLab?
+          const NurtureLabScreen() :
+          const SizedBox.shrink()):
+          (showNurtureLab ?
+          navigationScreens.elementAt(_selectedIndex) :
+          navigationScreensWithoutNurtureLab.elementAt(_selectedIndex))) :
+          getCircularProgressIndicator(),
+        ),
       ),
-      bottomNavigationBar: branchesFetched?
+      bottomNavigationBar: Constants.prod?
+      null:
+      (branchesFetched && videoDone?
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: Stack(
@@ -106,19 +155,19 @@ class _LandingScreenState extends State<LandingScreen> {
           children: [
             Container(
               height: 60,
-                decoration: BoxDecoration(
+              decoration: BoxDecoration(
                   border: Border.all(color: Colors.white),
                   borderRadius: BorderRadius.circular(100),
                   color: const Color.fromRGBO(248, 248, 248, 1),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.grey.withOpacity(0.5),
-                      offset: const Offset(1, 10),
-                      blurRadius: 40,
-                      spreadRadius: 1
+                        color: Colors.grey.withOpacity(0.5),
+                        offset: const Offset(1, 10),
+                        blurRadius: 40,
+                        spreadRadius: 1
                     )
                   ]
-                ),
+              ),
               child: Row(
                 // crossAxisAlignment: CrossAxisAlignment.end,
                 children: showNurtureLab? navBarTitles: navBarTitlesWithoutNurtureLab,
@@ -131,7 +180,7 @@ class _LandingScreenState extends State<LandingScreen> {
               child: SizedBox(
                 height: 65,
                 child: Row(
-                  children: showNurtureLab? navBarIcons: navBarIconsWithoutNurtureLab
+                    children: showNurtureLab? navBarIcons: navBarIconsWithoutNurtureLab
                 ),
               ),
             ),
@@ -139,6 +188,7 @@ class _LandingScreenState extends State<LandingScreen> {
         ),
       ) :
       const SizedBox.shrink()
+      )
     );
   }
 

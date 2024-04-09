@@ -225,8 +225,6 @@ class _DailyPlannerState extends State<DailyPlanner> {
     } else {
       return 1;
     }
-
-    return complete;
   }
 
   getTopics() {
@@ -608,7 +606,9 @@ class _DailyPlannerState extends State<DailyPlanner> {
                                                                   ),
                                                                   padding: const EdgeInsets.all(5),
                                                                   child: Image.network(
-                                                                      Constants.capricsUploadsAPI + skill.fileName,
+                                                                      ((skill.fileName ?? '').contains('s3') && skill.fileName != null)?
+                                                                      skill.fileName!:
+                                                                      Constants.capricsUploadsAPI + (skill.fileName ?? ''),
                                                                       fit: BoxFit.fill
                                                                   ),
                                                                 ),

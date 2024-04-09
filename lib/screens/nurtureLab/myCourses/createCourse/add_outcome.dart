@@ -7,17 +7,20 @@ import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_quill/flutter_quill.dart';
+// import 'package:flutter_quill/flutter_quill.dart';
 import 'dart:convert' as convert;
 import 'package:html/parser.dart' show parse;
 import 'package:quill_delta/quill_delta.dart' as qd;
-
 
 class AddOutcome extends StatefulWidget {
   final Map courseDetails;
   final bool isEdit;
   final CreatedCourseModel? createdCourse;
-  const AddOutcome({required this.courseDetails, required this.isEdit, this.createdCourse, super.key});
+  const AddOutcome(
+      {required this.courseDetails,
+      required this.isEdit,
+      this.createdCourse,
+      super.key});
 
   @override
   State<AddOutcome> createState() => _AddOutcomeState();
@@ -25,14 +28,14 @@ class AddOutcome extends StatefulWidget {
 
 class _AddOutcomeState extends State<AddOutcome> {
   late Map courseDetails;
-  final QuillController quillController = QuillController.basic();
+  // final QuillController quillController = QuillController.basic();
   bool showError = false;
 
   @override
   void initState() {
     super.initState();
     courseDetails = widget.courseDetails;
-    if(widget.isEdit){
+    if (widget.isEdit) {
       // final delta = htmlToDelta(widget.createdCourse?.outcome ?? '');
       // debugPrint('6666 $delta');
       // debugPrint('6666 ${convert.jsonEncode(delta)}');
@@ -65,7 +68,7 @@ class _AddOutcomeState extends State<AddOutcome> {
             children: [
               Padding(
                 padding:
-                const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
                 child: Column(
                   children: [
                     Padding(
@@ -136,65 +139,75 @@ class _AddOutcomeState extends State<AddOutcome> {
                 ),
               ),
               const SizedBox(height: 15),
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                      border: Border.all(),
-                      borderRadius: BorderRadius.circular(10)
-                  ),
-                  child:
-                  QuillProvider(
-                      configurations: QuillConfigurations(controller: quillController),
-                      child: Column(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: const QuillToolbar(
-                              configurations: QuillToolbarConfigurations(
-                                multiRowsDisplay: false,
-                                toolbarIconAlignment: WrapAlignment.start,
-                                toolbarIconCrossAlignment: WrapCrossAlignment.start,
-                                toolbarSectionSpacing: 0,
-                              ),
-                            ),
-                          ),
-                          const Divider(color: Colors.black, height: 1,),
-                            Expanded(
-                              child: QuillEditor(
-                                configurations: const QuillEditorConfigurations(
-                                    scrollable: true,
-                                    padding: EdgeInsets.all(10),
-                                ),
-                                focusNode: FocusNode(),
-                                scrollController: ScrollController()
-                          ),
-                            )
-                        ],
-                      )),
-                ),
-              ),
+              // Expanded(
+              //   child: Container(
+              //     decoration: BoxDecoration(
+              //         border: Border.all(),
+              //         borderRadius: BorderRadius.circular(10)),
+              //     // child: QuillProvider(
+              //     //     configurations:
+              //     //         QuillConfigurations(controller: quillController),
+              //     //     child: Column(
+              //     //       children: [
+              //     //         ClipRRect(
+              //     //           borderRadius: BorderRadius.circular(10),
+              //     //           child: const QuillToolbar(
+              //     //             configurations: QuillToolbarConfigurations(
+              //     //               multiRowsDisplay: false,
+              //     //               toolbarIconAlignment: WrapAlignment.start,
+              //     //               toolbarIconCrossAlignment:
+              //     //                   WrapCrossAlignment.start,
+              //     //               toolbarSectionSpacing: 0,
+              //     //             ),
+              //     //           ),
+              //     //         ),
+              //     //         const Divider(
+              //     //           color: Colors.black,
+              //     //           height: 1,
+              //     //         ),
+              //     //         Expanded(
+              //     //           child: QuillEditor(
+              //     //               configurations: const QuillEditorConfigurations(
+              //     //                 scrollable: true,
+              //     //                 padding: EdgeInsets.all(10),
+              //     //               ),
+              //     //               focusNode: FocusNode(),
+              //     //               scrollController: ScrollController()),
+              //     //         )
+              //     //       ],
+              //     //     )
+              //     ),
+              //   ),
+              // ),
               Visibility(
                 visible: showError,
                 child: Text(
                   'Outcome is required!',
-                  style: setTextStyle(12, FontWeight.normal, const Color.fromRGBO(240, 41, 41, 1)),
+                  style: setTextStyle(12, FontWeight.normal,
+                      const Color.fromRGBO(240, 41, 41, 1)),
                 ),
               ),
               Padding(
                 padding:
-                const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+                    const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                 child: yellowRoundedButton(() {
-                  if(!quillController.document.isEmpty() || widget.isEdit) {
-                    showError = false;
-                    setState(() {});
-                    if(!quillController.document.isEmpty()) {
-                      courseDetails['outcome'] = toList(convert.jsonEncode(quillController.document.toDelta()));
-                    }
-                    nextScreenPushWithoutAnimation(context, AddKnowledge(courseDetails: courseDetails, createdCourse: widget.createdCourse, isEdit: widget.isEdit));
-                  } else {
-                    showError = true;
-                    setState(() {});
-                  }
+                  // if (!quillController.document.isEmpty() || widget.isEdit) {
+                  //   showError = false;
+                  //   setState(() {});
+                  //   if (!quillController.document.isEmpty()) {
+                  //     courseDetails['outcome'] = toList(convert
+                  //         .jsonEncode(quillController.document.toDelta()));
+                  //   }
+                  //   nextScreenPushWithoutAnimation(
+                  //       context,
+                  //       AddKnowledge(
+                  //           courseDetails: courseDetails,
+                  //           createdCourse: widget.createdCourse,
+                  //           isEdit: widget.isEdit));
+                  // } else {
+                  //   showError = true;
+                  //   setState(() {});
+                  // }
                 }, 'Next'),
               ),
             ],

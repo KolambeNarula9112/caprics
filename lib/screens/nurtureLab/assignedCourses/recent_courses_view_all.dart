@@ -216,17 +216,25 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
                                     ),
                                   ),
                                   Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 12, vertical: 5),
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                                       child: Column(
-                                          crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                          crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Row(
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
-                                                Flexible(child: Text(courses[index].name, maxLines: 2, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
-                                                const SizedBox(width: 10,),
+                                                Flexible(
+                                                    child: Text(
+                                                      courses[index].name,
+                                                      style: setTextStyle(15, FontWeight.w600),
+                                                    ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 5),
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
                                                 Container(
                                                   decoration: BoxDecoration(
                                                       borderRadius: BorderRadius.circular(26),
@@ -237,7 +245,7 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
                                                 )
                                               ],
                                             ),
-                                            const SizedBox(height: 10,),
+                                            const SizedBox(height: 5),
                                             Row(
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               crossAxisAlignment: CrossAxisAlignment.start,

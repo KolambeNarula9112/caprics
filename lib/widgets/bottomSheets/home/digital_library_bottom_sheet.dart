@@ -34,25 +34,26 @@ digitalLibraryBottomSheet(context) {
                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // const SizedBox(height: 15),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 20,right:20, top: 30,bottom: 20),
-                    child: InkWell(
-                      onTap: (){
-                        nextScreenReplacement(context, const DigitalLibrary());
-                      },
-                      child: Row(
-                        children: [
-                          Image.asset('assets/icons/document.png',height: 30,width: 30,),
-                          const SizedBox(width: 15,),
-                          Text(
-                            'Digital Library',
-                            style: setTextStyle(16, FontWeight.w500,),
-                          ),
-                        ],
+                  const SizedBox(height: 15),
+                  if(!Constants.prod)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 20,right:20, top: 30,bottom: 20),
+                      child: InkWell(
+                        onTap: (){
+                          nextScreenReplacement(context, const DigitalLibrary());
+                        },
+                        child: Row(
+                          children: [
+                            Image.asset('assets/icons/document.png',height: 30,width: 30,),
+                            const SizedBox(width: 15,),
+                            Text(
+                              'Digital Library',
+                              style: setTextStyle(16, FontWeight.w500,),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20,),
                     child: InkWell(
@@ -92,7 +93,7 @@ digitalLibraryBottomSheet(context) {
                     ),
                   ),
                   Text(
-                    'v 2.0.290.12',
+                    'v 1.0.1',
                     style: setTextStyle(12, FontWeight.w500,),
                   ),
                   const SizedBox(height: 20,)

@@ -13,8 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 class PersonalDetails extends StatefulWidget {
-  EmployeeDetailsModels?  employeeDetailsModels;
-  PersonalDetails({
+  final EmployeeDetailsModels?  employeeDetailsModels;
+  const PersonalDetails({
     this.employeeDetailsModels,
     super.key
   });
@@ -24,55 +24,6 @@ class PersonalDetails extends StatefulWidget {
 }
 
 class _PersonalDetailsState extends State<PersonalDetails> {
-  List identifierSlides = [
-    {
-      'name': 'Jacob Jones',
-      'number': '123456789',
-      'country': 'India',
-      'start': '12-Jan-2024 - ',
-      'end': '18-jan-2025',
-      'identity': 'aadhar Card',
-    },
-    {
-      'name': 'Deep',
-      'number': '123456789',
-      'country': 'India',
-      'start': '12-Jan-2024 - ',
-      'end': '18-jan-2025',
-      'identity': 'Pan Card',
-    },
-    {
-      'name': 'Jacob Jones',
-      'number': '123456789',
-      'country': 'India',
-      'start': '12-Jan-2024 - ',
-      'end': '18-jan-2025',
-      'identity': 'aadhar Card',
-    },
-  ];
-  List emergencyContactList = [
-    {
-      'name': "Jacob Jones",
-      'image': 'assets/images/course.png',
-      'mobile': "+91123456789",
-      'email': "abc123@gmail.com",
-      'primary': true,
-    },
-    {
-      'name': "Jacob Jones",
-      'image': 'assets/images/course.png',
-      'mobile': "+91123456789",
-      'email': "abc123@gmail.com",
-      'primary': false,
-    },
-    {
-      'name': "Jacob Jones",
-      'image': 'assets/images/course.png',
-      'mobile': "+91123456789",
-      'email': "abc123@gmail.com",
-      'primary': false,
-    },
-  ];
 
   int currentIndex = 0;
 
@@ -103,7 +54,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                           backgroundColor: appColorYellow,
                           child: CircleAvatar(
                             radius: 57,
-                            backgroundImage: NetworkImage(Constants.capricsUploadsAPI+ (value.employeeDetails?.staff?.userId!.profilePic ?? '')),
+                            backgroundImage: NetworkImage((value.employeeDetails?.staff?.userId!.profilePic ?? '')),
                             //       child:Container(
                             //       padding: EdgeInsets.all(2),
                             //   decoration:BoxDecoration(
@@ -146,7 +97,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
-                        child:(data.staff?.nationalIdentifiers == null || data.staff?.nationalIdentifiers?.length == 0)
+                        child:(data.staff?.nationalIdentifiers == null || (data.staff?.nationalIdentifiers ?? []).isEmpty)
                             ? Align(
                               alignment: Alignment.center,
                               child: Text('NationalIdentifications Data is Empty',style: setTextStyle(13, FontWeight.w400),))
@@ -172,16 +123,16 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                 children: [
                                                   Text(itemIdentifier!.idNumber.toString(), style: setTextStyle(13, FontWeight.w500),),
-                                                  itemIdentifier.idType != null
-                                                      ? Container(
+                                                  itemIdentifier.idType != null?
+                                                  Container(
                                                     width: MediaQuery.of(context).size.width*.2,
                                                     decoration: containerWithBgBoader(context,fontColor: appColorYellow),
                                                     child: Padding(
                                                       padding: const EdgeInsets.only(top: 5,bottom: 5),
                                                       child: Text(itemIdentifier.idType.toString(),style: setTextStyle(8, FontWeight.w600),textAlign: TextAlign.center,),
                                                     ),
-                                                  )
-                                                      : Container()
+                                                  ):
+                                                  Container()
                                                 ],
                                               ),
                                               Text(itemIdentifier.country.toString(), style: setTextStyle(13, FontWeight.w500),),
@@ -292,7 +243,7 @@ class _PersonalDetailsState extends State<PersonalDetails> {
                                           ),
                                           CircleAvatar(
                                             radius: 25,
-                                            backgroundImage: NetworkImage(Constants.capricsUploadsAPI+ (emergencyItem?.profilePic ?? '')),
+                                            backgroundImage: NetworkImage((emergencyItem?.profilePic ?? '')),
                                           ),
                                           const SizedBox(height: 5,),
                                           Text('${emergencyItem?.fName} ${emergencyItem?.lName}',style: setTextStyle(12, FontWeight.w600),overflow: TextOverflow.ellipsis,),

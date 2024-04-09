@@ -7,7 +7,7 @@ Future<List<TopicModel>> getTopics(courseId) async {
   List<TopicModel> topics = [];
   APICalls apiCalls = APICalls(path: '${APIPath.getTopicDetails}/$courseId');
   var response = await apiCalls.getData(withHeader: true);
-  debugPrint('response of get topics for course: $response');
+  // debugPrint('response of get topics for course: $response');
   if(response['status'] == 'success') {
     topics = List.from(response['topics']).map((e) => TopicModel.fromJson(e)).toList();
   }
