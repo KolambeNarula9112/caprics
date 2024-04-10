@@ -480,7 +480,8 @@ class _MediaScreenState extends State<MediaScreen>  {
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: filteredContent.length,
-                          itemExtent: 220, itemBuilder: (context, index) {
+                          itemExtent: 220,
+                          itemBuilder: (context, index) {
                             DashboardContentModel currentContentItem = filteredContent[index];
                             return GestureDetector(
                               onTap: () {

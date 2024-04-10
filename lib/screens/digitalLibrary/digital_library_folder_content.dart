@@ -65,14 +65,11 @@ class _DigitalLibraryFolderContentState extends State<DigitalLibraryFolderConten
         setState(() {}
         );
       }
-      debugPrint('in grade@@: ${uniqueGradeIds} // $value');
     });
   }
 
   filterCont({search = ''}) {
     filteredContent = preparatoryNotesModels.data!.where((notesItem) {
-      debugPrint('### ${selectedGrade}');
-      debugPrint('### ${notesItem.classCat?.id}');
       return ((notesItem.classCat?.id == selectedGrade?[1] || selectedGrade == null) &&
                 (notesItem.name ?? '').toLowerCase().contains(search.toString().toLowerCase()));
 

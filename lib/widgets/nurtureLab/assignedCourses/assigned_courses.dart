@@ -89,15 +89,28 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                 }
               }
               var tempCategories = [...categories];
+              var tempCategoriesNames = [];
               for(var category in tempCategories) {
-                if(category.name.toLowerCase() == 'lesson plan') {
-                  categories[0] = category;
-                } else if(category.name.toLowerCase() == 'flip learning') {
-                  categories[1] = category;
-                } else if(category.name.toLowerCase() == 'in classroom activities') {
-                  categories[2] = category;
-                } else {
-                  categories[3] = category;
+                tempCategoriesNames.add(category.name.toLowerCase());
+              }
+              debugPrint('tempCategoriesNames $tempCategoriesNames ');
+              categories = [];
+
+              if(tempCategoriesNames.contains('lesson plan')) {
+                categories.add(tempCategories.firstWhere((element) => element.name.toLowerCase() == 'lesson plan'));
+              }
+              if(tempCategoriesNames.contains('flip learning')) {
+                categories.add(tempCategories.firstWhere((element) => element.name.toLowerCase() == 'flip learning'));
+              }
+              if(tempCategoriesNames.contains('in classroom activities')) {
+                categories.add(tempCategories.firstWhere((element) => element.name.toLowerCase() == 'in classroom activities'));
+              }
+              if(tempCategoriesNames.contains('assignment')) {
+                categories.add(tempCategories.firstWhere((element) => element.name.toLowerCase() == 'assignment'));
+              }
+              for(var category in tempCategories) {
+                if(!categories.contains(category)) {
+                  categories.add(category);
                 }
               }
 

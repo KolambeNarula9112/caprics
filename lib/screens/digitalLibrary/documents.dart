@@ -59,8 +59,8 @@ class _DocumentState extends State<Document> {
               uniqueContentCategory.add(item.contentCategory!);
             }
           }
-          setState(() {loading = true;});
         }
+        setState(() {loading = true;});
         // filterCont(init: true);
       }
     });
@@ -430,7 +430,10 @@ class _DocumentState extends State<Document> {
                         ),
                       );
                     }):
-                Center(child: Text('No Content Found!', style: setTextStyle(15, FontWeight.w500),),)
+                Center(child: Padding(
+                  padding: EdgeInsets.only(top: MediaQuery.of(context).size.height*0.3),
+                  child: Text('No Content Found!', style: setTextStyle(15, FontWeight.w500),),
+                ),)
                 ) :
                 const SizedBox.shrink()
               ],

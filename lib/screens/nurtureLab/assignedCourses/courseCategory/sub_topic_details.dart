@@ -53,62 +53,59 @@ class _SubTopicDetailsState extends State<SubTopicDetails> with SingleTickerProv
         child: NestedScrollView(
           floatHeaderSlivers: true,
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
-            SliverAppBar(
-              automaticallyImplyLeading: false,
-              floating: true,
-              scrolledUnderElevation: 0,
-              // collapsedHeight: 100,
-              backgroundColor: Colors.white,
-              systemOverlayStyle: const SystemUiOverlayStyle(
-                  statusBarColor: Colors.white,
-                  statusBarIconBrightness: Brightness.dark),
-              leading: Padding(
-                padding: const EdgeInsets.all(0),
-                child: IconButton(
-                  onPressed: () {
-                    if (Navigator.of(context).canPop()) {
-                      Navigator.pop(context);
-                    } else {
-                      nextScreenReplacement(
-                          context,
-                          const LandingScreen(
-                            landingIndex: 0,
-                          ));
-                    }
-                  },
-                  icon: SvgPicture.asset(
-                    'assets/icons/backArrow.svg',
-                    height: 18,
-                  ),
-                ),
-              ),
-              titleSpacing: 0,
-              title: widget.viewOnly?
-              Text(
-                widget.topicName,
-                style: setTextStyle(19.0, FontWeight.w600),
-                overflow: TextOverflow.ellipsis,
-              ):
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Text(
-                    '${widget.course?.name} > ${widget.topicName}',
-                    style: setTextStyle(12, FontWeight.w400),
-                  ),
-                  Text(
-                    widget.subtopic.name,
-                    style: setTextStyle(19.0, FontWeight.w600),
-                    overflow: TextOverflow.ellipsis,
-                  )
-                ],
-              ),
-            )
           ],
           body: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const SizedBox(height: 2),
+              Row(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(0),
+                    child: IconButton(
+                      onPressed: () {
+                        if (Navigator.of(context).canPop()) {
+                          Navigator.pop(context);
+                        } else {
+                          nextScreenReplacement(
+                              context,
+                              const LandingScreen(
+                                landingIndex: 0,
+                              ));
+                        }
+                      },
+                      icon: SvgPicture.asset(
+                        'assets/icons/backArrow.svg',
+                        height: 18,
+                      ),
+                    ),
+                  ),
+                  widget.viewOnly?
+                  Flexible(
+                    child: Text(
+                      widget.topicName,
+                      style: setTextStyle(19.0, FontWeight.w600),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ):
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${widget.course?.name} > ${widget.topicName}',
+                          style: setTextStyle(12, FontWeight.w400),
+                        ),
+                        Text(
+                          widget.subtopic.name,
+                          style: setTextStyle(19.0, FontWeight.w600),
+                        )
+                      ],
+                    ),
+                  ),
+                ],
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Container(

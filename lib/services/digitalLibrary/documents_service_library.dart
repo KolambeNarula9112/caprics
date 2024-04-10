@@ -9,6 +9,8 @@ Future getDocuments() async {
   // debugPrint('doucuments: ${response['content']}');
   if(response['status'] == 'success') {
     List<DashboardContentModel> contents = List<DashboardContentModel>.from(response['content'].map((e) => DashboardContentModel.fromJson(e))).toList();
+    contents.removeWhere((element) => ((element.includeInDigitalLibrary ?? false) == false));
+    debugPrint('after response of get documents $contents');
     return contents;
   } else {
     return 'failed';
