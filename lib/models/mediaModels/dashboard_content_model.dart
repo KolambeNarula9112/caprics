@@ -9,7 +9,8 @@ class DashboardContentModel {
   SubjectId? subjectId;
   VersionId? versionId;
   String? title;
-  String? description;
+  String? description, priceAvailability;
+  bool? includeInDigitalLibrary;
   String? contentUrl;
   List<String>? accessibility;
   ContentCategory? contentCategory;
@@ -33,6 +34,8 @@ class DashboardContentModel {
     this.versionId,
     this.title,
     this.description,
+    this.includeInDigitalLibrary,
+    this.priceAvailability,
     this.contentUrl,
     this.accessibility,
     this.contentCategory,
@@ -67,6 +70,8 @@ class DashboardContentModel {
         : null;
     title = json['title'];
     description = json['description'];
+    includeInDigitalLibrary = json['includeInDigitalLibrary'];
+    priceAvailability = json['priceAvailability'];
     contentUrl = json['contentUrl'];
     accessibility = json['accessibility'].cast<String>();
     contentCategory = json['contentCategory'] != null
@@ -106,6 +111,8 @@ class DashboardContentModel {
     }
     data['title'] = title;
     data['description'] = description;
+    data['includeInDigitalLibrary'] = includeInDigitalLibrary;
+    data['priceAvailability'] = priceAvailability;
     data['contentUrl'] = contentUrl;
     data['accessibility'] = accessibility;
     if (contentCategory != null) {

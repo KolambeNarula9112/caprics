@@ -11,10 +11,6 @@ Future getMediaDashboardContent() async {
   if(response['status'] == 'success') {
     List<DashboardContentModel> dashboardContent = List<DashboardContentModel>.from(response['content'].map((e) => DashboardContentModel.fromJson(e))).toList();
     List<DashboardContentModel> returnResponse = [];
-    // dynamic returnResponse = [];
-    // debugPrint('response for return $dashboardContent');
-    // debugPrint('response for return $returnResponse');
-    // debugPrint('response for return $response');
     bool gradeFound = false, subjectFound = false;
     await getGrades().then(( value) {
       for(var item in dashboardContent) {
@@ -39,7 +35,7 @@ Future getMediaDashboardContent() async {
         }
       }
     });
-    // response['content'] = returnResponse;
+    returnResponse.removeWhere((element) => ((element.includeInDigitalLibrary ?? false) == false));
     // debugPrint('response of get api: $response');
     return returnResponse;
   }
