@@ -85,11 +85,17 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
           }
         }
         filteredCourses = courses;
+        if(courses.isEmpty) {
+          showSnackbar(context, 'No planner found for assigned courses!');
+          popScreen(context);
+        } else {
+          getCourseProgress();
+          getAccessibleSections();
+          dataFetched = true;
+          setState(() {});
+        }
         // courseOutcome = (filteredCourses[currentIndex].outcome.isNotEmpty && filteredCourses[currentIndex].outcome.length>150)? filteredCourses[currentIndex].outcome.substring(0, 150): filteredCourses[currentIndex].outcome;
-        getCourseProgress();
-        getAccessibleSections();
-        dataFetched = true;
-        setState(() {});
+
       } else {
         showSnackbar(context, 'Failed to load view planner!');
         popScreen(context);

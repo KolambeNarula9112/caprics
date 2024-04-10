@@ -1,5 +1,4 @@
 import 'package:caprics/screens/auth/forgotPassword/forgot_password_screen.dart';
-import 'package:caprics/screens/auth/register_screen.dart';
 import 'package:caprics/services/auth/login.dart';
 import 'package:caprics/widgets/auth_screens_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
