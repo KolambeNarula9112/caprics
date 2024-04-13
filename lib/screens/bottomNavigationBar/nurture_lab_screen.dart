@@ -233,7 +233,9 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                 mainAxisSize: MainAxisSize.min,
                 children: Constants.prod?
                 [
-                  AssignedCourses()
+                  Flexible(
+                      child: AssignedCourses()
+                  )
                 ]:
                 [
                   Padding(

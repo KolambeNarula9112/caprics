@@ -116,6 +116,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
 
               return gradesFetched ?
               Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 10),

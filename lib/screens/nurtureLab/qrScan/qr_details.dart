@@ -105,7 +105,7 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
         return grade.gradeName;
       }
     }
-    return 'Class Name';
+    return '';
   }
 
   getCurrentCategory(String id) {
@@ -248,7 +248,7 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
       switch(contentItem['type']) {
         case 'Course':
           Widget courseWidget;
-          if(contentItem['courseId'] == null || getGradeName(contentItem['courseId']['classId']) == 'Class Name') {
+          if(contentItem['courseId'] == null || getGradeName(contentItem['courseId']['classId']) == '') {
             courseWidget = const SizedBox.shrink();
           } else {
             courseWidget = GestureDetector(
@@ -346,6 +346,8 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                               const SizedBox(height: 10),
                               Row(
                                 children: [
+                                  getGradeName(contentItem['contentId']['classId']).isEmpty?
+                                  const SizedBox.shrink():
                                   Container(
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(26),
@@ -508,6 +510,8 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                               ),
                               Row(
                                 children: [
+                                  getGradeName(contentItem['contentId']['classId']).isEmpty?
+                                  const SizedBox.shrink():
                                   Container(
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(26),

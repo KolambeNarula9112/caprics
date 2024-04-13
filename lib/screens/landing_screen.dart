@@ -42,6 +42,7 @@ class _LandingScreenState extends State<LandingScreen> {
   void initState() {
     super.initState();
     showVideo = widget.showVideo;
+    videoDone = !widget.showVideo;
     debugPrint('in init video done $videoDone // show video $showVideo');
     videoPlayerController = VideoPlayerController.asset(
         'assets/intro_video.mp4'
@@ -52,7 +53,7 @@ class _LandingScreenState extends State<LandingScreen> {
         autoPlay: true,
         autoInitialize: true,
         allowedScreenSleep: false,
-        zoomAndPan: true,
+        zoomAndPan: false,
         customControls: const CupertinoControls(
           backgroundColor: Colors.transparent,
           iconColor: Colors.white,
@@ -66,10 +67,13 @@ class _LandingScreenState extends State<LandingScreen> {
         videoPlayerController.dispose();
         chewieController.dispose();
         videoDone = true;
-        setState(() {});
+        if (mounted){
+          setState(() {});
+        }
         debugPrint('video ended');
       }
     });
+
     _selectedIndex = widget.landingIndex;
     getBranches().then((branches) {
       for(Branch branch in branches) {
@@ -82,7 +86,9 @@ class _LandingScreenState extends State<LandingScreen> {
         Constants.currentBranchId = branches[0].id;
       }
       branchesFetched = true;
-      setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
     });
   }
 
@@ -137,7 +143,44 @@ class _LandingScreenState extends State<LandingScreen> {
           (Constants.prod?
           (showNurtureLab?
           const NurtureLabScreen() :
-          const SizedBox.shrink()):
+          Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 50),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    RichText(
+                      textAlign: TextAlign.center,
+                      text: TextSpan(
+                          text: 'You do not have access to the ',
+                          style: setTextStyle(18, FontWeight.w600),
+                          children: [
+                            TextSpan(
+                                text: '"LMS module". ',
+                                style: setTextStyle(18, FontWeight.w600).copyWith(fontStyle: FontStyle.italic)
+                            ),
+                            TextSpan(
+                                text: 'Please contact you branch for the access.',
+                                style: setTextStyle(18, FontWeight.w600)
+                            )
+                          ]
+                      ),
+                    ),
+                    const SizedBox(height: 40),
+                    ElevatedButton(
+                        onPressed: () {
+                          Constants.singOut(context);
+                        },
+                        child: Text(
+                          'Sign Out',
+                          style: setTextStyle(14, FontWeight.w600),
+                        )
+                    )
+                  ],
+                ),
+              )
+          )
+          ):
           (showNurtureLab ?
           navigationScreens.elementAt(_selectedIndex) :
           navigationScreensWithoutNurtureLab.elementAt(_selectedIndex))) :
@@ -244,4 +287,5 @@ class _LandingScreenState extends State<LandingScreen> {
         const SizedBox.shrink()
     );
   }
+
 }

@@ -92,7 +92,9 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
           getCourseProgress();
           getAccessibleSections();
           dataFetched = true;
-          setState(() {});
+          if(mounted) {
+            setState(() {});
+          }
         }
         // courseOutcome = (filteredCourses[currentIndex].outcome.isNotEmpty && filteredCourses[currentIndex].outcome.length>150)? filteredCourses[currentIndex].outcome.substring(0, 150): filteredCourses[currentIndex].outcome;
 
@@ -139,7 +141,9 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
         }
       }
       debugPrint('accessibleSections: $accessibleSections');
-      setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
     });
   }
 
@@ -621,7 +625,8 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                           borderRadius: expandableControllerList[subjectIndex].expanded
                                                               ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
                                                               : BorderRadius.circular(10),
-                                                          color: getColorFromHexString(subjectInPlanner.subjectId?.colorCode),
+                                                          color: subjectInPlanner.subjectId?.colorCode == null? Colors.white:
+                                                          getColorFromHexString(subjectInPlanner.subjectId?.colorCode),
                                                         ),
                                                         child: Padding(
                                                           padding: const EdgeInsets.only(top: 5,bottom: 5,right: 10,left: 10),
@@ -645,7 +650,11 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                                                 borderRadius: BorderRadius.circular(8),
                                                                                 child: subjectInPlanner.subjectId == null?
                                                                                 Image.asset('assets/images/media1.png' ,fit: BoxFit.cover,):
-                                                                                Image.network(Constants.capricsUploadsAPI + (subjectInPlanner.subjectId?.icon ?? ''), fit: BoxFit.cover,)
+                                                                                Image.network(
+                                                                                    (subjectInPlanner.subjectId?.icon ?? '').contains('s3')?
+                                                                                    (subjectInPlanner.subjectId?.icon ?? ''):
+                                                                                  Constants.capricsUploadsAPI + (subjectInPlanner.subjectId?.icon ?? ''),
+                                                                                  fit: BoxFit.cover,)
                                                                             ),
                                                                           ),
                                                                           const SizedBox(width: 15,),
@@ -716,7 +725,8 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                       expanded: Container(
                                                         decoration: BoxDecoration(
                                                           borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(10), bottomRight: Radius.circular(10)),
-                                                          color: getColorFromHexString(subjectInPlanner.subjectId?.colorCode).withOpacity(0.5),
+                                                          color: subjectInPlanner.subjectId?.colorCode == null? Colors.white
+                                                                :getColorFromHexString(subjectInPlanner.subjectId?.colorCode).withOpacity(0.5),
                                                         ),
                                                         child: Padding(
                                                           padding: const EdgeInsets.only(left: 15,right: 15,top: 10,bottom: 10),
@@ -731,12 +741,15 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                                 children: [
                                                                   Flexible(
-                                                                    child: Text(
-                                                                      description?.text ?? 'Description',
-                                                                      style: setTextStyle(10, FontWeight.w500,),
-                                                                      maxLines: 1,
-                                                                      overflow: TextOverflow.ellipsis,
-                                                                    ),
+                                                                    child: HtmlWidget(
+                                                                      html_parser.parse(
+                                                                          description?.text).outerHtml,
+                                                                      textStyle: const TextStyle(
+                                                                          fontFamily: 'Poppins',
+                                                                          fontSize: 12
+                                                                      ),
+                                                                      // HtmlUnescape().convert(jsonDecode(page.content)['html']),
+                                                                    )
                                                                   ),
                                                                   const SizedBox(width: 10,),
                                                                   IconButton(
@@ -847,14 +860,14 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                       decorator: DotsDecorator(
                           activeColor: appColorYellow,
                           color: const Color.fromRGBO(227, 227, 227, 1),
-                          size: const Size(12, 5),
-                          activeSize: const Size(32,5),
-                          activeShape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4)
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(4),
-                          ),
+                          // size: const Size(12, 12),
+                          // activeSize: const Size(12,12),
+                          // activeShape: RoundedRectangleBorder(
+                          //     borderRadius: BorderRadius.circular(4)
+                          // ),
+                          // shape: RoundedRectangleBorder(
+                          //   borderRadius: BorderRadius.circular(4),
+                          // ),
                           spacing: const EdgeInsets.symmetric(horizontal: 3)
                       ),
                       dotsCount: filteredCourses.length,
