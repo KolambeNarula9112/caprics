@@ -395,10 +395,40 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                           List<CoursePlannerModel> subjectsInPlanner = [];
                           for(var planner in coursePlanner) {
                             if(planner.courseId == filteredCourses[index].id) {
+
                               subjectsInPlanner.add(planner);
+                              for(int z=1; z<subjectsInPlanner.length; z++) {
+                                debugPrint('in###1');
+                                if(planner.priorityOrder! >= subjectsInPlanner[z-1].priorityOrder! &&
+                                    planner.priorityOrder! <= subjectsInPlanner[z].priorityOrder!) {
+                                  debugPrint('in###2.1');
+                                  for(int k=subjectsInPlanner.length-1; k > z; k--) {
+                                    debugPrint('in###3.1');
+                                    subjectsInPlanner[k] = subjectsInPlanner[k-1];
+                                  }
+                                  subjectsInPlanner[z] = planner;
+                                }
+                              }
                               expandableControllerList.add(ExpandableController());
                             }
                           }
+                          // int m, n;
+                          // bool swapped;
+                          // for (m = 0; m < subjectsInPlanner.length - 1; m++) {
+                          //   swapped = false;
+                          //   for (n = 0; n < subjectsInPlanner.length - m - 1; n++) {
+                          //     if (subjectsInPlanner[n].priorityOrder! > subjectsInPlanner[n + 1].priorityOrder!) {
+                          //       var temp = subjectsInPlanner[n];
+                          //       subjectsInPlanner[n] = subjectsInPlanner[n+1];
+                          //       subjectsInPlanner[n+1] = temp;
+                          //       // swap(subjectsInPlanner[n], subjectsInPlanner[n + 1]);
+                          //       swapped = true;
+                          //     }
+                          //   }
+                          //   if (swapped == false) {
+                          //     break;
+                          //   }
+                          // }
                           int courseCompletionStat = getCompletionStatusForCourse();
                           courseOutcome = (filteredCourses[index].outcome.isNotEmpty && filteredCourses[index].outcome.length>150)? filteredCourses[index].outcome.substring(0, 150): filteredCourses[index].outcome;
 
@@ -893,7 +923,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                     categoryModel = category;
                   }
                 }
-                // debugPrint('!@# course id: ${filteredCourses[currentIndex].id} // ${filteredCourses[currentIndex].name}');
+                debugPrint('!@# course id: ${filteredCourses[currentIndex].id} // ${filteredCourses[currentIndex].name}');
                 nextScreen(context, DailyPlanner(
                   course: filteredCourses[currentIndex],
                   courses: filteredCourses,
