@@ -1,6 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
+import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/viewPlannerModels/course_planner.dart';
@@ -32,10 +33,12 @@ import 'package:html/parser.dart' as html_parser;
 import 'package:provider/provider.dart';
 
 class ViewPlanner extends StatefulWidget {
+  final List<CourseCategoryModel> categories;
   final List<CourseModel> courses;
   const ViewPlanner({
     super.key,
     required this.courses,
+    required this.categories
   });
 
   @override
@@ -884,10 +887,17 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
             floatingActionButton: Padding(
               padding: const EdgeInsets.only(top:10,bottom: 10,left: 40,right: 40),
               child:  yellowRoundedButton(() {
+                CourseCategoryModel? categoryModel;
+                for(var category in widget.categories) {
+                  if(category.id == filteredCourses[currentIndex].courseCategoryId) {
+                    categoryModel = category;
+                  }
+                }
                 // debugPrint('!@# course id: ${filteredCourses[currentIndex].id} // ${filteredCourses[currentIndex].name}');
                 nextScreen(context, DailyPlanner(
                   course: filteredCourses[currentIndex],
                   courses: filteredCourses,
+                  courseCategory: categoryModel!,
                 ));
               },'View Planner'),
             )

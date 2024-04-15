@@ -18,6 +18,7 @@ class CourseModel {
     required this.status,
     required this.modeOfDelivery,
     required this.accessibility,
+    this.isPrePrimary,
     required this.language,
     required this.level,
     required this.durationUnit,
@@ -42,6 +43,7 @@ class CourseModel {
   late final String status;
   late final String modeOfDelivery;
   late final List<String> accessibility;
+  bool? isPrePrimary;
   late final String language;
   late final String level;
   late final String durationUnit;
@@ -67,6 +69,7 @@ class CourseModel {
     filePath = json['filePath'] ?? '';
     status = json['status'] ?? '';
     modeOfDelivery = json['modeOfDelivery'] ?? '';
+    isPrePrimary = json['isPrePrimary'];
     if(json['accessibility'] != null) {
       // debugPrint('!@# ${convert.jsonDecode(json['accessibility']).ru}');
       if(json['accessibility'].runtimeType == String) {
@@ -106,6 +109,9 @@ class CourseModel {
     data['filePath'] = filePath;
     data['status'] = status;
     data['modeOfDelivery'] = modeOfDelivery;
+    if(isPrePrimary != null) {
+      data['isPrePrimary'] = isPrePrimary;
+    }
     data['accessibility'] = accessibility;
     data['language'] = language;
     data['level'] = level;

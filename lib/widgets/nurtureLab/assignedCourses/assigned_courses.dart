@@ -237,7 +237,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                       children: [
                         GestureDetector(
                           onTap: () {
-                            nextScreen(context, ViewPlanner(courses: courses,));
+                            nextScreen(context, ViewPlanner(courses: courses, categories: categories));
                           },
                           child: Container(
                             alignment: AlignmentDirectional.center,

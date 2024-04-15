@@ -1,6 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
+import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/course_details_model.dart';
@@ -30,8 +31,9 @@ import 'package:flutter_svg/svg.dart';
 
 class DailyPlanner extends StatefulWidget {
   final CourseModel course;
+  final CourseCategoryModel courseCategory;
   final List<CourseModel> courses;
-  const DailyPlanner({required this.course, required this.courses, super.key});
+  const DailyPlanner({required this.course, required this.courseCategory, required this.courses, super.key});
 
   @override
   State<DailyPlanner> createState() => _DailyPlannerState();
@@ -312,7 +314,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                     return DropdownMenuItem(
                         value: course,
                         child: Text(
-                          course.name ?? '',
+                          course.name,
                           style: setTextStyle(14.0, FontWeight.w400),
                         ));
                   }).toList(),
@@ -408,16 +410,11 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                           setState(() {});
                         },
                         dividerColor: Colors.transparent,
-                        indicator: BoxDecoration(),
-                        labelPadding: EdgeInsets.all(0),
-                        indicatorPadding: EdgeInsets.all(0),
+                        indicator: const BoxDecoration(),
+                        labelPadding: const EdgeInsets.all(0),
+                        indicatorPadding: const EdgeInsets.all(0),
                       ),
                     ),
-                    // for(int i=0; i<20; i++)
-                    //   Text(
-                    //     'Test $i',
-                    //     style: setTextStyle(15, FontWeight.w600),
-                    //   ),
                     Flexible(
                       child: TabBarView(
                         controller: tabController,
@@ -484,56 +481,57 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                       ),
                                                     ),
                                                     if(currentDetail.topic?.duration != null)
-                                                      Text('${currentDetail.topic?.duration} min',style: setTextStyle(13, FontWeight.w500),),
-                                                    Padding(
-                                                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                                                      child: GestureDetector(
-                                                        onTap: () async {
-                                                          showModalBottomSheet(
-                                                              context: context,
-                                                              builder: (context) => SizedBox(
-                                                                width: double.maxFinite,
-                                                                child: Column(
-                                                                  mainAxisSize: MainAxisSize.min,
-                                                                  children: [
-                                                                    Padding(
-                                                                      padding: const EdgeInsets.symmetric(vertical: 20),
-                                                                      child: getCircularProgressIndicator(),
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              )
-                                                          );
-                                                          await getGradesAndProgress(details[index].id);
-                                                          List filteredList = [];
-                                                          for (int ind = 0; ind < gradesList.length; ind++) {
-                                                            if (gradesList[ind].keys.first.gradeId ==
-                                                                widget.course.gradeId.id) {
-                                                              filteredList.add([
-                                                                gradesList[ind].keys.first.sectionName,
-                                                                gradesList[ind][gradesList[ind].keys.first] ==
-                                                                    CompleteStatus.complete,
-                                                                gradesList[ind].keys.first.id,
-                                                                getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
-                                                              ]);
+                                                      Text('${currentDetail.topic?.duration} ${(currentDetail.topic?.duration ?? 0) > 1? widget.courseCategory.topicAliasPlural: widget.courseCategory.topicAliasSingular}',style: setTextStyle(13, FontWeight.w500),),
+                                                    if(course.isPrePrimary == false)
+                                                      Padding(
+                                                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                                        child: GestureDetector(
+                                                          onTap: () async {
+                                                            showModalBottomSheet(
+                                                                context: context,
+                                                                builder: (context) => SizedBox(
+                                                                  width: double.maxFinite,
+                                                                  child: Column(
+                                                                    mainAxisSize: MainAxisSize.min,
+                                                                    children: [
+                                                                      Padding(
+                                                                        padding: const EdgeInsets.symmetric(vertical: 20),
+                                                                        child: getCircularProgressIndicator(),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                )
+                                                            );
+                                                            await getGradesAndProgress(details[index].id);
+                                                            List filteredList = [];
+                                                            for (int ind = 0; ind < gradesList.length; ind++) {
+                                                              if (gradesList[ind].keys.first.gradeId ==
+                                                                  widget.course.gradeId.id) {
+                                                                filteredList.add([
+                                                                  gradesList[ind].keys.first.sectionName,
+                                                                  gradesList[ind][gradesList[ind].keys.first] ==
+                                                                      CompleteStatus.complete,
+                                                                  gradesList[ind].keys.first.id,
+                                                                  getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
+                                                                ]);
+                                                              }
                                                             }
-                                                          }
-                                                          popScreen(context);
-                                                          if(filteredList.isNotEmpty) {
-                                                            showClassCompletionBottomSheet(context, filteredList, currentDetail.id);
-                                                          } else {
-                                                            showNotFoundAlertDialog(context, 'You do not have access to any sections!', 1);
-                                                          }
-                                                        },
-                                                        child: Icon(
-                                                          Icons.check_circle,
-                                                          color: (stat == 0)?
-                                                          Colors.grey:
-                                                          (stat == 2? Colors.green: Colors.orange),
-                                                          size: 18,
+                                                            popScreen(context);
+                                                            if(filteredList.isNotEmpty) {
+                                                              showClassCompletionBottomSheet(context, filteredList, currentDetail.id);
+                                                            } else {
+                                                              showNotFoundAlertDialog(context, 'You do not have access to any sections!', 1);
+                                                            }
+                                                          },
+                                                          child: Icon(
+                                                            Icons.check_circle,
+                                                            color: (stat == 0)?
+                                                            Colors.grey:
+                                                            (stat == 2? Colors.green: Colors.orange),
+                                                            size: 18,
+                                                          ),
                                                         ),
                                                       ),
-                                                    ),
                                                     expandableControllerList[index].expanded ?
                                                     const Icon(Icons.keyboard_arrow_up_rounded,) :
                                                     const Icon(Icons.keyboard_arrow_down_rounded,),
@@ -584,7 +582,8 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                         SubTopicDetails(
                                                             course,
                                                             currentDetail.topic?.topicName ?? '',
-                                                            passingSubtopic, callbackFunction
+                                                            passingSubtopic, callbackFunction,
+                                                            viewOnly: course.isPrePrimary ?? false,
                                                         )
                                                     );
                                                   }
