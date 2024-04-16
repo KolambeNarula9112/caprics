@@ -345,7 +345,7 @@ class _LessonPlanState extends State<LessonPlan> {
           debugPrint('page.content ${page.content}');
           if(jsonDecode(page.content)['text'] != null) {
             final controller = WebViewController()
-              ..setJavaScriptMode(JavaScriptMode.disabled)
+              ..setJavaScriptMode(JavaScriptMode.unrestricted)
               ..loadRequest(Uri.parse(jsonDecode(page.content)['text']))
               ..setBackgroundColor(Colors.white);
             contentWidget = Column(

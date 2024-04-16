@@ -21,7 +21,7 @@ class _InAppWebViewState extends State<InAppWebView> {
   void initState() {
     super.initState();
     controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.disabled)
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..loadRequest(Uri.parse(widget.url))
       ..setBackgroundColor(Colors.white)
       ..setNavigationDelegate(
