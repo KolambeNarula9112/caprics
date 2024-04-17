@@ -92,15 +92,11 @@ class _CourseDetailsState extends State<CourseDetails> {
   getGradesByCourse() async{
     await getGrades().then((value) async {
       grades = [];
-      debugPrint('in 1');
       for(GradeModel grade in value) {
-        debugPrint('in 2');
         if(grade.gradeId == widget.course.gradeId.id) {
-          debugPrint('in 3');
           for(Map<String, SectionAccessModel> section in Constants.sections) {
             if(section.keys.first == widget.course.bundleId && section.values.first.sectionId?.id == grade.id
                 && (section.values.first.updateProgress ?? false)) {
-              debugPrint('in 4');
               grades.add(grade);
               break;
             }
@@ -546,23 +542,23 @@ class _CourseDetailsState extends State<CourseDetails> {
                         padding: const EdgeInsets.symmetric(horizontal: 5),
                         child: getCourseContentPreviewWidget(widget.course.fileName.split('.').last),
                       ),
-                      Positioned(
-                        top: 10,
-                        left: 10,
-                        child: Container(
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(40),
-                              color: appColorYellow),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 5, vertical: 2),
-                            child: Text(
-                              gradeName,
-                              style: setTextStyle(10, FontWeight.w500),
+                      if(gradeName.isNotEmpty)
+                        Positioned(
+                          top: 10,
+                          left: 10,
+                          child: Container(
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(40),
+                                color: appColorYellow),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                              child: Text(
+                                gradeName,
+                                style: setTextStyle(10, FontWeight.w500),
+                              ),
                             ),
                           ),
                         ),
-                      ),
                       Positioned(
                           bottom: 10, left: 10,
                           child: widget.categoryWidget

@@ -16,6 +16,8 @@ import 'package:caprics/widgets/nurtureLab/assignedCourses/student_grades_card_g
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:caprics/models/courseModels/course.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_svg_provider/flutter_svg_provider.dart';
 
 class AssignedCourses extends StatefulWidget {
 
@@ -116,6 +118,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
 
               return gradesFetched ?
               Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 10),
@@ -236,7 +239,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                       children: [
                         GestureDetector(
                           onTap: () {
-                            nextScreen(context, ViewPlanner(courses: courses,));
+                            nextScreen(context, ViewPlanner(courses: courses, categories: categories));
                           },
                           child: Container(
                             alignment: AlignmentDirectional.center,
@@ -324,19 +327,24 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                           const EdgeInsets.symmetric(horizontal: 4),
                           child: Row(
                             children: [
-                              if (categories[index].logo.substring(categories[index].logo.length - 3)
-                                  .toLowerCase() == 'png')
+                              if (categories[index].logo.contains('png'))
                                 Padding(
                                   padding: const EdgeInsets.symmetric(vertical: 4),
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(100),
-                                    child: Image.network(Constants.capricsUploadsAPI + categories[index].logo, fit: BoxFit.fill,),
+                                    child: Image.network(
+                                      categories[index].logo.contains('s3')?
+                                      categories[index].logo:
+                                      Constants.capricsUploadsAPI + categories[index].logo,
+                                      fit: BoxFit.fill,),
                                   ),
                                 ),
-                              if (categories[index].logo.substring(categories[index].logo.length - 3)
-                                  .toLowerCase() == 'svg')
+                              if (categories[index].logo.contains('svg'))
                                 ImageIcon(
-                                  NetworkImage(Constants.capricsUploadsAPI + categories[index].logo), color: getIconColor(index),
+                                  NetworkImage(
+                                    categories[index].logo.contains('s3')?
+                                    categories[index].logo:
+                                    Constants.capricsUploadsAPI + categories[index].logo), color: getIconColor(index),
                                 ),
                               const SizedBox(width: 8),
                               Flexible(

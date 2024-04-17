@@ -255,14 +255,14 @@ class _DailyActivitiesState extends State<DailyActivities> with TickerProviderSt
                   decorator: DotsDecorator(
                       activeColor: appColorYellow,
                       color: const Color.fromRGBO(227, 227, 227, 1),
-                      size: const Size(12, 5),
-                      activeSize: const Size(32,5),
-                      activeShape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(4)
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4),
-                      ),
+                      // size: const Size(12, 5),
+                      // activeSize: const Size(32,5),
+                      // activeShape: RoundedRectangleBorder(
+                      //     borderRadius: BorderRadius.circular(4)
+                      // ),
+                      // shape: RoundedRectangleBorder(
+                      //   borderRadius: BorderRadius.circular(4),
+                      // ),
                       spacing: const EdgeInsets.symmetric(horizontal: 3)
                   ),
                   dotsCount: activityManager.length,

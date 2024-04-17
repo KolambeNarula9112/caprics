@@ -109,6 +109,8 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(100),
                   child: Image.network(
+                    widget.categories[i].logo.contains('s3')?
+                    widget.categories[i].logo:
                     Constants.capricsUploadsAPI + widget.categories[i].logo,
                     fit: BoxFit.cover,
                     height: 15,

@@ -65,6 +65,7 @@ dependencies:
   document_viewer: ^0.0.1
   easy_docs_viewer: ^0.0.2-unstable-release
   flutter_native_splash: ^2.3.7
+  webview_flutter: ^4.5.0
 
 
 

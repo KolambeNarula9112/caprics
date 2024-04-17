@@ -3,6 +3,7 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/get_file_icon.dart';
 import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
+import 'package:caprics/screens/in_app_web_view.dart';
 import 'package:caprics/screens/view_image_in_fullscreen.dart';
 import 'package:caprics/widgets/mediaPlayers/audio_player_view.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
@@ -30,6 +31,7 @@ import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/creat
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 class LessonPlan extends StatefulWidget {
   String subtopicId;
@@ -197,20 +199,21 @@ class _LessonPlanState extends State<LessonPlan> {
                 color: getColorFromHexString(dom.colorCode),
                 image: DecorationImage(
                     image: NetworkImage(
-                        Constants.capricsUploadsAPI + dom.fileName),
-                    fit: BoxFit.fitHeight)),
+                      dom.fileName.contains('s3')?
+                      dom.fileName:
+                      Constants.capricsUploadsAPI + dom.fileName
+                    ),
+                    fit: BoxFit.fitHeight)
+            ),
             padding: const EdgeInsets.all(5),
           ),
-          // const VerticalDivider(),
           const SizedBox(width: 8),
           Container(
             decoration: const BoxDecoration(
               image: DecorationImage(
                   image: AssetImage('assets/images/domain_underline_black.png'),
-                  // Svg('assets/images/domain_underline_black.svg', color: Colors.red),
                 alignment: AlignmentDirectional.bottomCenter,
                 fit: BoxFit.fitWidth,
-                // colorFilter: ColorFilter.mode(Colors.red, BlendMode.color)
               ),
             ),
             child: Text(
@@ -307,24 +310,26 @@ class _LessonPlanState extends State<LessonPlan> {
           contentWidget = Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const SizedBox(height: 10),
               GestureDetector(
                 onTap: () {
                   nextScreen(context, ViewImageInFullScreen(filePath: jsonDecode(page.content)['image'], source: 'network'));
                 },
                 child: Align(
                     alignment: Alignment.center,
-                    child: jsonDecode(page.content) != null? Image.network(
-                      Constants.capricsUploadsAPI +
-                          jsonDecode(page.content)['image'],
+                    child: jsonDecode(page.content) != null?
+                    Image.network(
+                      jsonDecode(page.content)['image'].contains('s3')?
+                      jsonDecode(page.content)['image']:
+                      Constants.capricsUploadsAPI + jsonDecode(page.content)['image'],
                       fit: BoxFit.fill,
                       height: 150,
                     ):
                   const SizedBox.shrink(),
                 ),
               ),
-              const SizedBox(
-                height: 20,
-              ),
+              if((jsonDecode(page.content)['caption'] ?? '').isNotEmpty)
+                const SizedBox(height: 20),
               jsonDecode(page.content) != null?
               Text(
                 jsonDecode(page.content)['caption'] ?? '',
@@ -333,6 +338,34 @@ class _LessonPlanState extends State<LessonPlan> {
               const SizedBox.shrink()
             ],
           );
+          break;
+        }
+      case "mindmap":
+        {
+          debugPrint('page.content ${page.content}');
+          if(jsonDecode(page.content)['text'] != null) {
+            final controller = WebViewController()
+              ..setJavaScriptMode(JavaScriptMode.unrestricted)
+              ..loadRequest(Uri.parse(jsonDecode(page.content)['text']))
+              ..setBackgroundColor(Colors.white);
+            contentWidget = Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                    height: 220,
+                    child: WebViewWidget(controller: controller)
+                ),
+                const SizedBox(height: 10),
+                GestureDetector(
+                    onTap: () {
+                      nextScreen(context, InAppWebView(url: jsonDecode(page.content)['text']));
+                    },
+                    child: Text('View in full screen →', style: setTextStyle(14, FontWeight.w600),)),
+              ],
+            );
+          }
+
           break;
         }
       case "audio":
@@ -365,12 +398,12 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       case "video":
         {
-          // debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
           if(jsonDecode(page.content)['file'] != null) {
             contentWidget = PodVideoPlayerWidget(
               podPlayerController: initializePodPlayer(PodPlayerVideoSource.network, jsonDecode(page.content)['file'], false),
             );
-          } else {
+          }
+          else {
             contentWidget = PodVideoPlayerWidget(
               podPlayerController: initializePodPlayer(
                   gotContents[page.contentId]?.videoType == 'Vimeo'?
@@ -383,7 +416,6 @@ class _LessonPlanState extends State<LessonPlan> {
                   false),
             );
           }
-
           break;
         }
       case "orderedlist":
@@ -487,8 +519,9 @@ class _LessonPlanState extends State<LessonPlan> {
                         Opacity(
                           opacity: 0.7,
                           child: Image.network(
-                            Constants.capricsUploadsAPI +
-                                (gotContents[page.contentId]?.thumbnail?.fileName ?? ''),
+                            (gotContents[page.contentId]?.thumbnail?.fileName ?? '').contains('s3')?
+                            (gotContents[page.contentId]?.thumbnail?.fileName ?? ''):
+                            Constants.capricsUploadsAPI + (gotContents[page.contentId]?.thumbnail?.fileName ?? ''),
                           ),
                         ),
                       ],
@@ -505,7 +538,8 @@ class _LessonPlanState extends State<LessonPlan> {
                 ),
               ),
             );
-          } else {
+          }
+          else {
             List parts = jsonDecode(page.content)['file'].toString().split('-');
             var fileName = parts.sublist(1).join();
             contentWidget = InkWell(
@@ -590,11 +624,12 @@ class _LessonPlanState extends State<LessonPlan> {
                   Flexible(
                     child: Container(
                       decoration: BoxDecoration(
-                          border: Border(left: BorderSide(
-                              color: tax == null
-                                  ? appColorYellow
-                                  : getColorFromHexString(tax.colorCode),
-                              width: 4))
+                        border: Border(
+                          left: BorderSide(
+                            color: tax == null? appColorYellow : getColorFromHexString(tax.colorCode),
+                            width: 4,
+                          ),
+                        ),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
@@ -620,22 +655,22 @@ class _LessonPlanState extends State<LessonPlan> {
                               color: getColorFromHexString(tax.colorCode),
                               shape: BoxShape.circle),
                           padding: const EdgeInsets.all(6),
-                          child: tax.fileName
-                                      .substring(tax.fileName.length - 3)
-                                      .toLowerCase() ==
-                                  'svg'
-                              ? ImageIcon(
-                                  NetworkImage(Constants.capricsUploadsAPI +
-                                      tax.fileName),
-                                  size: 22,
-                                  // color: Colors.white,
-                                )
-                              : Image.network(
-                                  Constants.capricsUploadsAPI + tax.fileName,
-                                  height: 22,
-                                  width: 22,
-                                  // color: Colors.white,
-                                ),
+                          child: tax.fileName.contains('svg') ?
+                          ImageIcon(
+                            NetworkImage(
+                                tax.fileName.contains('s3')?
+                                tax.fileName:
+                                Constants.capricsUploadsAPI + tax.fileName
+                            ),
+                            size: 22,
+                          ) :
+                          Image.network(
+                            tax.fileName.contains('s3')?
+                            tax.fileName:
+                            Constants.capricsUploadsAPI + tax.fileName,
+                            height: 22,
+                            width: 22,
+                          ),
                         ),
                         Container(
                           decoration: BoxDecoration(
@@ -685,6 +720,7 @@ class _LessonPlanState extends State<LessonPlan> {
       case "quote":
       case "code":
       case "image":
+      case "mindmap":
       case "audio":
       case "video":
       case "orderedlist":

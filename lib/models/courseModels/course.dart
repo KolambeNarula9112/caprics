@@ -18,6 +18,7 @@ class CourseModel {
     required this.status,
     required this.modeOfDelivery,
     required this.accessibility,
+    this.isPrePrimary,
     required this.language,
     required this.level,
     required this.durationUnit,
@@ -42,6 +43,7 @@ class CourseModel {
   late final String status;
   late final String modeOfDelivery;
   late final List<String> accessibility;
+  bool? isPrePrimary;
   late final String language;
   late final String level;
   late final String durationUnit;
@@ -55,18 +57,19 @@ class CourseModel {
 
   CourseModel.fromJson(Map<String, dynamic> json){
     // debugPrint('enter 3');
-    id = json['_id'] ?? 'id';
-    boardId = json['boardId'] ?? 'boardId';
+    id = json['_id'] ?? '';
+    boardId = json['boardId'] ?? '';
     gradeId = CourseGradeId.fromJson(json['classId']);
     subjectId = CourseSubjectId.fromJson(json['subjectId'] ?? {});
-    courseCategoryId = json['courseCategoryId'] ?? 'courseCategoryId';
-    versionId = json['versionId'] ?? 'versionId';
-    name = json['name'] ?? 'name';
-    originalName = json['originalName'] ?? 'Original Name';
-    fileName = json['fileName'] ?? 'File Name';
-    filePath = json['filePath'] ?? 'File Path';
-    status = json['status'] ?? 'status';
-    modeOfDelivery = json['modeOfDelivery'] ?? 'modeOfDelivery';
+    courseCategoryId = json['courseCategoryId'] ?? '';
+    versionId = json['versionId'] ?? '';
+    name = json['name'] ?? '';
+    originalName = json['originalName'] ?? '';
+    fileName = json['fileName'] ?? '';
+    filePath = json['filePath'] ?? '';
+    status = json['status'] ?? '';
+    modeOfDelivery = json['modeOfDelivery'] ?? '';
+    isPrePrimary = json['isPrePrimary'];
     if(json['accessibility'] != null) {
       // debugPrint('!@# ${convert.jsonDecode(json['accessibility']).ru}');
       if(json['accessibility'].runtimeType == String) {
@@ -77,14 +80,14 @@ class CourseModel {
     } else {
       accessibility = [];
     }
-    language = json['language'] ?? 'language';
-    level = json['level'] ?? 'level';
-    durationUnit = json['durationUnit'] ?? 'durationUnit';
+    language = json['language'] ?? '';
+    level = json['level'] ?? '';
+    durationUnit = json['durationUnit'] ?? '';
     durationValue = json['durationValue'] ?? -1;
     knowledgeGained = List.from(json['knowledgeGained'])
         .map((e) => CourseKnowledgeGained.fromJson(e))
         .toList();
-    outcome = json['outcome'] ?? 'outcome';
+    outcome = json['outcome'] ?? '';
     createdAt = json['createdAt'] ?? 'createdAt';
     createdBy = json['createdBy'] ?? 'createdBy';
     V = json['__v'] ?? 'V';
@@ -106,6 +109,9 @@ class CourseModel {
     data['filePath'] = filePath;
     data['status'] = status;
     data['modeOfDelivery'] = modeOfDelivery;
+    if(isPrePrimary != null) {
+      data['isPrePrimary'] = isPrePrimary;
+    }
     data['accessibility'] = accessibility;
     data['language'] = language;
     data['level'] = level;

@@ -1,6 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
+import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/viewPlannerModels/course_planner.dart';
@@ -32,10 +33,12 @@ import 'package:html/parser.dart' as html_parser;
 import 'package:provider/provider.dart';
 
 class ViewPlanner extends StatefulWidget {
+  final List<CourseCategoryModel> categories;
   final List<CourseModel> courses;
   const ViewPlanner({
     super.key,
     required this.courses,
+    required this.categories
   });
 
   @override
@@ -92,7 +95,9 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
           getCourseProgress();
           getAccessibleSections();
           dataFetched = true;
-          setState(() {});
+          if(mounted) {
+            setState(() {});
+          }
         }
         // courseOutcome = (filteredCourses[currentIndex].outcome.isNotEmpty && filteredCourses[currentIndex].outcome.length>150)? filteredCourses[currentIndex].outcome.substring(0, 150): filteredCourses[currentIndex].outcome;
 
@@ -139,7 +144,9 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
         }
       }
       debugPrint('accessibleSections: $accessibleSections');
-      setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
     });
   }
 
@@ -388,6 +395,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                           List<CoursePlannerModel> subjectsInPlanner = [];
                           for(var planner in coursePlanner) {
                             if(planner.courseId == filteredCourses[index].id) {
+
                               subjectsInPlanner.add(planner);
                               expandableControllerList.add(ExpandableController());
                             }
@@ -621,7 +629,8 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                           borderRadius: expandableControllerList[subjectIndex].expanded
                                                               ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
                                                               : BorderRadius.circular(10),
-                                                          color: getColorFromHexString(subjectInPlanner.subjectId?.colorCode),
+                                                          color: subjectInPlanner.subjectId?.colorCode == null? Colors.white:
+                                                          getColorFromHexString(subjectInPlanner.subjectId?.colorCode),
                                                         ),
                                                         child: Padding(
                                                           padding: const EdgeInsets.only(top: 5,bottom: 5,right: 10,left: 10),
@@ -645,7 +654,11 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                                                 borderRadius: BorderRadius.circular(8),
                                                                                 child: subjectInPlanner.subjectId == null?
                                                                                 Image.asset('assets/images/media1.png' ,fit: BoxFit.cover,):
-                                                                                Image.network(Constants.capricsUploadsAPI + (subjectInPlanner.subjectId?.icon ?? ''), fit: BoxFit.cover,)
+                                                                                Image.network(
+                                                                                    (subjectInPlanner.subjectId?.icon ?? '').contains('s3')?
+                                                                                    (subjectInPlanner.subjectId?.icon ?? ''):
+                                                                                  Constants.capricsUploadsAPI + (subjectInPlanner.subjectId?.icon ?? ''),
+                                                                                  fit: BoxFit.cover,)
                                                                             ),
                                                                           ),
                                                                           const SizedBox(width: 15,),
@@ -716,7 +729,8 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                       expanded: Container(
                                                         decoration: BoxDecoration(
                                                           borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(10), bottomRight: Radius.circular(10)),
-                                                          color: getColorFromHexString(subjectInPlanner.subjectId?.colorCode).withOpacity(0.5),
+                                                          color: subjectInPlanner.subjectId?.colorCode == null? Colors.white
+                                                                :getColorFromHexString(subjectInPlanner.subjectId?.colorCode).withOpacity(0.5),
                                                         ),
                                                         child: Padding(
                                                           padding: const EdgeInsets.only(left: 15,right: 15,top: 10,bottom: 10),
@@ -731,12 +745,15 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                                 children: [
                                                                   Flexible(
-                                                                    child: Text(
-                                                                      description?.text ?? 'Description',
-                                                                      style: setTextStyle(10, FontWeight.w500,),
-                                                                      maxLines: 1,
-                                                                      overflow: TextOverflow.ellipsis,
-                                                                    ),
+                                                                    child: HtmlWidget(
+                                                                      html_parser.parse(
+                                                                          description?.text).outerHtml,
+                                                                      textStyle: const TextStyle(
+                                                                          fontFamily: 'Poppins',
+                                                                          fontSize: 12
+                                                                      ),
+                                                                      // HtmlUnescape().convert(jsonDecode(page.content)['html']),
+                                                                    )
                                                                   ),
                                                                   const SizedBox(width: 10,),
                                                                   IconButton(
@@ -847,14 +864,14 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                       decorator: DotsDecorator(
                           activeColor: appColorYellow,
                           color: const Color.fromRGBO(227, 227, 227, 1),
-                          size: const Size(12, 5),
-                          activeSize: const Size(32,5),
-                          activeShape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4)
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(4),
-                          ),
+                          // size: const Size(12, 12),
+                          // activeSize: const Size(12,12),
+                          // activeShape: RoundedRectangleBorder(
+                          //     borderRadius: BorderRadius.circular(4)
+                          // ),
+                          // shape: RoundedRectangleBorder(
+                          //   borderRadius: BorderRadius.circular(4),
+                          // ),
                           spacing: const EdgeInsets.symmetric(horizontal: 3)
                       ),
                       dotsCount: filteredCourses.length,
@@ -871,10 +888,17 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
             floatingActionButton: Padding(
               padding: const EdgeInsets.only(top:10,bottom: 10,left: 40,right: 40),
               child:  yellowRoundedButton(() {
-                // debugPrint('!@# course id: ${filteredCourses[currentIndex].id} // ${filteredCourses[currentIndex].name}');
+                CourseCategoryModel? categoryModel;
+                for(var category in widget.categories) {
+                  if(category.id == filteredCourses[currentIndex].courseCategoryId) {
+                    categoryModel = category;
+                  }
+                }
+                debugPrint('!@# course id: ${filteredCourses[currentIndex].id} // ${filteredCourses[currentIndex].name}');
                 nextScreen(context, DailyPlanner(
                   course: filteredCourses[currentIndex],
                   courses: filteredCourses,
+                  courseCategory: categoryModel!,
                 ));
               },'View Planner'),
             )
