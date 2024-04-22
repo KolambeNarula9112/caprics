@@ -24,7 +24,7 @@ Future getPlannerByCourseId(id) async {
           }
         }
       }
-      debugPrint('response in model: $coursePlannerByCourseId');
+      // debugPrint('response in model: $coursePlannerByCourseId');
       return coursePlannerByCourseId;
     } else {
       return response['msg'];

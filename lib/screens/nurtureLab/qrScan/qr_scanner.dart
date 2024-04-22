@@ -149,7 +149,8 @@ class _QRScannerState extends State<QRScanner> {
       setState(() {
         result = scanData;
         dat = scanData.code!.split('/');
-        debugPrint('result: ${result?.code!} // $dat');
+        nextScreenReplacement(context, QRDetails(qrCodeId: (dat[dat.length-1] == ""?dat[dat.length-2]:dat[dat.length-1])));
+        // debugPrint('result: ${result?.code!} // $dat');
       });
     });
   }

@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 Future getAllCoursePlannerUpdateProgress() async {
   APICalls apiCalls = APICalls(path: APIPath.getAllCoursePlannerUpdateProgress);
   dynamic response = await apiCalls.getData(withHeader: true);
-  // debugPrint('response of get planner update progress: $response');
+  debugPrint('response of get planner update progress: $response');
   if(response['success']) {
     List<CoursePlannerUpdateProgressModel> coursePlannerUpdateProgressModel = List<CoursePlannerUpdateProgressModel>.from(response['data'].map((e) => CoursePlannerUpdateProgressModel.fromJson(e))).toList();
     // debugPrint('response of get planner update progress: $coursePlannerUpdateProgressModel');

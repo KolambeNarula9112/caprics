@@ -399,8 +399,14 @@ class _LessonPlanState extends State<LessonPlan> {
       case "video":
         {
           if(jsonDecode(page.content)['file'] != null) {
+            var source = PodPlayerVideoSource.network;
+            if(jsonDecode(page.content)['file'].toString().contains('vimeo')) {
+              source = PodPlayerVideoSource.vimeo;
+            } else if(jsonDecode(page.content)['file'].toString().contains('youtube')) {
+              source = PodPlayerVideoSource.youtube;
+            }
             contentWidget = PodVideoPlayerWidget(
-              podPlayerController: initializePodPlayer(PodPlayerVideoSource.network, jsonDecode(page.content)['file'], false),
+              podPlayerController: initializePodPlayer(source, jsonDecode(page.content)['file'], false),
             );
           }
           else {

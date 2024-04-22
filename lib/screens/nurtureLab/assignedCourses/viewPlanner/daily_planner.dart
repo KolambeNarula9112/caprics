@@ -68,7 +68,6 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
   }
 
   filterCourse() {
-    tabController = TabController(length: 0, vsync: this);
     getAccessibleSections();
     getCourseDetails(course.id).then((value) {
       courseDetails = value;
@@ -78,6 +77,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
       if(value != 'failed') {
         if(value.runtimeType == String) {
           showSnackbar(context, 'No topic found');
+          tabController = TabController(length: 0, vsync: this);
           popScreen(context);
         }
         else {
@@ -136,7 +136,9 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
         }
       }
       debugPrint('accessibleSections: $accessibleSections');
-      setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
     });
     // return accessibleSections;
   }
@@ -267,6 +269,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
     setState(() {
     });
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -419,6 +422,17 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                       child: TabBarView(
                         controller: tabController,
                           children: uniqueDays.map((e) {
+                            int i, j;
+                            for (i = 0; i < details.length; i++) {
+                              for (j = i+1; j < details.length; j++) {
+                                if (details[j].dayOrder!.compareTo(details[i].dayOrder!) < 1) {
+                                  var temp = details[j];
+                                  details[j] = details[i];
+                                  details[i] = temp;
+
+                                }
+                              }
+                            }
                             return details.isEmpty?
                             Text('No subtopics found!', style: setTextStyle(16, FontWeight.w500)):
                             ListView.builder(
@@ -429,7 +443,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                               itemBuilder: (context, index) {
                                 Details currentDetail = details[index];
                                 int stat = getButtonColor(index);
-                                debugPrint('button color stat: $stat');
+                                // debugPrint('button color stat: $stat');
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 20),
                                   child: Container(

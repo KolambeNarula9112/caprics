@@ -10,7 +10,9 @@ class CoursePlannerUpdateProgressModel {
 
   CoursePlannerUpdateProgressModel.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
-    coursePlannerId = json['coursePlannerId']['_id'];
+    if(json['coursePlannerId'] != null) {
+      coursePlannerId = json['coursePlannerId']['_id'];
+    }
     descriptionId = json['descriptionId'];
     if(json['sectionId'] != null) {
       sectionId = json['sectionId']['_id'];

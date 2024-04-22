@@ -305,7 +305,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                           )
                       ),
                       menuItemStyleData: const MenuItemStyleData(
-                          height: 40
+                          height: 50
                       ),
                       hint: Text(
                         '-- select --',
@@ -317,6 +317,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                             child: Text(
                               grade[0],
                               style: setTextStyle(14.0, FontWeight.w400),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ));
                       }).toList(),
                       onChanged: (changedGrade) {
@@ -350,7 +352,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                           )
                       ),
                       menuItemStyleData: const MenuItemStyleData(
-                          height: 40
+                          height: 50
                       ),
                       hint: Text(
                         '-- select --',
@@ -362,6 +364,8 @@ class _UpdateProgressState extends State<UpdateProgress> {
                             child: Text(
                               subject[0],
                               style: setTextStyle(14.0, FontWeight.w400),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ));
                       }).toList(),
                       onChanged: (changedSubject) {
