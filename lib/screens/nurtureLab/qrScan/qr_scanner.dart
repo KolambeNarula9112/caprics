@@ -63,14 +63,14 @@ class _QRScannerState extends State<QRScanner> {
                             ),
                           )
                       ),
+                    )
+                  else
+                    GestureDetector(
+                        onTap: () {
+                          nextScreenReplacement(context, const QRDetails(qrCodeId: 'Ms5CYH'));
+                        },
+                        child: const Text('Scan a code')
                     ),
-                  // else
-                  //   GestureDetector(
-                  //       onTap: () {
-                  //         nextScreenReplacement(context, const QRDetails(qrCodeId: 'R5ly0l'));
-                  //       },
-                  //       child: const Text('Scan a code')
-                  //   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -149,7 +149,7 @@ class _QRScannerState extends State<QRScanner> {
       setState(() {
         result = scanData;
         dat = scanData.code!.split('/');
-        nextScreenReplacement(context, QRDetails(qrCodeId: (dat[dat.length-1] == ""?dat[dat.length-2]:dat[dat.length-1])));
+        // nextScreenReplacement(context, QRDetails(qrCodeId: (dat[dat.length-1] == ""?dat[dat.length-2]:dat[dat.length-1])));
         // debugPrint('result: ${result?.code!} // $dat');
       });
     });

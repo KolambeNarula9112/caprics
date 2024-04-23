@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
@@ -575,6 +577,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                               }
                                               return GestureDetector(
                                                 onTap: () {
+                                                  debugPrint('current detail ${jsonEncode(currentDetail)}');
                                                   SubTopicModel? passingSubtopic;
                                                   for(var topic in courseDetails.topics) {
                                                     if(topic.id == currentDetail.topic?.id) {
@@ -619,18 +622,16 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                           ),
                                                         ),
                                                       ),
-                                                      // SizedBox(
-                                                      //   width: double.maxFinite,
-                                                      //   child: Padding(
-                                                      //     padding: const EdgeInsets.symmetric(vertical: 5),
-                                                      //     child: Text(
-                                                      //       currentDetail.description ?? 'Description-Details',
-                                                      //       style: setTextStyle(11, FontWeight.w500,appColorBlack.withOpacity(.50)),
-                                                      //       maxLines: 2,
-                                                      //       overflow: TextOverflow.ellipsis,
-                                                      //     ),
-                                                      //   ),
-                                                      // ),
+                                                      if(currentDetail.description != null)
+                                                        Padding(
+                                                          padding: const EdgeInsets.symmetric(vertical: 5),
+                                                          child: Text(
+                                                            currentDetail.description!,
+                                                            style: setTextStyle(11, FontWeight.w500,appColorBlack),
+                                                            maxLines: 2,
+                                                            overflow: TextOverflow.ellipsis,
+                                                          ),
+                                                        ),
                                                       if(currentDetail.topic?.skills?.isNotEmpty ?? false)
                                                         Row(
                                                           children: [

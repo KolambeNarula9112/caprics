@@ -23,7 +23,6 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:dots_indicator/dots_indicator.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
@@ -78,7 +77,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
         for(CourseModel course in (widget.courses)) {
           found = false;
           for(CoursePlannerModel planner in value) {
-            if(planner.courseId == course.id) {
+            if(planner.courseId == course.id  && (course.isPrePrimary ?? false)) {
               found = true;
               break;
             }
@@ -402,6 +401,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                     ),
                     filteredCourses.isNotEmpty?
                     Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         CarouselSlider.builder(
                             itemCount: filteredCourses.length,
@@ -859,36 +859,39 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                 enableInfiniteScroll: false,
                                 onPageChanged: (index , reason) {
                                   currentIndex = index;
-
                                 },
                                 onScrolled: (value) {
                                   isScrolling = true;
-                                  setState(() {});
                                   if(value != null) {
                                     if((value % 1) == 0) {
                                       isScrolling = false;
+                                      debugPrint('value!@# $value $currentIndex');
                                       getAccessibleSections();
                                       getCourseProgress();
-                                      setState(() {});
-                                      setState(() {});
                                     }
                                   }
+                                  setState(() {});
                                 }
                             )
                         ),
-                        DotsIndicator(
-                          decorator: DotsDecorator(
-                              activeColor: appColorYellow,
-                              color: const Color.fromRGBO(227, 227, 227, 1),
-                              spacing: const EdgeInsets.symmetric(horizontal: 3)
-                          ),
-                          dotsCount: filteredCourses.length,
-                          position: currentIndex,
+                        Wrap(
+                          spacing: 5,
+                          runSpacing: 5,
+                          alignment: WrapAlignment.center,
+                          children: filteredCourses.map((e) => Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: filteredCourses.indexOf(e) == currentIndex? appColorYellow: Colors.grey.withOpacity(0.5)
+                            ),
+                            height: 8, width: 8,
+                          )
+                          ).toList(),
                         ),
+                        const SizedBox(height: 5)
                       ],
                     ):
-                    Padding(
-                      padding: const EdgeInsets.all(15),
+                    const Padding(
+                      padding: EdgeInsets.all(15),
                       child: Text('No courses found!'),
                     ),
                   ],
