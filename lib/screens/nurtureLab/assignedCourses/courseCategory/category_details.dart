@@ -165,98 +165,101 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                     surfaceTintColor: Colors.white,
                     backgroundColor: Colors.white,
                     automaticallyImplyLeading: false,
-                    title: Row(
-                      children: [
-                        Expanded(
-                          flex: 12,
-                          child: DropdownButton2(
-                            isExpanded: true,
-                            underline: Container(),
-                            value: selectedGrade,
-                            buttonStyleData: ButtonStyleData(
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                      color: appColorYellow,
-                                      width: 1),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
+                    title: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 15),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: 12,
+                            child: DropdownButton2(
+                              isExpanded: true,
+                              underline: Container(),
+                              value: selectedGrade,
+                              buttonStyleData: ButtonStyleData(
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                        color: appColorYellow,
+                                        width: 1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
+                              ),
+                              iconStyleData: const IconStyleData(
+                                  icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                              dropdownStyleData: DropdownStyleData(
+                                  maxHeight: 200,
+                                  scrollbarTheme: ScrollbarThemeData(
+                                      thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
+                                  )
+                              ),
+                              menuItemStyleData: const MenuItemStyleData(
+                                  height: 40
+                              ),
+                              hint: Text(
+                                '-- select --',
+                                style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
+                              ),
+                              items: gradeList.map((grade) {
+                                return DropdownMenuItem(
+                                    value: grade,
+                                    child: Text(
+                                      grade[0],
+                                      style: setTextStyle(14.0, FontWeight.w400),
+                                    ));
+                              }).toList(),
+                              onChanged: (changedGrade) {
+                                selectedGrade = changedGrade as List<String>;
+                                filterCourses();
+                              },
                             ),
-                            iconStyleData: const IconStyleData(
-                                icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                            dropdownStyleData: DropdownStyleData(
-                                maxHeight: 200,
-                                scrollbarTheme: ScrollbarThemeData(
-                                    thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
-                                )
-                            ),
-                            menuItemStyleData: const MenuItemStyleData(
-                                height: 40
-                            ),
-                            hint: Text(
-                              '-- select --',
-                              style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
-                            ),
-                            items: gradeList.map((grade) {
-                              return DropdownMenuItem(
-                                  value: grade,
-                                  child: Text(
-                                    grade[0],
-                                    style: setTextStyle(14.0, FontWeight.w400),
-                                  ));
-                            }).toList(),
-                            onChanged: (changedGrade) {
-                              selectedGrade = changedGrade as List<String>;
-                              filterCourses();
-                            },
                           ),
-                        ),
-                        const Expanded(flex: 1, child: SizedBox()),
-                        Expanded(
-                          flex: 12,
-                          child: DropdownButton2(
-                            isExpanded: true,
-                            underline: Container(),
-                            value: selectedSubject,
-                            buttonStyleData: ButtonStyleData(
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                      color: appColorYellow,
-                                      width: 1),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
+                          const Expanded(flex: 1, child: SizedBox()),
+                          Expanded(
+                            flex: 12,
+                            child: DropdownButton2(
+                              isExpanded: true,
+                              underline: Container(),
+                              value: selectedSubject,
+                              buttonStyleData: ButtonStyleData(
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                        color: appColorYellow,
+                                        width: 1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
+                              ),
+                              iconStyleData: const IconStyleData(
+                                  icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                              dropdownStyleData: DropdownStyleData(
+                                  maxHeight: 200,
+                                  scrollbarTheme: ScrollbarThemeData(
+                                      thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
+                                  )
+                              ),
+                              menuItemStyleData: const MenuItemStyleData(
+                                  height: 40
+                              ),
+                              hint: Text(
+                                '-- select --',
+                                style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
+                              ),
+                              items: subjectList.map((subject) {
+                                return DropdownMenuItem(
+                                    value: subject,
+                                    child: Text(
+                                      subject[0],
+                                      style: setTextStyle(14.0, FontWeight.w400),
+                                    ));
+                              }).toList(),
+                              onChanged: (changedSubject) {
+                                selectedSubject = changedSubject as List<String>;
+                                filterCourses();
+                              },
                             ),
-                            iconStyleData: const IconStyleData(
-                                icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                            dropdownStyleData: DropdownStyleData(
-                                maxHeight: 200,
-                                scrollbarTheme: ScrollbarThemeData(
-                                    thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
-                                )
-                            ),
-                            menuItemStyleData: const MenuItemStyleData(
-                                height: 40
-                            ),
-                            hint: Text(
-                              '-- select --',
-                              style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
-                            ),
-                            items: subjectList.map((subject) {
-                              return DropdownMenuItem(
-                                  value: subject,
-                                  child: Text(
-                                    subject[0],
-                                    style: setTextStyle(14.0, FontWeight.w400),
-                                  ));
-                            }).toList(),
-                            onChanged: (changedSubject) {
-                              selectedSubject = changedSubject as List<String>;
-                              filterCourses();
-                            },
-                          ),
-                        )
-                      ],
+                          )
+                        ],
+                      ),
                     ),
                   ),
                   filteredCourses.isEmpty?

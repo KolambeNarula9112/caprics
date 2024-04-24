@@ -16,8 +16,8 @@ initializePodPlayer(source, videoPath, autoPlay) {
           )
       )..initialise();
     case PodPlayerVideoSource.vimeo:
-      debugPrint('@@@ entered vimeo');
       String id = videoPath.toString().split('/').toList().last;
+      debugPrint('@@@ entered vimeo $id');
       return PodPlayerController(
           playVideoFrom: PlayVideoFrom.vimeo(
               id),

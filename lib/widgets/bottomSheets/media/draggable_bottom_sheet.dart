@@ -60,6 +60,7 @@ class DraggableBottomSheetState extends State<DraggableBottomSheet> {
                   width: double.maxFinite,
                   alignment: AlignmentDirectional.centerStart,
                   child: Row(
+                    // mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       SizedBox(
@@ -75,16 +76,24 @@ class DraggableBottomSheetState extends State<DraggableBottomSheet> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(value.contentQueueGetter[0].title ?? 'Title',
-                              style: setTextStyle(15, FontWeight.w600)),
-                          Text(value.contentQueueGetter[0].description ?? 'Description',
-                              style: setTextStyle(12, FontWeight.w500))
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text((value.contentQueueGetter[0].title ?? ''),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                softWrap: true,
+                                style: setTextStyle(15, FontWeight.w600)),
+                            Text(value.contentQueueGetter[0].description ?? '',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                softWrap: true,
+                                style: setTextStyle(12, FontWeight.w500))
+                          ],
+                        ),
                       ),
-                      const Expanded(child: SizedBox()),
+                      // const Flexible(child: SizedBox(width: 10)),
                       IconButton(
                         onPressed: () {
                           value.setBottomPlayerVisibilityStatus(false);

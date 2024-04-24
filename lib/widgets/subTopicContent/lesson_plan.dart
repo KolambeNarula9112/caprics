@@ -59,6 +59,7 @@ class _LessonPlanState extends State<LessonPlan> {
   bool domainFetched = false, taxanomyFetched = false, gradesFetched = false;
   List<Map<GradeModel, CompleteStatus>> gradesList = [];
   int complete = 0, skip =0;
+  TextEditingController reasonController = TextEditingController();
 
   @override
   void initState() {
@@ -887,110 +888,115 @@ class _LessonPlanState extends State<LessonPlan> {
         isScrollControlled: true,
         builder: (context) => StatefulBuilder(
               builder: (context, setState) {
-                return SizedBox(
-                  width: double.maxFinite,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned(
-                        top: -35,
-                        right: 15,
-                        child: InkWell(
-                          onTap: () {
-                            Navigator.pop(context);
-                          },
-                          child: const Icon(
-                            Icons.close,
-                            size: 35,
-                            color: Colors.white,
+                return Padding(
+                  padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+                  child: SizedBox(
+                    width: double.maxFinite,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          top: -35,
+                          right: 15,
+                          child: InkWell(
+                            onTap: () {
+                              Navigator.pop(context);
+                            },
+                            child: const Icon(
+                              Icons.close,
+                              size: 35,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(35.0),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Why Do you want to Skip this course ?',
-                              textAlign: TextAlign.center,
-                              style: setTextStyle(18, FontWeight.w600),
-                            ),
-                            const SizedBox(height: 15),
-                            TextFormField(
-                              decoration: bottomSheetTextInputDecoration.copyWith(
-                                hintText: 'Give reason here.',
-                                hintStyle: setTextStyle(16, FontWeight.w400, const Color.fromRGBO(21, 22, 23, 0.5),
+                        Padding(
+                          padding: const EdgeInsets.all(35.0),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Why Do you want to Skip this course ?',
+                                textAlign: TextAlign.center,
+                                style: setTextStyle(18, FontWeight.w600),
+                              ),
+                              const SizedBox(height: 15),
+                              TextFormField(
+                                controller: reasonController,
+                                decoration: bottomSheetTextInputDecoration.copyWith(
+                                  hintText: 'Give reason here.',
+                                  hintStyle: setTextStyle(16, FontWeight.w400, const Color.fromRGBO(21, 22, 23, 0.5),
+                                  ),
                                 ),
                               ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  for (int i = 0; i < classes.length; i++)
-                                    Row(
-                                      children: [
-                                        Checkbox(
-                                            value: classes[i][1],
-                                            activeColor: appColorYellow,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(5),
-                                            ),
-                                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            visualDensity: const VisualDensity(horizontal: -4.0),
-                                            onChanged: (val) {
-                                              setState(() {
-                                                classes[i][1] = val!;
-                                              });
-                                            },
-                                        ),
-                                        const SizedBox(
-                                          width: 10,
-                                        ),
-                                        Text(
-                                          classes[i][0],
-                                          style:
-                                              setTextStyle(17, FontWeight.w400),
-                                        )
-                                      ],
-                                    )
-                                ],
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    for (int i = 0; i < classes.length; i++)
+                                      Row(
+                                        children: [
+                                          Checkbox(
+                                              value: classes[i][1],
+                                              activeColor: appColorYellow,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(5),
+                                              ),
+                                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                              visualDensity: const VisualDensity(horizontal: -4.0),
+                                              onChanged: (val) {
+                                                setState(() {
+                                                  classes[i][1] = val!;
+                                                });
+                                              },
+                                          ),
+                                          const SizedBox(
+                                            width: 10,
+                                          ),
+                                          Text(
+                                            classes[i][0],
+                                            style:
+                                                setTextStyle(17, FontWeight.w400),
+                                          )
+                                        ],
+                                      )
+                                  ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 35),
-                            bottomSheetsButton(context, 'Save', () async {
-                              setState(() {
-                                isSaving = true;
-                              });
-                              for (int i = 0; i < classes.length; i++) {
-                                if (classes[i][1]) {
-                                  await deleteStaffProgress(classes[i][2], null,
-                                      null, widget.subtopicId);
-                                  await createStaffProgress(classes[i][2], null,
-                                      null, widget.subtopicId, "skip");
+                              const SizedBox(height: 35),
+                              bottomSheetsButton(context, 'Save', () async {
+                                setState(() {
+                                  isSaving = true;
+                                });
+                                for (int i = 0; i < classes.length; i++) {
+                                  if (classes[i][1]) {
+                                    await deleteStaffProgress(classes[i][2], null,
+                                        null, widget.subtopicId);
+                                    await createStaffProgress(classes[i][2], null,
+                                        null, widget.subtopicId, "skip", reason: reasonController.text);
+                                  }
+                                  else if(classes[i][3] != 2) {
+                                    await deleteStaffProgress(classes[i][2], null,
+                                        null, widget.subtopicId);
+                                  }
                                 }
-                                else if(classes[i][3] != 2) {
-                                  await deleteStaffProgress(classes[i][2], null,
-                                      null, widget.subtopicId);
-                                }
-                              }
-                              getGradesAndProgress();
-                              widget.getStaffProgressByCourseCallback();
-                              setState(() {
-                                isSaving = false;
-                              });
-                              Navigator.of(context).pop();
-                            }, tapped: isSaving),
-                          ],
-                        ),
-                      )
-                    ],
+                                getGradesAndProgress();
+                                widget.getStaffProgressByCourseCallback();
+                                setState(() {
+                                  isSaving = false;
+                                });
+                                Navigator.of(context).pop();
+                              }, tapped: isSaving),
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
                   ),
                 );
               },
-            ));
+            )
+    ).whenComplete(() => reasonController.clear());
   }
 
   showClassCompletionBottomSheet(context, List classes) {

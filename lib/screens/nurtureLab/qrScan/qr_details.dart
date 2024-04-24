@@ -544,11 +544,9 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                                               color: getColorFromHexString(getSubjectBgColorCode(contentItem['contentId']['subjectId']))
                                           ),
                                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                          child: Flexible(
-                                            child: Text(
-                                              getSubjectName(contentItem['contentId']['subjectId']),
-                                              style: setTextStyle(10, FontWeight.w500),
-                                            ),
+                                          child: Text(
+                                            getSubjectName(contentItem['contentId']['subjectId']),
+                                            style: setTextStyle(10, FontWeight.w500),
                                           ),
                                         ),
                                       ),

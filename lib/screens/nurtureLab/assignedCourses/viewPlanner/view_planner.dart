@@ -26,6 +26,7 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html/parser.dart' as html_parser;
@@ -60,10 +61,13 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
   double animationsHeight = 0;
   bool isVisible = false, found = false, dataFetched = false, saveTapped = false, isScrolling = false, isExpanded = false;
   List<CoursePlannerModel> coursePlanner = [];
-  List<CourseModel> courses = [];
-  List<CourseModel> filteredCourses = [];
+  List<CourseModel> courses = [], filteredCourses = [], dropdownFilteredCourses = [];
   late PlannerUpdateProgressProvider provider;
   String courseOutcome = '';
+
+  ScrollController scrollController = ScrollController();
+  List<ScrollController> scrollControllers = [];
+  bool isVerticalScrolling = false;
 
   @override
   void initState() {
@@ -84,9 +88,18 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
           }
           if(found){
             courses.add(course);
+            scrollControllers.add(ScrollController());
           }
         }
         filteredCourses = courses;
+        dropdownFilteredCourses = courses;
+        for(CourseModel course in courses) {
+          if(!uniqueGradeIds.contains(course.gradeId.id)){
+            gradeList.add([course.gradeId.name, course.gradeId.id]);
+            uniqueGradeIds.add(course.gradeId.id);
+          }
+        }
+
         if(courses.isEmpty) {
           showSnackbar(context, 'No planner found for assigned courses!');
           popScreen(context);
@@ -109,17 +122,16 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
     getGrades().then((value) {
       grades = value;
       gradesFetched = true;
-      for(var grade in grades) {
-        if(!uniqueGradeIds.contains(grade.gradeId)) {
-          gradeList.add([grade.gradeName, grade.gradeId]);
-          uniqueGradeIds.add(grade.gradeId);
-        }
-      }
+      // for(var grade in grades) {
+      //   if(!uniqueGradeIds.contains(grade.gradeId)) {
+      //     gradeList.add([grade.gradeName, grade.gradeId]);
+      //     uniqueGradeIds.add(grade.gradeId);
+      //   }
+      // }
       if(mounted) {
         setState(() {}
         );
       }
-      // debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
     });
   }
 
@@ -130,7 +142,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
   }
 
   Future getAccessibleSections() async {
-    debugPrint('in getAccessibleSections');
+    // debugPrint('in getAccessibleSections');
     accessibleSections = [];
     await getGrades().then((value) {
       grades = value;
@@ -143,7 +155,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
           }
         }
       }
-      debugPrint('accessibleSections: $accessibleSections');
+      // debugPrint('accessibleSections: $accessibleSections');
       if(mounted) {
         setState(() {});
       }
@@ -262,11 +274,22 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
   }
 
   filterCourses() {
-    filteredCourses = []; currentIndex = 0;
+    filteredCourses = []; currentIndex = 0; scrollControllers = []; dropdownFilteredCourses = [];
+    if(selectedGrade != null) {
+      for(var course in courses) {
+        if(course.gradeId.id == selectedGrade?[1]) {
+          dropdownFilteredCourses.add(course);
+        }
+      }
+    } else {
+      dropdownFilteredCourses = courses;
+    }
+
     for(var course in courses) {
       if((course.gradeId.id == selectedGrade?[1] || selectedGrade == null) &&
           (course == selectedCourse || selectedCourse == null)) {
         filteredCourses.add(course);
+        scrollControllers.add(ScrollController());
       }
     }
     if(filteredCourses.isNotEmpty)
@@ -287,7 +310,6 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
             backgroundColor: Colors.white,
             appBar: getBackButtonAppBar (
               context, 'View Planner',
-              back: true,
               filter: true,
               filterFunction: filterFunction,
             ),
@@ -344,6 +366,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                               }).toList(),
                               onChanged: (changedGrade) {
                                 selectedGrade = changedGrade as List<String>;
+                                selectedCourse = null;
                                 filterCourses();
                                 // setState(() {});
                               },
@@ -378,7 +401,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                 '-- select --',
                                 style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
                               ),
-                              items: courses.map((course) {
+                              items: dropdownFilteredCourses.map((course) {
                                 return DropdownMenuItem(
                                     value: course,
                                     child: Text(
@@ -399,26 +422,32 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                         ],
                       ),
                     ),
-                    filteredCourses.isNotEmpty?
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         CarouselSlider.builder(
-                            itemCount: filteredCourses.length,
-                            itemBuilder: (context, index, currentIndex){
-                              final courseItem = filteredCourses[index];
+                            itemCount: filteredCourses.isNotEmpty? filteredCourses.length: 1,
+                            itemBuilder: (context, index, ind) {
+                              var courseItem;
                               List<CoursePlannerModel> subjectsInPlanner = [];
-                              for(var planner in coursePlanner) {
-                                if(planner.courseId == filteredCourses[index].id) {
+                              int courseCompletionStat = 0;
+                              if(filteredCourses.isNotEmpty) {
+                                courseItem = filteredCourses[index];
 
-                                  subjectsInPlanner.add(planner);
-                                  expandableControllerList.add(ExpandableController());
+                                for(var planner in coursePlanner) {
+                                  if(planner.courseId == filteredCourses[index].id) {
+
+                                    subjectsInPlanner.add(planner);
+                                    expandableControllerList.add(ExpandableController());
+                                  }
                                 }
+                                courseCompletionStat = getCompletionStatusForCourse();
+                                courseOutcome = (filteredCourses[index].outcome.isNotEmpty && filteredCourses[index].outcome.length>150)? filteredCourses[index].outcome.substring(0, 150): filteredCourses[index].outcome;
+                                scrollController = scrollControllers[index];
                               }
-                              int courseCompletionStat = getCompletionStatusForCourse();
-                              courseOutcome = (filteredCourses[index].outcome.isNotEmpty && filteredCourses[index].outcome.length>150)? filteredCourses[index].outcome.substring(0, 150): filteredCourses[index].outcome;
 
-                              return Padding(
+                              return filteredCourses.isNotEmpty?
+                              Padding(
                                 padding: const EdgeInsets.only(left: 2,right: 2,top: 10,bottom: 10),
                                 child: Container(
                                   width: double.infinity,
@@ -435,6 +464,10 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                     ],
                                   ),
                                   child: SingleChildScrollView(
+                                    controller: scrollController..addListener(() {
+                                      debugPrint('in vertical');
+                                      isVerticalScrolling = true;
+                                    }),
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -850,14 +883,19 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                     ),
                                   ),
                                 ),
+                              ):
+                              const Padding(
+                                padding: EdgeInsets.all(15),
+                                child: Text('No courses found!'),
                               );
                             },
                             options: CarouselOptions(
                                 initialPage: selectedIndex,
-                                height: animationsHeight == 0 ? height * 0.78 : height * 0.73,
+                                height: animationsHeight == 0 ? height * 0.78 : height * 0.725,
                                 viewportFraction: 1.0,
                                 enableInfiniteScroll: false,
                                 onPageChanged: (index , reason) {
+                                  isVerticalScrolling = false;
                                   currentIndex = index;
                                 },
                                 onScrolled: (value) {
@@ -866,33 +904,32 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                     if((value % 1) == 0) {
                                       isScrolling = false;
                                       debugPrint('value!@# $value $currentIndex');
-                                      getAccessibleSections();
-                                      getCourseProgress();
+                                      if(!isVerticalScrolling) {
+                                        getAccessibleSections();
+                                        getCourseProgress();
+                                        setState(() {});
+                                      }
                                     }
                                   }
-                                  setState(() {});
                                 }
                             )
                         ),
-                        Wrap(
-                          spacing: 5,
-                          runSpacing: 5,
-                          alignment: WrapAlignment.center,
-                          children: filteredCourses.map((e) => Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: filteredCourses.indexOf(e) == currentIndex? appColorYellow: Colors.grey.withOpacity(0.5)
-                            ),
-                            height: 8, width: 8,
-                          )
-                          ).toList(),
-                        ),
+                        if(filteredCourses.isNotEmpty)
+                          Wrap(
+                            spacing: 5,
+                            runSpacing: 5,
+                            alignment: WrapAlignment.center,
+                            children: filteredCourses.map((e) => Container(
+                              decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: filteredCourses.indexOf(e) == currentIndex? appColorYellow: Colors.grey.withOpacity(0.5)
+                              ),
+                              height: 8, width: 8,
+                            )
+                            ).toList(),
+                          ),
                         const SizedBox(height: 5)
                       ],
-                    ):
-                    const Padding(
-                      padding: EdgeInsets.all(15),
-                      child: Text('No courses found!'),
                     ),
                   ],
                 ),

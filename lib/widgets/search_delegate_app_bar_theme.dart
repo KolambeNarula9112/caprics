@@ -1,5 +1,6 @@
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 ThemeData searchDelegateAppBarTheme = ThemeData(
   useMaterial3: true,
@@ -9,6 +10,7 @@ ThemeData searchDelegateAppBarTheme = ThemeData(
   appBarTheme: const AppBarTheme(
       elevation: 0,
       backgroundColor: Colors.white,
+      systemOverlayStyle: SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark),
       titleSpacing: 0
   ),
   inputDecorationTheme: InputDecorationTheme(

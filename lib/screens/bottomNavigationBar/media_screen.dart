@@ -161,7 +161,11 @@ class _MediaScreenState extends State<MediaScreen>  {
         return  dataFetched?
         Scaffold(
           backgroundColor: Colors.white,
-          appBar: getBackButtonAppBar(
+          appBar: value.heightOfBottomSheet == MediaQuery.of(context).size.height?
+          AppBar(
+            toolbarHeight: 0,
+          ):
+          getBackButtonAppBar(
               context, '',
               filter: true,
               filterFunction: filterBottomSheet,
