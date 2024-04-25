@@ -2,9 +2,7 @@ import 'package:caprics/stateManagementProviders/profile/floating_player_widget_
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/bottomSheets/media/content_player_widgets/fullscreen_video_player.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:caprics/widgets/mediaPlayers/video_player_view.dart';
 import 'package:flutter/material.dart';
-import 'package:pod_player/pod_player.dart';
 import 'package:provider/provider.dart';
 
 class DraggableBottomSheet extends StatefulWidget {
@@ -67,6 +65,8 @@ class DraggableBottomSheetState extends State<DraggableBottomSheet> {
                         width: 100,
                         child: value.contentQueueGetter[0].thumbnail != null?
                         Image.network(
+                          (value.contentQueueGetter[0].thumbnail?.fileName ?? '').contains('s3')?
+                          (value.contentQueueGetter[0].thumbnail?.fileName ?? ''):
                           Constants.capricsUploadsAPI + (value.contentQueueGetter[0].thumbnail?.fileName ?? ''),
                           fit: BoxFit.cover,
                         ):

@@ -1,8 +1,6 @@
 import 'package:caprics/utility/constants.dart';
-import 'package:flutter/cupertino.dart';
-
-import '../../../api/api_calls.dart';
-import '../../../api/api_path.dart';
+import 'package:caprics/services/api/api_calls.dart';
+import 'package:caprics/services/api/api_path.dart';
 
 getStaffProgress() async {
   APICalls apiCalls = APICalls(

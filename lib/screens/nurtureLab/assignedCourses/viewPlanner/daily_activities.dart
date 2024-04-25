@@ -8,7 +8,6 @@ import 'package:caprics/widgets/subTopicContent/lesson_plan.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 

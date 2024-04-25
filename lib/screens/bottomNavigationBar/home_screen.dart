@@ -1,8 +1,6 @@
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/screens/nurtureLab/assignedCourses/viewPlanner/view_planner.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
-import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 

@@ -40,7 +40,8 @@ class _QRContentState extends State<QRContent> {
                   SizedBox(
                       height: 230,
                       width: double.maxFinite,
-                      child: VimeoPlayer(videoId: qrContentItem['contentId']['contentUrl'].toString().split('/').toList().last)):
+                      child: VimeoPlayer(videoId: qrContentItem['contentId']['contentUrl'].toString().split('/').toList().last)
+                  ):
                   PodVideoPlayerWidget(
                       podPlayerController: initializePodPlayer(
                           qrContentItem['contentId']['videoType'] == 'Youtube'?

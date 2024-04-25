@@ -1,6 +1,5 @@
 import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
-import 'package:flutter/material.dart';
 
 class AssignedCoursesAllCategoriesModel{
   AssignedCoursesAllCategoriesModel({

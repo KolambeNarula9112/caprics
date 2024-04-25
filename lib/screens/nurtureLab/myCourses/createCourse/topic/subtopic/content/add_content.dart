@@ -31,6 +31,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:vimeo_player_flutter/vimeo_player_flutter.dart';
 import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
 
 class AddContent extends StatefulWidget {
@@ -674,8 +675,18 @@ class _AddContentState extends State<AddContent> {
                             case "video":
                               {
                                 // debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
-                                contentDataWidget = PodVideoPlayerWidget(
-                                  podPlayerController: initializePodPlayer(PodPlayerVideoSource.network, content['content']['file'], false),
+                                contentDataWidget = content['content']['file'].toString().contains('vimeo')?
+                                SizedBox(
+                                    height: 230,
+                                    width: double.maxFinite,
+                                    child: VimeoPlayer(videoId: content['content']['file'].toString().split('/').toList().last)
+                                ):
+                                PodVideoPlayerWidget(
+                                  podPlayerController: initializePodPlayer(
+                                      content['content']['file'].toString().contains('youtube')?
+                                      PodPlayerVideoSource.youtube:
+                                      PodPlayerVideoSource.network,
+                                      content['content']['file'], false),
                                 );
                                 break;
                               }

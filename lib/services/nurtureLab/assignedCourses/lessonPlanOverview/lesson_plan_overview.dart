@@ -1,7 +1,6 @@
 import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
-import 'package:flutter/material.dart';
 
 // Future  lessonPlanOverview(context) async{
 //   APICalls apiCalls = APICalls(path: APIPath.getCourseOverview);

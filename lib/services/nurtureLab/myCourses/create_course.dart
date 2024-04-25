@@ -5,7 +5,6 @@ import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/myCourse/created_course_provider.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
-import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'dart:convert' as convert;
 

@@ -2,7 +2,6 @@ import 'package:caprics/models/categoryModels/assigned_courses_all_categories.da
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/utility/constants.dart';
-import 'package:flutter/material.dart';
 
 Future<List<AssignedCoursesAllCategoriesModel>> getCategories() async {
   APICalls apiCalls =

@@ -16,8 +16,6 @@ import 'package:caprics/widgets/nurtureLab/assignedCourses/student_grades_card_g
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:caprics/models/courseModels/course.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter_svg_provider/flutter_svg_provider.dart';
 
 class AssignedCourses extends StatefulWidget {
 

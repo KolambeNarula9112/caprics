@@ -31,6 +31,7 @@ import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/creat
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
+import 'package:vimeo_player_flutter/vimeo_player_flutter.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class LessonPlan extends StatefulWidget {
@@ -306,6 +307,31 @@ class _LessonPlanState extends State<LessonPlan> {
           );
           break;
         }
+      case "images":
+        {
+          contentWidget = Wrap(
+            spacing: 8,
+            runSpacing: 10,
+            children: [
+              for(int i=0; i<jsonDecode(page.content)['image'].length; i++)
+                Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 33,
+                      backgroundColor: Colors.grey,
+                      backgroundImage: NetworkImage(
+                        jsonDecode(page.content)['image'][i].contains('s3')?
+                        jsonDecode(page.content)['image'][i]:
+                        Constants.capricsUploadsAPI + jsonDecode(page.content)['image'][i],
+                      ),
+                    ),
+                    Text(jsonDecode(page.content)['caption'][i], style: setTextStyle(15, FontWeight.w500))
+                  ],
+                )
+            ],
+          );
+          break;
+        }
       case "image":
         {
           contentWidget = Column(
@@ -406,19 +432,25 @@ class _LessonPlanState extends State<LessonPlan> {
             } else if(jsonDecode(page.content)['file'].toString().contains('youtube')) {
               source = PodPlayerVideoSource.youtube;
             }
-            contentWidget = PodVideoPlayerWidget(
+            contentWidget = jsonDecode(page.content)['file'].toString().contains('vimeo')?
+            SizedBox(
+                height: 230,
+                width: double.maxFinite,
+                child: VimeoPlayer(videoId: jsonDecode(page.content)['file'].toString().split('/').toList().last)):
+                PodVideoPlayerWidget(
               podPlayerController: initializePodPlayer(source, jsonDecode(page.content)['file'], false),
             );
           }
           else {
-            contentWidget = PodVideoPlayerWidget(
+            contentWidget = (gotContents[page.contentId]?.contentUrl ?? '').contains('vimeo')?
+            SizedBox(
+                height: 230,
+                width: double.maxFinite,
+                child: VimeoPlayer(videoId: jsonDecode(page.content)['file'].toString().split('/').toList().last)):
+            PodVideoPlayerWidget(
               podPlayerController: initializePodPlayer(
-                  gotContents[page.contentId]?.videoType == 'Vimeo'?
-                  PodPlayerVideoSource.vimeo:
-                  (
-                      gotContents[page.contentId]?.videoType == 'Youtube'?
-                      PodPlayerVideoSource.youtube: PodPlayerVideoSource.network
-                  ),
+                  gotContents[page.contentId]?.videoType == 'Youtube'?
+                  PodPlayerVideoSource.youtube: PodPlayerVideoSource.network,
                   gotContents[page.contentId]?.contentUrl ?? '',
                   false),
             );
@@ -486,11 +518,11 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       case "file":
         {
-          List parts = jsonDecode(page.content)['file'].toString().split('-');
-          var fileName = parts.sublist(1).join();
+          var fileName = jsonDecode(page.content)['file'].toString();
+          // var fileName = parts.sublist(1).join();
           contentWidget = InkWell(
             onTap: () {
-              launchUrl(Uri.parse(Constants.capricsUploadsAPI + fileName),
+              launchUrl(Uri.parse(fileName),
                   mode: LaunchMode.externalApplication);
             },
             child: Row(
@@ -499,7 +531,7 @@ class _LessonPlanState extends State<LessonPlan> {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    fileName,
+                    fileName.split('/').last.replaceAll('%20', ' '),
                     // jsonDecode(page.content)['file'],
                     style: const TextStyle(decoration: TextDecoration.underline),
                   ),
@@ -547,13 +579,11 @@ class _LessonPlanState extends State<LessonPlan> {
             );
           }
           else {
-            List parts = jsonDecode(page.content)['file'].toString().split('-');
-            var fileName = parts.sublist(1).join();
+            var fileName = jsonDecode(page.content)['file'].toString();
             contentWidget = InkWell(
               onTap: () {
                 launchUrl(
-                    Uri.parse(Constants.capricsUploadsAPI +
-                        fileName),
+                    Uri.parse(fileName),
                     mode: LaunchMode.externalApplication);
               },
               child: Row(
@@ -562,7 +592,7 @@ class _LessonPlanState extends State<LessonPlan> {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      fileName,
+                      fileName.split('/').last.replaceAll('%20', ' '),
                       // jsonDecode(page.content)['file'],
                       style: const TextStyle(decoration: TextDecoration.underline),
                     ),
@@ -727,6 +757,7 @@ class _LessonPlanState extends State<LessonPlan> {
       case "quote":
       case "code":
       case "image":
+      case "images":
       case "mindmap":
       case "audio":
       case "video":
@@ -781,7 +812,7 @@ class _LessonPlanState extends State<LessonPlan> {
                 ],
               ),
             const SizedBox(height: 10),
-            if(!(widget.viewOnly))
+            if(!widget.viewOnly && !(widget.course?.isPrePrimary ?? false))
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

@@ -4,7 +4,6 @@ import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
-import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 login(context, email, password) async{

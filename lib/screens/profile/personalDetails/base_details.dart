@@ -11,12 +11,10 @@ import 'package:caprics/stateManagementProviders/profile/about_me_provider.dart'
 import 'package:caprics/utility/constants.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import 'package:path/path.dart' as Path;
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:country_picker/country_picker.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
