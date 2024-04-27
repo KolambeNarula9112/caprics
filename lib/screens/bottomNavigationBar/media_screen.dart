@@ -451,7 +451,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                         height: 100,
                                         child: Center(
                                             child: Text(
-                                              'PlayList is Empty',
+                                              'Create a new playlist!',
                                               style: setTextStyle(15, FontWeight.w600),
                                             ),
                                         ),

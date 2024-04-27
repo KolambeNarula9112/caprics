@@ -232,7 +232,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                         const SizedBox(height: 20),
                       ],
                     ),
-                  if(courses.isNotEmpty && !Constants.prod)
+                  if(courses.isNotEmpty)
                     Column(
                       children: [
                         GestureDetector(

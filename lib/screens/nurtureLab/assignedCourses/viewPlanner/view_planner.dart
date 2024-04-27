@@ -271,6 +271,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
         }
       }
     }
+    return 0;
   }
 
   filterCourses() {
@@ -465,7 +466,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                   ),
                                   child: SingleChildScrollView(
                                     controller: scrollController..addListener(() {
-                                      debugPrint('in vertical');
+                                      // debugPrint('in vertical');
                                       isVerticalScrolling = true;
                                     }),
                                     child: Column(
@@ -903,7 +904,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                   if(value != null) {
                                     if((value % 1) == 0) {
                                       isScrolling = false;
-                                      debugPrint('value!@# $value $currentIndex');
+                                      // debugPrint('value!@# $value $currentIndex');
                                       if(!isVerticalScrolling) {
                                         getAccessibleSections();
                                         getCourseProgress();
