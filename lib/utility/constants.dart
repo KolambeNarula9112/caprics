@@ -4,11 +4,12 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Constants {
-
-  static bool prod = false;
-  static String capricsBaseAPI = prod? 'https://api.caprics.app/api/': 'https://apiuat.caprics.app/api/';
-  static String capricsUploadsAPI = prod? 'https://api.caprics.app/' : 'https://apiuat.caprics.app/';
-  static double height = 0, width =0;
+  static bool prod = true;
+  static String capricsBaseAPI =
+      prod ? 'https://api.caprics.app/api/' : 'https://apiuat.caprics.app/api/';
+  static String capricsUploadsAPI =
+      prod ? 'https://api.caprics.app/' : 'https://apiuat.caprics.app/';
+  static double height = 0, width = 0;
 
   static String userLoggedInKey = 'LOGGEDINKEY',
       accessToken = 'ACCESSTOKEN',
@@ -32,6 +33,6 @@ class Constants {
   }
 }
 
-enum PodPlayerVideoSource {youtube, vimeo, network}
+enum PodPlayerVideoSource { youtube, vimeo, network }
 
-enum CompleteStatus {none, skip, complete}
+enum CompleteStatus { none, skip, complete }
