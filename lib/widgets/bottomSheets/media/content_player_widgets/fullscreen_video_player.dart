@@ -3,7 +3,6 @@ import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
 import 'package:caprics/utility/constants.dart';
-import 'package:caprics/widgets/bottomSheets/media/content_player_widgets/youtube_player.dart';
 import 'package:caprics/widgets/mediaPlayers/audio_player_view.dart';
 import 'package:caprics/widgets/painter.dart';
 import 'package:caprics/widgets/mediaPlayers/pod_video_player.dart';
@@ -11,6 +10,7 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:pod_player/pod_player.dart';
 import 'package:provider/provider.dart';
+import 'package:vimeo_player_flutter/vimeo_player_flutter.dart';
 
 class FullScreenVideoPlayer extends StatefulWidget {
   const FullScreenVideoPlayer({super.key});
@@ -111,7 +111,14 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
               ),
             ),
             currentDashboardContentModel.contentType == 'Video'  ?
-            PodVideoPlayerWidget(podPlayerController: podPlayerController):
+            (currentDashboardContentModel.videoType == 'Vimeo'?
+            SizedBox(
+                height: 230,
+                width: double.maxFinite,
+                child: VimeoPlayer(videoId: currentDashboardContentModel.contentUrl.toString().split('/').toList().last)
+            ):
+            PodVideoPlayerWidget(podPlayerController: podPlayerController)):
+
             Center(
               child: Container(
                 width: double.maxFinite,

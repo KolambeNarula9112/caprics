@@ -9,7 +9,7 @@ import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -44,6 +44,12 @@ class _MyAppState extends State<MyApp> {
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           // colorScheme: ColorScheme.fromSeed(seedColor: Colors.white),
+          appBarTheme: const AppBarTheme(
+              elevation: 0,
+              backgroundColor: Colors.white,
+              systemOverlayStyle: SystemUiOverlayStyle(statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
+              titleSpacing: 0
+          ),
           useMaterial3: true,
         ),
         home: const Caprics(),

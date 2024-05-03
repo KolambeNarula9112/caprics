@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 class CourseKnowledgeGained {
   CourseKnowledgeGained({
     required this.name,

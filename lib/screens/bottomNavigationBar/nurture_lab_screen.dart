@@ -215,11 +215,13 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
                           },
                         ),
                       ),
-                      GestureDetector(
-                          onTap: () {
-                            nextScreen(context, const QRScanner());
-                          },
-                          child: Image.asset('assets/icons/QR.png', height: 40,)),
+                      if(branchList[currentBranch].isCapricsOffered)
+                        GestureDetector(
+                            onTap: () {
+                              nextScreen(context, const QRScanner());
+                            },
+                            child: Image.asset('assets/icons/QR.png', height: 40,)
+                        ),
                       const SizedBox(width: 10)
                     ],
                   ),

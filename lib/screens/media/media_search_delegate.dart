@@ -3,14 +3,19 @@ import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/models/subjectModels/school_admin_subject_model.dart';
+import 'package:caprics/stateManagementProviders/media/get_all_playlist_provider.dart';
 import 'package:caprics/utility/constants.dart';
+import 'package:caprics/widgets/bottomSheets/media/draggable_bottom_sheet.dart';
 import 'package:caprics/widgets/search_delegate_app_bar_theme.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert' as convert;
 import 'package:speech_to_text/speech_to_text.dart';
+
+import '../../stateManagementProviders/profile/floating_player_widget_provider.dart';
 
 class MediaSearchDelegate extends SearchDelegate {
 
@@ -172,107 +177,145 @@ class MediaSearchDelegate extends SearchDelegate {
 
 
     return filteredContent.isNotEmpty?
-      ListView.builder(
-        shrinkWrap: true,
-        itemCount: filteredContent.length,
-        itemExtent: 220,
-        itemBuilder: (context, index) {
-          DashboardContentModel contentItem = filteredContent[index];
-          return Card(
-            surfaceTintColor: Colors.white,
-            color: Colors.white,
-            elevation: 4,
-            child: Column(
-              children: [
-                Flexible(
-                  child: Stack(
-                    alignment: Alignment.center,
-                    fit: StackFit.expand,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(0),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: contentItem.thumbnail == null?
-                          Image.asset('assets/images/media1.png', fit: BoxFit.cover):
-                          Image.network(Constants.capricsUploadsAPI + contentItem.thumbnail!.fileName! ,fit: BoxFit.cover,),
-                        ),
-                      ),
-                      contentItem.contentType == 'Audio'?
-                      Image.asset(
-                        'assets/icons/playMusic.png',
-                        scale: 1.5,
-                      ) :
-                      Image.asset(
-                        'assets/icons/playVideo.png',
-                        scale: 1.5,
-                      ),
-                      Positioned(
-                        top: 10,
-                        left: 10,
-                        child: Container(
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(40),
-                              color: appColorYellow
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            child: Text(getGradeName(contentItem.classId?.id), style: setTextStyle(10, FontWeight.w500),),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        bottom: 10,
-                        left: 10,
-                        child: Container(
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(40),
-                              color: getColorFromHexString(getSubjectColorCode(contentItem.subjectId?.id))
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            child: Text(getSubjectName(contentItem.subjectId?.id), style: setTextStyle(10, FontWeight.w500),),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                  child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    Consumer2<FloatingPlayerWidgetProvider, GetAllPlaylistProvider>(
+        builder: (context, value, allPlaylists, child) {
+          return Scaffold(
+            backgroundColor: Colors.white,
+            appBar: AppBar(toolbarHeight: 0),
+            body: SafeArea(
+              child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: filteredContent.length,
+                  itemExtent: 220,
+                  itemBuilder: (context, index) {
+                    DashboardContentModel contentItem = filteredContent[index];
+                    return GestureDetector(
+                      onTap: () {
+                        value.setBottomPlayerVisibilityStatus(true);
+                        value.flushQueue(true);
+                        value.addContentInQueue(contentItem);
+                        value.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
+                        // showModalBottomSheet(
+                        //     context: context,
+                        //     backgroundColor: Colors.transparent,
+                        //     barrierColor: Colors.white,
+                        //     useSafeArea: true,
+                        //     enableDrag: false,
+                        //     shape: const RoundedRectangleBorder(),
+                        //     isScrollControlled: true,
+                        //     builder: (context) {
+                        //       return const PlayerBottomSheet();
+                        //     },
+                        //     anchorPoint: const Offset(0, 200),
+                        //     transitionAnimationController: animationController).
+                        // whenComplete(() {
+                        //       Provider.of<FloatingPlayerWidgetProvider>(context, listen: false).setHeightOfBottomSheet(MediaQuery.of(context).size.height*0.1);
+                        //     },
+                        // );
+                      },
+                      child: Card(
+                        surfaceTintColor: Colors.white,
+                        color: Colors.white,
+                        elevation: 4,
+                        child: Column(
                           children: [
                             Flexible(
-                                child: Text(
-                                  contentItem.title ?? 'Title',
-                                  maxLines: 2, overflow: TextOverflow.ellipsis,
-                                  style: setTextStyle(12, FontWeight.w500,appColorBlack.withOpacity(.80)),
-                                )
+                              child: Stack(
+                                alignment: Alignment.center,
+                                fit: StackFit.expand,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(0),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: contentItem.thumbnail == null?
+                                      Image.asset('assets/images/media1.png', fit: BoxFit.cover):
+                                      Image.network(Constants.capricsUploadsAPI + contentItem.thumbnail!.fileName! ,fit: BoxFit.cover,),
+                                    ),
+                                  ),
+                                  contentItem.contentType == 'Audio'?
+                                  Image.asset(
+                                    'assets/icons/playMusic.png',
+                                    scale: 1.5,
+                                  ) :
+                                  Image.asset(
+                                    'assets/icons/playVideo.png',
+                                    scale: 1.5,
+                                  ),
+                                  Positioned(
+                                    top: 10,
+                                    left: 10,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(40),
+                                          color: appColorYellow
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                        child: Text(getGradeName(contentItem.classId?.id), style: setTextStyle(10, FontWeight.w500),),
+                                      ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    bottom: 10,
+                                    left: 10,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(40),
+                                          color: getColorFromHexString(getSubjectColorCode(contentItem.subjectId?.id))
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                        child: Text(getSubjectName(contentItem.subjectId?.id), style: setTextStyle(10, FontWeight.w500),),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            const SizedBox(width: 10,),
-                            // InkWell(
-                            //     onTap: (){
-                            //     },
-                            //     child: const Icon(Icons.more_vert_rounded)),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                              child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                  CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Flexible(
+                                            child: Text(
+                                              contentItem.title ?? 'Title',
+                                              maxLines: 2, overflow: TextOverflow.ellipsis,
+                                              style: setTextStyle(12, FontWeight.w500,appColorBlack.withOpacity(.80)),
+                                            )
+                                        ),
+                                        const SizedBox(width: 10,),
+                                        // InkWell(
+                                        //     onTap: (){
+                                        //     },
+                                        //     child: const Icon(Icons.more_vert_rounded)),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 5,),
+                                    Flexible(child: Text(
+                                        contentItem.description ?? 'description',
+                                        style: setTextStyle(12, FontWeight.w400))),
+                                  ]
+                              ),
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 5,),
-                        Flexible(child: Text(
-                            contentItem.description ?? 'description',
-                            style: setTextStyle(12, FontWeight.w400))),
-                      ]
-                  ),
-                ),
-              ],
+                      ),
+                    );
+                  }),
             ),
+            bottomSheet: value.getBottomPlayerVisibilityStatus?
+            const DraggableBottomSheet():
+            const SizedBox.shrink(),
           );
-        }):
+        }
+      ):
       Center(child: Text('No content found!', style: setTextStyle(14, FontWeight.w500)));
   }
 

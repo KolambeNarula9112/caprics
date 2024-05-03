@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
@@ -68,7 +70,6 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
   }
 
   filterCourse() {
-    tabController = TabController(length: 0, vsync: this);
     getAccessibleSections();
     getCourseDetails(course.id).then((value) {
       courseDetails = value;
@@ -78,6 +79,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
       if(value != 'failed') {
         if(value.runtimeType == String) {
           showSnackbar(context, 'No topic found');
+          tabController = TabController(length: 0, vsync: this);
           popScreen(context);
         }
         else {
@@ -136,7 +138,9 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
         }
       }
       debugPrint('accessibleSections: $accessibleSections');
-      setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
     });
     // return accessibleSections;
   }
@@ -267,6 +271,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
     setState(() {
     });
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -419,6 +424,17 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                       child: TabBarView(
                         controller: tabController,
                           children: uniqueDays.map((e) {
+                            int i, j;
+                            for (i = 0; i < details.length; i++) {
+                              for (j = i+1; j < details.length; j++) {
+                                if (details[j].dayOrder!.compareTo(details[i].dayOrder!) < 1) {
+                                  var temp = details[j];
+                                  details[j] = details[i];
+                                  details[i] = temp;
+
+                                }
+                              }
+                            }
                             return details.isEmpty?
                             Text('No subtopics found!', style: setTextStyle(16, FontWeight.w500)):
                             ListView.builder(
@@ -429,7 +445,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                               itemBuilder: (context, index) {
                                 Details currentDetail = details[index];
                                 int stat = getButtonColor(index);
-                                debugPrint('button color stat: $stat');
+                                // debugPrint('button color stat: $stat');
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 20),
                                   child: Container(
@@ -561,6 +577,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                               }
                                               return GestureDetector(
                                                 onTap: () {
+                                                  debugPrint('current detail ${jsonEncode(currentDetail)}');
                                                   SubTopicModel? passingSubtopic;
                                                   for(var topic in courseDetails.topics) {
                                                     if(topic.id == currentDetail.topic?.id) {
@@ -605,18 +622,16 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                           ),
                                                         ),
                                                       ),
-                                                      // SizedBox(
-                                                      //   width: double.maxFinite,
-                                                      //   child: Padding(
-                                                      //     padding: const EdgeInsets.symmetric(vertical: 5),
-                                                      //     child: Text(
-                                                      //       currentDetail.description ?? 'Description-Details',
-                                                      //       style: setTextStyle(11, FontWeight.w500,appColorBlack.withOpacity(.50)),
-                                                      //       maxLines: 2,
-                                                      //       overflow: TextOverflow.ellipsis,
-                                                      //     ),
-                                                      //   ),
-                                                      // ),
+                                                      if(currentDetail.description != null)
+                                                        Padding(
+                                                          padding: const EdgeInsets.symmetric(vertical: 5),
+                                                          child: Text(
+                                                            currentDetail.description!,
+                                                            style: setTextStyle(11, FontWeight.w500,appColorBlack),
+                                                            maxLines: 2,
+                                                            overflow: TextOverflow.ellipsis,
+                                                          ),
+                                                        ),
                                                       if(currentDetail.topic?.skills?.isNotEmpty ?? false)
                                                         Row(
                                                           children: [

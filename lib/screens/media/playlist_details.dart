@@ -1,4 +1,3 @@
-import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/mediaModels/playlist_models.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';

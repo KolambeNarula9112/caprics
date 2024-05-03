@@ -161,7 +161,11 @@ class _MediaScreenState extends State<MediaScreen>  {
         return  dataFetched?
         Scaffold(
           backgroundColor: Colors.white,
-          appBar: getBackButtonAppBar(
+          appBar: value.heightOfBottomSheet == MediaQuery.of(context).size.height?
+          AppBar(
+            toolbarHeight: 0,
+          ):
+          getBackButtonAppBar(
               context, '',
               filter: true,
               filterFunction: filterBottomSheet,
@@ -333,7 +337,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                     const SizedBox()
                                   else if(allPlaylists.playListGetter!.playlist!.isNotEmpty)
                                     SizedBox(
-                                      height: 110,
+                                      height: 124,
                                       child: ListView.builder(
                                           shrinkWrap: true,
                                           scrollDirection: Axis.horizontal,
@@ -411,10 +415,14 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                         child: Row(
                                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                           children: [
-                                                            Text(
-                                                              '${playListItem.playlistName}',
-                                                              style: setTextStyle(12, FontWeight.w500),
-                                                              softWrap: true,
+                                                            Flexible(
+                                                              child: Text(
+                                                                '${playListItem.playlistName}',
+                                                                style: setTextStyle(12, FontWeight.w500),
+                                                                softWrap: true,
+                                                                maxLines: 2,
+                                                                overflow: TextOverflow.ellipsis,
+                                                              ),
                                                             ),
                                                             // InkWell(
                                                             //     onTap: () {},
@@ -443,7 +451,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                         height: 100,
                                         child: Center(
                                             child: Text(
-                                              'PlayList is Empty',
+                                              'Create a new playlist!',
                                               style: setTextStyle(15, FontWeight.w600),
                                             ),
                                         ),
@@ -522,29 +530,29 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                   padding:
                                                       const EdgeInsets.all(0),
                                                   child: ClipRRect(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                    child: currentContentItem.thumbnail != null
-                                                        ? Image.network(
-                                                            Constants.capricsUploadsAPI + currentContentItem.thumbnail!.fileName!,
-                                                            fit: BoxFit.cover,
-                                                          )
-                                                        : Image.asset(
-                                                            'assets/images/media1.png',
-                                                            fit: BoxFit.cover,
-                                                          ),
+                                                    borderRadius: BorderRadius.circular(10),
+                                                    child: currentContentItem.thumbnail != null ?
+                                                    Image.network(
+                                                      currentContentItem.thumbnail!.fileName!.contains('s3')?
+                                                      currentContentItem.thumbnail!.fileName!:
+                                                      Constants.capricsUploadsAPI + currentContentItem.thumbnail!.fileName!,
+                                                      fit: BoxFit.cover,
+                                                    ) :
+                                                    Image.asset(
+                                                      'assets/images/media1.png',
+                                                      fit: BoxFit.cover,
+                                                    ),
                                                   ),
                                                 ),
-                                                currentContentItem.contentType == 'Audio'
-                                                    ? Image.asset(
-                                                        'assets/icons/playMusic.png',
-                                                        scale: 1.5,
-                                                      )
-                                                    : Image.asset(
-                                                        'assets/icons/playVideo.png',
-                                                        scale: 1.5,
-                                                      ),
+                                                currentContentItem.contentType == 'Audio' ?
+                                                Image.asset(
+                                                  'assets/icons/playMusic.png',
+                                                  scale: 1.5,
+                                                ) :
+                                                Image.asset(
+                                                  'assets/icons/playVideo.png',
+                                                  scale: 1.5,
+                                                ),
                                                 Positioned(
                                                   top: 10,
                                                   left: 10,

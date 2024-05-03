@@ -33,6 +33,7 @@ import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:pod_player/pod_player.dart';
 import 'package:html/parser.dart' as html_parser;
+import 'package:vimeo_player_flutter/vimeo_player_flutter.dart';
 
 class CourseDetails extends StatefulWidget {
   final CourseCategoryModel currentCategory;
@@ -185,13 +186,15 @@ class _CourseDetailsState extends State<CourseDetails> {
       case 'jpg':
       case 'gif':
         return Image.network(
-          ((widget.course.fileName ?? '').contains('s3'))?
+          (widget.course.fileName.contains('s3'))?
           widget.course.fileName:
-          Constants.capricsUploadsAPI + (widget.course.fileName ?? ''),
+          Constants.capricsUploadsAPI + widget.course.fileName,
           fit: BoxFit.cover,
         );
       case 'mp4':
-        return PodVideoPlayerWidget(
+        return widget.course.fileName.contains('vimeo')?
+        VimeoPlayer(videoId: widget.course.fileName.toString().split('/').toList().last):
+        PodVideoPlayerWidget(
           podPlayerController: podPlayerController
         );
     }
@@ -256,7 +259,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                         ],
                       ),
                     ),
-                    if(totalSubtopics > 0)
+                    if(totalSubtopics > 0 && !(widget.course.isPrePrimary?? false))
                       Row(
                         children: [
                           IconButton(

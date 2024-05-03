@@ -75,11 +75,15 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
     });
     getDocuments().then((value) {
       documentContentLength = value.length;
-      setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
     });
     getMediaDashboardContent().then((value) {
       mediaContentLength = value.length;
-      setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
     });
   }
 

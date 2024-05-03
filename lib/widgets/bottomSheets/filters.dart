@@ -22,7 +22,6 @@ SfRangeValues value = const SfRangeValues(0, 100);
 
 
 showFiltersBottomSheet(context) {
-  RangeLabels labels = RangeLabels('${values.start.toInt().toString()} students', '${values.end.toInt().toString()} students');
   showModalBottomSheet(
     context: context,
     // isDismissible: false,

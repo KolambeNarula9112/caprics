@@ -3,7 +3,6 @@ import 'package:caprics/models/subjectModels/school_admin_subject_model.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/utility/constants.dart';
-import 'package:flutter/material.dart';
 
 Future<List<MasterSubjectModel>> getMasterSubjects() async{
   List<MasterSubjectModel> subjects = [];

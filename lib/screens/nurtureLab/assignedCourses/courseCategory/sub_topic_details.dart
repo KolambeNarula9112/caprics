@@ -80,23 +80,37 @@ class _SubTopicDetailsState extends State<SubTopicDetails> with SingleTickerProv
                       ),
                     ),
                   ),
-                  widget.viewOnly?
-                  Flexible(
-                    child: Text(
-                      widget.topicName,
-                      style: setTextStyle(19.0, FontWeight.w600),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ):
+                  // widget.viewOnly?
+                  // Flexible(
+                  //   child: Text(
+                  //     widget.topicName,
+                  //     style: setTextStyle(19.0, FontWeight.w600),
+                  //     overflow: TextOverflow.ellipsis,
+                  //   ),
+                  // ):
                   Flexible(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        Text(
-                          '${widget.course?.name} > ${widget.topicName}',
-                          style: setTextStyle(12, FontWeight.w400),
-                        ),
+                        if(widget.course != null && widget.topicName.isNotEmpty)
+                          Row(
+                            children: [
+                              widget.course != null?
+                              Text(
+                                '${widget.course?.name} > ',
+                                style: setTextStyle(12, FontWeight.w400),
+                              ):
+                              const SizedBox.shrink(),
+                              widget.topicName.isNotEmpty?
+                              Text(
+                                widget.topicName,
+                                style: setTextStyle(12, FontWeight.w400),
+                              ):
+                              const SizedBox.shrink(),
+                            ],
+                          ),
+
                         Text(
                           widget.subtopic.name,
                           style: setTextStyle(19.0, FontWeight.w600),

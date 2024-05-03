@@ -31,6 +31,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 // import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:vimeo_player_flutter/vimeo_player_flutter.dart';
 import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
 
 class AddContent extends StatefulWidget {
@@ -719,12 +720,33 @@ class _AddContentState extends State<AddContent> {
                                 case "video":
                                   {
                                     // debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
-                                    contentDataWidget = PodVideoPlayerWidget(
-                                      podPlayerController: initializePodPlayer(
-                                          PodPlayerVideoSource.network,
-                                          content['content']['file'],
-                                          false),
-                                    );
+                                    contentDataWidget = content['content']
+                                                ['file']
+                                            .toString()
+                                            .contains('vimeo')
+                                        ? SizedBox(
+                                            height: 230,
+                                            width: double.maxFinite,
+                                            child: VimeoPlayer(
+                                                videoId: content['content']
+                                                        ['file']
+                                                    .toString()
+                                                    .split('/')
+                                                    .toList()
+                                                    .last))
+                                        : PodVideoPlayerWidget(
+                                            podPlayerController:
+                                                initializePodPlayer(
+                                                    content['content']['file']
+                                                            .toString()
+                                                            .contains('youtube')
+                                                        ? PodPlayerVideoSource
+                                                            .youtube
+                                                        : PodPlayerVideoSource
+                                                            .network,
+                                                    content['content']['file'],
+                                                    false),
+                                          );
                                     break;
                                   }
                                 case "orderedlist":
@@ -1802,40 +1824,45 @@ class _AddContentState extends State<AddContent> {
               const SizedBox(
                 height: 15,
               ),
-              // Container(
-              //   decoration: BoxDecoration(
-              //       border: Border.all(color: const Color.fromRGBO(26, 35, 47, 0.1), width: 1),
-              //       borderRadius: BorderRadius.circular(10)
-              //   ),
-              //   child:
-              //   QuillProvider(
-              //       configurations: QuillConfigurations(controller: quillController),
-              //       child: Column(
-              //         children: [
-              //           ClipRRect(
-              //             borderRadius: BorderRadius.circular(10),
-              //             child: const QuillToolbar(
-              //               configurations: QuillToolbarConfigurations(
-              //                 multiRowsDisplay: false,
-              //                 toolbarIconAlignment: WrapAlignment.start,
-              //                 toolbarIconCrossAlignment: WrapCrossAlignment.start,
-              //                 toolbarSectionSpacing: 0,
-              //               ),
-              //             ),
-              //           ),
-              //           const Divider(color: Color.fromRGBO(26, 35, 47, 0.1), thickness: 1, height: 1,),
-              //           QuillEditor(
-              //               configurations: QuillEditorConfigurations(
-              //                 scrollable: true,
-              //                 minHeight: MediaQuery.of(context).size.height*0.3,
-              //                 padding: const EdgeInsets.all(10),
-              //               ),
-              //               focusNode: FocusNode(),
-              //               scrollController: ScrollController()
-              //           )
-              //         ],
-              //       )),
-              // ),
+              Container(
+                decoration: BoxDecoration(
+                    border: Border.all(
+                        color: const Color.fromRGBO(26, 35, 47, 0.1), width: 1),
+                    borderRadius: BorderRadius.circular(10)),
+                // child: QuillProvider(
+                //     configurations:
+                //         QuillConfigurations(controller: quillController),
+                //     child: Column(
+                //       children: [
+                //         ClipRRect(
+                //           borderRadius: BorderRadius.circular(10),
+                //           child: const QuillToolbar(
+                //             configurations: QuillToolbarConfigurations(
+                //               multiRowsDisplay: false,
+                //               toolbarIconAlignment: WrapAlignment.start,
+                //               toolbarIconCrossAlignment:
+                //                   WrapCrossAlignment.start,
+                //               toolbarSectionSpacing: 0,
+                //             ),
+                //           ),
+                //         ),
+                //         const Divider(
+                //           color: Color.fromRGBO(26, 35, 47, 0.1),
+                //           thickness: 1,
+                //           height: 1,
+                //         ),
+                //         QuillEditor(
+                //             configurations: QuillEditorConfigurations(
+                //               scrollable: true,
+                //               minHeight:
+                //                   MediaQuery.of(context).size.height * 0.3,
+                //               padding: const EdgeInsets.all(10),
+                //             ),
+                //             focusNode: FocusNode(),
+                //             scrollController: ScrollController())
+                //       ],
+                //     )),
+              ),
             ],
           ),
         );
@@ -1965,11 +1992,11 @@ class _AddContentState extends State<AddContent> {
       case 'Ask a question':
       case 'Todo':
       case 'Tip':
-        // content = {
-        //   'textContent': QuillDeltaToHtmlConverter(toList(
-        //           convert.jsonEncode(quillController.document.toDelta())))
-        //       .convert(),
-        // };
+        content = {
+          // 'textContent': QuillDeltaToHtmlConverter(toList(
+          //         convert.jsonEncode(quillController.document.toDelta())))
+          //     .convert(),
+        };
         if (selectedTaxonomy != null) {
           content.addAll({"taxonomyId": selectedTaxonomy!.id});
         }
@@ -2014,11 +2041,11 @@ class _AddContentState extends State<AddContent> {
         }
         break;
       case 'HTML':
-        // content = {
-        //   'html': QuillDeltaToHtmlConverter(toList(
-        //           convert.jsonEncode(quillController.document.toDelta())))
-        //       .convert(),
-        // };
+        content = {
+          // 'html': QuillDeltaToHtmlConverter(toList(
+          //         convert.jsonEncode(quillController.document.toDelta())))
+          //     .convert(),
+        };
         if (selectedTaxonomy != null) {
           content.addAll({"taxonomyId": selectedTaxonomy!.id});
         }

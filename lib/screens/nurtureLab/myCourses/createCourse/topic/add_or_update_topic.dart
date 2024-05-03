@@ -1,4 +1,3 @@
-import 'package:caprics/dummyData/dummy_data.dart';
 import 'package:caprics/helperFunctions/delta_json_to_list.dart';
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
@@ -38,7 +37,6 @@ class _AddOrUpdateTopicState extends State<AddOrUpdateTopic> {
   late final NewCourseModel newCourse;
   // late final QuillController quillController = QuillController.basic();
   TextEditingController topicNameController = TextEditingController();
-  final schoolData = DummyData.dummySchool;
   String gradeName = '_', subjectName = '_';
   List selectedSkill = [], selectedMethodology = [];
   List skillList = [], methodologyList = [];

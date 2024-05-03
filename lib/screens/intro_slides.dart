@@ -1,9 +1,7 @@
-import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/auth/login_screen.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
-import 'package:caprics/widgets/mediaPlayers/video_player_view.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:caprics/widgets/textWidgets/intro_welcome_text.dart';

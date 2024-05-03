@@ -8,7 +8,6 @@ import 'package:caprics/widgets/subTopicContent/lesson_plan.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
@@ -251,22 +250,18 @@ class _DailyActivitiesState extends State<DailyActivities> with TickerProviderSt
                         }
                     )
                 ),
-                DotsIndicator(
-                  decorator: DotsDecorator(
-                      activeColor: appColorYellow,
-                      color: const Color.fromRGBO(227, 227, 227, 1),
-                      // size: const Size(12, 5),
-                      // activeSize: const Size(32,5),
-                      // activeShape: RoundedRectangleBorder(
-                      //     borderRadius: BorderRadius.circular(4)
-                      // ),
-                      // shape: RoundedRectangleBorder(
-                      //   borderRadius: BorderRadius.circular(4),
-                      // ),
-                      spacing: const EdgeInsets.symmetric(horizontal: 3)
-                  ),
-                  dotsCount: activityManager.length,
-                  position: selectedIndex,
+                Wrap(
+                  spacing: 5,
+                  runSpacing: 5,
+                  alignment: WrapAlignment.center,
+                  children: activityManager.map((e) => Container(
+                    decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: activityManager.indexOf(e) == selectedIndex? appColorYellow: Colors.grey.withOpacity(0.5)
+                    ),
+                    height: 8, width: 8,
+                  )
+                  ).toList(),
                 ),
               ],
             );

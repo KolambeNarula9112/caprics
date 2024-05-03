@@ -4,8 +4,10 @@ import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
-digitalLibraryBottomSheet(context) {
+digitalLibraryBottomSheet(context) async {
+  PackageInfo packageInfo = await PackageInfo.fromPlatform();
   return showModalBottomSheet(
      isScrollControlled: true,
       backgroundColor: Colors.white,
@@ -93,7 +95,7 @@ digitalLibraryBottomSheet(context) {
                     ),
                   ),
                   Text(
-                    'v 1.0.1',
+                    'v ${packageInfo.version}',
                     style: setTextStyle(12, FontWeight.w500,),
                   ),
                   const SizedBox(height: 20,)

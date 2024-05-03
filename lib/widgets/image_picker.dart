@@ -1,16 +1,9 @@
-
-// ImageUpload
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path/path.dart' as Path;
 
-// String? base64Image;
-// String proofTitle = 'Upload your Certificate';
-// File? image;
-// List imageFileList = [];
 Future pickImage({source, setState,base64Image,file,proofTitle}) async {
   try {
     var image1 = await ImagePicker().pickImage(source: source);

@@ -31,6 +31,7 @@ import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/creat
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
+import 'package:vimeo_player_flutter/vimeo_player_flutter.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class LessonPlan extends StatefulWidget {
@@ -59,6 +60,7 @@ class _LessonPlanState extends State<LessonPlan> {
   bool domainFetched = false, taxanomyFetched = false, gradesFetched = false;
   List<Map<GradeModel, CompleteStatus>> gradesList = [];
   int complete = 0, skip =0;
+  TextEditingController reasonController = TextEditingController();
 
   @override
   void initState() {
@@ -305,6 +307,31 @@ class _LessonPlanState extends State<LessonPlan> {
           );
           break;
         }
+      case "images":
+        {
+          contentWidget = Wrap(
+            spacing: 8,
+            runSpacing: 10,
+            children: [
+              for(int i=0; i<jsonDecode(page.content)['image'].length; i++)
+                Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 33,
+                      backgroundColor: Colors.grey,
+                      backgroundImage: NetworkImage(
+                        jsonDecode(page.content)['image'][i].contains('s3')?
+                        jsonDecode(page.content)['image'][i]:
+                        Constants.capricsUploadsAPI + jsonDecode(page.content)['image'][i],
+                      ),
+                    ),
+                    Text(jsonDecode(page.content)['caption'][i], style: setTextStyle(15, FontWeight.w500))
+                  ],
+                )
+            ],
+          );
+          break;
+        }
       case "image":
         {
           contentWidget = Column(
@@ -399,19 +426,31 @@ class _LessonPlanState extends State<LessonPlan> {
       case "video":
         {
           if(jsonDecode(page.content)['file'] != null) {
-            contentWidget = PodVideoPlayerWidget(
-              podPlayerController: initializePodPlayer(PodPlayerVideoSource.network, jsonDecode(page.content)['file'], false),
+            var source = PodPlayerVideoSource.network;
+            if(jsonDecode(page.content)['file'].toString().contains('vimeo')) {
+              source = PodPlayerVideoSource.vimeo;
+            } else if(jsonDecode(page.content)['file'].toString().contains('youtube')) {
+              source = PodPlayerVideoSource.youtube;
+            }
+            contentWidget = jsonDecode(page.content)['file'].toString().contains('vimeo')?
+            SizedBox(
+                height: 230,
+                width: double.maxFinite,
+                child: VimeoPlayer(videoId: jsonDecode(page.content)['file'].toString().split('/').toList().last)):
+                PodVideoPlayerWidget(
+              podPlayerController: initializePodPlayer(source, jsonDecode(page.content)['file'], false),
             );
           }
           else {
-            contentWidget = PodVideoPlayerWidget(
+            contentWidget = (gotContents[page.contentId]?.contentUrl ?? '').contains('vimeo')?
+            SizedBox(
+                height: 230,
+                width: double.maxFinite,
+                child: VimeoPlayer(videoId: jsonDecode(page.content)['file'].toString().split('/').toList().last)):
+            PodVideoPlayerWidget(
               podPlayerController: initializePodPlayer(
-                  gotContents[page.contentId]?.videoType == 'Vimeo'?
-                  PodPlayerVideoSource.vimeo:
-                  (
-                      gotContents[page.contentId]?.videoType == 'Youtube'?
-                      PodPlayerVideoSource.youtube: PodPlayerVideoSource.network
-                  ),
+                  gotContents[page.contentId]?.videoType == 'Youtube'?
+                  PodPlayerVideoSource.youtube: PodPlayerVideoSource.network,
                   gotContents[page.contentId]?.contentUrl ?? '',
                   false),
             );
@@ -479,11 +518,11 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       case "file":
         {
-          List parts = jsonDecode(page.content)['file'].toString().split('-');
-          var fileName = parts.sublist(1).join();
+          var fileName = jsonDecode(page.content)['file'].toString();
+          // var fileName = parts.sublist(1).join();
           contentWidget = InkWell(
             onTap: () {
-              launchUrl(Uri.parse(Constants.capricsUploadsAPI + fileName),
+              launchUrl(Uri.parse(fileName),
                   mode: LaunchMode.externalApplication);
             },
             child: Row(
@@ -492,7 +531,7 @@ class _LessonPlanState extends State<LessonPlan> {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    fileName,
+                    fileName.split('/').last.replaceAll('%20', ' '),
                     // jsonDecode(page.content)['file'],
                     style: const TextStyle(decoration: TextDecoration.underline),
                   ),
@@ -540,13 +579,11 @@ class _LessonPlanState extends State<LessonPlan> {
             );
           }
           else {
-            List parts = jsonDecode(page.content)['file'].toString().split('-');
-            var fileName = parts.sublist(1).join();
+            var fileName = jsonDecode(page.content)['file'].toString();
             contentWidget = InkWell(
               onTap: () {
                 launchUrl(
-                    Uri.parse(Constants.capricsUploadsAPI +
-                        fileName),
+                    Uri.parse(fileName),
                     mode: LaunchMode.externalApplication);
               },
               child: Row(
@@ -555,7 +592,7 @@ class _LessonPlanState extends State<LessonPlan> {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      fileName,
+                      fileName.split('/').last.replaceAll('%20', ' '),
                       // jsonDecode(page.content)['file'],
                       style: const TextStyle(decoration: TextDecoration.underline),
                     ),
@@ -720,6 +757,7 @@ class _LessonPlanState extends State<LessonPlan> {
       case "quote":
       case "code":
       case "image":
+      case "images":
       case "mindmap":
       case "audio":
       case "video":
@@ -774,7 +812,7 @@ class _LessonPlanState extends State<LessonPlan> {
                 ],
               ),
             const SizedBox(height: 10),
-            if(!(widget.viewOnly))
+            if(!widget.viewOnly && !(widget.course?.isPrePrimary ?? false))
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -881,110 +919,115 @@ class _LessonPlanState extends State<LessonPlan> {
         isScrollControlled: true,
         builder: (context) => StatefulBuilder(
               builder: (context, setState) {
-                return SizedBox(
-                  width: double.maxFinite,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned(
-                        top: -35,
-                        right: 15,
-                        child: InkWell(
-                          onTap: () {
-                            Navigator.pop(context);
-                          },
-                          child: const Icon(
-                            Icons.close,
-                            size: 35,
-                            color: Colors.white,
+                return Padding(
+                  padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+                  child: SizedBox(
+                    width: double.maxFinite,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          top: -35,
+                          right: 15,
+                          child: InkWell(
+                            onTap: () {
+                              Navigator.pop(context);
+                            },
+                            child: const Icon(
+                              Icons.close,
+                              size: 35,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(35.0),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Why Do you want to Skip this course ?',
-                              textAlign: TextAlign.center,
-                              style: setTextStyle(18, FontWeight.w600),
-                            ),
-                            const SizedBox(height: 15),
-                            TextFormField(
-                              decoration: bottomSheetTextInputDecoration.copyWith(
-                                hintText: 'Give reason here.',
-                                hintStyle: setTextStyle(16, FontWeight.w400, const Color.fromRGBO(21, 22, 23, 0.5),
+                        Padding(
+                          padding: const EdgeInsets.all(35.0),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Why Do you want to Skip this course ?',
+                                textAlign: TextAlign.center,
+                                style: setTextStyle(18, FontWeight.w600),
+                              ),
+                              const SizedBox(height: 15),
+                              TextFormField(
+                                controller: reasonController,
+                                decoration: bottomSheetTextInputDecoration.copyWith(
+                                  hintText: 'Give reason here.',
+                                  hintStyle: setTextStyle(16, FontWeight.w400, const Color.fromRGBO(21, 22, 23, 0.5),
+                                  ),
                                 ),
                               ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  for (int i = 0; i < classes.length; i++)
-                                    Row(
-                                      children: [
-                                        Checkbox(
-                                            value: classes[i][1],
-                                            activeColor: appColorYellow,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(5),
-                                            ),
-                                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            visualDensity: const VisualDensity(horizontal: -4.0),
-                                            onChanged: (val) {
-                                              setState(() {
-                                                classes[i][1] = val!;
-                                              });
-                                            },
-                                        ),
-                                        const SizedBox(
-                                          width: 10,
-                                        ),
-                                        Text(
-                                          classes[i][0],
-                                          style:
-                                              setTextStyle(17, FontWeight.w400),
-                                        )
-                                      ],
-                                    )
-                                ],
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    for (int i = 0; i < classes.length; i++)
+                                      Row(
+                                        children: [
+                                          Checkbox(
+                                              value: classes[i][1],
+                                              activeColor: appColorYellow,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(5),
+                                              ),
+                                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                              visualDensity: const VisualDensity(horizontal: -4.0),
+                                              onChanged: (val) {
+                                                setState(() {
+                                                  classes[i][1] = val!;
+                                                });
+                                              },
+                                          ),
+                                          const SizedBox(
+                                            width: 10,
+                                          ),
+                                          Text(
+                                            classes[i][0],
+                                            style:
+                                                setTextStyle(17, FontWeight.w400),
+                                          )
+                                        ],
+                                      )
+                                  ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 35),
-                            bottomSheetsButton(context, 'Save', () async {
-                              setState(() {
-                                isSaving = true;
-                              });
-                              for (int i = 0; i < classes.length; i++) {
-                                if (classes[i][1]) {
-                                  await deleteStaffProgress(classes[i][2], null,
-                                      null, widget.subtopicId);
-                                  await createStaffProgress(classes[i][2], null,
-                                      null, widget.subtopicId, "skip");
+                              const SizedBox(height: 35),
+                              bottomSheetsButton(context, 'Save', () async {
+                                setState(() {
+                                  isSaving = true;
+                                });
+                                for (int i = 0; i < classes.length; i++) {
+                                  if (classes[i][1]) {
+                                    await deleteStaffProgress(classes[i][2], null,
+                                        null, widget.subtopicId);
+                                    await createStaffProgress(classes[i][2], null,
+                                        null, widget.subtopicId, "skip", reason: reasonController.text);
+                                  }
+                                  else if(classes[i][3] != 2) {
+                                    await deleteStaffProgress(classes[i][2], null,
+                                        null, widget.subtopicId);
+                                  }
                                 }
-                                else if(classes[i][3] != 2) {
-                                  await deleteStaffProgress(classes[i][2], null,
-                                      null, widget.subtopicId);
-                                }
-                              }
-                              getGradesAndProgress();
-                              widget.getStaffProgressByCourseCallback();
-                              setState(() {
-                                isSaving = false;
-                              });
-                              Navigator.of(context).pop();
-                            }, tapped: isSaving),
-                          ],
-                        ),
-                      )
-                    ],
+                                getGradesAndProgress();
+                                widget.getStaffProgressByCourseCallback();
+                                setState(() {
+                                  isSaving = false;
+                                });
+                                Navigator.of(context).pop();
+                              }, tapped: isSaving),
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
                   ),
                 );
               },
-            ));
+            )
+    ).whenComplete(() => reasonController.clear());
   }
 
   showClassCompletionBottomSheet(context, List classes) {

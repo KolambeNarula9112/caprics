@@ -23,10 +23,10 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:dots_indicator/dots_indicator.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html/parser.dart' as html_parser;
@@ -61,10 +61,13 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
   double animationsHeight = 0;
   bool isVisible = false, found = false, dataFetched = false, saveTapped = false, isScrolling = false, isExpanded = false;
   List<CoursePlannerModel> coursePlanner = [];
-  List<CourseModel> courses = [];
-  List<CourseModel> filteredCourses = [];
+  List<CourseModel> courses = [], filteredCourses = [], dropdownFilteredCourses = [];
   late PlannerUpdateProgressProvider provider;
   String courseOutcome = '';
+
+  ScrollController scrollController = ScrollController();
+  List<ScrollController> scrollControllers = [];
+  bool isVerticalScrolling = false;
 
   @override
   void initState() {
@@ -78,16 +81,25 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
         for(CourseModel course in (widget.courses)) {
           found = false;
           for(CoursePlannerModel planner in value) {
-            if(planner.courseId == course.id) {
+            if(planner.courseId == course.id  && (course.isPrePrimary ?? false)) {
               found = true;
               break;
             }
           }
           if(found){
             courses.add(course);
+            scrollControllers.add(ScrollController());
           }
         }
         filteredCourses = courses;
+        dropdownFilteredCourses = courses;
+        for(CourseModel course in courses) {
+          if(!uniqueGradeIds.contains(course.gradeId.id)){
+            gradeList.add([course.gradeId.name, course.gradeId.id]);
+            uniqueGradeIds.add(course.gradeId.id);
+          }
+        }
+
         if(courses.isEmpty) {
           showSnackbar(context, 'No planner found for assigned courses!');
           popScreen(context);
@@ -110,17 +122,16 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
     getGrades().then((value) {
       grades = value;
       gradesFetched = true;
-      for(var grade in grades) {
-        if(!uniqueGradeIds.contains(grade.gradeId)) {
-          gradeList.add([grade.gradeName, grade.gradeId]);
-          uniqueGradeIds.add(grade.gradeId);
-        }
-      }
+      // for(var grade in grades) {
+      //   if(!uniqueGradeIds.contains(grade.gradeId)) {
+      //     gradeList.add([grade.gradeName, grade.gradeId]);
+      //     uniqueGradeIds.add(grade.gradeId);
+      //   }
+      // }
       if(mounted) {
         setState(() {}
         );
       }
-      // debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
     });
   }
 
@@ -131,6 +142,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
   }
 
   Future getAccessibleSections() async {
+    // debugPrint('in getAccessibleSections');
     accessibleSections = [];
     await getGrades().then((value) {
       grades = value;
@@ -143,7 +155,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
           }
         }
       }
-      debugPrint('accessibleSections: $accessibleSections');
+      // debugPrint('accessibleSections: $accessibleSections');
       if(mounted) {
         setState(() {});
       }
@@ -163,39 +175,42 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
     int totalSubjectWeightage = 0, totalCompletedDescriptionsWeightage = 0;
     completionStatus= [];
     completionProgressPercentage = 0;
-    for(var planner in coursePlanner) {
-      if(planner.courseId == filteredCourses[currentIndex].id) {
-        if(planner.descriptions != null || (planner.descriptions?.isNotEmpty ?? false)) {
-          List description = [];
-          for(Descriptions desc in (planner.descriptions?? [])) {
-            bool found = false; List grade = [];
-            for(GradeModel section in accessibleSections) {
-              found = false;
-              for(var progress in updateProgress) {
-                if(progress.descriptionId == desc.id && section.id == progress.sectionId) {
-                  found = true;
-                  break;
+    if(filteredCourses.isNotEmpty) {
+      for(var planner in coursePlanner) {
+        if(planner.courseId == filteredCourses[currentIndex].id) {
+          if(planner.descriptions != null || (planner.descriptions?.isNotEmpty ?? false)) {
+            List description = [];
+            for(Descriptions desc in (planner.descriptions?? [])) {
+              bool found = false; List grade = [];
+              for(GradeModel section in accessibleSections) {
+                found = false;
+                for(var progress in updateProgress) {
+                  if(progress.descriptionId == desc.id && section.id == progress.sectionId) {
+                    found = true;
+                    break;
+                  }
+                }
+                if(found) {
+                  totalCompletedDescriptionsWeightage += ((desc.weightage ?? 0)*(planner.subjectWeightage ?? 0));
+                  grade.add(1);
+                } else {
+                  grade.add(0);
                 }
               }
-              if(found) {
-                totalCompletedDescriptionsWeightage += ((desc.weightage ?? 0)*(planner.subjectWeightage ?? 0));
-                grade.add(1);
-              } else {
-                grade.add(0);
-              }
+              description.add(grade);
             }
-            description.add(grade);
+            completionStatus.add(description);
           }
-          completionStatus.add(description);
-        }
-        if(planner.subjectWeightage != null) {
-          totalSubjectWeightage += (planner.subjectWeightage as int);
+          if(planner.subjectWeightage != null) {
+            totalSubjectWeightage += (planner.subjectWeightage as int);
+          }
         }
       }
+      if(totalSubjectWeightage !=0 && accessibleSections.isNotEmpty) {
+        completionProgressPercentage = totalCompletedDescriptionsWeightage/(totalSubjectWeightage*accessibleSections.length);
+      }
     }
-    if(totalSubjectWeightage !=0 && accessibleSections.isNotEmpty) {
-      completionProgressPercentage = totalCompletedDescriptionsWeightage/(totalSubjectWeightage*accessibleSections.length);
-    }
+
     // debugPrint('total weightage: $totalSubjectWeightage');
     // debugPrint('total weightage completed: $totalCompletedDescriptionsWeightage');
     // debugPrint('total weightage percent: $completionProgressPercentage');
@@ -256,18 +271,33 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
         }
       }
     }
+    return 0;
   }
 
   filterCourses() {
-    filteredCourses = []; currentIndex = 0;
+    filteredCourses = []; currentIndex = 0; scrollControllers = []; dropdownFilteredCourses = [];
+    if(selectedGrade != null) {
+      for(var course in courses) {
+        if(course.gradeId.id == selectedGrade?[1]) {
+          dropdownFilteredCourses.add(course);
+        }
+      }
+    } else {
+      dropdownFilteredCourses = courses;
+    }
+
     for(var course in courses) {
       if((course.gradeId.id == selectedGrade?[1] || selectedGrade == null) &&
           (course == selectedCourse || selectedCourse == null)) {
         filteredCourses.add(course);
+        scrollControllers.add(ScrollController());
       }
     }
-    getCourseProgress();
-    getAccessibleSections();
+    if(filteredCourses.isNotEmpty)
+    {
+      getCourseProgress();
+      getAccessibleSections();
+    }
     setState(() {});
   }
 
@@ -281,7 +311,6 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
             backgroundColor: Colors.white,
             appBar: getBackButtonAppBar (
               context, 'View Planner',
-              back: true,
               filter: true,
               filterFunction: filterFunction,
             ),
@@ -311,7 +340,8 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                   padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
                               ),
                               iconStyleData: const IconStyleData(
-                                  icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                                  icon: Icon(Icons.keyboard_arrow_down_rounded)
+                              ),
                               dropdownStyleData: DropdownStyleData(
                                   maxHeight: 200,
                                   scrollbarTheme: ScrollbarThemeData(
@@ -319,7 +349,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                   )
                               ),
                               menuItemStyleData: const MenuItemStyleData(
-                                  height: 40
+                                  height: 50
                               ),
                               hint: Text(
                                 '-- select --',
@@ -331,10 +361,13 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                     child: Text(
                                       grade[0],
                                       style: setTextStyle(14.0, FontWeight.w400),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                     ));
                               }).toList(),
                               onChanged: (changedGrade) {
                                 selectedGrade = changedGrade as List<String>;
+                                selectedCourse = null;
                                 filterCourses();
                                 // setState(() {});
                               },
@@ -364,17 +397,19 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                                       thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
                                   )
                               ),
-                              menuItemStyleData: const MenuItemStyleData(height: 40),
+                              menuItemStyleData: const MenuItemStyleData(height: 50),
                               hint: Text(
                                 '-- select --',
                                 style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
                               ),
-                              items: courses.map((course) {
+                              items: dropdownFilteredCourses.map((course) {
                                 return DropdownMenuItem(
                                     value: course,
                                     child: Text(
                                       course.name,
                                       style: setTextStyle(14.0, FontWeight.w400),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                     ));
                               }).toList(),
                               onChanged: (item) {
@@ -388,494 +423,514 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                         ],
                       ),
                     ),
-                    CarouselSlider.builder(
-                        itemCount: filteredCourses.length,
-                        itemBuilder: (context, index, currentIndex){
-                          final courseItem = filteredCourses[index];
-                          List<CoursePlannerModel> subjectsInPlanner = [];
-                          for(var planner in coursePlanner) {
-                            if(planner.courseId == filteredCourses[index].id) {
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CarouselSlider.builder(
+                            itemCount: filteredCourses.isNotEmpty? filteredCourses.length: 1,
+                            itemBuilder: (context, index, ind) {
+                              var courseItem;
+                              List<CoursePlannerModel> subjectsInPlanner = [];
+                              int courseCompletionStat = 0;
+                              if(filteredCourses.isNotEmpty) {
+                                courseItem = filteredCourses[index];
 
-                              subjectsInPlanner.add(planner);
-                              expandableControllerList.add(ExpandableController());
-                            }
-                          }
-                          int courseCompletionStat = getCompletionStatusForCourse();
-                          courseOutcome = (filteredCourses[index].outcome.isNotEmpty && filteredCourses[index].outcome.length>150)? filteredCourses[index].outcome.substring(0, 150): filteredCourses[index].outcome;
+                                for(var planner in coursePlanner) {
+                                  if(planner.courseId == filteredCourses[index].id) {
 
-                          return Padding(
-                            padding: const EdgeInsets.only(left: 2,right: 2,top: 10,bottom: 10),
-                            child: Container(
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(.30),
-                                    spreadRadius: 5,
-                                    blurRadius: 7,
-                                    offset: const Offset(0, 0),
+                                    subjectsInPlanner.add(planner);
+                                    expandableControllerList.add(ExpandableController());
+                                  }
+                                }
+                                courseCompletionStat = getCompletionStatusForCourse();
+                                courseOutcome = (filteredCourses[index].outcome.isNotEmpty && filteredCourses[index].outcome.length>150)? filteredCourses[index].outcome.substring(0, 150): filteredCourses[index].outcome;
+                                scrollController = scrollControllers[index];
+                              }
+
+                              return filteredCourses.isNotEmpty?
+                              Padding(
+                                padding: const EdgeInsets.only(left: 2,right: 2,top: 10,bottom: 10),
+                                child: Container(
+                                  width: double.infinity,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(10),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.grey.withOpacity(.30),
+                                        spreadRadius: 5,
+                                        blurRadius: 7,
+                                        offset: const Offset(0, 0),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                              child: SingleChildScrollView(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Stack(
-                                      alignment: Alignment.center,
+                                  child: SingleChildScrollView(
+                                    controller: scrollController..addListener(() {
+                                      // debugPrint('in vertical');
+                                      isVerticalScrolling = true;
+                                    }),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        SizedBox(
-                                          height: MediaQuery.of(context).size.height*.15,
-                                          width: double.infinity,
-                                          child: ClipRRect(
-                                            borderRadius: const BorderRadius.only(topRight: Radius.circular(10),topLeft: Radius.circular(10)),
-                                            child: courseItem.fileName.contains('s3')?
-                                            Image.network((courseItem.fileName), fit: BoxFit.cover):
-                                            Image.network(Constants.capricsUploadsAPI + (courseItem.fileName), fit: BoxFit.cover),
-                                          ),
-                                        ),
-                                        SizedBox(
-                                            height: MediaQuery.of(context).size.height*.15,
-                                            width: double.infinity,
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                color: appColorBlack.withOpacity(.40),
+                                        Stack(
+                                          alignment: Alignment.center,
+                                          children: [
+                                            SizedBox(
+                                              height: MediaQuery.of(context).size.height*.15,
+                                              width: double.infinity,
+                                              child: ClipRRect(
                                                 borderRadius: const BorderRadius.only(topRight: Radius.circular(10),topLeft: Radius.circular(10)),
-                                              ),
-                                            )
-                                        ),
-                                        if(gradesFetched)
-                                          Positioned(
-                                            top: 10,
-                                            left: 10,
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(40),
-                                                  color: appColorYellow
-                                              ),
-                                              child: Padding(
-                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                                child: Text(
-                                                  getGradeName(courseItem.gradeId.id),
-                                                  style: setTextStyle(10, FontWeight.w500),
-                                                ),
+                                                child: courseItem.fileName.contains('s3')?
+                                                Image.network((courseItem.fileName), fit: BoxFit.cover):
+                                                Image.network(Constants.capricsUploadsAPI + (courseItem.fileName), fit: BoxFit.cover),
                                               ),
                                             ),
-                                          ) ,
-                                        Positioned(
-                                          child: Column(
-                                            children: [
-                                              Padding(
-                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                                child: Text(
-                                                  courseItem.name,
-                                                  style: setTextStyle(14, FontWeight.w600, Colors.white),
-                                                ),
-                                              ),
-                                              Align(
-                                                alignment: Alignment.topCenter,
-                                                child: Text(
-                                                  '${((completionProgressPercentage)).toInt()} %',
-                                                  style: setTextStyle(12, FontWeight.w500,Colors.white),
-                                                ),
-                                              ),
-                                              Padding(
-                                                padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 5),
-                                                child: ClipRRect(
-                                                  borderRadius: const BorderRadius.all(Radius.circular(10)),
-                                                  child: LinearProgressIndicator(
-                                                    value: completionProgressPercentage/100,
-                                                    minHeight: 6,
-                                                    valueColor: AlwaysStoppedAnimation<Color>(appColorGreen),
-                                                    backgroundColor: Colors.white,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    isScrolling?
-                                    Center(child: Padding(
-                                      padding: const EdgeInsets.only(top: 100),
-                                      child: getCircularProgressIndicator(),
-                                    )):
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.end,
-                                        children: [
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.end,
-                                            children: [
-                                              IconButton(
-                                                onPressed: () async {
-                                                  if(accessibleSections.isNotEmpty) {
-                                                    showModalBottomSheet(
-                                                        context: context,
-                                                        builder: (context) => SizedBox(
-                                                          width: double.maxFinite,
-                                                          child: Column(
-                                                            mainAxisSize: MainAxisSize.min,
-                                                            children: [
-                                                              Padding(
-                                                                padding: const EdgeInsets.symmetric(vertical: 20),
-                                                                child: getCircularProgressIndicator(),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        )
-                                                    );
-                                                    List descriptionIds = [];
-                                                    for(var subject in subjectsInPlanner) {
-                                                      for(var description in (subject.descriptions ?? [])) {
-                                                        descriptionIds.add(description.id);
-                                                      }
-                                                    }
-                                                    List subjectPlannerIds = [];
-                                                    for(var subject in subjectsInPlanner) {
-                                                      subjectPlannerIds.add(subject.id);
-                                                    }
-                                                    List filteredList = [];
-                                                    await getSectionsFilteredList(plannerProgress.updateProgress, subjectsInPlanner).then((list) {
-                                                      filteredList = list;
-                                                    });
-                                                    // setState(() {});
-                                                    popScreen(context);
-                                                    showMarkCompleteBottomSheet(plannerProgress.updateProgress, filteredList);
-                                                  }
-                                                  else {
-                                                    showNotFoundAlertDialog(context, 'You do not have access to any section to mark progress!', 1);
-                                                  }
-                                                },
-                                                visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
-                                                padding: const EdgeInsets.all(0),
-                                                icon: Icon(
-                                                  Icons.check_circle,
-                                                  color: courseCompletionStat == 0? Colors.grey: (courseCompletionStat == 2? Colors.green: Colors.orange),
-                                                  size: 20,),
-                                              ),
-                                            ],
-                                          ),
-                                          if(filteredCourses[index].outcome.isNotEmpty)
-                                            Padding(
-                                                padding: const EdgeInsets.symmetric(vertical: 8),
-                                                child: Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                                  children: [
-                                                    HtmlWidget(
-                                                      html_parser.parse(
-                                                          (isExpanded || filteredCourses[index].outcome.length <= 150)? filteredCourses[index].outcome: filteredCourses[index].outcome.substring(0, 150)
-                                                      ).outerHtml,
-                                                      textStyle: const TextStyle(
-                                                          fontFamily: 'Poppins'
-                                                      ),
-                                                    ),
-                                                    if(filteredCourses[index].outcome.length > 150)
-                                                      GestureDetector(
-                                                        onTap: () {
-                                                          isExpanded = !isExpanded;
-                                                          setState(() {});
-                                                        },
-                                                        child: Text(
-                                                          isExpanded ? 'Read Less' : 'Read More',
-                                                          style: TextStyle(
-                                                            color: appColorYellow,
-                                                            fontWeight: FontWeight.bold,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                  ],
-                                                )
-                                            ),
-                                          const SizedBox(height: 5),
-                                          ListView.builder(
-                                            itemCount: subjectsInPlanner.length,
-                                            shrinkWrap: true,
-                                            physics: const NeverScrollableScrollPhysics(),
-                                            itemBuilder: (context, subjectIndex) {
-                                              var subjectInPlanner = subjectsInPlanner[subjectIndex];
-                                              int subjectStat = getCompletionStatusForSubject(subjectIndex);
-                                              // // debugPrint('Subject stat: $subjectStat');
-                                              return Padding(
-                                                padding: const EdgeInsets.only(top: 10, bottom: 10, left: 0, right: 0),
+                                            SizedBox(
+                                                height: MediaQuery.of(context).size.height*.15,
+                                                width: double.infinity,
                                                 child: Container(
                                                   decoration: BoxDecoration(
-                                                      borderRadius: BorderRadius.circular(10),
-                                                      color: appColorSeaBlueLight.withOpacity(.78),
-                                                      boxShadow: [
-                                                        BoxShadow(
-                                                            color: Colors.grey.withOpacity(0.5),
-                                                            offset: const Offset(0, 1),
-                                                            blurRadius: 4,
-                                                            spreadRadius: 0.5
-                                                        )
-                                                      ]
+                                                    color: appColorBlack.withOpacity(.40),
+                                                    borderRadius: const BorderRadius.only(topRight: Radius.circular(10),topLeft: Radius.circular(10)),
                                                   ),
-                                                  child: ExpandablePanel(
-                                                      controller: expandableControllerList[subjectIndex]..addListener(() {
-                                                        setState(() {});
-                                                      }),
-                                                      theme: const ExpandableThemeData(
-                                                          hasIcon: false,
-                                                          useInkWell: false,
-                                                          animationDuration: Duration(milliseconds: 200)),
-                                                      header: Container(
-                                                        decoration: BoxDecoration(
-                                                          borderRadius: expandableControllerList[subjectIndex].expanded
-                                                              ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
-                                                              : BorderRadius.circular(10),
-                                                          color: subjectInPlanner.subjectId?.colorCode == null? Colors.white:
-                                                          getColorFromHexString(subjectInPlanner.subjectId?.colorCode),
-                                                        ),
-                                                        child: Padding(
-                                                          padding: const EdgeInsets.only(top: 5,bottom: 5,right: 10,left: 10),
-                                                          child: Row(
-                                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                            children: [
-                                                              Flexible(
-                                                                child: Row(
-                                                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                                  children: [
-                                                                    Flexible(
-                                                                      child: Row(
-                                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                                        children: [
-                                                                          SizedBox(
-                                                                            width:  50,
-                                                                            height: 45,
-                                                                            child: ClipRRect(
-                                                                                borderRadius: BorderRadius.circular(8),
-                                                                                child: subjectInPlanner.subjectId == null?
-                                                                                Image.asset('assets/images/media1.png' ,fit: BoxFit.cover,):
-                                                                                Image.network(
-                                                                                    (subjectInPlanner.subjectId?.icon ?? '').contains('s3')?
-                                                                                    (subjectInPlanner.subjectId?.icon ?? ''):
-                                                                                  Constants.capricsUploadsAPI + (subjectInPlanner.subjectId?.icon ?? ''),
-                                                                                  fit: BoxFit.cover,)
-                                                                            ),
-                                                                          ),
-                                                                          const SizedBox(width: 15,),
-                                                                          Text(
-                                                                            subjectInPlanner.subjectId?.name ?? 'Subject Name',
-                                                                            style: setTextStyle(14, FontWeight.w600),
-                                                                          ),
-                                                                        ],
-                                                                      ),
-                                                                    ),
-                                                                    IconButton(
-                                                                      onPressed:  () async {
-                                                                        if(accessibleSections.isNotEmpty) {
-                                                                          showModalBottomSheet(
-                                                                              context: context,
-                                                                              builder: (context) => SizedBox(
-                                                                                width: double.maxFinite,
-                                                                                child: Column(
-                                                                                  mainAxisSize: MainAxisSize.min,
-                                                                                  children: [
-                                                                                    Padding(
-                                                                                      padding: const EdgeInsets.symmetric(vertical: 20),
-                                                                                      child: getCircularProgressIndicator(),
-                                                                                    ),
-                                                                                  ],
-                                                                                ),
-                                                                              )
-                                                                          );
-                                                                          List descriptionIds = [];
-                                                                          for(var description in (subjectInPlanner.descriptions ?? [])) {
-                                                                            descriptionIds.add(description.id);
-                                                                          }
-                                                                          List filteredList = [];
-                                                                          await getSectionsFilteredList(plannerProgress.updateProgress, [subjectInPlanner]).then((list) {
-                                                                            filteredList = list;
-                                                                          });
-                                                                          // await getSectionsFilteredList(plannerProgress.updateProgress, subjectInPlanner.id, descriptionIds).then((list) {
-                                                                          //   filteredList = list;
-                                                                          // });
-                                                                          // setState(() {});
-                                                                          popScreen(context);
-                                                                          // debugPrint('filtered List 0: $filteredList');
-                                                                          showMarkCompleteBottomSheet(plannerProgress.updateProgress, filteredList);
-                                                                        }
-                                                                        else {
-                                                                          showNotFoundAlertDialog(context, 'You do not have access to any section to mark progress!', 1);
-                                                                        }
-                                                                      },
-                                                                      visualDensity: const VisualDensity(vertical: -4, horizontal: -4),
-                                                                      padding: const EdgeInsets.all(0),
-                                                                      icon: Icon(
-                                                                        Icons.check_circle,
-                                                                        size: 18,
-                                                                        color: (accessibleSections.isEmpty || subjectStat == 0)? Colors.grey: (subjectStat == 2? Colors.green: Colors.orange),
-                                                                      ),
-                                                                    ),
-                                                                    expandableControllerList[subjectIndex].expanded
-                                                                        ? const Icon(Icons.keyboard_arrow_up_rounded,)
-                                                                        : const Icon(Icons.keyboard_arrow_down_rounded,),
-                                                                  ],
-                                                                ),
+                                                )
+                                            ),
+                                            if(gradesFetched)
+                                              Positioned(
+                                                top: 10,
+                                                left: 10,
+                                                child: Container(
+                                                  decoration: BoxDecoration(
+                                                      borderRadius: BorderRadius.circular(40),
+                                                      color: appColorYellow
+                                                  ),
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                    child: Text(
+                                                      getGradeName(courseItem.gradeId.id),
+                                                      style: setTextStyle(10, FontWeight.w500),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ) ,
+                                            Positioned(
+                                              child: Column(
+                                                children: [
+                                                  Padding(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                    child: Text(
+                                                      courseItem.name,
+                                                      style: setTextStyle(14, FontWeight.w600, Colors.white),
+                                                    ),
+                                                  ),
+                                                  Align(
+                                                    alignment: Alignment.topCenter,
+                                                    child: Text(
+                                                      '${((completionProgressPercentage)).toInt()} %',
+                                                      style: setTextStyle(12, FontWeight.w500,Colors.white),
+                                                    ),
+                                                  ),
+                                                  Padding(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 5),
+                                                    child: ClipRRect(
+                                                      borderRadius: const BorderRadius.all(Radius.circular(10)),
+                                                      child: LinearProgressIndicator(
+                                                        value: completionProgressPercentage/100,
+                                                        minHeight: 6,
+                                                        valueColor: AlwaysStoppedAnimation<Color>(appColorGreen),
+                                                        backgroundColor: Colors.white,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        isScrolling?
+                                        Center(child: Padding(
+                                          padding: const EdgeInsets.only(top: 100),
+                                          child: getCircularProgressIndicator(),
+                                        )):
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.end,
+                                            children: [
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.end,
+                                                children: [
+                                                  IconButton(
+                                                    onPressed: () async {
+                                                      if(accessibleSections.isNotEmpty) {
+                                                        showModalBottomSheet(
+                                                            context: context,
+                                                            builder: (context) => SizedBox(
+                                                              width: double.maxFinite,
+                                                              child: Column(
+                                                                mainAxisSize: MainAxisSize.min,
+                                                                children: [
+                                                                  Padding(
+                                                                    padding: const EdgeInsets.symmetric(vertical: 20),
+                                                                    child: getCircularProgressIndicator(),
+                                                                  ),
+                                                                ],
                                                               ),
-                                                            ],
+                                                            )
+                                                        );
+                                                        List descriptionIds = [];
+                                                        for(var subject in subjectsInPlanner) {
+                                                          for(var description in (subject.descriptions ?? [])) {
+                                                            descriptionIds.add(description.id);
+                                                          }
+                                                        }
+                                                        List subjectPlannerIds = [];
+                                                        for(var subject in subjectsInPlanner) {
+                                                          subjectPlannerIds.add(subject.id);
+                                                        }
+                                                        List filteredList = [];
+                                                        await getSectionsFilteredList(plannerProgress.updateProgress, subjectsInPlanner).then((list) {
+                                                          filteredList = list;
+                                                        });
+                                                        // setState(() {});
+                                                        popScreen(context);
+                                                        showMarkCompleteBottomSheet(plannerProgress.updateProgress, filteredList);
+                                                      }
+                                                      else {
+                                                        showNotFoundAlertDialog(context, 'You do not have access to any section to mark progress!', 1);
+                                                      }
+                                                    },
+                                                    visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+                                                    padding: const EdgeInsets.all(0),
+                                                    icon: Icon(
+                                                      Icons.check_circle,
+                                                      color: courseCompletionStat == 0? Colors.grey: (courseCompletionStat == 2? Colors.green: Colors.orange),
+                                                      size: 20,),
+                                                  ),
+                                                ],
+                                              ),
+                                              if(filteredCourses[index].outcome.isNotEmpty)
+                                                Padding(
+                                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                                    child: Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                                      children: [
+                                                        HtmlWidget(
+                                                          html_parser.parse(
+                                                              (isExpanded || filteredCourses[index].outcome.length <= 150)? filteredCourses[index].outcome: filteredCourses[index].outcome.substring(0, 150)
+                                                          ).outerHtml,
+                                                          textStyle: const TextStyle(
+                                                              fontFamily: 'Poppins'
                                                           ),
                                                         ),
+                                                        if(filteredCourses[index].outcome.length > 150)
+                                                          GestureDetector(
+                                                            onTap: () {
+                                                              isExpanded = !isExpanded;
+                                                              setState(() {});
+                                                            },
+                                                            child: Text(
+                                                              isExpanded ? 'Read Less' : 'Read More',
+                                                              style: TextStyle(
+                                                                color: appColorYellow,
+                                                                fontWeight: FontWeight.bold,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                      ],
+                                                    )
+                                                ),
+                                              const SizedBox(height: 5),
+                                              ListView.builder(
+                                                itemCount: subjectsInPlanner.length,
+                                                shrinkWrap: true,
+                                                physics: const NeverScrollableScrollPhysics(),
+                                                itemBuilder: (context, subjectIndex) {
+                                                  var subjectInPlanner = subjectsInPlanner[subjectIndex];
+                                                  int subjectStat = getCompletionStatusForSubject(subjectIndex);
+                                                  // // debugPrint('Subject stat: $subjectStat');
+                                                  return Padding(
+                                                    padding: const EdgeInsets.only(top: 10, bottom: 10, left: 0, right: 0),
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
+                                                          borderRadius: BorderRadius.circular(10),
+                                                          color: appColorSeaBlueLight.withOpacity(.78),
+                                                          boxShadow: [
+                                                            BoxShadow(
+                                                                color: Colors.grey.withOpacity(0.5),
+                                                                offset: const Offset(0, 1),
+                                                                blurRadius: 4,
+                                                                spreadRadius: 0.5
+                                                            )
+                                                          ]
                                                       ),
-                                                      collapsed: Container(),
-                                                      expanded: Container(
-                                                        decoration: BoxDecoration(
-                                                          borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(10), bottomRight: Radius.circular(10)),
-                                                          color: subjectInPlanner.subjectId?.colorCode == null? Colors.white
-                                                                :getColorFromHexString(subjectInPlanner.subjectId?.colorCode).withOpacity(0.5),
-                                                        ),
-                                                        child: Padding(
-                                                          padding: const EdgeInsets.only(left: 15,right: 15,top: 10,bottom: 10),
-                                                          child: ListView.builder(
-                                                            itemCount: subjectInPlanner.descriptions?.length,
-                                                            shrinkWrap: true,
-                                                            physics: const NeverScrollableScrollPhysics(),
-                                                            itemBuilder: (context, index) {
-                                                              final description = subjectInPlanner.descriptions?[index];
-                                                              int status = getCompletionStatusForDescription(subjectIndex, index);
-                                                              return Row(
+                                                      child: ExpandablePanel(
+                                                          controller: expandableControllerList[subjectIndex]..addListener(() {
+                                                            setState(() {});
+                                                          }),
+                                                          theme: const ExpandableThemeData(
+                                                              hasIcon: false,
+                                                              useInkWell: false,
+                                                              animationDuration: Duration(milliseconds: 200)),
+                                                          header: Container(
+                                                            decoration: BoxDecoration(
+                                                              borderRadius: expandableControllerList[subjectIndex].expanded
+                                                                  ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
+                                                                  : BorderRadius.circular(10),
+                                                              color: subjectInPlanner.subjectId?.colorCode == null? Colors.white:
+                                                              getColorFromHexString(subjectInPlanner.subjectId?.colorCode),
+                                                            ),
+                                                            child: Padding(
+                                                              padding: const EdgeInsets.only(top: 5,bottom: 5,right: 10,left: 10),
+                                                              child: Row(
+                                                                crossAxisAlignment: CrossAxisAlignment.start,
                                                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                                 children: [
                                                                   Flexible(
-                                                                    child: HtmlWidget(
-                                                                      html_parser.parse(
-                                                                          description?.text).outerHtml,
-                                                                      textStyle: const TextStyle(
-                                                                          fontFamily: 'Poppins',
-                                                                          fontSize: 12
-                                                                      ),
-                                                                      // HtmlUnescape().convert(jsonDecode(page.content)['html']),
-                                                                    )
-                                                                  ),
-                                                                  const SizedBox(width: 10,),
-                                                                  IconButton(
-                                                                    onPressed: () async {
-                                                                      if(accessibleSections.isNotEmpty) {
-                                                                        showModalBottomSheet(
-                                                                            context: context,
-                                                                            builder: (context) => SizedBox(
-                                                                              width: double.maxFinite,
-                                                                              child: Column(
-                                                                                mainAxisSize: MainAxisSize.min,
-                                                                                children: [
-                                                                                  Padding(
-                                                                                    padding: const EdgeInsets.symmetric(vertical: 20),
-                                                                                    child: getCircularProgressIndicator(),
-                                                                                  ),
-                                                                                ],
+                                                                    child: Row(
+                                                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                      children: [
+                                                                        Flexible(
+                                                                          child: Row(
+                                                                            crossAxisAlignment: CrossAxisAlignment.center,
+                                                                            children: [
+                                                                              SizedBox(
+                                                                                width:  50,
+                                                                                height: 45,
+                                                                                child: ClipRRect(
+                                                                                    borderRadius: BorderRadius.circular(8),
+                                                                                    child: subjectInPlanner.subjectId == null?
+                                                                                    Image.asset('assets/images/media1.png' ,fit: BoxFit.cover,):
+                                                                                    Image.network(
+                                                                                      (subjectInPlanner.subjectId?.icon ?? '').contains('s3')?
+                                                                                      (subjectInPlanner.subjectId?.icon ?? ''):
+                                                                                      Constants.capricsUploadsAPI + (subjectInPlanner.subjectId?.icon ?? ''),
+                                                                                      fit: BoxFit.cover,)
+                                                                                ),
                                                                               ),
-                                                                            )
-                                                                        );
-                                                                        List filteredList = [];
-                                                                        var tempPlanner = subjectInPlanner.toJson();
-                                                                        List tempDesc = subjectInPlanner.toJson()['descriptions'];
-                                                                        tempDesc.removeWhere((element) => element['_id'] != description?.id);
-                                                                        tempPlanner['descriptions'] = tempDesc;
-                                                                        CoursePlannerModel planner = CoursePlannerModel.fromJson(tempPlanner);
-
-                                                                        await getSectionsFilteredList(plannerProgress.updateProgress, [planner]).then((list) {
-                                                                          filteredList = list;
-                                                                        });
-                                                                        popScreen(context);
-                                                                        showMarkCompleteBottomSheet(plannerProgress.updateProgress, filteredList);
-                                                                      }
-                                                                      else {
-                                                                        showNotFoundAlertDialog(context, 'You do not have access to any section to mark progress!', 1);
-                                                                      }
-                                                                    },
-                                                                    visualDensity: const VisualDensity(vertical: -4, horizontal: -4),
-                                                                    padding: const EdgeInsets.all(0),
-                                                                    icon: Icon(
-                                                                      Icons.check_circle,
-                                                                      size: 18,
-                                                                      color: (accessibleSections.isEmpty || (status == 0))? Colors.grey: (status == 2? Colors.green: Colors.orange),
+                                                                              const SizedBox(width: 15,),
+                                                                              Text(
+                                                                                subjectInPlanner.subjectId?.name ?? 'Subject Name',
+                                                                                style: setTextStyle(14, FontWeight.w600),
+                                                                              ),
+                                                                            ],
+                                                                          ),
+                                                                        ),
+                                                                        IconButton(
+                                                                          onPressed:  () async {
+                                                                            if(accessibleSections.isNotEmpty) {
+                                                                              showModalBottomSheet(
+                                                                                  context: context,
+                                                                                  builder: (context) => SizedBox(
+                                                                                    width: double.maxFinite,
+                                                                                    child: Column(
+                                                                                      mainAxisSize: MainAxisSize.min,
+                                                                                      children: [
+                                                                                        Padding(
+                                                                                          padding: const EdgeInsets.symmetric(vertical: 20),
+                                                                                          child: getCircularProgressIndicator(),
+                                                                                        ),
+                                                                                      ],
+                                                                                    ),
+                                                                                  )
+                                                                              );
+                                                                              List descriptionIds = [];
+                                                                              for(var description in (subjectInPlanner.descriptions ?? [])) {
+                                                                                descriptionIds.add(description.id);
+                                                                              }
+                                                                              List filteredList = [];
+                                                                              await getSectionsFilteredList(plannerProgress.updateProgress, [subjectInPlanner]).then((list) {
+                                                                                filteredList = list;
+                                                                              });
+                                                                              // await getSectionsFilteredList(plannerProgress.updateProgress, subjectInPlanner.id, descriptionIds).then((list) {
+                                                                              //   filteredList = list;
+                                                                              // });
+                                                                              // setState(() {});
+                                                                              popScreen(context);
+                                                                              // debugPrint('filtered List 0: $filteredList');
+                                                                              showMarkCompleteBottomSheet(plannerProgress.updateProgress, filteredList);
+                                                                            }
+                                                                            else {
+                                                                              showNotFoundAlertDialog(context, 'You do not have access to any section to mark progress!', 1);
+                                                                            }
+                                                                          },
+                                                                          visualDensity: const VisualDensity(vertical: -4, horizontal: -4),
+                                                                          padding: const EdgeInsets.all(0),
+                                                                          icon: Icon(
+                                                                            Icons.check_circle,
+                                                                            size: 18,
+                                                                            color: (accessibleSections.isEmpty || subjectStat == 0)? Colors.grey: (subjectStat == 2? Colors.green: Colors.orange),
+                                                                          ),
+                                                                        ),
+                                                                        expandableControllerList[subjectIndex].expanded
+                                                                            ? const Icon(Icons.keyboard_arrow_up_rounded,)
+                                                                            : const Icon(Icons.keyboard_arrow_down_rounded,),
+                                                                      ],
                                                                     ),
                                                                   ),
                                                                 ],
-                                                              );
-                                                            },
+                                                              ),
+                                                            ),
                                                           ),
-                                                        ),
-                                                      )
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                          const SizedBox(height: 10),
-                                          GestureDetector(
-                                            onTap: () {
-                                              nextScreen(context, DailyActivities(courseId: filteredCourses[index].id));
-                                            },
-                                            child: Container(
-                                                decoration: BoxDecoration(
-                                                    shape: BoxShape.circle,
-                                                    color: appColorYellow.withOpacity(0.2)
-                                                ),
-                                                padding: const EdgeInsets.all(10),
-                                                child: ImageIcon(
-                                                  const AssetImage('assets/icons/knowledge.png'),
-                                                  color: appColorYellow,
-                                                  size: 40,
-                                                )),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
+                                                          collapsed: Container(),
+                                                          expanded: Container(
+                                                            decoration: BoxDecoration(
+                                                              borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(10), bottomRight: Radius.circular(10)),
+                                                              color: subjectInPlanner.subjectId?.colorCode == null? Colors.white
+                                                                  :getColorFromHexString(subjectInPlanner.subjectId?.colorCode).withOpacity(0.5),
+                                                            ),
+                                                            child: Padding(
+                                                              padding: const EdgeInsets.only(left: 15,right: 15,top: 10,bottom: 10),
+                                                              child: ListView.builder(
+                                                                itemCount: subjectInPlanner.descriptions?.length,
+                                                                shrinkWrap: true,
+                                                                physics: const NeverScrollableScrollPhysics(),
+                                                                itemBuilder: (context, index) {
+                                                                  final description = subjectInPlanner.descriptions?[index];
+                                                                  int status = getCompletionStatusForDescription(subjectIndex, index);
+                                                                  return Row(
+                                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                    children: [
+                                                                      Flexible(
+                                                                          child: HtmlWidget(
+                                                                            html_parser.parse(
+                                                                                description?.text).outerHtml,
+                                                                            textStyle: const TextStyle(
+                                                                                fontFamily: 'Poppins',
+                                                                                fontSize: 12
+                                                                            ),
+                                                                            // HtmlUnescape().convert(jsonDecode(page.content)['html']),
+                                                                          )
+                                                                      ),
+                                                                      const SizedBox(width: 10,),
+                                                                      IconButton(
+                                                                        onPressed: () async {
+                                                                          if(accessibleSections.isNotEmpty) {
+                                                                            showModalBottomSheet(
+                                                                                context: context,
+                                                                                builder: (context) => SizedBox(
+                                                                                  width: double.maxFinite,
+                                                                                  child: Column(
+                                                                                    mainAxisSize: MainAxisSize.min,
+                                                                                    children: [
+                                                                                      Padding(
+                                                                                        padding: const EdgeInsets.symmetric(vertical: 20),
+                                                                                        child: getCircularProgressIndicator(),
+                                                                                      ),
+                                                                                    ],
+                                                                                  ),
+                                                                                )
+                                                                            );
+                                                                            List filteredList = [];
+                                                                            var tempPlanner = subjectInPlanner.toJson();
+                                                                            List tempDesc = subjectInPlanner.toJson()['descriptions'];
+                                                                            tempDesc.removeWhere((element) => element['_id'] != description?.id);
+                                                                            tempPlanner['descriptions'] = tempDesc;
+                                                                            CoursePlannerModel planner = CoursePlannerModel.fromJson(tempPlanner);
 
-                                  ],
+                                                                            await getSectionsFilteredList(plannerProgress.updateProgress, [planner]).then((list) {
+                                                                              filteredList = list;
+                                                                            });
+                                                                            popScreen(context);
+                                                                            showMarkCompleteBottomSheet(plannerProgress.updateProgress, filteredList);
+                                                                          }
+                                                                          else {
+                                                                            showNotFoundAlertDialog(context, 'You do not have access to any section to mark progress!', 1);
+                                                                          }
+                                                                        },
+                                                                        visualDensity: const VisualDensity(vertical: -4, horizontal: -4),
+                                                                        padding: const EdgeInsets.all(0),
+                                                                        icon: Icon(
+                                                                          Icons.check_circle,
+                                                                          size: 18,
+                                                                          color: (accessibleSections.isEmpty || (status == 0))? Colors.grey: (status == 2? Colors.green: Colors.orange),
+                                                                        ),
+                                                                      ),
+                                                                    ],
+                                                                  );
+                                                                },
+                                                              ),
+                                                            ),
+                                                          )
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                              const SizedBox(height: 10),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  nextScreen(context, DailyActivities(courseId: filteredCourses[index].id));
+                                                },
+                                                child: Container(
+                                                    decoration: BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: appColorYellow.withOpacity(0.2)
+                                                    ),
+                                                    padding: const EdgeInsets.all(10),
+                                                    child: ImageIcon(
+                                                      const AssetImage('assets/icons/knowledge.png'),
+                                                      color: appColorYellow,
+                                                      size: 40,
+                                                    )),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                          );
-                        },
-                        options: CarouselOptions(
-                            initialPage: selectedIndex,
-                            height: animationsHeight == 0 ? height * 0.78 : height * 0.73,
-                            viewportFraction: 1.0,
-                            enableInfiniteScroll: false,
-                            onPageChanged: (index , reason) {
-                              currentIndex = index;
-                              getAccessibleSections();
-                              getCourseProgress();
-                              setState(() {});
+                              ):
+                              const Padding(
+                                padding: EdgeInsets.all(15),
+                                child: Text('No courses found!'),
+                              );
                             },
-                            onScrolled: (value) {
-                              isScrolling = true;
-                              setState(() {});
-                              if(value != null) {
-                                if((value % 1) == 0) {
-                                  isScrolling = false;
-                                  setState(() {});
+                            options: CarouselOptions(
+                                initialPage: selectedIndex,
+                                height: animationsHeight == 0 ? height * 0.78 : height * 0.725,
+                                viewportFraction: 1.0,
+                                enableInfiniteScroll: false,
+                                onPageChanged: (index , reason) {
+                                  isVerticalScrolling = false;
+                                  currentIndex = index;
+                                },
+                                onScrolled: (value) {
+                                  isScrolling = true;
+                                  if(value != null) {
+                                    if((value % 1) == 0) {
+                                      isScrolling = false;
+                                      // debugPrint('value!@# $value $currentIndex');
+                                      if(!isVerticalScrolling) {
+                                        getAccessibleSections();
+                                        getCourseProgress();
+                                        setState(() {});
+                                      }
+                                    }
+                                  }
                                 }
-                              }
-                            }
-                        )
-                    ),
-                    DotsIndicator(
-                      decorator: DotsDecorator(
-                          activeColor: appColorYellow,
-                          color: const Color.fromRGBO(227, 227, 227, 1),
-                          // size: const Size(12, 12),
-                          // activeSize: const Size(12,12),
-                          // activeShape: RoundedRectangleBorder(
-                          //     borderRadius: BorderRadius.circular(4)
-                          // ),
-                          // shape: RoundedRectangleBorder(
-                          //   borderRadius: BorderRadius.circular(4),
-                          // ),
-                          spacing: const EdgeInsets.symmetric(horizontal: 3)
-                      ),
-                      dotsCount: filteredCourses.length,
-                      position: currentIndex,
+                            )
+                        ),
+                        if(filteredCourses.isNotEmpty)
+                          Wrap(
+                            spacing: 5,
+                            runSpacing: 5,
+                            alignment: WrapAlignment.center,
+                            children: filteredCourses.map((e) => Container(
+                              decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: filteredCourses.indexOf(e) == currentIndex? appColorYellow: Colors.grey.withOpacity(0.5)
+                              ),
+                              height: 8, width: 8,
+                            )
+                            ).toList(),
+                          ),
+                        const SizedBox(height: 5)
+                      ],
                     ),
                   ],
                 ),
@@ -885,7 +940,8 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
               ),
             ),
             floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-            floatingActionButton: Padding(
+            floatingActionButton: filteredCourses.isNotEmpty?
+            Padding(
               padding: const EdgeInsets.only(top:10,bottom: 10,left: 40,right: 40),
               child:  yellowRoundedButton(() {
                 CourseCategoryModel? categoryModel;
@@ -901,7 +957,8 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                   courseCategory: categoryModel!,
                 ));
               },'View Planner'),
-            )
+            ):
+            const SizedBox.shrink()
         );
       },
     );

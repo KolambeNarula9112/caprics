@@ -1,5 +1,3 @@
-import 'package:caprics/colors/colors.dart';
-import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
 tabBarText(title, tab, currentTab) {

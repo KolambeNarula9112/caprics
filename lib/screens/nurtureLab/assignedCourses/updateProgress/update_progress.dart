@@ -45,6 +45,7 @@ class UpdateProgress extends StatefulWidget {
 
 class _UpdateProgressState extends State<UpdateProgress> {
   TextEditingController searchController = TextEditingController();
+  TextEditingController reasonController = TextEditingController();
   List<ExpandableController> expandableControllerList = [];
   List<String>? selectedGrade, selectedSubject;
   List<String> uniqueGradeIds = [];
@@ -109,9 +110,9 @@ class _UpdateProgressState extends State<UpdateProgress> {
   getGradesAndProgressCallback() async{
     await getGradesAndStaffProgressData();
     await getCompletionStatusForAllCourses();
-    setState(() {
-
-    });
+    if(mounted) {
+      setState(() {});
+    }
   }
 
   getGradesAndStaffProgressData() async {
@@ -279,98 +280,105 @@ class _UpdateProgressState extends State<UpdateProgress> {
               surfaceTintColor: Colors.white,
               backgroundColor: Colors.white,
               automaticallyImplyLeading: false,
-              title: Row(
-                children: [
-                  Expanded(
-                    flex: 12,
-                    child: DropdownButton2(
-                      isExpanded: true,
-                      underline: Container(),
-                      value: selectedGrade,
-                      buttonStyleData: ButtonStyleData(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                                color: appColorYellow,
-                                width: 1),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
+              title: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 12,
+                      child: DropdownButton2(
+                        isExpanded: true,
+                        underline: Container(),
+                        value: selectedGrade,
+                        buttonStyleData: ButtonStyleData(
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                  color: appColorYellow,
+                                  width: 1),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            padding: const EdgeInsets.only(right: 10)
+                        ),
+                        iconStyleData: const IconStyleData(
+                            icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                        dropdownStyleData: DropdownStyleData(
+                            maxHeight: 200,
+                            scrollbarTheme: ScrollbarThemeData(
+                                thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
+                            )
+                        ),
+                        menuItemStyleData: const MenuItemStyleData(
+                            height: 50
+                        ),
+                        hint: Text(
+                          '-- select --',
+                          style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
+                        ),
+                        items: gradeList.map((grade) {
+                          return DropdownMenuItem(
+                              value: grade,
+                              child: Text(
+                                grade[0],
+                                style: setTextStyle(14.0, FontWeight.w400),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ));
+                        }).toList(),
+                        onChanged: (changedGrade) {
+                          selectedGrade = changedGrade as List<String>;
+                          filterCourses();
+                        },
                       ),
-                      iconStyleData: const IconStyleData(
-                          icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                      dropdownStyleData: DropdownStyleData(
-                          maxHeight: 200,
-                          scrollbarTheme: ScrollbarThemeData(
-                              thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
-                          )
-                      ),
-                      menuItemStyleData: const MenuItemStyleData(
-                          height: 40
-                      ),
-                      hint: Text(
-                        '-- select --',
-                        style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
-                      ),
-                      items: gradeList.map((grade) {
-                        return DropdownMenuItem(
-                            value: grade,
-                            child: Text(
-                              grade[0],
-                              style: setTextStyle(14.0, FontWeight.w400),
-                            ));
-                      }).toList(),
-                      onChanged: (changedGrade) {
-                        selectedGrade = changedGrade as List<String>;
-                        filterCourses();
-                      },
                     ),
-                  ),
-                  const Expanded(flex: 1, child: SizedBox()),
-                  Expanded(
-                    flex: 12,
-                    child: DropdownButton2(
-                      isExpanded: true,
-                      underline: Container(),
-                      value: selectedSubject,
-                      buttonStyleData: ButtonStyleData(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                                color: appColorYellow,
-                                width: 1),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
+                    const Expanded(flex: 1, child: SizedBox()),
+                    Expanded(
+                      flex: 12,
+                      child: DropdownButton2(
+                        isExpanded: true,
+                        underline: Container(),
+                        value: selectedSubject,
+                        buttonStyleData: ButtonStyleData(
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                  color: appColorYellow,
+                                  width: 1),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            padding: const EdgeInsets.only(right: 10)
+                        ),
+                        iconStyleData: const IconStyleData(
+                            icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                        dropdownStyleData: DropdownStyleData(
+                            maxHeight: 200,
+                            scrollbarTheme: ScrollbarThemeData(
+                                thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
+                            )
+                        ),
+                        menuItemStyleData: const MenuItemStyleData(
+                            height: 50
+                        ),
+                        hint: Text(
+                          '-- select --',
+                          style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
+                        ),
+                        items: subjectList.map((subject) {
+                          return DropdownMenuItem(
+                              value: subject,
+                              child: Text(
+                                subject[0],
+                                style: setTextStyle(14.0, FontWeight.w400),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ));
+                        }).toList(),
+                        onChanged: (changedSubject) {
+                          selectedSubject = changedSubject as List<String>;
+                          filterCourses();
+                        },
                       ),
-                      iconStyleData: const IconStyleData(
-                          icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                      dropdownStyleData: DropdownStyleData(
-                          maxHeight: 200,
-                          scrollbarTheme: ScrollbarThemeData(
-                              thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
-                          )
-                      ),
-                      menuItemStyleData: const MenuItemStyleData(
-                          height: 40
-                      ),
-                      hint: Text(
-                        '-- select --',
-                        style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
-                      ),
-                      items: subjectList.map((subject) {
-                        return DropdownMenuItem(
-                            value: subject,
-                            child: Text(
-                              subject[0],
-                              style: setTextStyle(14.0, FontWeight.w400),
-                            ));
-                      }).toList(),
-                      onChanged: (changedSubject) {
-                        selectedSubject = changedSubject as List<String>;
-                        filterCourses();
-                      },
-                    ),
-                  )
-                ],
+                    )
+                  ],
+                ),
               ),
             ),
             filteredCourses.isEmpty?
@@ -445,6 +453,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                           ],
                                         ),
                                       ),
+                                      const SizedBox(width: 5),
                                       Column(
                                         crossAxisAlignment: CrossAxisAlignment.end,
                                         children: [
@@ -609,6 +618,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                           overflow: TextOverflow.ellipsis,
                                                         ),
                                                       ),
+                                                      const SizedBox(width: 5),
                                                       Row(
                                                         children: [
                                                           for (int k = 0; k < ((courseOverview?.topicLevel?.length) ?? 0); k++)
@@ -772,6 +782,7 @@ class _UpdateProgressState extends State<UpdateProgress> {
                                                                     style: setTextStyle(16, FontWeight.w500),
                                                                   ),
                                                                 ),
+                                                                const SizedBox(width: 5),
                                                                 Row(
                                                                   children: [
                                                                     for (int l = 0; l < ((courseOverview?.subtopicLevel?.length) ?? 0); l++)
@@ -1146,119 +1157,130 @@ class _UpdateProgressState extends State<UpdateProgress> {
         isScrollControlled: true,
         builder: (context) => StatefulBuilder(
             builder: (context, setState) {
-              return SizedBox(
-                width: double.maxFinite,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned(
-                      top: -35,
-                      right: 15,
-                      child: InkWell(
-                        onTap: () {
-                          Navigator.pop(context);
-                        },
-                        child: const Icon(
-                          Icons.close,
-                          size: 35,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 10,),
-                        Row(
-                          children: [
-                            Padding(
-                              padding:
-                              const EdgeInsets.symmetric(horizontal: 10),
-                              child: IconButton(
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                },
-                                icon: SvgPicture.asset(
-                                  'assets/icons/backArrow.svg',
-                                  height: 18,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              'Classes Skipped',
-                              style: setTextStyle(20, FontWeight.w600),
-                            ),
-
-                          ],
-                        ),
-                        const Divider(),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              for (int i = 0; i < gradeList.length; i++)
-                                Row(
-                                  children: [
-                                    Checkbox(
-                                        value: gradeList[i][1],
-                                        activeColor: appColorYellow,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(5),
-                                        ),
-                                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        visualDensity: const VisualDensity(horizontal: -4.0),
-                                        onChanged: (val) {
-                                          setState(() {
-                                            gradeList[i][1] = val!;
-                                          });
-                                        },
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Text(
-                                      gradeList[i][0],
-                                      style: setTextStyle(17, FontWeight.w400),
-                                    )
-                                  ],
-                                ),
-
-                              bottomSheetsButton(context, 'Save', () async{
-                                setState(() {
-                                  isSaving = true;
-                                });
-                                for (int i = 0; i < gradeList.length; i++) {
-                                  for(String subtopicId in subtopicIdList) {
-                                    if (gradeList[i][1]) {
-                                      await deleteStaffProgress(
-                                          gradeList[i][2], null, null, subtopicId);
-                                      await createStaffProgress(gradeList[i][2], null, null,
-                                          subtopicId, "skip");
-                                    } else if(gradeList[i][3] != 2){
-                                      await deleteStaffProgress(gradeList[i][2], null,
-                                          null, subtopicId);
-                                    }
-                                  }
-                                }
-                                await getGradesAndStaffProgressData();
-                                await getCompletionStatusForAllCourses();
-                                setState(() {
-                                  isSaving = false;
-                                });
-                                Navigator.pop(context, gradeList);
-                              }, tapped: isSaving),
-                              const SizedBox(height: 20,)
-                            ],
+              return Padding(
+                padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+                child: SizedBox(
+                  width: double.maxFinite,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        top: -35,
+                        right: 15,
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.pop(context);
+                          },
+                          child: const Icon(
+                            Icons.close,
+                            size: 35,
+                            color: Colors.white,
                           ),
                         ),
-                      ],
-                    )
-                  ],
+                      ),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 10,),
+                          Row(
+                            children: [
+                              Padding(
+                                padding:
+                                const EdgeInsets.symmetric(horizontal: 10),
+                                child: IconButton(
+                                  onPressed: () {
+                                    Navigator.pop(context);
+                                  },
+                                  icon: SvgPicture.asset(
+                                    'assets/icons/backArrow.svg',
+                                    height: 18,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'Classes Skipped',
+                                style: setTextStyle(20, FontWeight.w600),
+                              ),
+
+                            ],
+                          ),
+                          const Divider(),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                TextFormField(
+                                  controller: reasonController,
+                                  decoration: bottomSheetTextInputDecoration.copyWith(
+                                    hintText: 'Give reason here.',
+                                    hintStyle: setTextStyle(16, FontWeight.w400, const Color.fromRGBO(21, 22, 23, 0.5),
+                                    ),
+                                  ),
+                                ),
+                                for (int i = 0; i < gradeList.length; i++)
+                                  Row(
+                                    children: [
+                                      Checkbox(
+                                          value: gradeList[i][1],
+                                          activeColor: appColorYellow,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(5),
+                                          ),
+                                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          visualDensity: const VisualDensity(horizontal: -4.0),
+                                          onChanged: (val) {
+                                            setState(() {
+                                              gradeList[i][1] = val!;
+                                            });
+                                          },
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Text(
+                                        gradeList[i][0],
+                                        style: setTextStyle(17, FontWeight.w400),
+                                      )
+                                    ],
+                                  ),
+
+                                bottomSheetsButton(context, 'Save', () async{
+                                  setState(() {
+                                    isSaving = true;
+                                  });
+                                  for (int i = 0; i < gradeList.length; i++) {
+                                    for(String subtopicId in subtopicIdList) {
+                                      if (gradeList[i][1]) {
+                                        await deleteStaffProgress(
+                                            gradeList[i][2], null, null, subtopicId);
+                                        await createStaffProgress(gradeList[i][2], null, null,
+                                            subtopicId, "skip", reason: reasonController.text);
+                                      } else if(gradeList[i][3] != 2){
+                                        await deleteStaffProgress(gradeList[i][2], null,
+                                            null, subtopicId);
+                                      }
+                                    }
+                                  }
+                                  await getGradesAndStaffProgressData();
+                                  await getCompletionStatusForAllCourses();
+                                  setState(() {
+                                    isSaving = false;
+                                  });
+                                  Navigator.pop(context, gradeList);
+                                }, tapped: isSaving),
+                                const SizedBox(height: 20,)
+                              ],
+                            ),
+                          ),
+                        ],
+                      )
+                    ],
+                  ),
                 ),
               );
         }
         )
-    );
+    ).whenComplete(() => reasonController.clear());
 
   }
 

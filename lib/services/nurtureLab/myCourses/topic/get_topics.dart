@@ -1,7 +1,6 @@
 import 'package:caprics/models/courseModels/topic.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
-import 'package:flutter/material.dart';
 
 Future<List<TopicModel>> getTopics(courseId) async {
   List<TopicModel> topics = [];

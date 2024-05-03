@@ -11,13 +11,13 @@ Future getQRContent(context, qrCodeId) async{
   dynamic response = await apiCalls.getData(withHeader: true);
   String description = '';
   debugPrint('response of get qr content: $response');
-  // debugPrint('response of get qr content: ${response['qr']}');
+  debugPrint('response of get qr content: ${response['qr']}');
   if(response["status"]== "success") {
 
     final SplayTreeMap<int, dynamic> orderedContentMap = SplayTreeMap<int, dynamic>();
     if(response['qr'] != null) {
+      description = response['qr']['description'];
       if(response['qr']['status'] != 'Active') {
-        description = response['qr']['description'];
         showSnackbar(context, 'This QR is currently inactive!', duration: 2);
         popScreen(context);
         return;
@@ -27,7 +27,7 @@ Future getQRContent(context, qrCodeId) async{
     for(int i=0; i<response["data"].length; i++) {
       orderedContentMap[response["data"][i]['priorityOrder']] = response["data"][i];
     }
-    // debugPrint('response of get qr content in ordered manner: $orderedContentMap');
+    debugPrint('response of get qr content in ordered manner: $description');
     return [orderedContentMap, description];
   } else {
     return 'error';

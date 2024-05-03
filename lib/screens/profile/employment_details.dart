@@ -1,7 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/profileManagementsModels/employee_details_models.dart';
 import 'package:caprics/stateManagementProviders/profile/about_me_provider.dart';
-import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';

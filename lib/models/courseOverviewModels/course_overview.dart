@@ -1,7 +1,5 @@
-import 'package:caprics/models/courseOverviewModels/course_level_model.dart';
 import 'package:caprics/models/courseOverviewModels/subtopic_level_model.dart';
 import 'package:caprics/models/courseOverviewModels/topic_level_model.dart';
-import 'package:flutter/material.dart';
 
 class CourseOverviewModel {
   String? id;

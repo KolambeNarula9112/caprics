@@ -16,7 +16,11 @@ class ViewImageInFullScreen extends StatelessWidget {
       body: Center(
           child: source == 'local'?
           Image.file(File(filePath)):
+          (filePath.contains('s3')?
+              Image.network(filePath):
           Image.network(Constants.capricsUploadsAPI + filePath)
+          )
+
       ),
     );
   }

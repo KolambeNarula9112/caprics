@@ -15,7 +15,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:path/path.dart' as Path;
 import 'package:provider/provider.dart';
 
 class Certification extends StatefulWidget {
@@ -70,7 +69,6 @@ class _CertificationState extends State<Certification> {
 
   @override
   Widget build(BuildContext context) {
-    final fileName = image != null ? Path.basename(proofTitle) : 'Upload';
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: getBackButtonAppBar(context, 'Certification'),

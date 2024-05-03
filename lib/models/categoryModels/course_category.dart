@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 class CourseCategoryModel {
   CourseCategoryModel({
     required this.id,

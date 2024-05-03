@@ -2,7 +2,6 @@ import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseModels/course_knowledge_gained.dart';
 import 'package:caprics/models/courseModels/grade.dart';
 import 'package:caprics/models/courseModels/subject.dart';
-import 'package:flutter/material.dart';
 
 class CreatedCourseModel {
   String? id;

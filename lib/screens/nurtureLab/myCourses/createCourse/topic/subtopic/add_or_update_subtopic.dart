@@ -1,5 +1,4 @@
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/dummyData/dummy_data.dart';
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
@@ -25,7 +24,6 @@ class AddOrUpdateSubtopic extends StatefulWidget {
 }
 
 class _AddOrUpdateSubtopicState extends State<AddOrUpdateSubtopic> {
-  final schoolData = DummyData.dummySchool;
   late final TextEditingController subtopicNameController;
   late final TextEditingController descriptionController;
   late final NewCourseModel newCourse;

@@ -2,9 +2,7 @@ import 'package:caprics/stateManagementProviders/profile/floating_player_widget_
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/bottomSheets/media/content_player_widgets/fullscreen_video_player.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:caprics/widgets/mediaPlayers/video_player_view.dart';
 import 'package:flutter/material.dart';
-import 'package:pod_player/pod_player.dart';
 import 'package:provider/provider.dart';
 
 class DraggableBottomSheet extends StatefulWidget {
@@ -60,12 +58,15 @@ class DraggableBottomSheetState extends State<DraggableBottomSheet> {
                   width: double.maxFinite,
                   alignment: AlignmentDirectional.centerStart,
                   child: Row(
+                    // mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       SizedBox(
                         width: 100,
                         child: value.contentQueueGetter[0].thumbnail != null?
                         Image.network(
+                          (value.contentQueueGetter[0].thumbnail?.fileName ?? '').contains('s3')?
+                          (value.contentQueueGetter[0].thumbnail?.fileName ?? ''):
                           Constants.capricsUploadsAPI + (value.contentQueueGetter[0].thumbnail?.fileName ?? ''),
                           fit: BoxFit.cover,
                         ):
@@ -75,16 +76,24 @@ class DraggableBottomSheetState extends State<DraggableBottomSheet> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(value.contentQueueGetter[0].title ?? 'Title',
-                              style: setTextStyle(15, FontWeight.w600)),
-                          Text(value.contentQueueGetter[0].description ?? 'Description',
-                              style: setTextStyle(12, FontWeight.w500))
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text((value.contentQueueGetter[0].title ?? ''),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                softWrap: true,
+                                style: setTextStyle(15, FontWeight.w600)),
+                            Text(value.contentQueueGetter[0].description ?? '',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                softWrap: true,
+                                style: setTextStyle(12, FontWeight.w500))
+                          ],
+                        ),
                       ),
-                      const Expanded(child: SizedBox()),
+                      // const Flexible(child: SizedBox(width: 10)),
                       IconButton(
                         onPressed: () {
                           value.setBottomPlayerVisibilityStatus(false);
