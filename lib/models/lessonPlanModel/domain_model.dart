@@ -5,10 +5,10 @@ class DomainModel {
     required this.colorCode,
     required this.id,
   });
-  late final String name;
-  late final String fileName;
-  late final String colorCode;
-  late final String id;
+  late String name;
+  late String fileName;
+  late String colorCode;
+  late String id;
 
   DomainModel.fromJson(Map<String, dynamic> json) {
     name = json['name'];

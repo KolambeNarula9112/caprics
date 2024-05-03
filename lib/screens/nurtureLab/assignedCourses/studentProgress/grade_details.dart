@@ -74,7 +74,9 @@ class _GradeDetailsState extends State<GradeDetails> with TickerProviderStateMix
             }
             overallCourseProgress.add({courseProgress.courseId!: progress});
           }
-          setState(() {});
+          if(mounted) {
+            setState(() {});
+          }
           // debugPrint('in then: $overallCourseProgress');
     });
   }

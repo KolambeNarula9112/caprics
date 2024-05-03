@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class Constants {
 
-  static bool prod = true;
+  static bool prod = false;
   static String capricsBaseAPI = prod? 'https://api.caprics.app/api/': 'https://apiuat.caprics.app/api/';
   static String capricsUploadsAPI = prod? 'https://api.caprics.app/' : 'https://apiuat.caprics.app/';
   static double height = 0, width =0;
@@ -18,7 +18,8 @@ class Constants {
       lessonPlanCategoryId = '',
       currentBranchId = '',
       searchHistory = '',
-      searchHistoryValue = '';
+      searchHistoryValue = '',
+      domainKey = 'DOMAIN', taxanomyKey = 'TAXANOMYKEY';
 
   static bool isCapricsOffered = false;
   static List<Map<String, SectionAccessModel>> sections = [];

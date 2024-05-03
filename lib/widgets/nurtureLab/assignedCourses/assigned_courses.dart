@@ -93,7 +93,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
               for(var category in tempCategories) {
                 tempCategoriesNames.add(category.name.toLowerCase());
               }
-              debugPrint('tempCategoriesNames $tempCategoriesNames ');
+              // debugPrint('tempCategoriesNames $tempCategoriesNames ');
               categories = [];
 
               if(tempCategoriesNames.contains('lesson plan')) {

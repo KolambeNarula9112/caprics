@@ -47,9 +47,9 @@ class CourseDetailsModel {
     level = json['level'] ?? 'LEVEL';
     durationUnit = json['durationUnit'] ?? 'durationUnit';
     durationValue = json['durationValue'] ?? -1;
-    knowledgeGained = List.from(json['knowledgeGained'])
+    knowledgeGained = json['knowledgeGained'] != null ? List.from(json['knowledgeGained'])
         .map((e) => CourseKnowledgeGained.fromJson(e))
-        .toList();
+        .toList(): <CourseKnowledgeGained>[];
     outcome = json['outcome'] ?? 'outcome';
     topics =
         List.from(json['topics']).map((e) => TopicModel.fromJson(e)).toList();
@@ -61,6 +61,24 @@ class CourseDetailsModel {
     data['boardId'] = boardId;
     data['classId'] = classId;
     data['_id'] = id;
+    data['subjectId'] = subjectId;
+    data['courseCategoryId'] = courseCategoryId;
+    data['name'] = name;
+    data['fileName'] = fileName;
+    if(knowledgeGained.isNotEmpty) {
+      data['knowledgeGained'] = knowledgeGained.map((e) => e.toJson()).toList();
+    }
+    data['durationUnit'] = durationUnit;
+    data['durationValue'] = durationValue;
+    data['language'] = language;
+    data['level'] = level;
+    data['modeOfDelivery'] = modeOfDelivery;
+    data['outcome'] = outcome;
+    if(topics.isNotEmpty) {
+      data['topics'] = topics.map((e) => e.toJson()).toList();
+    }
+
+
     return data;
   }
 }
@@ -76,9 +94,9 @@ class TopicModel {
   });
   String? topicName;
   String? learningObjective;
-  List<SkillsModel>? skills;
-  List<MethodologyModel>? methodologies;
-  List<SubTopicModel>? subTopics;
+  List<SkillsModel> skills = [];
+  List<MethodologyModel> methodologies = [];
+  List<SubTopicModel> subTopics = [];
   String? id;
   int? duration;
 
@@ -107,6 +125,15 @@ class TopicModel {
     data['learningObjective'] = learningObjective;
     data['_id'] = id;
     data['duration'] = duration;
+    if(skills.isNotEmpty) {
+      data['skills'] = skills.map((e) => e.toJson()).toList();
+    }
+    if(methodologies.isNotEmpty) {
+      data['methodologies'] = methodologies.map((e) => e.toJson()).toList();
+    }
+    if(subTopics.isNotEmpty) {
+      data['subTopics'] = subTopics.map((e) => e.toJson()).toList();
+    }
     return data;
   }
 }
@@ -119,13 +146,15 @@ class SubTopicModel {
   });
   late final String name;
   late final String description;
-  late final List<TabModel> tabs;
+  List<TabModel> tabs = [];
   late final String id;
 
   SubTopicModel.fromJson(Map<String, dynamic> json) {
     name = json['name'];
     description = json['description'] ?? "";
-    tabs = List.from(json['tabs']).map((e) => TabModel.fromJson(e)).toList();
+    if(json['tabs'] != null || json['tabs'].isNotEmpty) {
+      tabs = List.from(json['tabs']).map((e) => TabModel.fromJson(e)).toList();
+    }
     id = json['_id'];
   }
 
@@ -133,6 +162,10 @@ class SubTopicModel {
     final data = <String, dynamic>{};
     data['name'] = name;
     data['_id'] = id;
+    data['description'] = description;
+    if(tabs.isNotEmpty) {
+      data['tabs'] = tabs.map((e) => e.toJson()).toList();
+    }
     return data;
   }
 }
@@ -144,12 +177,15 @@ class TabModel {
   });
   late final String name;
   late final String id;
-  late final List<PageModel> page;
+  List<PageModel> page = [];
 
   TabModel.fromJson(Map<String, dynamic> json) {
     name = json['name'];
-    page = List.from(json['page']).map((e) => PageModel.fromJson(e)).toList();
-    page.sort((a, b) => a.priorityOrder.compareTo(b.priorityOrder));
+    if(json['page'] != null || json['page'].isNotEmpty) {
+      page = List.from(json['page']).map((e) => PageModel.fromJson(e)).toList();
+      page.sort((a, b) => a.priorityOrder.compareTo(b.priorityOrder));
+    }
+
     id = json['_id'];
   }
 
@@ -157,6 +193,9 @@ class TabModel {
     final data = <String, dynamic>{};
     data['name'] = name;
     data['_id'] = id;
+    if(page.isNotEmpty) {
+      data['page'] = page.map((e) => e.toJson()).toList();
+    }
     return data;
   }
 }

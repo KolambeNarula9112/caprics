@@ -1,16 +1,17 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/course_thumbnail_widget.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
-import 'package:caprics/models/courseModels/course.dart';
+import 'package:caprics/helperFunctions/offlineSync/downloaded_course_data.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
+import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/subjectModels/school_admin_subject_model.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/recent_courses_view_all.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
-import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/assignedCourses/recent_courses_provider.dart';
+import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -18,6 +19,7 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
+
 
 class RecentCoursesHorizontalGrid extends StatefulWidget {
   final dynamic title;
@@ -136,6 +138,31 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
     return const SizedBox.shrink();
   }
 
+  getCourseCategoryObject(id) {
+    Map<String, dynamic> category = {};
+    for (int i = 0; i < widget.categories.length; i++) {
+      if (widget.categories[i].id == id) {
+        category['categoryName'] = widget.categories[i].name;
+        category['iconPath'] =  widget.categories[i].logo;
+        category['colorCode'] = widget.categories[i].colorCode;
+        return category;
+      }
+    }
+    return category;
+  }
+  
+  getTopicAliases(id) {
+    List<String> aliases = [];
+    for (int i = 0; i < widget.categories.length; i++) {
+      if (widget.categories[i].id == id) {
+        aliases.add(widget.categories[i].topicAliasSingular);
+        aliases.add(widget.categories[i].topicAliasPlural);
+        break;
+      }
+    }
+    return aliases;
+  }
+
   @override
   Widget build(BuildContext context) {
     courseIds = context.watch<RecentCoursesProvider>().courseIdsGetter;
@@ -241,6 +268,25 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
                                             Flexible(child: Text(courses[index].name, maxLines: 2, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
+                                            IconButton(
+                                                visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+                                                onPressed: () async {
+                                                  downloadedCourseData(
+                                                    courses[index].id,
+                                                    gradeName: getGradeName(courses[index].gradeId.id),
+                                                    subjectName: getSchoolAdminSubjectName(courses[index].subjectId.id),
+                                                    subjectColorCode: courses[index].subjectId.colorCode,
+                                                    courseCategory: getCourseCategoryObject(courses[index].courseCategoryId),
+                                                    topicDurationAliases: getTopicAliases(courses[index].courseCategoryId)
+                                                  );
+                                                },
+                                                icon: Container(
+                                                    decoration: BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      color: Colors.grey.withOpacity(0.5)
+                                                    ),
+                                                    padding: const EdgeInsets.all(6),
+                                                    child: const Icon(Icons.download_sharp, color: Colors.white, size: 15)))
                                           ],
                                         ),
                                         const SizedBox(height: 5),

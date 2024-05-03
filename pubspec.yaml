@@ -67,6 +67,7 @@ dependencies:
   flutter_native_splash: ^2.3.7
   webview_flutter: ^4.5.0
   package_info_plus:
+  path_provider:
 
 
 

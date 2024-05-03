@@ -1,9 +1,11 @@
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/bottomSheets/media/add_to_playlist.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_file_downloader/flutter_file_downloader.dart';
 import 'package:provider/provider.dart';
 
 class DashboardContentMoreOptions extends StatefulWidget {
@@ -85,8 +87,20 @@ class _DashboardContentMoreOptionsState extends State<DashboardContentMoreOption
                     ),
                   ),
                   InkWell(
-                    onTap: (){
-
+                    onTap: () async {
+                      await FileDownloader.downloadFile(
+                          url: (contentItem.contentUrl ?? '').contains('vimeo')? '${contentItem.contentUrl}': '${contentItem.contentUrl}' ,
+                          name: "${contentItem.title}",
+                          notificationType: NotificationType.all,
+                          onProgress: (String? fileName, double progress) {
+                            debugPrint('FILE ${contentItem.title} HAS PROGRESS $progress');
+                          },
+                          onDownloadCompleted: (String path) {
+                            debugPrint('FILE ${contentItem.title} DOWNLOADED TO PATH: $path');
+                          },
+                          onDownloadError: (String error) {
+                            debugPrint('DOWNLOAD ERROR: $error');
+                          }).then((value) => popScreen(context));
                     },
                     child: Row(
                       children: [
