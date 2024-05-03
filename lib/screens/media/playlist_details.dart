@@ -56,7 +56,10 @@ class _PlaylistDetailsState extends State<PlaylistDetails> {
                                 child: item?.thumbnail != null?
                                 ClipRRect(
                                     borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), bottomLeft: Radius.circular(10)),
-                                    child: Image.network(Constants.capricsUploadsAPI + item!.thumbnail!.fileName!, fit: BoxFit.cover,)
+                                    child: Image.network(
+                                      item!.thumbnail!.fileName!.contains('s3')?
+                                      item.thumbnail!.fileName! :
+                                      Constants.capricsUploadsAPI + item.thumbnail!.fileName!, fit: BoxFit.cover,)
                                 ):
                                 ClipRRect(
                                     borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), bottomLeft: Radius.circular(10)),

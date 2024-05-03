@@ -1,0 +1,165 @@
+import 'package:caprics/colors/colors.dart';
+import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/circular_percent_indicator.dart';
+import 'package:caprics/widgets/circular_progress_indicator.dart';
+import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:flutter/material.dart';
+
+class Downloads extends StatefulWidget {
+  const Downloads({super.key});
+
+  @override
+  State<Downloads> createState() => _DownloadsState();
+}
+
+class _DownloadsState extends State<Downloads> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: getBackButtonAppBar(context, 'Downloads'),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Courses', style: setTextStyle(20, FontWeight.w600)),
+                    Text('View all', style: setTextStyle(12, FontWeight.w500)),
+                  ],
+                ),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Wrap(
+                    spacing: 10,
+                    children: [
+                      for(int i=0; i<10; i++)
+                        SizedBox(
+                          width: MediaQuery.of(context).size.width*0.6,
+                          child: Card(
+                            surfaceTintColor: Colors.white,
+                            color: Colors.white,
+                            child: Column(
+                              children: [
+                                Stack(
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(15),
+                                        child: SizedBox(
+                                            height: 150,
+                                            width: double.maxFinite,
+                                            child: Image.asset('assets/images/course.png', fit: BoxFit.cover))
+                                    ),
+                                    Positioned(
+                                      left: 10,
+                                      top: 10,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: appColorYellow,
+                                          borderRadius: BorderRadius.circular(100)
+                                        ),
+                                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                        child: Text('Grade 1', style: setTextStyle(10, FontWeight.w500)),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      left: 10,
+                                      bottom: 10,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                            color: appColorSkyBlue,
+                                            borderRadius: BorderRadius.circular(100)
+                                        ),
+                                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                        child: Text('Category 1', style: setTextStyle(10, FontWeight.w500)),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 10, right: 5, top: 5, bottom: 10),
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Flexible(child: Text('Invertebrates and Vertebrates', style: setTextStyle(14, FontWeight.w500))),
+                                          const SizedBox(width: 4),
+                                          Flexible(
+                                            child: Container(
+                                              decoration: BoxDecoration(
+                                                  color: appColorSkyBlue,
+                                                  borderRadius: BorderRadius.circular(100)
+                                              ),
+                                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                              child: Text('Mathematics', style: setTextStyle(10, FontWeight.w500)),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 5),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Image.asset('assets/icons/clock.png', scale: 2.5, color: Colors.black),
+                                              const SizedBox(width: 4),
+                                              Text('20 min', style: setTextStyle(12, FontWeight.w500))
+                                            ],
+                                          ),
+                                          getCircularPercentIndicatorWidget(0.25, '25 %')
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                )
+
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 15),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Media', style: setTextStyle(20, FontWeight.w600)),
+                    Text('View all', style: setTextStyle(12, FontWeight.w500)),
+                  ],
+                ),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Wrap(
+                    spacing: 10,
+                    children: [
+                      for(int i=0; i<2; i++)
+                        SizedBox(
+                          width: MediaQuery.of(context).size.width*0.45,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                  height: 100,
+                                  width: double.maxFinite,
+                                  child: Image.asset('assets/images/course.png', fit: BoxFit.cover,)),
+                              Text('What are things made of', style: setTextStyle(14, FontWeight.w500))
+                            ],
+                          ),
+                        )
+                    ],
+                  ),
+                )
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

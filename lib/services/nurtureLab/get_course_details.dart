@@ -1,10 +1,10 @@
-import 'package:caprics/models/lessonPlanModel/content_model.dart';
-import 'package:caprics/models/lessonPlanModel/taxanomy_model.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:caprics/models/course_details_model.dart';
+import 'package:caprics/models/lessonPlanModel/content_model.dart';
 import 'package:caprics/models/lessonPlanModel/domain_model.dart';
+import 'package:caprics/models/lessonPlanModel/taxanomy_model.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
+import 'package:flutter/material.dart';
 
 Future<CourseDetailsModel> getCourseDetails(String courseId) async {
   APICalls apiCalls = APICalls(path: '${APIPath.courseDetails}/$courseId');

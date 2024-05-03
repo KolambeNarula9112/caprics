@@ -1,6 +1,8 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/download/downloads.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
@@ -45,11 +47,21 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               ElevatedButton(
                   onPressed: () {
-                  //  nextScreen(context, ViewPlannner());
+                    nextScreen(context, const Downloads());
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: appColorYellow
+                  ),
+                  child: Text('Downloads', style: setTextStyle(15, FontWeight.w500, Colors.white))
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                  onPressed: () {
                    Constants.singOut(context);
                   },
                   child: Text('Sign Out')
-              )
+              ),
+
             ],
           ),
         ),
