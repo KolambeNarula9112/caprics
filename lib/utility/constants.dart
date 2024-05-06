@@ -34,6 +34,6 @@ class Constants {
   }
 }
 
-enum PodPlayerVideoSource {youtube, vimeo, network}
+enum PodPlayerVideoSource { youtube, vimeo, network }
 
-enum CompleteStatus {none, skip, complete}
+enum CompleteStatus { none, skip, complete }
