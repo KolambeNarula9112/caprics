@@ -5,9 +5,9 @@ class MethodologyModel {
     required this.id,
     this.colorCode
   });
-  late final String name;
-  late final String fileName;
-  late final String id;
+  late String name;
+  late String fileName;
+  late String id;
   String? colorCode;
 
   MethodologyModel.fromJson(Map<String, dynamic> json) {

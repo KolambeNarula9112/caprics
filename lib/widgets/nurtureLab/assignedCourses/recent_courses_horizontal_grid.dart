@@ -1,7 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/course_thumbnail_widget.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
-import 'package:caprics/helperFunctions/offlineSync/downloaded_course_data.dart';
+import 'package:caprics/helperFunctions/offlineSync/download_course_data.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
@@ -271,7 +271,7 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
                                             IconButton(
                                                 visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
                                                 onPressed: () async {
-                                                  downloadedCourseData(
+                                                  downloadCourseData(
                                                     courses[index].id,
                                                     gradeName: getGradeName(courses[index].gradeId.id),
                                                     subjectName: getSchoolAdminSubjectName(courses[index].subjectId.id),

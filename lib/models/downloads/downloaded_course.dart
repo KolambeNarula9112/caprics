@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_file_downloader/flutter_file_downloader.dart';
 
 class DownloadedCourse {
-  String? className,
+  String? id, className,
       subjectName,
       subjectColorCode,
       courseName,
@@ -18,6 +18,7 @@ class DownloadedCourse {
   CourseCategory? courseCategory;
 
   DownloadedCourse({
+    this.id,
     this.className,
     this.subjectName,
     this.subjectColorCode,
@@ -33,6 +34,7 @@ class DownloadedCourse {
   });
 
   DownloadedCourse.fromJson(Map<String, dynamic> json) {
+    id = json['_id'];
     className = json['classId'];
     subjectName = json['subjectId'];
     subjectColorCode = json['subjectColorCode'];
@@ -49,7 +51,9 @@ class DownloadedCourse {
     if (json['topics'] != null) {
       topics = List.from(json['topics']).map((e) => TopicModel.fromJson(e)).toList();
     }
-    courseCategory = CourseCategory.fromJson(json['courseCategoryId']);
+    if(json['courseCategoryId'] != null) {
+      courseCategory = CourseCategory.fromJson(json['courseCategoryId']);
+    }
     thumbnailPath = json['fileName'];
     // downloadThumbnail(json);
   }
@@ -62,6 +66,7 @@ class DownloadedCourse {
 
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
+    data['_id'] = id;
     data['classId'] = className;
     data['subjectId'] = subjectName;
     data['subjectColorCode'] = subjectColorCode;
@@ -75,6 +80,9 @@ class DownloadedCourse {
     }
     if(topics.isNotEmpty) {
       data['topics'] = topics.map((e) => e.toJson()).toList();
+    }
+    if(courseCategory != null) {
+      data['courseCategoryId'] = courseCategory!.toJson();
     }
     data['fileName'] = thumbnailPath;
     return data;
@@ -131,7 +139,7 @@ class CourseCategory {
 
 class TopicModel {
   int? duration;
-  String? topicName;
+  String? topicName, learningObjective;
   List<SkillsMethodologies> skills = [];
   List<SkillsMethodologies> methodologies = [];
   List<Subtopic> subtopics = [];
@@ -139,14 +147,16 @@ class TopicModel {
   TopicModel({
     this.duration,
     this.topicName,
+    this.learningObjective,
     required this.skills,
     required this.methodologies,
     required this.subtopics
   });
 
   TopicModel.fromJson(Map<String, dynamic> json) {
-    duration = json['duration'];
+    duration = json['duration'] ?? -1;
     topicName = json['topicName'];
+    learningObjective = json['learningObjective'];
     if (json['skills'] != null) {
       skills = List.from(json['skills'])
           .map((e) => SkillsMethodologies.fromJson(e))
@@ -157,17 +167,18 @@ class TopicModel {
           .map((e) => SkillsMethodologies.fromJson(e))
           .toList();
     }
-    // if(json['subTopics'] != null) {
-    //   subtopics = List.from(json['subTopics'])
-    //       .map((e) => Subtopic.fromJson(e))
-    //       .toList();
-    // }
+    if(json['subTopics'] != null) {
+      subtopics = List.from(json['subTopics'])
+          .map((e) => Subtopic.fromJson(e))
+          .toList();
+    }
   }
 
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
     data['duration'] = duration;
     data['topicName'] = topicName;
+    data['learningObjective'] = learningObjective;
     if (skills.isNotEmpty) {
       data['skills'] = skills.map((e) => e.toJson()).toList();
     }
@@ -183,51 +194,46 @@ class TopicModel {
 }
 
 class SkillsMethodologies {
-  String? iconPath, name, colorCode;
+  String? name, fileName, id, colorCode;
 
-  SkillsMethodologies({this.iconPath, this.name, this.colorCode});
+  SkillsMethodologies({this.id, this.name, this.fileName, this.colorCode});
+
 
   SkillsMethodologies.fromJson(Map<String, dynamic> json) {
-    downloadSkillsMethodologies(json);
-  }
-
-  downloadSkillsMethodologies(Map<String, dynamic> json) async {
-    await getFile(json['fileName']).then((value) {
-      iconPath = value;
-      name = json['name'];
-      colorCode = json['colorCode'];
-    });
-    
-    // await FileDownloader.downloadFile(
-    //     url: json['fileName'].contains('s3')
-    //         ? json['fileName']
-    //         : Constants.capricsUploadsAPI + json['fileName'],
-    //     name: json['fileName'],
-    //     notificationType: NotificationType.disabled,
-    //     onProgress: (String? fileName, double progress) {
-    //       debugPrint('FILE HAS PROGRESS $progress');
-    //     },
-    //     onDownloadCompleted: (String path) {
-    //       debugPrint('FILE DOWNLOADED TO PATH: $path');
-    //     },
-    //     onDownloadError: (String error) {
-    //       debugPrint('DOWNLOAD ERROR: $error');
-    //     }).then((value) {
-    //   if (value != null) {
-    //     iconPath = value.path;
-    //     name = json['name'];
-    //     colorCode = json['colorCode'];
-    //   }
-    // });
+    name = json['name'];
+    fileName = json['fileName'];
+    id = json['_id'];
+    colorCode = json['colorCode'];
   }
 
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
-    data['iconPath'] = iconPath;
     data['name'] = name;
+    data['fileName'] = fileName;
+    data['_id'] = id;
     data['colorCode'] = colorCode;
     return data;
   }
+
+  // SkillsMethodologies.fromJson(Map<String, dynamic> json) {
+  //   downloadSkillsMethodologies(json);
+  // }
+
+  // downloadSkillsMethodologies(Map<String, dynamic> json) async {
+  //   await getFile(json['fileName']).then((value) {
+  //     iconPath = value;
+  //     name = json['name'];
+  //     colorCode = json['colorCode'];
+  //   });
+  // }
+
+  // Map<String, dynamic> toJson() {
+  //   final data = <String, dynamic>{};
+  //   data['iconPath'] = iconPath;
+  //   data['name'] = name;
+  //   data['colorCode'] = colorCode;
+  //   return data;
+  // }
 }
 
 class Subtopic {
@@ -257,14 +263,14 @@ class Subtopic {
 
 class Tab {
   String? name;
-  List<Page> pages = [];
+  List<DownloadPageModel> pages = [];
 
   Tab({this.name, required this.pages});
 
   Tab.fromJson(Map<String, dynamic> json) {
     name = json['name'];
-    if(json['page'].isNotEmpty || json['page'] != null) {
-      pages = List.from(json['page']).map((e) => Page.fromJson(e)).toList();
+    if(json['page'] != null) {
+      pages = List.from(json['page']).map((e) => DownloadPageModel.fromJson(e)).toList();
     }
   }
 
@@ -279,14 +285,14 @@ class Tab {
 
 }
 
-class Page {
+class DownloadPageModel {
   String? type;
   late int priorityOrder;
   Content? content;
 
-  Page({this.type, required this.priorityOrder, this.content});
+  DownloadPageModel({this.type, required this.priorityOrder, this.content});
 
-  Page.fromJson(Map<String, dynamic> json) {
+  DownloadPageModel.fromJson(Map<String, dynamic> json) {
     type = json['type'];
     priorityOrder = json['priorityOrder'];
     if(json['content'] != null) {
@@ -306,12 +312,12 @@ class Page {
 }
 
 class Content {
-  String? file, text, textContent, code, caption, image, html;
+  String? file, text, textContent, code, caption, image, html, domain, taxonomy;
   // List<List<String>> table = [];
   List table = [];
   List<String> images = [], captions = [], list = [];
-  Domain? domain;
-  Taxonomy? taxonomy;
+  // Domain? domain;
+  // Taxonomy? taxonomy;
 
   Content({
     this.file,
@@ -366,10 +372,12 @@ class Content {
       list = json['list'].cast<String>();
     }
     if(json['domainId'] != null) {
-      domain = Domain.fromJson(json['domainId']);
+      domain = json['domainId'];
+      // domain = Domain.fromJson(json['domainId']);
     }
     if(json['taxonomyId'] != null) {
-      taxonomy = Taxonomy.fromJson(json['taxonomyId']);
+      taxonomy = json['taxonomyId'];
+      // taxonomy = Taxonomy.fromJson(json['taxonomyId']);
     }
   }
 
@@ -389,19 +397,13 @@ class Content {
     data['captions'] = captions;
     data['list'] = list;
     if(domain != null) {
-      data['domainId'] = domain!.toJson();
+      data['domainId'] = domain;
     }
     if(taxonomy != null) {
-      data['taxonomyId'] = taxonomy!.toJson();
+      data['taxonomyId'] = taxonomy;
     }
     return data;
   }
-
-  // downloadContent(url) async {
-  //   await getFile(url).then((value) {
-  //     file = value;
-  //   });
-  // }
 
 }
 

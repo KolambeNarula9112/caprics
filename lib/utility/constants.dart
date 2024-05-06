@@ -11,7 +11,7 @@ class Constants {
   static double height = 0, width =0;
 
   static String userLoggedInKey = 'LOGGEDINKEY',
-      accessToken = 'ACCESSTOKEN',
+      accessToken = 'ACCESS-TOKEN',
       userId = 'USERID',
       accessTokenValue = '',
       userIdValue = '',
@@ -19,7 +19,8 @@ class Constants {
       currentBranchId = '',
       searchHistory = '',
       searchHistoryValue = '',
-      domainKey = 'DOMAIN', taxanomyKey = 'TAXANOMYKEY';
+      domainKey = 'DOMAIN', taxanomyKey = 'TAXANOMY', downloadedCoursesKey = 'DOWNLOADED_COURSES',
+      skillsKey = 'SKILLS', methodologiesKey = 'METHODOLOGIES';
 
   static bool isCapricsOffered = false;
   static List<Map<String, SectionAccessModel>> sections = [];
