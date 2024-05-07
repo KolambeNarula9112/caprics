@@ -279,7 +279,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                       ],
                     ),
                   Text(
-                    'Course  ${categories.length > 1 ? 'Categories' : 'Category'}',
+                    'Course ${categories.length > 1 ? 'Categories' : 'Category'}',
                     style: setTextStyle(20, FontWeight.w600),
                   ),
                   const SizedBox(height: 20),
@@ -303,6 +303,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                             context,
                             CategoryDetails(
                               courses: listCourses,
+                              searchDelegateCourses: courses,
                               currentCategory: categories[index],
                               categories: categories,
                               grades: grades,

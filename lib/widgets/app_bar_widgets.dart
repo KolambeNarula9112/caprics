@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/landing_screen.dart';
+import 'package:caprics/screens/nurtureLab/nurture_lab_search_delegate.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -176,7 +177,7 @@ getBackButtonSliverAppBar(
   search = false, searchFunction = func,
   more = false, moreFunction = func,
   addKnowledge = false, addKnowledgeFunction = func,
-  addYellowActionableButton = false, addYellowButtonOnTap = func, addYellowButtonTitle = '',
+  addYellowActionableButton = false, addYellowButtonOnTap = func, addYellowButtonTitle = '', searchDelegate = false, courses = const [], categories = const []
     }) {
   return SliverAppBar(
     automaticallyImplyLeading: false,
@@ -240,6 +241,19 @@ getBackButtonSliverAppBar(
       ],
     ),
     actions: [
+      Visibility(
+        visible: searchDelegate,
+        child: IconButton(
+            onPressed: () {
+              showSearch(
+                  context: context, delegate: NurtureLabSearchDelegate(courses, categories));
+            },
+            icon: const ImageIcon(
+              AssetImage('assets/icons/search.png'),
+              size: 21,
+            )
+        ),
+      ),
       Visibility(
         visible: search,
         child: Row(

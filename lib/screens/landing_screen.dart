@@ -78,7 +78,7 @@ class _LandingScreenState extends State<LandingScreen> {
     });
 
     _selectedIndex = widget.landingIndex;
-    getBranches().then((branches) {
+    getBranches(context).then((branches) {
       for(Branch branch in branches) {
         if((branch.erpModules ?? []).contains('LMS')) {
           showNurtureLab = true;

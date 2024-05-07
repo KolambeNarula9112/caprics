@@ -7,7 +7,7 @@ import 'package:http_parser/http_parser.dart';
 
 class APICalls {
   final String path;
-  final Map<String, dynamic>? body;
+  Map<String, dynamic>? body = {};
   List? listFile;
   File? file;
 
@@ -25,6 +25,7 @@ class APICalls {
           headers: {
             'Authorization': 'Bearer ${Constants.accessTokenValue}',
             'Content-Type': 'application/json',
+            'Connection': 'keep-alive'
           },
         );
       } else {

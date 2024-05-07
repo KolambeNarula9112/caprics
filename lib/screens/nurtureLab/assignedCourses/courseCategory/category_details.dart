@@ -20,12 +20,13 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 class CategoryDetails extends StatefulWidget {
-  final List<CourseModel> courses;
+  final List<CourseModel> courses, searchDelegateCourses;
   final CourseCategoryModel currentCategory;
   final List<CourseCategoryModel> categories;
   final List<GradeModel> grades;
   const CategoryDetails({
     required this.courses,
+    required this.searchDelegateCourses,
     required this.currentCategory,
     required this.categories,
     required this.grades,
@@ -130,36 +131,36 @@ class _CategoryDetailsState extends State<CategoryDetails> {
             body: SafeArea(
               child: CustomScrollView(
                 slivers: [
-                  getBackButtonSliverAppBar(context, widget.currentCategory.name),
-                  SliverToBoxAdapter(
-                    child:
-                        Padding(
-                          padding: const EdgeInsets.only(left: 15, right:15, bottom: 10),
-                          child: TextFormField(
-                            onChanged: (searchInput){
-                              filteredCourses = courses.where((course) =>
-                              (course.name.toLowerCase().contains(searchInput.toLowerCase())
-                                  && (course.gradeId.id == selectedGrade?[1])
-                                  && (course.subjectId.id == selectedSubject?[1])
-                              )
-                              ).toList();
-                              setState(() {});
-                            },
-                            controller: searchController,
-                            decoration: searchTextInputDecoration.copyWith(
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                              hintText: 'Search...',
-                              hintStyle: setTextStyle(14, FontWeight.w400),
-                              suffixIcon: const Padding(
-                                padding: EdgeInsets.only(
-                                    top: 12, bottom: 12, right: 20),
-                                child: ImageIcon(
-                                    AssetImage('assets/icons/search.png')),
-                              ),
-                            ),
-                          ),
-                        ),
-                  ),
+                  getBackButtonSliverAppBar(context, widget.currentCategory.name, searchDelegate: true, courses: widget.searchDelegateCourses, categories: widget.categories),
+                  // SliverToBoxAdapter(
+                  //   child:
+                  //       Padding(
+                  //         padding: const EdgeInsets.only(left: 15, right:15, bottom: 10),
+                  //         child: TextFormField(
+                  //           onChanged: (searchInput){
+                  //             filteredCourses = courses.where((course) =>
+                  //             (course.name.toLowerCase().contains(searchInput.toLowerCase())
+                  //                 && (course.gradeId.id == selectedGrade?[1])
+                  //                 && (course.subjectId.id == selectedSubject?[1])
+                  //             )
+                  //             ).toList();
+                  //             setState(() {});
+                  //           },
+                  //           controller: searchController,
+                  //           decoration: searchTextInputDecoration.copyWith(
+                  //             contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                  //             hintText: 'Search...',
+                  //             hintStyle: setTextStyle(14, FontWeight.w400),
+                  //             suffixIcon: const Padding(
+                  //               padding: EdgeInsets.only(
+                  //                   top: 12, bottom: 12, right: 20),
+                  //               child: ImageIcon(
+                  //                   AssetImage('assets/icons/search.png')),
+                  //             ),
+                  //           ),
+                  //         ),
+                  //       ),
+                  // ),
                   SliverAppBar(
                     pinned: true,
                     surfaceTintColor: Colors.white,

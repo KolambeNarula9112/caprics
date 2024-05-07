@@ -421,6 +421,7 @@ class _DownloadedCourseDetailsState extends State<DownloadedCourseDetails> {
                                           children: [
                                             GestureDetector(
                                               onTap: () {
+                                                debugPrint('!@# subtopic: ${e.tabs[1].toJson()}');
                                                 nextScreen(context, DownloadSubtopicDetails(topicName: course.topics[i].topicName ?? '', subtopic: e, course: course));
                                               },
                                               child: Container(

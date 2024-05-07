@@ -268,25 +268,25 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
                                             Flexible(child: Text(courses[index].name, maxLines: 2, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
-                                            IconButton(
-                                                visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
-                                                onPressed: () async {
-                                                  downloadCourseData(
-                                                    courses[index].id,
-                                                    gradeName: getGradeName(courses[index].gradeId.id),
-                                                    subjectName: getSchoolAdminSubjectName(courses[index].subjectId.id),
-                                                    subjectColorCode: courses[index].subjectId.colorCode,
-                                                    courseCategory: getCourseCategoryObject(courses[index].courseCategoryId),
-                                                    topicDurationAliases: getTopicAliases(courses[index].courseCategoryId)
-                                                  );
-                                                },
-                                                icon: Container(
-                                                    decoration: BoxDecoration(
-                                                      shape: BoxShape.circle,
-                                                      color: Colors.grey.withOpacity(0.5)
-                                                    ),
-                                                    padding: const EdgeInsets.all(6),
-                                                    child: const Icon(Icons.download_sharp, color: Colors.white, size: 15)))
+                                            // IconButton(
+                                            //     visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+                                            //     onPressed: () async {
+                                            //       downloadCourseData(
+                                            //         courses[index].id,
+                                            //         gradeName: getGradeName(courses[index].gradeId.id),
+                                            //         subjectName: getSchoolAdminSubjectName(courses[index].subjectId.id),
+                                            //         subjectColorCode: courses[index].subjectId.colorCode,
+                                            //         courseCategory: getCourseCategoryObject(courses[index].courseCategoryId),
+                                            //         topicDurationAliases: getTopicAliases(courses[index].courseCategoryId)
+                                            //       );
+                                            //     },
+                                            //     icon: Container(
+                                            //         decoration: BoxDecoration(
+                                            //           shape: BoxShape.circle,
+                                            //           color: Colors.grey.withOpacity(0.5)
+                                            //         ),
+                                            //         padding: const EdgeInsets.all(6),
+                                            //         child: const Icon(Icons.download_sharp, color: Colors.white, size: 15)))
                                           ],
                                         ),
                                         const SizedBox(height: 5),

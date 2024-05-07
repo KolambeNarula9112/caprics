@@ -58,11 +58,11 @@ class DownloadedCourse {
     // downloadThumbnail(json);
   }
 
-  void downloadThumbnail(Map<String, dynamic> json) async {
-    await getFile(json['fileName']).then((value) {
-      thumbnailPath = value;
-    });
-  }
+  // void downloadThumbnail(Map<String, dynamic> json) async {
+  //   await getFile(json['fileName']).then((value) {
+  //     thumbnailPath = value;
+  //   });
+  // }
 
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
@@ -98,35 +98,8 @@ class CourseCategory {
     categoryName = json['categoryName'];
     colorCode = json['colorCode'];
     iconPath = json['iconPath'];
-    // downloadCategoryIcon(json);
   }
 
-  void downloadCategoryIcon(Map<String, dynamic> json) async {
-    if (json['iconPath'] != null) {
-      await getFile(json['iconPath']).then((value) {
-        iconPath = value;
-      });
-      // await FileDownloader.downloadFile(
-      //     url: json['iconPath'].contains('s3')
-      //         ? json['iconPath']
-      //         : Constants.capricsUploadsAPI + json['iconPath'],
-      //     name: json['iconPath'],
-      //     notificationType: NotificationType.disabled,
-      //     onProgress: (String? fileName, double progress) {
-      //       debugPrint('FILE HAS PROGRESS $progress');
-      //     },
-      //     onDownloadCompleted: (String path) {
-      //       debugPrint('FILE DOWNLOADED TO PATH: $path');
-      //     },
-      //     onDownloadError: (String error) {
-      //       debugPrint('DOWNLOAD ERROR: $error');
-      //     }).then((value) {
-      //   if (value != null) {
-      //     iconPath = value.path;
-      //   }
-      // });
-    }
-  }
 
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
@@ -215,25 +188,6 @@ class SkillsMethodologies {
     return data;
   }
 
-  // SkillsMethodologies.fromJson(Map<String, dynamic> json) {
-  //   downloadSkillsMethodologies(json);
-  // }
-
-  // downloadSkillsMethodologies(Map<String, dynamic> json) async {
-  //   await getFile(json['fileName']).then((value) {
-  //     iconPath = value;
-  //     name = json['name'];
-  //     colorCode = json['colorCode'];
-  //   });
-  // }
-
-  // Map<String, dynamic> toJson() {
-  //   final data = <String, dynamic>{};
-  //   data['iconPath'] = iconPath;
-  //   data['name'] = name;
-  //   data['colorCode'] = colorCode;
-  //   return data;
-  // }
 }
 
 class Subtopic {
@@ -312,12 +266,9 @@ class DownloadPageModel {
 }
 
 class Content {
-  String? file, text, textContent, code, caption, image, html, domain, taxonomy;
-  // List<List<String>> table = [];
+  String? file, text, textContent, code, caption, image, html, domainId, taxonomyId;
   List table = [];
-  List<String> images = [], captions = [], list = [];
-  // Domain? domain;
-  // Taxonomy? taxonomy;
+  List images = [], captions = [], list = [];
 
   Content({
     this.file,
@@ -328,19 +279,20 @@ class Content {
     this.image,
     this.html,
     required this.table,
-    required this.images,
-    required this.captions,
+    this.images = const  [],
+    this.captions = const [],
     required this.list,
-    this.domain,
-    this.taxonomy
+    this.domainId,
+    this.taxonomyId
   });
 
   Content.fromJson(Map<String, dynamic> json) {
-    if(json['file'] != null) {
-      getFile(json['file']).then((value) {
-        file = value;
-      });
-    }
+    // if(json['file'] != null) {
+    //   getFile(json['file']).then((value) {
+    //     file = value;
+    //   });
+    // }
+    file = json['file'];
     text = json['text'];
     textContent = json['textContent'];
     code = json['code'];
@@ -351,32 +303,42 @@ class Content {
     }
 
     if(json['caption'] != null) {
+      debugPrint('######## 1.1');
       if(json['caption'].runtimeType == String) {
+        debugPrint('######## 1.2');
         caption = json['caption'];
       }else {
+        debugPrint('######## 1.3');
         captions = json['caption'].cast<String>();
+        debugPrint('######## captions $captions');
       }
     }
     if(json['image'] != null) {
+      debugPrint('######## 2.1');
       if(json['image'].runtimeType == String) {
-        getFile(json['image']).then((value) {
-          image = value;
-        });
+        debugPrint('######## 2.2');
+        image = json['image'];
+        // getFile(json['image']).then((value) {
+        //   image = value;
+        // });
       } else {
-        for(var imag in json['image']) {
-          getFile(imag).then((value) => images.add(value));
-        }
+        debugPrint('######## 2.3');
+        images = json['image'];
+        debugPrint('######## captions $captions');
+        // for(var imag in json['image']) {
+        //   getFile(imag).then((value) => images.add(value));
+        // }
       }
     }
     if(json['list'] != null) {
       list = json['list'].cast<String>();
     }
     if(json['domainId'] != null) {
-      domain = json['domainId'];
+      domainId = json['domainId'];
       // domain = Domain.fromJson(json['domainId']);
     }
     if(json['taxonomyId'] != null) {
-      taxonomy = json['taxonomyId'];
+      taxonomyId = json['taxonomyId'];
       // taxonomy = Taxonomy.fromJson(json['taxonomyId']);
     }
   }
@@ -393,14 +355,14 @@ class Content {
     if(table.isNotEmpty) {
       data['table'] = table;
     }
-    data['images'] = images;
-    data['captions'] = captions;
+    data['image'] = images;
+    data['caption'] = captions;
     data['list'] = list;
-    if(domain != null) {
-      data['domainId'] = domain;
+    if(domainId != null) {
+      data['domainId'] = domainId;
     }
-    if(taxonomy != null) {
-      data['taxonomyId'] = taxonomy;
+    if(taxonomyId != null) {
+      data['taxonomyId'] = taxonomyId;
     }
     return data;
   }

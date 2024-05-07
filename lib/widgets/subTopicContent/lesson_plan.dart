@@ -65,7 +65,7 @@ class _LessonPlanState extends State<LessonPlan> {
   @override
   void initState() {
     super.initState();
-    // print("SUBTOPIC ID : ${widget.page}");
+    debugPrint("SUBTOPIC ID : ${widget.course?.isPrePrimary ?? false}");
     getDomains().then((data) {
       allDomains = data;
       domainFetched = true;

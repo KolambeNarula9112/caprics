@@ -1,13 +1,21 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/helperFunctions/get_file_icon.dart';
 import 'package:caprics/models/downloads/downloaded_course.dart';
 import 'package:caprics/models/lessonPlanModel/domain_model.dart';
 import 'package:caprics/models/lessonPlanModel/taxanomy_model.dart';
+import 'package:caprics/screens/view_image_in_fullscreen.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_highlighter/flutter_highlighter.dart';
+import 'package:flutter_highlighter/themes/github.dart';
+import 'package:html/parser.dart' as html_parser;
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DownloadedLessonPlan extends StatefulWidget {
@@ -20,7 +28,7 @@ class DownloadedLessonPlan extends StatefulWidget {
 
 class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
 
-  List<DomainModel> allDomains = [];
+  List<DomainModel> allDomain = [];
   List<TaxanomyModel> allTaxanomy = [];
 
   @override
@@ -33,8 +41,8 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
     SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
     if(sharedPreferences.getString(Constants.domainKey) != null) {
       String domain = sharedPreferences.getString(Constants.domainKey) as String;
-      debugPrint('domain!@# $domain');
-      allDomains = List.from(jsonDecode(domain)).map((e) => DomainModel.fromJson(e)).toList();
+      // debugPrint('domain!@# $domain');
+      allDomain = List.from(jsonDecode(domain)).map((e) => DomainModel.fromJson(e)).toList();
       if(mounted) {
         setState(() {});
       }
@@ -48,11 +56,36 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
     }
   }
 
+  getTable(DownloadPageModel page) {
+    List table = page.content!.table;
+    return Table(
+      border: TableBorder.all(),
+      children: [
+        for(int i=0; i<table.length; i++)
+          TableRow(
+            decoration: BoxDecoration(
+              color: i==0? appColorYellow: Colors.transparent
+            ),
+            children: [
+              for(int j=0; j<table[i].length; j++)
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(
+                    table[i][j],
+                    style: setTextStyle(i==0? 14: 12, i==0? FontWeight.bold: FontWeight.normal),
+                  ),
+                )
+            ]
+          )
+      ],
+    );
+  }
+
   getDomain(DownloadPageModel page) {
     DomainModel? dom;
 
-    for(var domain in allDomains) {
-      if(domain.id == page.content?.domain) {
+    for(var domain in allDomain) {
+      if(domain.id == page.content?.domainId) {
         dom = domain;
       }
     }
@@ -96,6 +129,322 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
     } else{
       return getCircularProgressIndicator();
     }
+  }
+
+  getParagraph(DownloadPageModel page) {
+    TaxanomyModel? tax;
+    for(var taxanomy in allTaxanomy) {
+      if(taxanomy.id == page.content?.taxonomyId) {
+        tax = taxanomy;
+      }
+    }
+
+    Widget contentWidget = Text(page.type!);
+
+    switch(page.type!) {
+      case 'html':
+        contentWidget = HtmlWidget(
+          html_parser.parse(
+            page.content?.html!
+          ).outerHtml,
+          textStyle: const TextStyle(
+            fontFamily: 'Poppins'
+          ),
+        );
+        break;
+      case 'paragraph':
+        contentWidget = Text(
+          page.content?.textContent ?? '',
+          style: setTextStyle(12, FontWeight.w400),
+          softWrap: true,
+          textAlign: TextAlign.justify,
+        );
+        break;
+      case 'table':
+        contentWidget = getTable(page);
+        break;
+      case 'quote':
+        contentWidget = Text(
+          '\'${page.content?.textContent}\'',
+          style: setTextStyle(12, FontWeight.w600).copyWith(fontStyle: FontStyle.italic),
+          softWrap: true, textAlign: TextAlign.justify,
+        );
+        break;
+      case 'code':
+        contentWidget = HighlightView(
+          page.content?.code ?? '',
+          language: 'js',
+          theme: githubTheme,
+          padding: const EdgeInsets.all(12),
+          textStyle: const TextStyle(
+            fontFamily: 'My awesome monospace font',
+            fontSize: 16,
+          ),
+        );
+        break;
+      case 'images':
+        contentWidget = page.content!.images.isEmpty?Text('Empty images') : Wrap(
+          spacing: 8,
+          runSpacing: 10,
+          children: [
+            for(int i=0; i<(page.content?.images ?? []).length; i++)
+              Column(
+                children: [
+                  CircleAvatar(
+                    radius: 33,
+                    backgroundColor: Colors.grey,
+                    backgroundImage: FileImage(
+                      File(page.content!.images[i].replaceAll('%20', ' '))
+                    ),
+                  ),
+                  Text(page.content!.captions[i], style: setTextStyle(15, FontWeight.w500))
+                ],
+              )
+          ],
+        );
+        break;
+      case "image":
+        contentWidget = Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 10),
+            GestureDetector(
+              onTap: () {
+                nextScreen(context, ViewImageInFullScreen(filePath: page.content!.image!, source: 'network'));
+              },
+              child: Align(
+                alignment: Alignment.center,
+                child: page.content != null?
+                page.content?.image == null?
+                const Text('image not found'):
+                Image.file(
+                  File(page.content!.image!.replaceAll('%20', ' ')),
+                  fit: BoxFit.fill,
+                  height: 150,
+                ):
+                const SizedBox.shrink(),
+              ),
+            ),
+            if((page.content?.caption ?? '').isNotEmpty)
+              const SizedBox(height: 20),
+            page.content != null?
+            Text(
+              page.content?.caption ?? '',
+              style: setTextStyle(15, FontWeight.w500),
+            ):
+            const SizedBox.shrink()
+          ],
+        );
+        break;
+      case 'mindmap':
+        break;
+      case 'audio':
+        break;
+      case 'video':
+        break;
+      case 'orderedlist':
+        List list = page.content!.list;
+        contentWidget = Column(
+          children: [
+            for (int m = 0; m < list.length; m++)
+              Row(
+                children: [
+                  Text(
+                    "${m + 1}. ",
+                    // style: const TextStyle(
+                    //     fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(
+                    width: 5,
+                  ),
+                  Flexible(child: Text(list[m]))
+                ],
+              )
+          ],
+        );
+        break;
+      case 'unorderedlist':
+        List list = page.content!.list;
+        contentWidget = Column(
+          children: [
+            for (int m = 0; m < list.length; m++)
+              Row(
+                children: [
+                  const Text(
+                    "\u2022 ",
+                    style:
+                    TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(
+                    width: 5,
+                  ),
+                  Flexible(child: Text(list[m]))
+                ],
+              )
+          ],
+        );
+        break;
+      case 'link':
+        break;
+      case 'file':
+        String fileName = page.content!.file!;
+        contentWidget = InkWell(
+          onTap: () {
+
+          },
+          child: Row(
+            children: [
+              getFileIcon(fileName.split('.').last),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  fileName.split('/').last.replaceAll('%20', ' '),
+                  // jsonDecode(page.content)['file'],
+                  style: const TextStyle(decoration: TextDecoration.underline),
+                ),
+              ),
+            ],
+          ),
+        );
+        break;
+      case 'document':
+        break;
+      case 'ask a question':
+      case 'tip':
+      case 'todo':
+        contentWidget = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: (tax == null)? appColorYellow: getColorFromHexString(tax.colorCode)
+              ),
+              padding: const EdgeInsets.all(5),
+              child: Icon(
+                (page.type == "ask a question"?
+                Icons.question_mark_rounded :
+                (page.type == 'tip'? Icons.lightbulb: Icons.check_rounded)),
+                size: 25, color: Colors.white,),
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: HtmlWidget(
+                html_parser.parse(page.content?.textContent).outerHtml,
+                textStyle: const TextStyle(
+                  fontFamily: 'Poppins',
+                ),
+              ),
+            ),
+          ],
+        );
+        break;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 8),
+      child: Container(
+        decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: [
+              BoxShadow(
+                  color: Colors.grey.withOpacity(0.3),
+                  offset: const Offset(1.0, 0),
+                  blurRadius: 10,
+                  spreadRadius: 1)
+            ]
+        ),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        border: Border(
+                          left: BorderSide(
+                            color: tax == null? appColorYellow : getColorFromHexString(tax.colorCode),
+                            width: 4,
+                          ),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
+                        child: contentWidget,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (tax != null)
+              Positioned(
+                top: -15,
+                right: 0,
+                child: Stack(
+                  alignment: Alignment.centerRight,
+                  clipBehavior: Clip.none,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                              color: getColorFromHexString(tax.colorCode),
+                              shape: BoxShape.circle),
+                          padding: const EdgeInsets.all(6),
+                          child: tax.fileName.contains('svg') ?
+                          ImageIcon(
+                            FileImage(
+                                File(tax.fileName.replaceAll('%20', ' '))
+                            ),
+                            size: 22,
+                          ) :
+                          Image.file(
+                            File(tax.fileName.replaceAll('%20', ' ')),
+                            height: 22,
+                            width: 22,
+                          ),
+                        ),
+                        Container(
+                          decoration: BoxDecoration(
+                              color: getColorFromHexString(tax.colorCode),
+                              borderRadius: const BorderRadius.only(
+                                  topRight: Radius.circular(6))),
+                          alignment: AlignmentDirectional.centerEnd,
+                          padding: const EdgeInsets.all(4),
+                          child: Text(
+                            tax.name,
+                            style: setTextStyle(
+                                11.5, FontWeight.w400, Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Container(
+                      decoration: BoxDecoration(
+                          color: getColorFromHexString(tax.colorCode),
+                          borderRadius: const BorderRadius.only(
+                              topRight: Radius.circular(6))),
+                      alignment: AlignmentDirectional.centerEnd,
+                      padding: const EdgeInsets.only(
+                          top: 4, bottom: 4, right: 4, left: 9),
+                      child: Text(
+                        tax.name,
+                        style:
+                        setTextStyle(11.5, FontWeight.w400, Colors.white),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
 
   }
 
@@ -121,7 +470,7 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
       case "ask a question":
       case "todo":
       case "tip":
-        // return getParagraph(page);
+        return getParagraph(page);
       case "heading1":
         return Text(
           page.content?.text ?? '',

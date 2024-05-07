@@ -138,41 +138,33 @@ downloadCourseData(courseId, {gradeName, subjectName, subjectColorCode, courseCa
     response['fileName'] = await getFile(response['fileName']);
     response['topicDurationAliases'] = topicDurationAliases;
 
-    // for(var topic in response['topics']) {
-    //   for(var subtopic in topic['subTopics']) {
-    //     for(var tab in subtopic['tabs']) {
-    //       for(var page in tab['page']) {
-    //         if(page['type'] == 'domain') {
-    //           for(var domain in allDomains) {
-    //             if(domain.id == page['content']['domainId']) {
-    //               page['content']['domainId'] = {
-    //                 'iconPath': domain.fileName,
-    //                 'name': domain.name
-    //               };
-    //               break;
-    //             }
-    //           }
-    //         } else {
-    //           if(page['content'].containsKey('taxonomyId')) {
-    //             for(var tax in allTaxanomy) {
-    //               if(tax.id == page['content']['taxonomyId']) {
-    //                 page['content']['taxonomyId'] = {
-    //                   'iconPath': tax.fileName,
-    //                   'name': tax.name,
-    //                   'colorCode': tax.colorCode
-    //                 };
-    //                 break;
-    //               }
-    //             }
-    //           }
-    //         }
-    //       }
-    //     }
-    //   }
-    // }
+    for(var topic in response['topics']) {
+      for(var subtopic in topic['subTopics']) {
+        for(var tab in subtopic['tabs']) {
+          for(var page in tab['page']) {
+            switch(page['type']){
+              case 'image':
+                if(page['content'].isNotEmpty) {
+                  await getFile(page['content']['image']).then((value) {
+                    page['content']['image'] = value;
+                  });
+                }
+                break;
+              case 'images':
+                if(page['content'].isNotEmpty) {
+                  for(int i=0; i<page['content']['image'].length; i++) {
+                    await getFile(page['content']['image'][i]).then((value) {
+                      page['content']['image'][i] = value;
+                    });
+                  }
+                }
+            }
 
-    // debugPrint('courseJson!@# ${response}');
-    // debugPrint('!@# $response');
+          }
+        }
+      }
+    }
+
     DownloadedCourse downloadedCourse = DownloadedCourse.fromJson(response);
     downloadedCourses.add(downloadedCourse);
     debugPrint('!@# $downloadedCourses');
