@@ -792,24 +792,24 @@ class _MediaScreenState extends State<MediaScreen>  {
                               ),
                             ],
                           ),
-                          InkWell(
-                            onTap: () {
-                              for(var grade in gradesInFetchedContent) {
-                                grade[grade.keys.first] = false;
-                              }
-                              for(var contentCategory in contentCategories) {
-                                contentCategory[2] = false;
-                              }
-                              setState(() {});
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.all(2.0),
-                              child: Text(
-                                'Reset',
-                                style: setTextStyle(18, FontWeight.w400),
-                              ),
-                            ),
-                          ),
+                          // InkWell(
+                          //   onTap: () {
+                          //     for(var grade in gradesInFetchedContent) {
+                          //       grade[grade.keys.first] = false;
+                          //     }
+                          //     for(var contentCategory in contentCategories) {
+                          //       contentCategory[2] = false;
+                          //     }
+                          //     setState(() {});
+                          //   },
+                          //   child: Padding(
+                          //     padding: const EdgeInsets.all(2.0),
+                          //     child: Text(
+                          //       'Reset',
+                          //       style: setTextStyle(18, FontWeight.w400),
+                          //     ),
+                          //   ),
+                          // ),
                         ],
                       ),
                     ),

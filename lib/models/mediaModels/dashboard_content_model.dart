@@ -58,12 +58,10 @@ class DashboardContentModel {
         ? Thumbnail.fromJson(json['document'])
         : null;
     id = json['_id'];
-    boardId =
-    json['boardId'] != null ? BoardId.fromJson(json['boardId']) : null;
-    classId =
-    json['classId'] != null ? ClassId.fromJson(json['classId']) : null;
+    boardId = json['boardId'] != null ? BoardId.fromJson(json['boardId'][0]) : null;
+    classId = json['classId'] != null ? ClassId.fromJson(json['classId'][0]) : null;
     subjectId = json['subjectId'] != null
-        ? SubjectId.fromJson(json['subjectId'])
+        ? SubjectId.fromJson(json['subjectId'][0])
         : null;
     versionId = json['versionId'] != null
         ? VersionId.fromJson(json['versionId'])
