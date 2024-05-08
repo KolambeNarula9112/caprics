@@ -14,7 +14,7 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_highlighter/flutter_highlighter.dart';
 import 'package:flutter_highlighter/themes/github.dart';
-import 'package:html/parser.dart' as html_parser;
+import 'package:html/parser.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -144,7 +144,7 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
     switch(page.type!) {
       case 'html':
         contentWidget = HtmlWidget(
-          html_parser.parse(
+          parse(
             page.content?.html!
           ).outerHtml,
           textStyle: const TextStyle(
@@ -183,25 +183,29 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
         );
         break;
       case 'images':
-        contentWidget = page.content!.images.isEmpty?Text('Empty images') : Wrap(
-          spacing: 8,
-          runSpacing: 10,
-          children: [
-            for(int i=0; i<(page.content?.images ?? []).length; i++)
-              Column(
-                children: [
-                  CircleAvatar(
-                    radius: 33,
-                    backgroundColor: Colors.grey,
-                    backgroundImage: FileImage(
-                      File(page.content!.images[i].replaceAll('%20', ' '))
+        if (page.content!.images.isEmpty) {
+          contentWidget = const Text('Empty images');
+        } else {
+          contentWidget = Wrap(
+            spacing: 8,
+            runSpacing: 10,
+            children: [
+              for(int i=0; i<(page.content?.images ?? []).length; i++)
+                Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 33,
+                      backgroundColor: Colors.grey,
+                      backgroundImage: FileImage(
+                          File(page.content!.images[i].replaceAll('%20', ' '))
+                      ),
                     ),
-                  ),
-                  Text(page.content!.captions[i], style: setTextStyle(15, FontWeight.w500))
-                ],
-              )
-          ],
-        );
+                    Text(page.content!.captions[i], style: setTextStyle(15, FontWeight.w500))
+                  ],
+                )
+            ],
+          );
+        }
         break;
       case "image":
         contentWidget = Column(
@@ -210,13 +214,13 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
             const SizedBox(height: 10),
             GestureDetector(
               onTap: () {
-                nextScreen(context, ViewImageInFullScreen(filePath: page.content!.image!, source: 'network'));
+                nextScreen(context, ViewImageInFullScreen(filePath: page.content!.image!, source: 'local'));
               },
               child: Align(
                 alignment: Alignment.center,
                 child: page.content != null?
                 page.content?.image == null?
-                const Text('image not found'):
+                const Text('Image not found'):
                 Image.file(
                   File(page.content!.image!.replaceAll('%20', ' ')),
                   fit: BoxFit.fill,
@@ -237,10 +241,19 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
         );
         break;
       case 'mindmap':
-        break;
       case 'audio':
-        break;
       case 'video':
+      case 'link':
+        contentWidget = GestureDetector(
+          onTap: () {},
+          child: Text(
+              (page.content?.file ?? '').replaceAll('%20', ' '),
+              style: setTextStyle(16, FontWeight.normal).copyWith(
+                decoration: TextDecoration.underline,
+                color: appColorBlue
+              ),
+          ),
+        );
         break;
       case 'orderedlist':
         List list = page.content!.list;
@@ -283,8 +296,6 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
               )
           ],
         );
-        break;
-      case 'link':
         break;
       case 'file':
         String fileName = page.content!.file!;
@@ -330,7 +341,7 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
             const SizedBox(width: 10),
             Flexible(
               child: HtmlWidget(
-                html_parser.parse(page.content?.textContent).outerHtml,
+                parse(page.content?.textContent).outerHtml,
                 textStyle: const TextStyle(
                   fontFamily: 'Poppins',
                 ),

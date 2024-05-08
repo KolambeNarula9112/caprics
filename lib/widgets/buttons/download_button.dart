@@ -1,0 +1,80 @@
+import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/offlineSync/download_course_data.dart';
+import 'package:caprics/stateManagementProviders/downloads/downloaded_courses_provider.dart';
+import 'package:caprics/widgets/circular_progress_indicator.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+class DownloadButton extends StatefulWidget {
+  final String courseId, gradeName, subjectName, subjectColorCode;
+  final Map<String, dynamic> courseCategory;
+  final List<String> topicDurationAliases;
+  const DownloadButton({super.key, required this.courseId, required this.gradeName, required this.subjectName, required this.subjectColorCode, required this.courseCategory, required this.topicDurationAliases});
+
+  @override
+  State<DownloadButton> createState() => _DownloadButtonState();
+}
+
+class _DownloadButtonState extends State<DownloadButton> {
+
+  bool tapped = false;
+  List<String> downloadedCoursesIds = [];
+
+  callbackFunction() {
+    tapped = false;
+    setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<DownloadedCoursesProvider>(
+      builder: (context, value, child) {
+        for(var course in value.downloadedCourses) {
+          downloadedCoursesIds.add(course.id!);
+        }
+        return IconButton(
+            visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+            padding: EdgeInsets.zero,
+            onPressed: tapped? (){}: () async {
+              tapped = true;
+              setState(() {});
+              downloadCourseData(
+                  context,
+                  courseId: widget.courseId,
+                  gradeName: widget.gradeName,
+                  subjectName: widget.subjectName,
+                  subjectColorCode: widget.subjectColorCode,
+                  courseCategory: widget.courseCategory,
+                  topicDurationAliases: widget.topicDurationAliases,
+                callbackFunc: callbackFunction
+              );
+            },
+            icon: Container(
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: downloadedCoursesIds.contains(widget.courseId)? appColorYellow: Colors.grey.withOpacity(0.3)
+                ),
+                padding: const EdgeInsets.all(6),
+                alignment: Alignment.center,
+                child: tapped?
+                SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: getCircularProgressIndicator()
+                ):
+                (downloadedCoursesIds.contains(widget.courseId)?
+                const Icon(Icons.check, color: Colors.white, size: 18)  :
+                const Icon(Icons.download_sharp, color: Colors.white, size: 18)
+                )
+                //
+            )
+        );
+      }
+    );
+  }
+}

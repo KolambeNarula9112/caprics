@@ -38,7 +38,6 @@ dependencies:
   marquee: ^2.2.3
   flutter_svg_provider: 1.0.4
   provider:
-  # flutter_quill: ^8.1.1
   image_picker: ^1.0.7
   vsc_quill_delta_to_html: ^1.0.3
   multi_dropdown:
@@ -68,6 +67,7 @@ dependencies:
   webview_flutter: ^4.5.0
   package_info_plus:
   path_provider:
+  html:
 
 
 

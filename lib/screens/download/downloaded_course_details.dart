@@ -33,7 +33,7 @@ class _DownloadedCourseDetailsState extends State<DownloadedCourseDetails> {
   void initState() {
     super.initState();
     course = widget.downloadedCourse;
-    courseOutcome = ((course.outcome?? '').isNotEmpty && (course.outcome ?? '').length>150)? (course.outcome?? '').substring(0, 150): (course.outcome!);
+    courseOutcome = ((course.outcome?? '').isNotEmpty && (course.outcome ?? '').length>150)? (course.outcome?? '').substring(0, 150): (course.outcome?? '');
     for(TopicModel topic in course.topics) {
       expandableControllerList.add(ExpandableController());
     }
@@ -198,20 +198,21 @@ class _DownloadedCourseDetailsState extends State<DownloadedCourseDetails> {
                             ),
                           ),
                           const SizedBox(width: 5),
-                          Row(
-                            children: [
-                              const SizedBox(width: 5),
-                              const Icon(
-                                Icons.access_time_rounded,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                '${course.durationValue} ${course.durationUnit}',
-                                style: setTextStyle(14, FontWeight.w400),
-                              ),
-                            ],
-                          )
+                          if(course.durationUnit != null && course.durationValue != null)
+                            Row(
+                              children: [
+                                const SizedBox(width: 5),
+                                const Icon(
+                                  Icons.access_time_rounded,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  '${course.durationValue ?? ''} ${course.durationUnit ?? ''}',
+                                  style: setTextStyle(14, FontWeight.w400),
+                                ),
+                              ],
+                            )
                         ],
                       ),
                       if((course.outcome?? '').isNotEmpty)
@@ -421,7 +422,7 @@ class _DownloadedCourseDetailsState extends State<DownloadedCourseDetails> {
                                           children: [
                                             GestureDetector(
                                               onTap: () {
-                                                debugPrint('!@# subtopic: ${e.tabs[1].toJson()}');
+                                                // debugPrint('!@# subtopic: ${e.tabs[0].toJson()}');
                                                 nextScreen(context, DownloadSubtopicDetails(topicName: course.topics[i].topicName ?? '', subtopic: e, course: course));
                                               },
                                               child: Container(
@@ -478,15 +479,15 @@ class _DownloadedCourseDetailsState extends State<DownloadedCourseDetails> {
                       ),
                     );
                   }),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-
-                  ],
-                ),
-              ),
+              // Padding(
+              //   padding: const EdgeInsets.symmetric(horizontal: 20),
+              //   child: Column(
+              //     crossAxisAlignment: CrossAxisAlignment.start,
+              //     children: [
+              //
+              //     ],
+              //   ),
+              // ),
             ],
           ),
         ),

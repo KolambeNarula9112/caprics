@@ -287,11 +287,7 @@ class Content {
   });
 
   Content.fromJson(Map<String, dynamic> json) {
-    // if(json['file'] != null) {
-    //   getFile(json['file']).then((value) {
-    //     file = value;
-    //   });
-    // }
+
     file = json['file'];
     text = json['text'];
     textContent = json['textContent'];
@@ -303,31 +299,17 @@ class Content {
     }
 
     if(json['caption'] != null) {
-      debugPrint('######## 1.1');
       if(json['caption'].runtimeType == String) {
-        debugPrint('######## 1.2');
         caption = json['caption'];
       }else {
-        debugPrint('######## 1.3');
         captions = json['caption'].cast<String>();
-        debugPrint('######## captions $captions');
       }
     }
     if(json['image'] != null) {
-      debugPrint('######## 2.1');
       if(json['image'].runtimeType == String) {
-        debugPrint('######## 2.2');
         image = json['image'];
-        // getFile(json['image']).then((value) {
-        //   image = value;
-        // });
       } else {
-        debugPrint('######## 2.3');
         images = json['image'];
-        debugPrint('######## captions $captions');
-        // for(var imag in json['image']) {
-        //   getFile(imag).then((value) => images.add(value));
-        // }
       }
     }
     if(json['list'] != null) {
@@ -335,11 +317,9 @@ class Content {
     }
     if(json['domainId'] != null) {
       domainId = json['domainId'];
-      // domain = Domain.fromJson(json['domainId']);
     }
     if(json['taxonomyId'] != null) {
       taxonomyId = json['taxonomyId'];
-      // taxonomy = Taxonomy.fromJson(json['taxonomyId']);
     }
   }
 
@@ -349,14 +329,21 @@ class Content {
     data['text'] = text;
     data['textContent'] = textContent;
     data['code'] = code;
-    data['caption'] = caption;
-    data['image'] = image;
+    if(captions.isEmpty){
+      data['caption'] = caption;
+    } else {
+      data['caption'] = captions;
+    }
+    if(images.isEmpty){
+      data['image'] = image;
+    } else {
+      data['image'] = images;
+    }
+
     data['html'] = html;
     if(table.isNotEmpty) {
       data['table'] = table;
     }
-    data['image'] = images;
-    data['caption'] = captions;
     data['list'] = list;
     if(domainId != null) {
       data['domainId'] = domainId;
@@ -449,7 +436,6 @@ Future<String> getFile(url) async {
       filePath = value.path;
     }
   });
-  // filePath.replaceAll(from, replace)
 
   return filePath;
 }

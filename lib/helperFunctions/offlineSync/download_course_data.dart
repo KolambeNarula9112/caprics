@@ -9,12 +9,14 @@ import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_methodologies.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_skills.dart';
+import 'package:caprics/stateManagementProviders/downloads/downloaded_courses_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_file_downloader/flutter_file_downloader.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-downloadCourseData(courseId, {gradeName, subjectName, subjectColorCode, courseCategory, topicDurationAliases}) async {
+downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode, courseCategory, topicDurationAliases, callbackFunc}) async {
 
   List<DomainModel> allDomains = [];
   List<TaxanomyModel> allTaxanomy = [];
@@ -40,7 +42,7 @@ downloadCourseData(courseId, {gradeName, subjectName, subjectColorCode, courseCa
         String domain = sharedPreferences.get(Constants.domainKey) as String;
         allDomains = List.from(jsonDecode(domain)).map((e) => DomainModel.fromJson(e)).toList();
       }
-      debugPrint('domain 1 ${allDomains.length}');
+      // debugPrint('domain 1 ${allDomains.length}');
       for(DomainModel item in data) {
         bool itemFound = false;
         for(var domain in allDomains) {
@@ -55,7 +57,7 @@ downloadCourseData(courseId, {gradeName, subjectName, subjectColorCode, courseCa
         }
       }
       sharedPreferences.setString(Constants.domainKey, jsonEncode(allDomains.map((e) => e.toJson()).toList()));
-      debugPrint('domain 2 ${allDomains.map((e) => e.toJson()).toList()}');
+      // debugPrint('domain 2 ${allDomains.map((e) => e.toJson()).toList()}');
     });
 
     await getTaxanomies().then((data) async {
@@ -63,7 +65,7 @@ downloadCourseData(courseId, {gradeName, subjectName, subjectColorCode, courseCa
         String taxanomy = sharedPreferences.get(Constants.taxanomyKey) as String;
         allTaxanomy = List.from(jsonDecode(taxanomy)).map((e) => TaxanomyModel.fromJson(e)).toList();
       }
-      debugPrint('taxanomy 1 ${allTaxanomy.length}');
+      // debugPrint('taxanomy 1 ${allTaxanomy.length}');
       for(TaxanomyModel item in data) {
         bool itemFound = false;
         for(var taxanomy in allTaxanomy) {
@@ -78,7 +80,7 @@ downloadCourseData(courseId, {gradeName, subjectName, subjectColorCode, courseCa
         }
       }
       sharedPreferences.setString(Constants.taxanomyKey, jsonEncode(allTaxanomy.map((e) => e.toJson()).toList()));
-      debugPrint('taxanomy 2 ${allTaxanomy.map((e) => e.toJson()).toList()}');
+      // debugPrint('taxanomy 2 ${allTaxanomy.map((e) => e.toJson()).toList()}');
     });
 
     await getSkills().then((value) async {
@@ -144,14 +146,14 @@ downloadCourseData(courseId, {gradeName, subjectName, subjectColorCode, courseCa
           for(var page in tab['page']) {
             switch(page['type']){
               case 'image':
-                if(page['content'].isNotEmpty) {
+                if(page['content'] != null) {
                   await getFile(page['content']['image']).then((value) {
                     page['content']['image'] = value;
                   });
                 }
                 break;
               case 'images':
-                if(page['content'].isNotEmpty) {
+                if(page['content'] != null) {
                   for(int i=0; i<page['content']['image'].length; i++) {
                     await getFile(page['content']['image'][i]).then((value) {
                       page['content']['image'][i] = value;
@@ -167,12 +169,14 @@ downloadCourseData(courseId, {gradeName, subjectName, subjectColorCode, courseCa
 
     DownloadedCourse downloadedCourse = DownloadedCourse.fromJson(response);
     downloadedCourses.add(downloadedCourse);
+    callbackFunc();
     debugPrint('!@# $downloadedCourses');
+    Provider.of<DownloadedCoursesProvider>(context, listen: false).getDownloadedCourses();
     sharedPreferences.setString(Constants.downloadedCoursesKey, jsonEncode(downloadedCourses));
 
-    // debugPrint('courseJson!@# $downloadedCourse}');
   } else {
     debugPrint('else!@# already downloaded}');
+    callbackFunc();
   }
 
 

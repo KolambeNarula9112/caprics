@@ -16,6 +16,7 @@ import 'package:caprics/widgets/nurtureLab/assignedCourses/student_grades_card_g
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:caprics/models/courseModels/course.dart';
+import 'package:vimeo_player_flutter/vimeo_player_flutter.dart';
 
 class AssignedCourses extends StatefulWidget {
 
@@ -361,6 +362,10 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                   ):
                   Center(child: Text('No ${categories.length > 1 ? 'categories' : 'category'} available!')),
                   const SizedBox(height: 20),
+                  SizedBox(
+                    height: 250,
+                    child: VimeoPlayer(videoId: '884814505'),
+                  ),
                   RecentCoursesHorizontalGrid(title: 'Recent Courses', categories: categories, courses: courses, grades: grades),
                   const SizedBox(height: 20),
                   StudentGradesCardGrid(

@@ -1,7 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/course_thumbnail_widget.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
-import 'package:caprics/helperFunctions/offlineSync/download_course_data.dart';
 import 'package:caprics/models/categoryModels/course_category.dart';
 import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/courseProgress/course_progress_model.dart';
@@ -13,6 +12,7 @@ import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/assignedCourses/recent_courses_provider.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
 import 'package:caprics/utility/constants.dart';
+import 'package:caprics/widgets/buttons/download_button.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -268,6 +268,14 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
                                             Flexible(child: Text(courses[index].name, maxLines: 2, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
+                                            DownloadButton(
+                                                courseId: courses[index].id,
+                                                gradeName: getGradeName(courses[index].gradeId.id),
+                                                subjectName: getSchoolAdminSubjectName(courses[index].subjectId.id),
+                                                subjectColorCode: courses[index].subjectId.colorCode,
+                                                courseCategory: getCourseCategoryObject(courses[index].courseCategoryId),
+                                                topicDurationAliases: getTopicAliases(courses[index].courseCategoryId)
+                                            )
                                             // IconButton(
                                             //     visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
                                             //     onPressed: () async {
@@ -286,7 +294,9 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
                                             //           color: Colors.grey.withOpacity(0.5)
                                             //         ),
                                             //         padding: const EdgeInsets.all(6),
-                                            //         child: const Icon(Icons.download_sharp, color: Colors.white, size: 15)))
+                                            //         child: const Icon(Icons.download_sharp, color: Colors.white, size: 15)
+                                            //     )
+                                            // )
                                           ],
                                         ),
                                         const SizedBox(height: 5),
