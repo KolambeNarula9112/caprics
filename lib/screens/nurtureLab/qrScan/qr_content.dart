@@ -37,9 +37,8 @@ class _QRContentState extends State<QRContent> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   qrContentItem['contentId']['videoType'] == 'Vimeo'?
-                  SizedBox(
-                      height: 230,
-                      width: double.maxFinite,
+                  AspectRatio(
+                      aspectRatio: 16/9,
                       child: VimeoPlayer(videoId: qrContentItem['contentId']['contentUrl'].toString().split('/').toList().last)
                   ):
                   PodVideoPlayerWidget(

@@ -10,6 +10,7 @@ import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course
 import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/nurtureLab/assign_to_class.dart';
+import 'package:caprics/widgets/buttons/download_button.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -108,6 +109,31 @@ class _CategoryDetailsState extends State<CategoryDetails> {
       }
     }
     return 'Section-Id';
+  }
+
+  getCourseCategoryObject(id) {
+    Map<String, dynamic> category = {};
+    for (int i = 0; i < widget.categories.length; i++) {
+      if (widget.categories[i].id == id) {
+        category['categoryName'] = widget.categories[i].name;
+        category['iconPath'] =  widget.categories[i].logo;
+        category['colorCode'] = widget.categories[i].colorCode;
+        return category;
+      }
+    }
+    return category;
+  }
+
+  getTopicAliases(id) {
+    List<String> aliases = [];
+    for (int i = 0; i < widget.categories.length; i++) {
+      if (widget.categories[i].id == id) {
+        aliases.add(widget.categories[i].topicAliasSingular);
+        aliases.add(widget.categories[i].topicAliasPlural);
+        break;
+      }
+    }
+    return aliases;
   }
 
   @override
@@ -396,14 +422,22 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                               mainAxisAlignment: MainAxisAlignment.end,
                                               crossAxisAlignment: CrossAxisAlignment.end,
                                               children: [
-                                                (index % 2) == 0 ?
-                                                const ImageIcon(
-                                                  AssetImage('assets/icons/loop.png'),
-                                                  color: Color.fromRGBO(155, 155, 155, 1),
-                                                ):
-                                                ImageIcon(
-                                                  const AssetImage('assets/icons/loopDone.png'),
-                                                  color: appColorYellow,
+                                                // (index % 2) == 0 ?
+                                                // const ImageIcon(
+                                                //   AssetImage('assets/icons/loop.png'),
+                                                //   color: Color.fromRGBO(155, 155, 155, 1),
+                                                // ):
+                                                // ImageIcon(
+                                                //   const AssetImage('assets/icons/loopDone.png'),
+                                                //   color: appColorYellow,
+                                                // ),
+                                                DownloadButton(
+                                                    courseId: filteredCourses[index].id,
+                                                    gradeName: getGradeName(filteredCourses[index].gradeId.id),
+                                                    subjectName: selectedSubject![0],
+                                                    subjectColorCode: filteredCourses[index].subjectId.colorCode,
+                                                    courseCategory: getCourseCategoryObject(filteredCourses[index].courseCategoryId),
+                                                    topicDurationAliases: getTopicAliases(filteredCourses[index].courseCategoryId)
                                                 ),
                                                 const SizedBox(width: 3),
                                                 getCircularPercentIndicatorWidget(progress[0]/(progress[1]==0?1:progress[1]), '${(progress[0]/(progress[1]==0?1:progress[1])*100).toInt()}%'),

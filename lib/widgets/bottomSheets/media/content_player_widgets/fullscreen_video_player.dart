@@ -112,9 +112,8 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
             ),
             currentDashboardContentModel.contentType == 'Video'  ?
             (currentDashboardContentModel.videoType == 'Vimeo'?
-            SizedBox(
-                height: 230,
-                width: double.maxFinite,
+            AspectRatio(
+                aspectRatio: 16/9,
                 child: VimeoPlayer(videoId: currentDashboardContentModel.contentUrl.toString().split('/').toList().last)
             ):
             PodVideoPlayerWidget(podPlayerController: podPlayerController)):

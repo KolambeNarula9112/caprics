@@ -55,14 +55,8 @@ class DownloadedCourse {
       courseCategory = CourseCategory.fromJson(json['courseCategoryId']);
     }
     thumbnailPath = json['fileName'];
-    // downloadThumbnail(json);
   }
 
-  // void downloadThumbnail(Map<String, dynamic> json) async {
-  //   await getFile(json['fileName']).then((value) {
-  //     thumbnailPath = value;
-  //   });
-  // }
 
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
@@ -354,88 +348,4 @@ class Content {
     return data;
   }
 
-}
-
-class Domain {
-  String? iconPath, name;
-
-  Domain({
-    this.name,
-    this.iconPath,
-  });
-
-  Domain.fromJson(Map<String, dynamic> json) {
-    downloadDomainIcon(json);
-  }
-
-  downloadDomainIcon(Map<String, dynamic> json) async {
-    await getFile(json['iconPath']).then((value) {
-      iconPath = value;
-      name = json['name'];
-    });
-  }
-
-  Map<String, dynamic> toJson() {
-    final data = <String, dynamic> {};
-    data['iconPath'] = iconPath;
-    data['name'] = name;
-    return data;
-  }
-}
-
-class Taxonomy {
-  String? iconPath, name, colorCode;
-
-  Taxonomy({
-    this.name,
-    this.iconPath,
-    this.colorCode
-  });
-
-  Taxonomy.fromJson(Map<String, dynamic> json) {
-    downloadTaxonomyIcon(json);
-  }
-
-  downloadTaxonomyIcon(Map<String, dynamic> json) async {
-    await getFile(json['iconPath']).then((value) {
-      iconPath = value;
-      name = json['name'];
-      colorCode = json['colorCode'];
-    });
-  }
-
-  Map<String, dynamic> toJson() {
-    final data = <String, dynamic> {};
-    data['iconPath'] = iconPath;
-    data['name'] = name;
-    return data;
-  }
-}
-
-
-Future<String> getFile(url) async {
-  String filePath = '';
-  await FileDownloader.downloadFile(
-      url: url.contains('s3')?
-      url:
-      Constants.capricsUploadsAPI + url,
-      name: url,
-      notificationType: NotificationType.disabled,
-      downloadDestination: DownloadDestinations.appFiles,
-      onProgress: (String? fileName, double progress) {
-        debugPrint('FILE HAS PROGRESS $progress');
-      },
-      onDownloadCompleted: (String path) {
-        debugPrint('FILE DOWNLOADED TO PATH: $path');
-      },
-      onDownloadError: (String error) {
-        debugPrint('DOWNLOAD ERROR: $error');
-      }
-  ).then((value) {
-    if(value != null) {
-      filePath = value.path;
-    }
-  });
-
-  return filePath;
 }

@@ -535,8 +535,8 @@ class _CourseDetailsState extends State<CourseDetails> {
                       )
                   ],
                 ),
-                SizedBox(
-                  height: 290,
+                AspectRatio(
+                  aspectRatio: 16/9,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [

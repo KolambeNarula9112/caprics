@@ -57,7 +57,9 @@ class _NurtureLabScreenState extends State<NurtureLabScreen> with TickerProvider
       );
       getCoursesForSearchDelegate();
       // debugPrint("BRANCHES: $branchList $branchesFetched");
-      setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
     });
   }
 

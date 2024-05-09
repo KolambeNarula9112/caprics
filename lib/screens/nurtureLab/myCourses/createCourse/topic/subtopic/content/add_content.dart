@@ -720,33 +720,20 @@ class _AddContentState extends State<AddContent> {
                                 case "video":
                                   {
                                     // debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
-                                    contentDataWidget = content['content']
-                                                ['file']
-                                            .toString()
-                                            .contains('vimeo')
-                                        ? SizedBox(
-                                            height: 230,
-                                            width: double.maxFinite,
-                                            child: VimeoPlayer(
-                                                videoId: content['content']
-                                                        ['file']
-                                                    .toString()
-                                                    .split('/')
-                                                    .toList()
-                                                    .last))
-                                        : PodVideoPlayerWidget(
-                                            podPlayerController:
-                                                initializePodPlayer(
-                                                    content['content']['file']
-                                                            .toString()
-                                                            .contains('youtube')
-                                                        ? PodPlayerVideoSource
-                                                            .youtube
-                                                        : PodPlayerVideoSource
-                                                            .network,
-                                                    content['content']['file'],
-                                                    false),
-                                          );
+                                    contentDataWidget = content['content']['file'].toString().contains('vimeo') ?
+                                    AspectRatio(
+                                        aspectRatio: 16/9,
+                                        child: VimeoPlayer(
+                                            videoId: content['content']['file'].toString().split('/').toList().last)
+                                    ) :
+                                    PodVideoPlayerWidget(
+                                      podPlayerController: initializePodPlayer(
+                                          content['content']['file'].toString().contains('youtube') ?
+                                          PodPlayerVideoSource.youtube :
+                                          PodPlayerVideoSource.network,
+                                          content['content']['file'],
+                                          false),
+                                    );
                                     break;
                                   }
                                 case "orderedlist":

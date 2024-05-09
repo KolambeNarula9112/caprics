@@ -9,7 +9,6 @@ import 'package:caprics/widgets/subTopicContent/lesson_plan.dart';
 import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:caprics/models/courseModels/course.dart';
 import 'package:provider/provider.dart';

@@ -433,9 +433,8 @@ class _LessonPlanState extends State<LessonPlan> {
               source = PodPlayerVideoSource.youtube;
             }
             contentWidget = jsonDecode(page.content)['file'].toString().contains('vimeo')?
-            SizedBox(
-                height: 230,
-                width: double.maxFinite,
+            AspectRatio(
+                aspectRatio: 16/9,
                 child: VimeoPlayer(videoId: jsonDecode(page.content)['file'].toString().split('/').toList().last)):
                 PodVideoPlayerWidget(
               podPlayerController: initializePodPlayer(source, jsonDecode(page.content)['file'], false),
@@ -443,9 +442,8 @@ class _LessonPlanState extends State<LessonPlan> {
           }
           else {
             contentWidget = (gotContents[page.contentId]?.contentUrl ?? '').contains('vimeo')?
-            SizedBox(
-                height: 230,
-                width: double.maxFinite,
+            AspectRatio(
+                aspectRatio: 16/9,
                 child: VimeoPlayer(videoId: jsonDecode(page.content)['file'].toString().split('/').toList().last)):
             PodVideoPlayerWidget(
               podPlayerController: initializePodPlayer(

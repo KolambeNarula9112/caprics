@@ -82,6 +82,8 @@ class _CapricsState extends State<Caprics> {
     if((sharedPreferences.getString(Constants.accessToken) != null) && (sharedPreferences.getString(Constants.accessToken) != '')){
       Constants.accessTokenValue = sharedPreferences.getString(Constants.accessToken)!;
       Constants.userIdValue = sharedPreferences.getString(Constants.userId)!;
+      Constants.totalStorage = sharedPreferences.getInt(Constants.totalStorageKey) ?? 0;
+      Constants.previousCoursesStorage = sharedPreferences.getInt(Constants.previousCoursesStorageKey) ?? 0;
     }
     return sharedPreferences.getBool(Constants.userLoggedInKey)?? false;
   }
@@ -93,6 +95,7 @@ class _CapricsState extends State<Caprics> {
     return FutureBuilder(
         future: getSignInStatus(),
         builder: (context, snapshot) {
+          debugPrint('total storage: ${Constants.totalStorage}');
           if(snapshot.hasError) {
             nextScreenPushAndRemoveUntil(context, const LoginScreen());
             showSnackbar(context, snapshot.error.toString());

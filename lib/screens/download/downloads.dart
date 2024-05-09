@@ -13,6 +13,7 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:storage_space/storage_space.dart';
 
 class Downloads extends StatefulWidget {
   const Downloads({super.key});
@@ -195,6 +196,36 @@ class _DownloadsState extends State<Downloads> {
                           ),
                         ),
                         const SizedBox(height: 15),
+                        InkWell(
+                          onTap: () async {
+
+                            StorageSpace storageSpace = await getStorageSpace(
+                              lowOnSpaceThreshold: 2 * 1024 * 1024 * 1024, // 2GB
+                              fractionDigits: 1,
+                            );
+                            debugPrint('!@# space ${storageSpace.free}');
+                            debugPrint('!@# space ${storageSpace.freeSize}');
+                            debugPrint('!@# space ${storageSpace.total}');
+                            debugPrint('!@# space ${storageSpace.totalSize}');
+
+                            // SharedPreferences sharedPref = await SharedPreferences.getInstance();
+                            // var data = sharedPref.getString(Constants.downloadedCoursesKey);
+                            //
+                            // debugPrint('!@# ${(Uint8List.fromList(utf8.encode('₹')))}');
+                            // // debugPrint('!@# ${downloadedCourses[0].topics[0].subtopics[0].tabs[0].pages[2].toJson()}');
+                            int len =0 ;
+                            try{
+                              len = await File('abc').length();
+                            } catch (e) {
+                              Exception(PathNotFoundException);
+                              // debugPrint('in exvep');
+                            }
+
+                            debugPrint('!@# $len');
+                          },
+                          child: Text('Download', style: setTextStyle(25, FontWeight.bold),),
+                        )
+
                       ],
                     ):
                     const SizedBox.shrink();

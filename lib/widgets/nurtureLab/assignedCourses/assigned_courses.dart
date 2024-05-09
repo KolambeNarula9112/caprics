@@ -16,7 +16,6 @@ import 'package:caprics/widgets/nurtureLab/assignedCourses/student_grades_card_g
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:caprics/models/courseModels/course.dart';
-import 'package:vimeo_player_flutter/vimeo_player_flutter.dart';
 
 class AssignedCourses extends StatefulWidget {
 
@@ -362,10 +361,34 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                   ):
                   Center(child: Text('No ${categories.length > 1 ? 'categories' : 'category'} available!')),
                   const SizedBox(height: 20),
-                  SizedBox(
-                    height: 250,
-                    child: VimeoPlayer(videoId: '884814505'),
-                  ),
+                  // AspectRatio(
+                  //   aspectRatio: 16/9,
+                  //   child: VimeoPlayer(videoId: '710672758'),
+                  // ),
+                  // InkWell(
+                  //   onTap: () async {
+                  //     await FileDownloader.downloadFile(
+                  //         url: 'https://player.vimeo.com/video/884814505/config',
+                  //         name: 'Vimeo-123456789',
+                  //         notificationType: NotificationType.disabled,
+                  //         downloadDestination: DownloadDestinations.appFiles,
+                  //         onProgress: (String? fileName, double progress) {
+                  //           debugPrint('FILE HAS PROGRESS $progress');
+                  //         },
+                  //         onDownloadCompleted: (String path) {
+                  //           debugPrint('FILE DOWNLOADED TO PATH: $path');
+                  //         },
+                  //         onDownloadError: (String error) {
+                  //           debugPrint('DOWNLOAD ERROR: $error');
+                  //         }
+                  //     );
+                  //   },
+                  //   child: Padding(
+                  //     padding: const EdgeInsets.all(8.0),
+                  //     child: Text('download', style: setTextStyle(25, FontWeight.w900),),
+                  //   ),
+                  // ),
+
                   RecentCoursesHorizontalGrid(title: 'Recent Courses', categories: categories, courses: courses, grades: grades),
                   const SizedBox(height: 20),
                   StudentGradesCardGrid(

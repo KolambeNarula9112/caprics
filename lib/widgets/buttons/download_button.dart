@@ -1,9 +1,13 @@
+import 'dart:math';
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/offlineSync/download_course_data.dart';
 import 'package:caprics/stateManagementProviders/downloads/downloaded_courses_provider.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:storage_space/storage_space.dart';
 
 class DownloadButton extends StatefulWidget {
   final String courseId, gradeName, subjectName, subjectColorCode;
@@ -19,6 +23,7 @@ class _DownloadButtonState extends State<DownloadButton> {
 
   bool tapped = false;
   List<String> downloadedCoursesIds = [];
+  int availableStorage = 0;
 
   callbackFunction() {
     tapped = false;
@@ -28,6 +33,15 @@ class _DownloadButtonState extends State<DownloadButton> {
   @override
   void initState() {
     super.initState();
+    getSpace();
+  }
+
+  getSpace() async {
+    StorageSpace storageSpace = await getStorageSpace(
+      lowOnSpaceThreshold: 2 * 1024 * 1024 * 1024, // 2GB
+      fractionDigits: 1,
+    );
+    availableStorage = min(5368709120, storageSpace.free);
   }
 
   @override
@@ -41,18 +55,23 @@ class _DownloadButtonState extends State<DownloadButton> {
             visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
             padding: EdgeInsets.zero,
             onPressed: tapped? (){}: () async {
-              tapped = true;
-              setState(() {});
-              downloadCourseData(
-                  context,
-                  courseId: widget.courseId,
-                  gradeName: widget.gradeName,
-                  subjectName: widget.subjectName,
-                  subjectColorCode: widget.subjectColorCode,
-                  courseCategory: widget.courseCategory,
-                  topicDurationAliases: widget.topicDurationAliases,
-                callbackFunc: callbackFunction
-              );
+              if(Constants.totalStorage > 10075777 && !downloadedCoursesIds.contains(widget.courseId)) {
+                showSnackbar(context, 'No storage available!');
+              } else {
+                tapped = true;
+                setState(() {});
+                downloadCourseData(
+                    context,
+                    courseId: widget.courseId,
+                    gradeName: widget.gradeName,
+                    subjectName: widget.subjectName,
+                    subjectColorCode: widget.subjectColorCode,
+                    courseCategory: widget.courseCategory,
+                    topicDurationAliases: widget.topicDurationAliases,
+                    callbackFunc: callbackFunction
+                );
+              }
+
             },
             icon: Container(
                 decoration: BoxDecoration(

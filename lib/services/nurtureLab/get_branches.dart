@@ -9,7 +9,7 @@ Future<List<Branch>> getBranches(context) async {
   APICalls apiCalls =
       APICalls(path: '${APIPath.getBranches}/${Constants.userIdValue}');
   dynamic response = await apiCalls.getData(withHeader: true);
-  debugPrint('branches: $response');
+  // debugPrint('branches: $response');
   List<Branch> allBranches = [];
   try{
     for (int i = 0; i < response['branches'].length; i++) {
