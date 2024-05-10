@@ -51,13 +51,12 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         String domain = sharedPreferences.get(Constants.domainKey) as String;
         allDomains = List.from(jsonDecode(domain)).map((e) => DomainModel.fromJson(e)).toList();
       }
-      // debugPrint('domain 1 ${allDomains.length}');
       for(DomainModel item in data) {
         bool itemFound = false;
         for(var domain in allDomains) {
           if(domain.id == item.id) {
             try{
-              len = await File(domain.fileName).length();
+              len = await File(domain.fileName.replaceAll('%20', ' ')).length();
               domainStorage += len;
             } catch(e) {
               Exception(PathNotFoundException);
@@ -69,10 +68,8 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         if(!itemFound) {
           item.fileName = await getFile(item.fileName);
           try{
-            len = await File(item.fileName).length();
-            debugPrint('### storage domain 0: $domainStorage');
+            len = await File(item.fileName.replaceAll('%20', ' ')).length();
             domainStorage += len;
-            debugPrint('### storage domain 1: $domainStorage');
           } catch (e) {
             Exception(PathNotFoundException);
           }
@@ -81,7 +78,6 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
       }
       sharedPreferences.setString(Constants.domainKey, jsonEncode(allDomains.map((e) => e.toJson()).toList()));
       domainStorage += Uint8List.fromList(utf8.encode(sharedPreferences.getString(Constants.domainKey) ?? '')).length;
-      debugPrint('### storage domain 2: $domainStorage');
     });
 
     await getTaxanomies().then((data) async {
@@ -90,13 +86,12 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         String taxanomy = sharedPreferences.get(Constants.taxanomyKey) as String;
         allTaxanomy = List.from(jsonDecode(taxanomy)).map((e) => TaxanomyModel.fromJson(e)).toList();
       }
-      // debugPrint('taxanomy 1 ${allTaxanomy.length}');
       for(TaxanomyModel item in data) {
         bool itemFound = false;
         for(var taxanomy in allTaxanomy) {
           if(taxanomy.id == item.id) {
             try{
-              len = await File(taxanomy.fileName).length();
+              len = await File(taxanomy.fileName.replaceAll('%20', ' ')).length();
               taxanomyStorage += len;
             } catch(e) {
               Exception(PathNotFoundException);
@@ -108,10 +103,8 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         if(!itemFound) {
           item.fileName = await getFile(item.fileName);
           try{
-            len = await File(item.fileName).length();
-            debugPrint('### storage taxanomy 0: $taxanomyStorage');
+            len = await File(item.fileName.replaceAll('%20', ' ')).length();
             taxanomyStorage += len;
-            debugPrint('### storage taxanomy 1: $taxanomyStorage');
           } catch (e) {
             Exception(PathNotFoundException);
           }
@@ -120,8 +113,6 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
       }
       sharedPreferences.setString(Constants.taxanomyKey, jsonEncode(allTaxanomy.map((e) => e.toJson()).toList()));
       taxanomyStorage += Uint8List.fromList(utf8.encode(sharedPreferences.getString(Constants.taxanomyKey) ?? '')).length;
-      debugPrint('### storage taxanomy 2: $taxanomyStorage');
-      // debugPrint('taxanomy 2 ${allTaxanomy.map((e) => e.toJson()).toList()}');
     });
 
     await getSkills().then((value) async {
@@ -135,7 +126,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         for(var skill in allSkills) {
           if(skill.id == item.id) {
             try{
-              len = await File(skill.fileName ?? '').length();
+              len = await File((skill.fileName ?? '').replaceAll('%20', ' ')).length();
               skillsStorage += len;
             } catch(e) {
               Exception(PathNotFoundException);
@@ -147,11 +138,8 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         if(!itemFound) {
           item.fileName = await getFile(item.fileName);
           try{
-            len = await File(item.fileName ?? '').length();
-            debugPrint('### storage skill 0: $skillsStorage');
-            skillsStorage += len;
-            debugPrint('### storage skill 1: $skillsStorage');
-          } catch (e) {
+            len = await File((item.fileName ?? '').replaceAll('%20', ' ')).length();
+            skillsStorage += len;} catch (e) {
             Exception(PathNotFoundException);
           }
           allSkills.add(item);
@@ -159,7 +147,6 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
       }
       sharedPreferences.setString(Constants.skillsKey, jsonEncode(allSkills.map((e) => e.toJson()).toList()));
       skillsStorage += Uint8List.fromList(utf8.encode(sharedPreferences.getString(Constants.skillsKey) ?? '')).length;
-      debugPrint('### storage skill 2: $skillsStorage');
     });
 
     await getMethodologies().then((value) async {
@@ -173,10 +160,8 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         for(var methodology in allMethodologies) {
           if(methodology.id == item.id) {
             try{
-              len = await File(methodology.fileName).length();
-              debugPrint('### storage methodology 0: $methodologiesStorage');
+              len = await File(methodology.fileName.replaceAll('%20', ' ')).length();
               methodologiesStorage += len;
-              debugPrint('### storage methodology 1: $methodologiesStorage');
             } catch(e) {
               Exception(PathNotFoundException);
             }
@@ -187,10 +172,8 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         if(!itemFound) {
           item.fileName = await getFile(item.fileName);
           try{
-            len = await File(item.fileName).length();
-            debugPrint('### storage methodology 0: $methodologiesStorage');
+            len = await File(item.fileName.replaceAll('%20', ' ')).length();
             methodologiesStorage += len;
-            debugPrint('### storage methodology 1: $methodologiesStorage');
           } catch (e) {
             Exception(PathNotFoundException);
           }
@@ -199,7 +182,6 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
       }
       sharedPreferences.setString(Constants.methodologiesKey, jsonEncode(allMethodologies.map((e) => e.toJson()).toList()));
       methodologiesStorage += Uint8List.fromList(utf8.encode(sharedPreferences.getString(Constants.methodologiesKey) ?? '')).length;
-      debugPrint('### storage methodology 2: $methodologiesStorage');
     });
 
 
@@ -214,10 +196,8 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
       courseCategory['iconPath'] = value;
       int len =0;
       try{
-        len = await File(value).length();
-        debugPrint('### storage category 0: $courseStorage');
+        len = await File(value.replaceAll('%20', ' ')).length();
         courseStorage += len;
-        debugPrint('### storage category 1: $courseStorage');
       } catch (e) {
         Exception(PathNotFoundException);
       }
@@ -228,10 +208,8 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
       response['fileName'] = value;
       int len =0;
       try{
-        len = await File(value).length();
-        debugPrint('### storage thumbnail 0: $courseStorage');
+        len = await File(value.replaceAll('%20', ' ')).length();
         courseStorage += len;
-        debugPrint('### storage thumbnail 1: $courseStorage');
       } catch (e) {
         Exception(PathNotFoundException);
       }
@@ -250,7 +228,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
                     page['content']['image'] = value;
                     int len = 0;
                     try {
-                      len = await File(value).length();
+                      len = await File(value.replaceAll('%20', ' ')).length();
                       courseStorage += len;
                     } catch (e) {
                       Exception(PathNotFoundException);
@@ -265,7 +243,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
                       page['content']['image'][i] = value;
                       int len = 0;
                       try {
-                        len = await File(value).length();
+                        len = await File(value.replaceAll('%20', ' ')).length();
                         courseStorage += len;
                       } catch (e) {
                         Exception(PathNotFoundException);
@@ -281,25 +259,18 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
     }
 
     DownloadedCourse downloadedCourse = DownloadedCourse.fromJson(response);
-    debugPrint('### storage course 0: $courseStorage');
     courseStorage += Uint8List.fromList(utf8.encode(jsonEncode(downloadedCourse.toJson()))).length;
-    debugPrint('### storage course 1: $courseStorage');
     downloadedCourses.add(downloadedCourse);
-    debugPrint('!@# $downloadedCourses');
+
     Constants.totalStorage = courseStorage + Constants.previousCoursesStorage + domainStorage + taxanomyStorage + skillsStorage
                               + methodologiesStorage ;
     Constants.previousCoursesStorage += courseStorage;
-    // debugPrint('!@# 1');
     Provider.of<DownloadedCoursesProvider>(context, listen: false).getDownloadedCourses();
-    // debugPrint('!@# 2');
     sharedPreferences.setString(Constants.downloadedCoursesKey, jsonEncode(downloadedCourses));
-    // debugPrint('!@# 3');
     sharedPreferences.setInt(Constants.totalStorageKey, Constants.totalStorage);
     sharedPreferences.setInt(Constants.previousCoursesStorageKey , Constants.previousCoursesStorage);
-    // debugPrint('!@# 4');
     callbackFunc();
   } else {
-    debugPrint('else!@# already downloaded');
     callbackFunc();
   }
 

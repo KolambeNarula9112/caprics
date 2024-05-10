@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 Future getPlannerByCourseId(id) async {
   APICalls apiCalls = APICalls(path: '${APIPath.getViewPlannerByCourseId}/$id');
   dynamic response = await apiCalls.getData(withHeader: true);
-  debugPrint('response of get planner by course id $response');
+  // debugPrint('response of get planner by course id $response');
   if (response['success']) {
     if(response['data'] !=null ) {
       List<CoursePlannerByCourseIdModel> coursePlannerByCourseId =

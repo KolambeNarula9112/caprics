@@ -312,117 +312,115 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
             backgroundColor: Colors.white,
             appBar: getBackButtonAppBar (
               context, 'View Planner',
-              filter: true,
+              filter: false,
               filterFunction: filterFunction,
             ),
             body: SafeArea(
               child: dataFetched?
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 100),
-                      height: animationsHeight,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            flex: 12,
-                            child: DropdownButton2(
-                              isExpanded: true,
-                              underline: Container(),
-                              value: selectedGrade,
-                              buttonStyleData: ButtonStyleData(
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: appColorYellow, width: 1),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
-                              ),
-                              iconStyleData: const IconStyleData(
-                                  icon: Icon(Icons.keyboard_arrow_down_rounded)
-                              ),
-                              dropdownStyleData: DropdownStyleData(
-                                  maxHeight: 200,
-                                  scrollbarTheme: ScrollbarThemeData(
-                                      thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
-                                  )
-                              ),
-                              menuItemStyleData: const MenuItemStyleData(
-                                  height: 50
-                              ),
-                              hint: Text(
-                                '-- select --',
-                                style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
-                              ),
-                              items: gradeList.map((grade) {
-                                return DropdownMenuItem(
-                                    value: grade,
-                                    child: Text(
-                                      grade[0],
-                                      style: setTextStyle(14.0, FontWeight.w400),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ));
-                              }).toList(),
-                              onChanged: (changedGrade) {
-                                selectedGrade = changedGrade as List<String>;
-                                selectedCourse = null;
-                                filterCourses();
-                                // setState(() {});
-                              },
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 12,
+                          child: DropdownButton2(
+                            isExpanded: true,
+                            underline: Container(),
+                            value: selectedGrade,
+                            buttonStyleData: ButtonStyleData(
+                                height: 51,
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: appColorYellow, width: 1),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
                             ),
+                            iconStyleData: const IconStyleData(
+                                icon: Icon(Icons.keyboard_arrow_down_rounded)
+                            ),
+                            dropdownStyleData: DropdownStyleData(
+                                maxHeight: 200,
+                                scrollbarTheme: ScrollbarThemeData(
+                                    thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
+                                )
+                            ),
+                            menuItemStyleData: const MenuItemStyleData(
+                                height: 50
+                            ),
+                            hint: Text(
+                              '-- class --',
+                              style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
+                            ),
+                            items: gradeList.map((grade) {
+                              return DropdownMenuItem(
+                                  value: grade,
+                                  child: Text(
+                                    grade[0],
+                                    style: setTextStyle(14.0, FontWeight.w400),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ));
+                            }).toList(),
+                            onChanged: (changedGrade) {
+                              selectedGrade = changedGrade as List<String>;
+                              selectedCourse = null;
+                              filterCourses();
+                              // setState(() {});
+                            },
                           ),
-                          const Expanded(flex: 1, child: SizedBox()),
-                          Expanded(
-                            flex: 12,
-                            child: DropdownButton2(
-                              isExpanded: true,
-                              underline: Container(),
-                              value: selectedCourse,
-                              buttonStyleData: ButtonStyleData(
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                        color: appColorYellow,
-                                        width: 1),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
-                              ),
-                              iconStyleData: const IconStyleData(
-                                  icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                              dropdownStyleData: DropdownStyleData(
-                                  maxHeight: 200,
-                                  scrollbarTheme: ScrollbarThemeData(
-                                      thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
-                                  )
-                              ),
-                              menuItemStyleData: const MenuItemStyleData(height: 50),
-                              hint: Text(
-                                '-- select --',
-                                style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
-                              ),
-                              items: dropdownFilteredCourses.map((course) {
-                                return DropdownMenuItem(
-                                    value: course,
-                                    child: Text(
-                                      course.name,
-                                      style: setTextStyle(14.0, FontWeight.w400),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ));
-                              }).toList(),
-                              onChanged: (item) {
-                                selectedCourse = item as CourseModel;
-                                selectedIndex = courses.indexOf(item);
-                                filterCourses();
-                                // setState(() {});
-                              },
+                        ),
+                        const Expanded(flex: 1, child: SizedBox()),
+                        Expanded(
+                          flex: 12,
+                          child: DropdownButton2(
+                            isExpanded: true,
+                            underline: Container(),
+                            value: selectedCourse,
+                            buttonStyleData: ButtonStyleData(
+                              height: 51,
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                      color: appColorYellow,
+                                      width: 1),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                padding: const EdgeInsets.only(right: 10, top: 5, bottom: 5)
                             ),
-                          )
-                        ],
-                      ),
+                            iconStyleData: const IconStyleData(
+                                icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                            dropdownStyleData: DropdownStyleData(
+                                maxHeight: 200,
+                                scrollbarTheme: ScrollbarThemeData(
+                                    thumbColor: MaterialStateProperty.all<Color>(appColorYellow)
+                                )
+                            ),
+                            menuItemStyleData: const MenuItemStyleData(height: 50),
+                            hint: Text(
+                              '-- theme --',
+                              style: setTextStyle(12.0, FontWeight.w700, Colors.grey),
+                            ),
+                            items: dropdownFilteredCourses.map((course) {
+                              return DropdownMenuItem(
+                                  value: course,
+                                  child: Text(
+                                    course.name,
+                                    style: setTextStyle(14.0, FontWeight.w400),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ));
+                            }).toList(),
+                            onChanged: (item) {
+                              selectedCourse = item as CourseModel;
+                              selectedIndex = courses.indexOf(item);
+                              filterCourses();
+                              // setState(() {});
+                            },
+                          ),
+                        )
+                      ],
                     ),
                     Column(
                       mainAxisSize: MainAxisSize.min,
@@ -893,7 +891,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                             },
                             options: CarouselOptions(
                                 initialPage: selectedIndex,
-                                height: animationsHeight == 0 ? height * 0.78 : height * 0.725,
+                                height: /*animationsHeight == 0 ? height * 0.78 : */height * 0.72,
                                 viewportFraction: 1.0,
                                 enableInfiniteScroll: false,
                                 onPageChanged: (index , reason) {

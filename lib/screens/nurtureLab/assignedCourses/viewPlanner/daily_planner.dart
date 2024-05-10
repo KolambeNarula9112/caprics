@@ -354,10 +354,16 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                 if(coursePlanner.length>1) {
                                   if(coursePlanner.indexOf(currentPlanner!) > 0){
                                     currentPlanner = coursePlanner[coursePlanner.indexOf(currentPlanner!)-1];
-                                    setState(() {});
                                   }
                                 }
+                                if(uniqueDays.isNotEmpty) {
+                                  isSelected = uniqueDays[0];
+                                }
                                 getTopics();
+                                if(uniqueDays.isNotEmpty) {
+                                  tabController.index = 0;
+                                }
+                                setState(() {});
                               },
                               icon: const Icon(Icons.arrow_left_outlined,size: 40,)
                           ),
@@ -368,10 +374,16 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                 if(coursePlanner.length>1) {
                                   if(coursePlanner.indexOf(currentPlanner!) < (coursePlanner.length -1)){
                                     currentPlanner = coursePlanner[coursePlanner.indexOf(currentPlanner!)+1];
-                                    setState(() {});
                                   }
                                 }
+                                if(uniqueDays.isNotEmpty) {
+                                  isSelected = uniqueDays[0];
+                                }
                                 getTopics();
+                                if(uniqueDays.isNotEmpty) {
+                                  tabController.index = 0;
+                                }
+                                setState(() {});
                               },
                               icon: const Icon(Icons.arrow_right_outlined, size: 40)
                           )
@@ -638,7 +650,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                             overflow: TextOverflow.ellipsis,
                                                           ),
                                                         ),
-                                                      if(currentDetail.topic?.skills?.isNotEmpty ?? false)
+                                                      if(currentDetail.skills.isNotEmpty)
                                                         Row(
                                                           children: [
                                                             Text(
@@ -652,7 +664,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                                 scrollDirection: Axis.horizontal,
                                                                 child: Wrap(
                                                                     spacing: 8,
-                                                                    children: (currentDetail.topic?.skills ?? []).map((skill) {
+                                                                    children: (currentDetail.skills).map((skill) {
                                                                       return Tooltip(
                                                                         message: skill.name,
                                                                         triggerMode: TooltipTriggerMode.tap,
@@ -676,7 +688,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                             ),
                                                           ],
                                                         ),
-                                                      if(currentDetail.topic?.methodologies?.isNotEmpty ?? false)
+                                                      if(currentDetail.methodologies.isNotEmpty)
                                                         Row(
                                                           children: [
                                                             Text(
@@ -690,7 +702,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                                 scrollDirection: Axis.horizontal,
                                                                 child: Wrap(
                                                                     spacing: 8,
-                                                                    children: (currentDetail.topic?.methodologies ?? []).map((methodology) {
+                                                                    children: (currentDetail.methodologies).map((methodology) {
                                                                       return Tooltip(
                                                                         message: methodology.name,
                                                                         triggerMode: TooltipTriggerMode.tap,
@@ -700,8 +712,11 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                                               shape: BoxShape.circle,
                                                                               color: getColorFromHexString(methodology.colorCode)
                                                                           ),
+                                                                          clipBehavior: Clip.hardEdge,
                                                                           padding: const EdgeInsets.all(5),
                                                                           child: Image.network(
+                                                                              methodology.fileName.contains('s3')?
+                                                                              methodology.fileName:
                                                                               Constants.capricsUploadsAPI + methodology.fileName,
                                                                               fit: BoxFit.fill
                                                                           ),

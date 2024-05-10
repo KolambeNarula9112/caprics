@@ -325,7 +325,7 @@ class _LessonPlanState extends State<LessonPlan> {
                         Constants.capricsUploadsAPI + jsonDecode(page.content)['image'][i],
                       ),
                     ),
-                    Text(jsonDecode(page.content)['caption'][i], style: setTextStyle(15, FontWeight.w500))
+                    Text(jsonDecode(page.content)['caption'][i], style: setTextStyle(15, FontWeight.w500), textAlign: TextAlign.center)
                   ],
                 )
             ],

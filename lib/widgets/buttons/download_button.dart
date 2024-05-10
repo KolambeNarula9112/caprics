@@ -55,7 +55,7 @@ class _DownloadButtonState extends State<DownloadButton> {
             visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
             padding: EdgeInsets.zero,
             onPressed: tapped? (){}: () async {
-              if(Constants.totalStorage > 10075777 && !downloadedCoursesIds.contains(widget.courseId)) {
+              if(Constants.totalStorage > availableStorage && !downloadedCoursesIds.contains(widget.courseId)) {
                 showSnackbar(context, 'No storage available!');
               } else {
                 tapped = true;
