@@ -130,7 +130,7 @@ class _CourseDetailsState extends State<CourseDetails> {
     gradeWiseCompletionStatus = List.filled(grades.length, 0);
     gradeWiseSkippedStatus = List.filled(grades.length, 0);
     for(TopicModel topic in courseDetails.topics) {
-      for(SubTopicModel subTopic in (topic.subTopics ?? [])) {
+      for(SubTopicModel subTopic in (topic.subTopics)) {
         totalSubtopics++;
         for(GradeModel grade in grades) {
           for(int i=0; i<staffProgressResponse.length; i++) {
@@ -159,7 +159,7 @@ class _CourseDetailsState extends State<CourseDetails> {
 
   markSkipOrComplete(status) async{
     for(TopicModel topic in courseDetails.topics) {
-      for(SubTopicModel subTopic in (topic.subTopics ?? [])) {
+      for(SubTopicModel subTopic in (topic.subTopics)) {
         for(GradeModel grade in grades) {
           int i = grades.indexOf(grade);
           if(gradesMarked[i] ) {
@@ -602,21 +602,26 @@ class _CourseDetailsState extends State<CourseDetails> {
                                     style: setTextStyle(10, FontWeight.w500),
                                   ),
                                 ),
-                                const SizedBox(height: 4),
-                                Row(
-                                  children: [
+                                if(widget.course.durationValue>0)
+                                  Column(
+                                    children: [
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.access_time_rounded,
+                                            size: 18,
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Text(
+                                            '${widget.course.durationValue} ${widget.course.durationUnit}',
+                                            style: setTextStyle(14, FontWeight.w400),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  )
 
-                                    const Icon(
-                                      Icons.access_time_rounded,
-                                      size: 18,
-                                    ),
-                                    const SizedBox(width: 5),
-                                    Text(
-                                      '${widget.course.durationValue} ${widget.course.durationUnit}',
-                                      style: setTextStyle(14, FontWeight.w400),
-                                    ),
-                                  ],
-                                ),
                               ],
                             ),
                           )
@@ -635,21 +640,26 @@ class _CourseDetailsState extends State<CourseDetails> {
                               style: setTextStyle(10, FontWeight.w500),
                             ),
                           ),
-                          const SizedBox(width: 5),
-                          Row(
-                            children: [
-                              const SizedBox(width: 5),
-                              const Icon(
-                                Icons.access_time_rounded,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                '${widget.course.durationValue} ${widget.course.durationUnit}',
-                                style: setTextStyle(14, FontWeight.w400),
-                              ),
-                            ],
-                          )
+                          if(widget.course.durationValue>0)
+                            Column(
+                              children: [
+                                const SizedBox(height: 5),
+                                Row(
+                                  children: [
+                                    const SizedBox(width: 5),
+                                    const Icon(
+                                      Icons.access_time_rounded,
+                                      size: 18,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      '${widget.course.durationValue} ${widget.course.durationUnit}',
+                                      style: setTextStyle(14, FontWeight.w400),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            )
                         ],
                       ),
                       if(widget.course.outcome.isNotEmpty)
@@ -693,7 +703,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: courseDetails.topics.length,
                       itemBuilder: (context, i) {
-                        int? topicDuration = courseDetails.topics[i].duration == -1? courseDetails.topics[i].subTopics?.length: courseDetails.topics[i].duration;
+                        int topicDuration = courseDetails.topics[i].duration == -1? courseDetails.topics[i].subTopics.length: courseDetails.topics[i].duration;
                         return Padding(
                           padding: const EdgeInsets.only(top: 20, bottom: 10, left: 20, right: 20),
                           child: Container(
@@ -750,12 +760,13 @@ class _CourseDetailsState extends State<CourseDetails> {
                                             ],
                                           ),
                                         ),
+                                        if(topicDuration > 0)
                                         Row(
                                           mainAxisAlignment:
                                               MainAxisAlignment.end,
                                           children: [
                                             Text(
-                                              '$topicDuration ${(topicDuration ?? -1) > 1 ? widget.currentCategory.subTopicAliasPlural : widget.currentCategory.subTopicAliasSingular}',
+                                              '$topicDuration ${(topicDuration) > 1 ? widget.currentCategory.subTopicAliasPlural : widget.currentCategory.subTopicAliasSingular}',
                                               style: setTextStyle(
                                                   14, FontWeight.w400),
                                             ),
@@ -806,7 +817,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                     ),
                                                   )
                                                 ),
-                                              if ((courseDetails.topics[i].skills ?? []).isNotEmpty)
+                                              if ((courseDetails.topics[i].skills).isNotEmpty)
                                                 Row(
                                                   children: [
                                                     Text(
@@ -819,7 +830,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                         scrollDirection: Axis.horizontal,
                                                         child: Wrap(
                                                           spacing: 0,
-                                                          children: (courseDetails.topics[i].skills ?? []).map((skill) {
+                                                          children: (courseDetails.topics[i].skills).map((skill) {
                                                             return Tooltip(
                                                               message: skill.name,
                                                               triggerMode: TooltipTriggerMode.tap,
@@ -841,7 +852,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                   ],
                                                 ),
 
-                                              if ((courseDetails.topics[i].methodologies ?? []).isNotEmpty)
+                                              if ((courseDetails.topics[i].methodologies).isNotEmpty)
                                                 Column(
                                                   children: [
                                                     const SizedBox(height: 10),
@@ -857,7 +868,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                             scrollDirection:
                                                             Axis.horizontal,
                                                             child: Wrap(
-                                                              children: (courseDetails.topics[i].methodologies ?? []).map((method) {
+                                                              children: (courseDetails.topics[i].methodologies).map((method) {
                                                                 return Tooltip(
                                                                   message: method.name,
                                                                   triggerMode: TooltipTriggerMode.tap,
@@ -881,8 +892,8 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                 ),
                                               const SizedBox(height: 12),
                                               Column(
-                                                children: (courseDetails.topics[i].subTopics ?? []).map((e) {
-                                                  int j = (courseDetails.topics[i].subTopics ?? []).indexOf(e);
+                                                children: (courseDetails.topics[i].subTopics).map((e) {
+                                                  int j = (courseDetails.topics[i].subTopics).indexOf(e);
                                                   return Column(
                                                     children: [
                                                       GestureDetector(
@@ -893,7 +904,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                               SubTopicDetails(
                                                                   widget.course,
                                                                   courseDetails.topics[i].topicName ?? '',
-                                                                  courseDetails.topics[i].subTopics![j],
+                                                                  courseDetails.topics[i].subTopics[j],
                                                                   getStaffProgressByCourse
                                                               )
                                                           );
@@ -920,14 +931,14 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                                 children: [
                                                                   Flexible(
                                                                     child: Text(
-                                                                      courseDetails.topics[i].subTopics?[j].name ?? '',
+                                                                      courseDetails.topics[i].subTopics[j].name,
                                                                       style: setTextStyle(16, FontWeight.w500),
                                                                     ),
                                                                   ),
                                                                   Row(
                                                                     children: [
                                                                       for (int l = 0; l < ((courseOverview?.subtopicLevel?.length) ?? 0); l++)
-                                                                        if (courseOverview?.subtopicLevel?[l].subTopicId?.id == courseDetails.topics[i].subTopics?[j].id)
+                                                                        if (courseOverview?.subtopicLevel?[l].subTopicId?.id == courseDetails.topics[i].subTopics[j].id)
                                                                           InkWell(
                                                                             onTap: () {
                                                                               nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.subtopicLevel![l].categories!, widget.course, 0));
@@ -943,9 +954,9 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                                   )
                                                                 ],
                                                               ),
-                                                              (courseDetails.topics[i].subTopics?[j].description ?? '').isNotEmpty?
+                                                              (courseDetails.topics[i].subTopics[j].description).isNotEmpty?
                                                               Text(
-                                                                courseDetails.topics[i].subTopics?[j].description ?? '',
+                                                                courseDetails.topics[i].subTopics[j].description,
                                                                 style: setTextStyle(13, FontWeight.w400),
                                                                 softWrap: true,
                                                                 maxLines: 4,

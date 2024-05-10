@@ -8,6 +8,7 @@ import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/nurtureLab/assign_to_class.dart';
 import 'package:caprics/widgets/buttons/download_button.dart';
@@ -388,6 +389,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                               ],
                                             ),
                                             const SizedBox(height: 3),
+                                            if(filteredCourses[index].durationValue>0)
                                             Row(
                                               children: [
                                                 SvgPicture.asset(
@@ -431,6 +433,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                 //   const AssetImage('assets/icons/loopDone.png'),
                                                 //   color: appColorYellow,
                                                 // ),
+                                                if(!Constants.prod)
                                                 DownloadButton(
                                                     courseId: filteredCourses[index].id,
                                                     gradeName: getGradeName(filteredCourses[index].gradeId.id),

@@ -252,13 +252,15 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
+                                                courses[index].durationValue > 0?
                                                 Row(
                                                   children: [
                                                     SvgPicture.asset('assets/icons/duration.svg', height: 18,),
                                                     const SizedBox(width: 5,),
                                                     Text('${courses[index].durationValue} ${courses[index].durationUnit}', style: setTextStyle(12, FontWeight.w400)),
                                                   ],
-                                                ),
+                                                ):
+                                                const SizedBox(),
                                                 getCircularPercentIndicatorWidget(progress[0]/(progress[1]==0?1:progress[1]), '${(progress[0]/(progress[1]==0?1:progress[1])*100).toInt()}%'),
                                               ],
                                             ),

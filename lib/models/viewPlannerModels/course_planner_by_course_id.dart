@@ -71,7 +71,7 @@ class Topic {
   int? iV;
   String? updatedAt;
   String? updatedBy;
-  int? duration;
+  late final int duration;
 
   Topic({
     this.id,
@@ -85,7 +85,7 @@ class Topic {
     this.iV,
     this.updatedAt,
     this.updatedBy,
-    this.duration
+    required this.duration
   });
 
   Topic.fromJson(Map<String, dynamic> json) {
@@ -110,7 +110,7 @@ class Topic {
     iV = json['__v'];
     updatedAt = json['updatedAt'];
     updatedBy = json['updatedBy'];
-    duration = json['duration'];
+    duration = json['duration'] ?? -1;
   }
 
   Map<String, dynamic> toJson() {

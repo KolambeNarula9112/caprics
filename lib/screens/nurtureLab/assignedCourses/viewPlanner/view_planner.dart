@@ -251,6 +251,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
         return 1;
       }
     }
+    return 0;
   }
 
   getCompletionStatusForDescription(subjectIndex, descIndex) {
@@ -950,7 +951,7 @@ class _ViewPlannerState extends State<ViewPlanner> with SingleTickerProviderStat
                     categoryModel = category;
                   }
                 }
-                debugPrint('!@# course id: ${filteredCourses[currentIndex].id} // ${filteredCourses[currentIndex].name}');
+                // debugPrint('!@# course id: ${filteredCourses[currentIndex].id} // ${filteredCourses[currentIndex].name}');
                 nextScreen(context, DailyPlanner(
                   course: filteredCourses[currentIndex],
                   courses: filteredCourses,
