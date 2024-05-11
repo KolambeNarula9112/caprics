@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "24355365717",
+    "project_id": "caprics-for-schools",
+    "storage_bucket": "caprics-for-schools.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:24355365717:android:6dd98ae808a4eb7d3145dc",
+        "android_client_info": {
+          "package_name": "com.todquest.caprics.school"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDgaj099iPJ9MlYyo_8nkvwX6yPLbOk9SQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
