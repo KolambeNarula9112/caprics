@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/firebase_options.dart';
 import 'package:caprics/screens/auth/login_screen.dart';
 import 'package:caprics/screens/intro_slides.dart';
 import 'package:caprics/screens/landing_screen.dart';
@@ -8,6 +9,7 @@ import 'package:caprics/utility/providers.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -22,9 +24,12 @@ class MyHttpOverrides extends HttpOverrides{
   }
 }
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   HttpOverrides.global = MyHttpOverrides();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform
+  );
   runApp(const MyApp(),);
 }
 
