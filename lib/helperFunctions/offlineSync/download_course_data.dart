@@ -39,6 +39,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
   }
 
   if(!found) {
+    Constants.downloadingCourse = true;
     int courseStorage = 0
     , domainStorage = 0
     , taxanomyStorage = 0
@@ -269,6 +270,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
     sharedPreferences.setString(Constants.downloadedCoursesKey, jsonEncode(downloadedCourses));
     sharedPreferences.setInt(Constants.totalStorageKey, Constants.totalStorage);
     sharedPreferences.setInt(Constants.previousCoursesStorageKey , Constants.previousCoursesStorage);
+    Constants.downloadingCourse = false;
     callbackFunc();
   } else {
     callbackFunc();

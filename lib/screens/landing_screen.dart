@@ -4,12 +4,14 @@ import 'package:caprics/screens/bottomNavigationBar/home_screen.dart';
 import 'package:caprics/screens/bottomNavigationBar/media_screen.dart';
 import 'package:caprics/screens/bottomNavigationBar/nurture_lab_screen.dart';
 import 'package:caprics/screens/bottomNavigationBar/profile_screen.dart';
+import 'package:caprics/screens/noInternet/no_internet.dart';
 import 'package:caprics/services/nurtureLab/get_branches.dart';
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:chewie/chewie.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
@@ -38,7 +40,7 @@ class _LandingScreenState extends State<LandingScreen> {
   static List<Widget> navBarTitlesWithoutNurtureLab = [];
   static List<Widget> navBarIcons = [];
   static List<Widget> navBarIconsWithoutNurtureLab = [];
-  bool showVideo = false;
+  bool showVideo = false, connection = false;
 
   @override
   void initState() {
@@ -74,23 +76,50 @@ class _LandingScreenState extends State<LandingScreen> {
         debugPrint('video ended');
       }
     });
-
     _selectedIndex = widget.landingIndex;
-    getBranches(context).then((branches) {
-      for (Branch branch in branches) {
-        if ((branch.erpModules ?? []).contains('LMS')) {
-          showNurtureLab = true;
-          break;
-        }
-      }
-      if (branches.isNotEmpty) {
-        Constants.currentBranchId = branches[0].id;
-      }
-      branchesFetched = true;
-      if (mounted) {
-        setState(() {});
+    internetConnectivity().then((value) {
+      if(connection) {
+        debugPrint('### Connected in if');
+        getBranches(context).then((branches) {
+          for (Branch branch in branches) {
+            if ((branch.erpModules ?? []).contains('LMS')) {
+              showNurtureLab = true;
+              break;
+            }
+          }
+          if (branches.isNotEmpty) {
+            Constants.currentBranchId = branches[0].id;
+          }
+          branchesFetched = true;
+          if (mounted) {
+            setState(() {});
+          }
+        });
+      } else {
+        debugPrint('### Connected in else');
       }
     });
+
+  }
+
+  Future<void> internetConnectivity() async {
+    var connectivityResult = await (Connectivity().checkConnectivity());
+    if (connectivityResult == ConnectivityResult.mobile) {
+      setState(() {
+        connection = true;
+      });
+      debugPrint("### Connected to Mobile Network");
+    } else if (connectivityResult == ConnectivityResult.wifi) {
+      setState(() {
+        connection = true;
+      });
+      debugPrint("### Connected to WiFi");
+    } else {
+      setState(() {
+        connection = false;
+      });
+      debugPrint("### Connected Unable to connect. Please Check Internet Connection");
+    }
   }
 
   static List navigationScreensForProd = [
@@ -154,16 +183,15 @@ class _LandingScreenState extends State<LandingScreen> {
         child: Center(
           child:
           (!videoDone && showVideo) ?
-          Chewie(
-            controller: chewieController,
-          ):
-                branchesFetched
-                    ? (Constants.prod
-                        ? (showNurtureLab
-                            ? NurtureLabScreen() // navigationScreensForProd.elementAt(_selectedIndex)
+          Chewie(controller: chewieController) :
+          connection?
+          branchesFetched
+              ? (Constants.prod
+                ? (showNurtureLab
+                    ? NurtureLabScreen() // navigationScreensForProd.elementAt(_selectedIndex)
                             // :  const MediaScreen()
                             // : MediaScreen()
-                            : Center(
+                    : Center(
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 50),
                                   child: Column(
@@ -200,13 +228,14 @@ class _LandingScreenState extends State<LandingScreen> {
                                   ),
                                 ),
                             )
-                        )
-                        : (showNurtureLab
-                            ? navigationScreens.elementAt(_selectedIndex)
-                            : navigationScreensWithoutNurtureLab.elementAt(_selectedIndex)
-                        )
-                    )
-                    : getCircularProgressIndicator(),
+                )
+                : (showNurtureLab
+                    ? navigationScreens.elementAt(_selectedIndex)
+                    : navigationScreensWithoutNurtureLab.elementAt(_selectedIndex)
+                )
+              )
+              : getCircularProgressIndicator()
+          : NoInternet(),
         ),
       ),
       bottomNavigationBar: (Constants.prod /*&& !showNurtureLab*/)?

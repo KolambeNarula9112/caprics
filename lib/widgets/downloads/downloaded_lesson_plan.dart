@@ -200,7 +200,7 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
                           File(page.content!.images[i].replaceAll('%20', ' '))
                       ),
                     ),
-                    Text(page.content!.captions[i], style: setTextStyle(15, FontWeight.w500))
+                    Text(page.content!.captions[i], style: setTextStyle(15, FontWeight.w500), textAlign: TextAlign.center)
                   ],
                 )
             ],

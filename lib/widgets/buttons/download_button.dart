@@ -55,23 +55,26 @@ class _DownloadButtonState extends State<DownloadButton> {
             visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
             padding: EdgeInsets.zero,
             onPressed: tapped? (){}: () async {
-              if(Constants.totalStorage > availableStorage && !downloadedCoursesIds.contains(widget.courseId)) {
-                showSnackbar(context, 'No storage available!');
+              if(Constants.downloadingCourse) {
+                showSnackbar(context, 'Already downloading a course!. Please wait while it finishes.');
               } else {
-                tapped = true;
-                setState(() {});
-                downloadCourseData(
-                    context,
-                    courseId: widget.courseId,
-                    gradeName: widget.gradeName,
-                    subjectName: widget.subjectName,
-                    subjectColorCode: widget.subjectColorCode,
-                    courseCategory: widget.courseCategory,
-                    topicDurationAliases: widget.topicDurationAliases,
-                    callbackFunc: callbackFunction
-                );
+                if(Constants.totalStorage > availableStorage && !downloadedCoursesIds.contains(widget.courseId)) {
+                  showSnackbar(context, 'No storage available!');
+                } else {
+                  tapped = true;
+                  setState(() {});
+                  downloadCourseData(
+                      context,
+                      courseId: widget.courseId,
+                      gradeName: widget.gradeName,
+                      subjectName: widget.subjectName,
+                      subjectColorCode: widget.subjectColorCode,
+                      courseCategory: widget.courseCategory,
+                      topicDurationAliases: widget.topicDurationAliases,
+                      callbackFunc: callbackFunction
+                  );
+                }
               }
-
             },
             icon: Container(
                 decoration: BoxDecoration(

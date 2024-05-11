@@ -3,7 +3,9 @@ import 'package:caprics/services/auth/login.dart';
 import 'package:caprics/widgets/auth_screens_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -19,13 +21,34 @@ class _LoginState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
-  bool showPassword = false;
+  bool showPassword = false, connection = false;
   var gapHeight = 10.0;
 
   @override
   void initState() {
     super.initState();
+    internetConnectivity();
     WidgetsBinding.instance.addPostFrameCallback((_) => getHeight());
+  }
+
+  Future<void> internetConnectivity() async {
+    var connectivityResult = await (Connectivity().checkConnectivity());
+    if (connectivityResult == ConnectivityResult.mobile) {
+      setState(() {
+        connection = true;
+      });
+      debugPrint("Connected to Mobile Network");
+    } else if (connectivityResult == ConnectivityResult.wifi) {
+      setState(() {
+        connection = true;
+      });
+      debugPrint("Connected to WiFi");
+    } else {
+      setState(() {
+        connection = false;
+      });
+      debugPrint("Unable to connect. Please Check Internet Connection");
+    }
   }
 
   @override
@@ -70,6 +93,10 @@ class _LoginState extends State<LoginScreen> {
                       //       ? null
                       //       : "Please enter a valid email";
                       // },
+                      validator: (email) {
+                        if(email!.isEmpty) return 'Email can not be empty';
+                        return null;
+                      },
                       style: setTextStyle(14.0, FontWeight.w400),
                     ),
                     const SizedBox(
@@ -109,27 +136,25 @@ class _LoginState extends State<LoginScreen> {
                           maxHeight: 15,
                         ),
                       ),
-                      validator: (password) {
-                        return null;
-                      },
-                      // validator: (password){
-                      //   RegExp regex =
-                      //   RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[!@#$&*~]).{8,}$');
-                      //   if (password!.isEmpty) {
-                      //     return 'Please enter password';
-                      //   } else {
-                      //     if (!regex.hasMatch(password)) {
-                      //       return 'Enter valid password';
-                      //     } else {
-                      //       return null;
-                      //     }
-                      //   }
+                      // validator: (password) {
+                      //   return null;
                       // },
+                      validator: (password){
+                        RegExp regex =
+                        RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[!@#$&*~]).{8,}$');
+                        if (password!.isEmpty) {
+                          return 'Please enter password';
+                        } else {
+                          if (!regex.hasMatch(password)) {
+                            return 'Enter valid password';
+                          } else {
+                            return null;
+                          }
+                        }
+                      },
                       style: setTextStyle(14.0, FontWeight.w400),
                     ),
-                    const SizedBox(
-                      height: 5,
-                    ),
+                    const SizedBox(height: 5),
                     Align(
                       alignment: Alignment.centerRight,
                       child: GestureDetector(
@@ -191,9 +216,15 @@ class _LoginState extends State<LoginScreen> {
     }
   }
 
-  loginValidation() {
+  loginValidation() async {
+    await internetConnectivity();
     if (_formKey.currentState!.validate()) {
-      login(context, emailController.text, passwordController.text);
+      if (connection) {
+        login(context, emailController.text, passwordController.text);
+      }
+      else {
+        showSnackbar(context, 'Please connect to internet!');
+      }
     }
   }
 }

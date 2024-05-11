@@ -69,6 +69,9 @@ dependencies:
   path_provider:
   html:
   storage_space: ^1.1.0
+  connectivity_plus: ^4.0.2
+  firebase_analytics: ^10.8.9
+  firebase_core: ^2.27.0
 
 
 
