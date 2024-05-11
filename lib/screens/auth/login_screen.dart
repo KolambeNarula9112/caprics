@@ -50,7 +50,7 @@ class _LoginState extends State<LoginScreen> {
                       cursorColor: Colors.black,
                       // textAlignVertical: TextAlignVertical.center,
                       decoration: textInputDecoration.copyWith(
-                          hintText: 'Email',
+                          hintText: 'Email or Phone',
                           hintStyle: setTextStyle(16, FontWeight.w500,
                               Colors.black.withOpacity(0.5)),
                           prefixIcon: Padding(
@@ -62,14 +62,14 @@ class _LoginState extends State<LoginScreen> {
                             // maxWidth: 60
                           )),
                       controller: emailController,
-                      validator: (email) {
-                        if (email!.isEmpty) return 'Email can not be empty';
-                        return RegExp(
-                                    r"^[a-zA-Z0-9.a-zA-Z0-9!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
-                                .hasMatch(email)
-                            ? null
-                            : "Please enter a valid email";
-                      },
+                      // validator: (email) {
+                      //   if (email!.isEmpty) return 'Email can not be empty';
+                      //   return RegExp(
+                      //               r"^[a-zA-Z0-9.a-zA-Z0-9!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
+                      //           .hasMatch(email)
+                      //       ? null
+                      //       : "Please enter a valid email";
+                      // },
                       style: setTextStyle(14.0, FontWeight.w400),
                     ),
                     const SizedBox(

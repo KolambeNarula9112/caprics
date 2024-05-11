@@ -343,21 +343,22 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                                   const SizedBox(height: 10),
                                   Row(
                                     children: [
-                                      getGradeName(contentItem['contentId']['classId']).isEmpty?
-                                      const SizedBox.shrink():
-                                      Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(26),
-                                          color:
-                                          appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
+                                      if(contentItem['contentId'] != null)
+                                        getGradeName(contentItem['contentId']['classId']).isEmpty?
+                                        const SizedBox.shrink():
+                                        Container(
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(26),
+                                            color:
+                                            appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 2),
+                                          child: Text(
+                                            getGradeName(contentItem['courseId']['classId']),
+                                            style: setTextStyle(10, FontWeight.w500),
+                                          ),
                                         ),
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 8, vertical: 2),
-                                        child: Text(
-                                          getGradeName(contentItem['courseId']['classId']),
-                                          style: setTextStyle(10, FontWeight.w500),
-                                        ),
-                                      ),
                                       const SizedBox(width: 10),
                                       Container(
                                         decoration: BoxDecoration(
@@ -541,11 +542,11 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                                         child: Container(
                                           decoration: BoxDecoration(
                                               borderRadius: BorderRadius.circular(26),
-                                              color: getColorFromHexString(getSubjectBgColorCode(contentItem['contentId']['subjectId']))
+                                              color: getColorFromHexString(getSubjectBgColorCode(contentItem['contentId']['subjectId'][0]))
                                           ),
                                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                           child: Text(
-                                            getSubjectName(contentItem['contentId']['subjectId']),
+                                            getSubjectName(contentItem['contentId']['subjectId'][0]),
                                             style: setTextStyle(10, FontWeight.w500),
                                           ),
                                         ),
@@ -655,7 +656,7 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
           return linkWidget;
       }
     } else {
-      return SizedBox.shrink();
+      return const SizedBox.shrink();
     }
   }
 }

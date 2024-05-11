@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/categoryModels/assigned_courses_all_categories.dart';
@@ -96,7 +94,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
             isSelected = uniqueDays[0];
             tabController = TabController(length: uniqueDays.length, vsync: this);
             tabController.addListener(() {
-              debugPrint('swiped ${tabController.index}');
+              // debugPrint('swiped ${tabController.index}');
               isSelected = uniqueDays[tabController.index];
               getTopics();
               setState(() {});
@@ -151,7 +149,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
   }
 
   getMarkedCompleted() async {
-    debugPrint('completeStatus enter: $completeStatus');
+    // debugPrint('completeStatus enter: $completeStatus');
     bool found=false; completeStatus = [];
     await getStaffProgress().then((staffProgress) async {
       if(accessibleSections.isNotEmpty) {
@@ -356,10 +354,16 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                 if(coursePlanner.length>1) {
                                   if(coursePlanner.indexOf(currentPlanner!) > 0){
                                     currentPlanner = coursePlanner[coursePlanner.indexOf(currentPlanner!)-1];
-                                    setState(() {});
                                   }
                                 }
+                                if(uniqueDays.isNotEmpty) {
+                                  isSelected = uniqueDays[0];
+                                }
                                 getTopics();
+                                if(uniqueDays.isNotEmpty) {
+                                  tabController.index = 0;
+                                }
+                                setState(() {});
                               },
                               icon: const Icon(Icons.arrow_left_outlined,size: 40,)
                           ),
@@ -370,10 +374,16 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                 if(coursePlanner.length>1) {
                                   if(coursePlanner.indexOf(currentPlanner!) < (coursePlanner.length -1)){
                                     currentPlanner = coursePlanner[coursePlanner.indexOf(currentPlanner!)+1];
-                                    setState(() {});
                                   }
                                 }
+                                if(uniqueDays.isNotEmpty) {
+                                  isSelected = uniqueDays[0];
+                                }
                                 getTopics();
+                                if(uniqueDays.isNotEmpty) {
+                                  tabController.index = 0;
+                                }
+                                setState(() {});
                               },
                               icon: const Icon(Icons.arrow_right_outlined, size: 40)
                           )
@@ -496,7 +506,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                         ],
                                                       ),
                                                     ),
-                                                    if(currentDetail.topic?.duration != null)
+                                                    if(currentDetail.topic!.duration > 0)
                                                       Text('${currentDetail.topic?.duration} ${(currentDetail.topic?.duration ?? 0) > 1? widget.courseCategory.topicAliasPlural: widget.courseCategory.topicAliasSingular}',style: setTextStyle(13, FontWeight.w500),),
                                                     if(course.isPrePrimary == false)
                                                       Padding(
@@ -577,11 +587,11 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                               }
                                               return GestureDetector(
                                                 onTap: () {
-                                                  debugPrint('current detail ${jsonEncode(currentDetail)}');
+                                                  // debugPrint('current detail ${jsonEncode(currentDetail)}');
                                                   SubTopicModel? passingSubtopic;
                                                   for(var topic in courseDetails.topics) {
                                                     if(topic.id == currentDetail.topic?.id) {
-                                                      for(var subtopic in (topic.subTopics ?? [])) {
+                                                      for(var subtopic in (topic.subTopics)) {
                                                         if(subtopic.id == currentDetail.id) {
                                                           passingSubtopic = subtopic;
                                                           break;
@@ -612,15 +622,23 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                     mainAxisSize: MainAxisSize.min,
                                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                     children: [
-                                                      SizedBox(
-                                                        width: double.maxFinite,
-                                                        child: Padding(
-                                                          padding: const EdgeInsets.symmetric(vertical: 5),
-                                                          child: Text(
-                                                            currentDetail.name?? '',
-                                                            style: setTextStyle(13, FontWeight.w500,),
+                                                      Row(
+                                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                        children: [
+                                                          Flexible(
+                                                            child: SizedBox(
+                                                              width: double.maxFinite,
+                                                              child: Padding(
+                                                                padding: const EdgeInsets.symmetric(vertical: 5),
+                                                                child: Text(
+                                                                  currentDetail.name?? '',
+                                                                  style: setTextStyle(13, FontWeight.w500,),
+                                                                ),
+                                                              ),
+                                                            ),
                                                           ),
-                                                        ),
+                                                          const Icon(Icons.chevron_right_rounded)
+                                                        ],
                                                       ),
                                                       if(currentDetail.description != null)
                                                         Padding(
@@ -632,7 +650,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                             overflow: TextOverflow.ellipsis,
                                                           ),
                                                         ),
-                                                      if(currentDetail.topic?.skills?.isNotEmpty ?? false)
+                                                      if(currentDetail.skills.isNotEmpty)
                                                         Row(
                                                           children: [
                                                             Text(
@@ -646,7 +664,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                                 scrollDirection: Axis.horizontal,
                                                                 child: Wrap(
                                                                     spacing: 8,
-                                                                    children: (currentDetail.topic?.skills ?? []).map((skill) {
+                                                                    children: (currentDetail.skills).map((skill) {
                                                                       return Tooltip(
                                                                         message: skill.name,
                                                                         triggerMode: TooltipTriggerMode.tap,
@@ -670,7 +688,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                             ),
                                                           ],
                                                         ),
-                                                      if(currentDetail.topic?.methodologies?.isNotEmpty ?? false)
+                                                      if(currentDetail.methodologies.isNotEmpty)
                                                         Row(
                                                           children: [
                                                             Text(
@@ -684,7 +702,7 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                                 scrollDirection: Axis.horizontal,
                                                                 child: Wrap(
                                                                     spacing: 8,
-                                                                    children: (currentDetail.topic?.methodologies ?? []).map((methodology) {
+                                                                    children: (currentDetail.methodologies).map((methodology) {
                                                                       return Tooltip(
                                                                         message: methodology.name,
                                                                         triggerMode: TooltipTriggerMode.tap,
@@ -694,8 +712,11 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                                               shape: BoxShape.circle,
                                                                               color: getColorFromHexString(methodology.colorCode)
                                                                           ),
+                                                                          clipBehavior: Clip.hardEdge,
                                                                           padding: const EdgeInsets.all(5),
                                                                           child: Image.network(
+                                                                              methodology.fileName.contains('s3')?
+                                                                              methodology.fileName:
                                                                               Constants.capricsUploadsAPI + methodology.fileName,
                                                                               fit: BoxFit.fill
                                                                           ),

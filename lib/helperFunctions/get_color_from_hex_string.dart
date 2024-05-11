@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 Color getColorFromHexString(String? hexString) {
   final buffer = StringBuffer();
-  hexString = hexString!.substring(hexString.length-6);
+  hexString = (hexString ?? '#FFFFFF').substring((hexString ?? '#FFFFFF').length-6);
   buffer.write("ff");
   // if (hexString.length == 6 || hexString.length == 7) {
   //   buffer.write("ff");

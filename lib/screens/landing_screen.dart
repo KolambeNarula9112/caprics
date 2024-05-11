@@ -152,105 +152,108 @@ class _LandingScreenState extends State<LandingScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Center(
-          child: (!videoDone && showVideo)
-              ? Chewie(
-                  controller: chewieController,
-                )
-              : branchesFetched
-                  ? (Constants.prod
-                      ? (showNurtureLab
-                              ? navigationScreensForProd
-                                  .elementAt(_selectedIndex)
-                              : const MediaScreen()
-                          // : Center(
-                          //     child: Padding(
-                          //       padding: const EdgeInsets.symmetric(horizontal: 50),
-                          //       child: Column(
-                          //         mainAxisSize: MainAxisSize.min,
-                          //         children: [
-                          //           RichText(
-                          //             textAlign: TextAlign.center,
-                          //             text: TextSpan(
-                          //                 text: 'You do not have access to the ',
-                          //                 style: setTextStyle(18, FontWeight.w600),
-                          //                 children: [
-                          //                   TextSpan(
-                          //                     text: '"LMS module". ',
-                          //                     style: setTextStyle(18, FontWeight.w600).copyWith(
-                          //                             fontStyle: FontStyle.italic)
-                          //                   ),
-                          //                   TextSpan(
-                          //                     text: 'Please contact you branch for the access.',
-                          //                     style: setTextStyle(18, FontWeight.w600))
-                          //                 ]
-                          //             ),
-                          //           ),
-                          //           const SizedBox(height: 40),
-                          //           ElevatedButton(
-                          //               onPressed: () {
-                          //                 Constants.singOut(context);
-                          //               },
-                          //               child: Text(
-                          //                 'Sign Out',
-                          //                 style: setTextStyle(14, FontWeight.w600),
-                          //               )
-                          //           )
-                          //         ],
-                          //       ),
-                          //     ),)
-                          )
-                      : (showNurtureLab
-                          ? navigationScreens.elementAt(_selectedIndex)
-                          : navigationScreensWithoutNurtureLab
-                              .elementAt(_selectedIndex)))
-                  : getCircularProgressIndicator(),
+          child:
+          (!videoDone && showVideo) ?
+          Chewie(
+            controller: chewieController,
+          ):
+                branchesFetched
+                    ? (Constants.prod
+                        ? (showNurtureLab
+                            ? NurtureLabScreen() // navigationScreensForProd.elementAt(_selectedIndex)
+                            // :  const MediaScreen()
+                            // : MediaScreen()
+                            : Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 50),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      RichText(
+                                        textAlign: TextAlign.center,
+                                        text: TextSpan(
+                                            text: 'You do not have access to the ',
+                                            style: setTextStyle(18, FontWeight.w600),
+                                            children: [
+                                              TextSpan(
+                                                text: '"LMS module". ',
+                                                style: setTextStyle(18, FontWeight.w600).copyWith(
+                                                        fontStyle: FontStyle.italic)
+                                              ),
+                                              TextSpan(
+                                                text: 'Please contact you branch for the access.',
+                                                style: setTextStyle(18, FontWeight.w600))
+                                            ]
+                                        ),
+                                      ),
+                                      const SizedBox(height: 40),
+                                      ElevatedButton(
+                                          onPressed: () {
+                                            Constants.singOut(context);
+                                          },
+                                          child: Text(
+                                            'Sign Out',
+                                            style: setTextStyle(14, FontWeight.w600),
+                                          )
+                                      )
+                                    ],
+                                  ),
+                                ),
+                            )
+                        )
+                        : (showNurtureLab
+                            ? navigationScreens.elementAt(_selectedIndex)
+                            : navigationScreensWithoutNurtureLab.elementAt(_selectedIndex)
+                        )
+                    )
+                    : getCircularProgressIndicator(),
         ),
       ),
-      // bottomNavigationBar: (Constants.prod && !showNurtureLab)?
-      // null:
-      // (branchesFetched && videoDone?
-      // Padding(
-      //   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      //   child: Stack(
-      //     clipBehavior: Clip.none,
-      //     alignment: AlignmentDirectional.center,
-      //     children: [
-      //       // Container(
-      //       //   height: 60,
-      //       //   decoration: BoxDecoration(
-      //       //       border: Border.all(color: Colors.white),
-      //       //       borderRadius: BorderRadius.circular(100),
-      //       //       color: const Color.fromRGBO(248, 248, 248, 1),
-      //       //       boxShadow: [
-      //       //         BoxShadow(
-      //       //             color: Colors.grey.withOpacity(0.5),
-      //       //             offset: const Offset(1, 10),
-      //       //             blurRadius: 40,
-      //       //             spreadRadius: 1
-      //       //         )
-      //       //       ]
-      //       //   ),
-      //       //   child: Row(
-      //       //     // crossAxisAlignment: CrossAxisAlignment.end,
-      //       //     children: showNurtureLab? (Constants.prod? navBarTitlesForProd : navBarTitles): navBarTitlesWithoutNurtureLab,
-      //       //   ),
-      //       // ),
-      //       Positioned(
-      //         bottom: 30,
-      //         left: 1,
-      //         right: 1,
-      //         child: SizedBox(
-      //           height: 65,
-      //           child: Row(
-      //               children: showNurtureLab? (Constants.prod? navBarIconsForProd: navBarIcons): navBarIconsWithoutNurtureLab
-      //           ),
-      //         ),
-      //       ),
-      //     ],
-      //   ),
-      // ) :
-      // const SizedBox.shrink()
-      // )
+      bottomNavigationBar: (Constants.prod /*&& !showNurtureLab*/)?
+      null:
+      (branchesFetched && videoDone?
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: AlignmentDirectional.center,
+          children: [
+            Container(
+              height: 60,
+              decoration: BoxDecoration(
+                  border: Border.all(color: Colors.white),
+                  borderRadius: BorderRadius.circular(100),
+                  color: const Color.fromRGBO(248, 248, 248, 1),
+                  boxShadow: [
+                    BoxShadow(
+                        color: Colors.grey.withOpacity(0.5),
+                        offset: const Offset(1, 10),
+                        blurRadius: 40,
+                        spreadRadius: 1
+                    )
+                  ]
+              ),
+              child: Row(
+                // crossAxisAlignment: CrossAxisAlignment.end,
+                children: showNurtureLab? (Constants.prod? navBarTitlesForProd : navBarTitles): navBarTitlesWithoutNurtureLab,
+              ),
+            ),
+            Positioned(
+              bottom: 30,
+              left: 1,
+              right: 1,
+              child: SizedBox(
+                height: 65,
+                child: Row(
+                    children: showNurtureLab? (Constants.prod? navBarIconsForProd: navBarIcons): navBarIconsWithoutNurtureLab
+                ),
+              ),
+            ),
+          ],
+        ),
+      ) :
+      const SizedBox.shrink()
+      )
     );
   }
 

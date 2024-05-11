@@ -95,7 +95,6 @@ class _CapricsState extends State<Caprics> {
     return FutureBuilder(
         future: getSignInStatus(),
         builder: (context, snapshot) {
-          debugPrint('total storage: ${Constants.totalStorage}');
           if(snapshot.hasError) {
             nextScreenPushAndRemoveUntil(context, const LoginScreen());
             showSnackbar(context, snapshot.error.toString());

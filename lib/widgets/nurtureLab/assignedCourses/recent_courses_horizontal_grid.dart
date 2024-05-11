@@ -268,6 +268,7 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
                                             Flexible(child: Text(courses[index].name, maxLines: 2, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
+                                            if(!Constants.prod)
                                             DownloadButton(
                                                 courseId: courses[index].id,
                                                 gradeName: getGradeName(courses[index].gradeId.id),
@@ -276,27 +277,6 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
                                                 courseCategory: getCourseCategoryObject(courses[index].courseCategoryId),
                                                 topicDurationAliases: getTopicAliases(courses[index].courseCategoryId)
                                             )
-                                            // IconButton(
-                                            //     visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
-                                            //     onPressed: () async {
-                                            //       downloadCourseData(
-                                            //         courses[index].id,
-                                            //         gradeName: getGradeName(courses[index].gradeId.id),
-                                            //         subjectName: getSchoolAdminSubjectName(courses[index].subjectId.id),
-                                            //         subjectColorCode: courses[index].subjectId.colorCode,
-                                            //         courseCategory: getCourseCategoryObject(courses[index].courseCategoryId),
-                                            //         topicDurationAliases: getTopicAliases(courses[index].courseCategoryId)
-                                            //       );
-                                            //     },
-                                            //     icon: Container(
-                                            //         decoration: BoxDecoration(
-                                            //           shape: BoxShape.circle,
-                                            //           color: Colors.grey.withOpacity(0.5)
-                                            //         ),
-                                            //         padding: const EdgeInsets.all(6),
-                                            //         child: const Icon(Icons.download_sharp, color: Colors.white, size: 15)
-                                            //     )
-                                            // )
                                           ],
                                         ),
                                         const SizedBox(height: 5),
@@ -313,13 +293,15 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
+                                            courses[index].durationValue > 0?
                                             Row(
                                               children: [
                                                 SvgPicture.asset('assets/icons/duration.svg', height: 18,),
                                                 const SizedBox(width: 5,),
                                                 Text('${courses[index].durationValue} ${courses[index].durationUnit}', style: setTextStyle(12, FontWeight.w400)),
                                               ],
-                                            ),
+                                            ):
+                                            const SizedBox(),
                                             getCircularPercentIndicatorWidget(progress[0]/(progress[1]==0?1:progress[1]), '${(progress[0]/(progress[1]==0?1:progress[1])*100).toInt()}%'),
                                           ],
                                         ),

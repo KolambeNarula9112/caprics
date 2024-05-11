@@ -33,6 +33,8 @@ class Details {
   String? day;
   Topic? topic;
   String? id;
+  List<SkillsModel> skills = [];
+  List<MethodologyModel> methodologies = [];
 
   Details({this.name, this.description, this.dayOrder, this.day, this.topic, this.id});
 
@@ -42,6 +44,12 @@ class Details {
     dayOrder = json['dayOrder'];
     day = json['day'];
     topic = json['topic'] != null ? Topic.fromJson(json['topic']) : null;
+    if(json['skills'] != null) {
+      skills = List.from(json['skills']).map((e) => SkillsModel.fromJson(e)).toList();
+    }
+    if(json['methodologies'] != null) {
+      methodologies = List.from(json['methodologies']).map((e) => MethodologyModel.fromJson(e)).toList();
+    }
     id = json['_id'];
   }
 
@@ -53,6 +61,12 @@ class Details {
     data['day'] = day;
     if (topic != null) {
       data['topic'] = topic!.toJson();
+    }
+    if(skills.isNotEmpty) {
+      data['skills'] = skills.map((e) => e.toJson()).toList();
+    }
+    if(methodologies.isNotEmpty) {
+      data['methodologies'] = methodologies.map((e) => e.toJson()).toList();
     }
     data['_id'] = id;
     return data;
@@ -71,7 +85,7 @@ class Topic {
   int? iV;
   String? updatedAt;
   String? updatedBy;
-  int? duration;
+  late final int duration;
 
   Topic({
     this.id,
@@ -85,7 +99,7 @@ class Topic {
     this.iV,
     this.updatedAt,
     this.updatedBy,
-    this.duration
+    required this.duration
   });
 
   Topic.fromJson(Map<String, dynamic> json) {
@@ -110,7 +124,7 @@ class Topic {
     iV = json['__v'];
     updatedAt = json['updatedAt'];
     updatedBy = json['updatedBy'];
-    duration = json['duration'];
+    duration = json['duration'] ?? -1;
   }
 
   Map<String, dynamic> toJson() {

@@ -327,20 +327,21 @@ class _CourseOverviewState extends State<CourseOverview> {
                                                     ),
                                                   ),
                                                   const SizedBox(width: 5),
-                                                  Row(
-                                                    children: [
-                                                      const Icon(
-                                                        Icons.access_time_rounded,
-                                                        size: 18,
-                                                      ),
-                                                      const SizedBox(width: 5),
-                                                      Text(
-                                                        '${filteredCourseDetailsList[index].durationValue} ${filteredCourseDetailsList[index].durationUnit.toString().toLowerCase()}',
-                                                        style: setTextStyle(
-                                                            14, FontWeight.w400),
-                                                      ),
-                                                    ],
-                                                  )
+                                                  if(filteredCourseDetailsList[index].durationValue > 0)
+                                                    Row(
+                                                      children: [
+                                                        const Icon(
+                                                          Icons.access_time_rounded,
+                                                          size: 18,
+                                                        ),
+                                                        const SizedBox(width: 5),
+                                                        Text(
+                                                          '${filteredCourseDetailsList[index].durationValue} ${filteredCourseDetailsList[index].durationUnit.toString().toLowerCase()}',
+                                                          style: setTextStyle(
+                                                              14, FontWeight.w400),
+                                                        ),
+                                                      ],
+                                                    )
                                                 ],
                                               ),
                                             ),
@@ -412,7 +413,7 @@ class _CourseOverviewState extends State<CourseOverview> {
                                                     const SizedBox(height: 10),
                                                     Column(
                                                         children: filteredCourseDetailsList[index].topics.map((TopicModel topic) {
-                                                          int? topicDuration = topic.duration == -1? topic.subTopics?.length: topic.duration;
+                                                          int? topicDuration = topic.duration == -1? topic.subTopics.length: topic.duration;
                                                           return Column(
                                                             children: [
                                                               GestureDetector(
@@ -443,10 +444,11 @@ class _CourseOverviewState extends State<CourseOverview> {
                                                                                   topic.topicName ?? '',
                                                                                   style: setTextStyle(16, FontWeight.w500),
                                                                                 ),
-                                                                                Text(
-                                                                                  '$topicDuration ${(topicDuration ?? -1) > 1 ? widget.lessonPlanCategory.subTopicAliasPlural : widget.lessonPlanCategory.subTopicAliasSingular}',
-                                                                                  style: setTextStyle(13, FontWeight.w400),
-                                                                                )
+                                                                                if(topicDuration > 0)
+                                                                                  Text(
+                                                                                    '$topicDuration ${(topicDuration) > 1 ? widget.lessonPlanCategory.subTopicAliasPlural : widget.lessonPlanCategory.subTopicAliasSingular}',
+                                                                                    style: setTextStyle(13, FontWeight.w400),
+                                                                                  )
                                                                               ],
                                                                             ),
                                                                           ),

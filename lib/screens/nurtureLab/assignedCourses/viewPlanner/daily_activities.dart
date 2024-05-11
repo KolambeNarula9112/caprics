@@ -13,7 +13,7 @@ import 'package:flutter/rendering.dart';
 
 class DailyActivities extends StatefulWidget {
   final String courseId;
-  DailyActivities({required this.courseId, super.key});
+  const DailyActivities({required this.courseId, super.key});
 
   @override
   State<DailyActivities> createState() => _DailyActivitiesState();

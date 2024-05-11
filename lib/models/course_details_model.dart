@@ -98,7 +98,7 @@ class TopicModel {
   List<MethodologyModel> methodologies = [];
   List<SubTopicModel> subTopics = [];
   String? id;
-  int? duration;
+  late final int duration;
 
   TopicModel.fromJson(Map<String, dynamic> json) {
     topicName = json['topicName'];
