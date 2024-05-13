@@ -7,6 +7,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class DownloadedCoursesProvider extends ChangeNotifier {
   List<DownloadedCourse> downloadedCourses = [];
+  bool tapped = false;
+
+  setTapped(val) {
+    tapped = val;
+    notifyListeners();
+  }
 
 
   getDownloadedCourses() async {

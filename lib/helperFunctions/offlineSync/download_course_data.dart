@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 import 'package:caprics/models/courseModels/methodologies.dart';
 import 'package:caprics/models/courseModels/skills.dart';
@@ -39,6 +40,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
   }
 
   if(!found) {
+    debugPrint('!@#!@# in not found ${Constants.accessTokenValue}');
     Constants.downloadingCourse = true;
     int courseStorage = 0
     , domainStorage = 0
@@ -47,6 +49,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
     , methodologiesStorage = 0;
 
     await getDomains().then((data) async {
+      debugPrint('!@#!@# in get domain');
       int len =0;
       if(sharedPreferences.get(Constants.domainKey) != null) {
         String domain = sharedPreferences.get(Constants.domainKey) as String;
@@ -79,9 +82,11 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
       }
       sharedPreferences.setString(Constants.domainKey, jsonEncode(allDomains.map((e) => e.toJson()).toList()));
       domainStorage += Uint8List.fromList(utf8.encode(sharedPreferences.getString(Constants.domainKey) ?? '')).length;
+      debugPrint('!@#!@# in get domain $domainStorage');
     });
 
     await getTaxanomies().then((data) async {
+      debugPrint('!@#!@# in get taxanomies');
       int len = 0;
       if(sharedPreferences.get(Constants.taxanomyKey) != null) {
         String taxanomy = sharedPreferences.get(Constants.taxanomyKey) as String;
@@ -114,6 +119,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
       }
       sharedPreferences.setString(Constants.taxanomyKey, jsonEncode(allTaxanomy.map((e) => e.toJson()).toList()));
       taxanomyStorage += Uint8List.fromList(utf8.encode(sharedPreferences.getString(Constants.taxanomyKey) ?? '')).length;
+      debugPrint('!@#!@# in get taxanomies $taxanomyStorage');
     });
 
     await getSkills().then((value) async {
@@ -266,15 +272,17 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
     Constants.totalStorage = courseStorage + Constants.previousCoursesStorage + domainStorage + taxanomyStorage + skillsStorage
                               + methodologiesStorage ;
     Constants.previousCoursesStorage += courseStorage;
-    Provider.of<DownloadedCoursesProvider>(context, listen: false).getDownloadedCourses();
+    // Provider.of<DownloadedCoursesProvider>(context, listen: false).getDownloadedCourses();
     sharedPreferences.setString(Constants.downloadedCoursesKey, jsonEncode(downloadedCourses));
     sharedPreferences.setInt(Constants.totalStorageKey, Constants.totalStorage);
     sharedPreferences.setInt(Constants.previousCoursesStorageKey , Constants.previousCoursesStorage);
     Constants.downloadingCourse = false;
-    callbackFunc();
-  } else {
-    callbackFunc();
+    // callbackFunc();
   }
+  // else {
+  //   callbackFunc();
+  // }
+  return false;
 
 
 }
@@ -305,4 +313,18 @@ Future<String> getFile(url) async {
   // filePath.replaceAll(from, replace)
 
   return filePath;
+}
+
+class GETDATAA {
+  static Future<bool> getDATA()  async {
+    await Future.delayed(Duration(seconds: 10));
+    debugPrint('iiiiiiiiiiiiiiiiiiiiiiiiiiiiiin here');
+    return false;
+  }
+}
+
+getDATA() async {
+  await Future.delayed(Duration(seconds: 10));
+  debugPrint('iiiiiiiiiiiiiiiiiiiiiiiiiiiiiin here');
+  return false;
 }

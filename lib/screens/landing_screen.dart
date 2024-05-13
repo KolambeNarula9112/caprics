@@ -79,7 +79,6 @@ class _LandingScreenState extends State<LandingScreen> {
     _selectedIndex = widget.landingIndex;
     internetConnectivity().then((value) {
       if(connection) {
-        debugPrint('### Connected in if');
         getBranches(context).then((branches) {
           for (Branch branch in branches) {
             if ((branch.erpModules ?? []).contains('LMS')) {
