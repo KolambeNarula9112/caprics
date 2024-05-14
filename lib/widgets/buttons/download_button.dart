@@ -33,6 +33,7 @@ class _DownloadButtonState extends State<DownloadButton> {
   @override
   void initState() {
     super.initState();
+    Provider.of<DownloadedCoursesProvider>(context, listen: false).getDownloadedCourses();
     getSpace();
   }
 
@@ -62,7 +63,7 @@ class _DownloadButtonState extends State<DownloadButton> {
                   showSnackbar(context, 'No storage available!');
                 } else {
                   value.setTapped(true, widget.courseId);
-                  bool stat = await downloadCourseData(
+                  await downloadCourseData(
                       context,
                       courseId: widget.courseId,
                       gradeName: widget.gradeName,
