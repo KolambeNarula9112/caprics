@@ -12,6 +12,7 @@ import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_deta
 import 'package:caprics/stateManagementProviders/nurtureLab/assignedCourses/recent_courses_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/buttons/download_button.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -131,6 +132,31 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
     return const SizedBox.shrink();
   }
 
+  getCourseCategoryObject(id) {
+    Map<String, dynamic> category = {};
+    for (int i = 0; i < widget.categories.length; i++) {
+      if (widget.categories[i].id == id) {
+        category['categoryName'] = widget.categories[i].name;
+        category['iconPath'] =  widget.categories[i].logo;
+        category['colorCode'] = widget.categories[i].colorCode;
+        return category;
+      }
+    }
+    return category;
+  }
+
+  getTopicAliases(id) {
+    List<String> aliases = [];
+    for (int i = 0; i < widget.categories.length; i++) {
+      if (widget.categories[i].id == id) {
+        aliases.add(widget.categories[i].topicAliasSingular);
+        aliases.add(widget.categories[i].topicAliasPlural);
+        break;
+      }
+    }
+    return aliases;
+  }
+
   @override
   Widget build(BuildContext context) {
     courseIds = context.watch<RecentCoursesProvider>().courseIdsGetter;
@@ -231,6 +257,15 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
                                                       style: setTextStyle(15, FontWeight.w600),
                                                     ),
                                                 ),
+                                                if(!Constants.prod)
+                                                  DownloadButton(
+                                                      courseId: courses[index].id,
+                                                      gradeName: getGradeName(courses[index].gradeId.id),
+                                                      subjectName: getSchoolAdminSubjectName(courses[index].subjectId.id),
+                                                      subjectColorCode: courses[index].subjectId.colorCode,
+                                                      courseCategory: getCourseCategoryObject(courses[index].courseCategoryId),
+                                                      topicDurationAliases: getTopicAliases(courses[index].courseCategoryId)
+                                                  )
                                               ],
                                             ),
                                             const SizedBox(height: 5),

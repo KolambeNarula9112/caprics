@@ -97,15 +97,15 @@ class _StudentProgressViewDetailsState extends State<StudentProgressViewDetails>
                                       mainAxisSize: MainAxisSize.min,
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text((student.studentDetailsModel?.fName ?? 'First_N') + (student.studentDetailsModel?.lName ?? 'Last_N'), style: setTextStyle(16, FontWeight.w400),),
-                                        Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(26),
-                                            color: appColorOrange,
-                                          ),
-                                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                                          child: Text(fetchStatusText(studentsList.indexOf(student)%3), style: setTextStyle(12, FontWeight.w500, Colors.white),),
-                                        ),
+                                        Text('${student.studentDetailsModel?.fName ?? 'First_N'} ${student.studentDetailsModel?.lName ?? 'Last_N'}', style: setTextStyle(16, FontWeight.w400),),
+                                        // Container(
+                                        //   decoration: BoxDecoration(
+                                        //     borderRadius: BorderRadius.circular(26),
+                                        //     color: appColorOrange,
+                                        //   ),
+                                        //   padding: const EdgeInsets.symmetric(horizontal: 8),
+                                        //   child: Text(fetchStatusText(studentsList.indexOf(student)%3), style: setTextStyle(12, FontWeight.w500, Colors.white),),
+                                        // ),
                                       ],
                                     ),
                                     Column(

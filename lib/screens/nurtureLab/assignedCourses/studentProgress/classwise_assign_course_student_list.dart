@@ -231,7 +231,7 @@ class _ClassAssignCourseStudentListState extends State<ClassAssignCourseStudentL
                                                             children: [
                                                               Text('Due date: ', style: setTextStyle(12, FontWeight.w600),),
                                                               Text(
-                                                                DateFormat('dd-MM-yyyy').format(DateTime.parse(student.keys.first.course?.dueDate ?? '')),
+                                                                DateFormat('dd-MM-yyyy').format(DateTime.parse(student.keys.first.course?.dueDate ?? '1801-12-30')),
                                                                 style: setTextStyle(12, FontWeight.w300),
                                                                 // student.keys.first.course?.dueDate ?? ''
                                                               )

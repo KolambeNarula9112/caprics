@@ -1,4 +1,3 @@
-import 'dart:isolate';
 import 'dart:math';
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/offlineSync/download_course_data.dart';
@@ -7,9 +6,7 @@ import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/snackbar.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storage_space/storage_space.dart';
 
 class DownloadButton extends StatefulWidget {
@@ -64,9 +61,7 @@ class _DownloadButtonState extends State<DownloadButton> {
                 if(Constants.totalStorage > availableStorage && !downloadedCoursesIds.contains(widget.courseId)) {
                   showSnackbar(context, 'No storage available!');
                 } else {
-                  // tapped = true;
-                  // setState(() {});
-                  value.setTapped(true);
+                  value.setTapped(true, widget.courseId);
                   bool stat = await downloadCourseData(
                       context,
                       courseId: widget.courseId,
@@ -77,53 +72,8 @@ class _DownloadButtonState extends State<DownloadButton> {
                       topicDurationAliases: widget.topicDurationAliases,
                       callbackFunc: callbackFunction
                   );
-                  value.setTapped(false);
+                  value.setTapped(false, '');
                   value.getDownloadedCourses();
-                  // setState(() {
-                  //   tapped = stat;
-                  //
-                  // });
-                  // try {
-                  //   final receivePort = ReceivePort();
-                  //   await Isolate.spawn(
-                  //       runIsolateToDownloadData,
-                  //       [
-                  //         receivePort.sendPort,
-                  //         RootIsolateToken.instance!,
-                  //         widget.courseId,
-                  //         widget.gradeName,
-                  //         widget.subjectName,
-                  //         widget.subjectColorCode,
-                  //         widget.courseCategory,
-                  //         widget.topicDurationAliases,
-                  //         // callbackFunction
-                  //       ],
-                  //
-                  //   );
-                  //   receivePort.listen((stat) {
-                  //     setState(() {
-                  //       tapped = stat;
-                  //       Provider.of<DownloadedCoursesProvider>(context, listen: false).getDownloadedCourses();
-                  //     });
-                  //   });
-                  // } catch (e) {
-                  //   Exception(e);
-                  //   showSnackbar(context, 'Download failed!');
-                  //   setState(() {
-                  //     tapped = false;
-                  //   });
-                  // }
-
-                  // downloadCourseData(
-                  //     context,
-                  //     courseId: widget.courseId,
-                  //     gradeName: widget.gradeName,
-                  //     subjectName: widget.subjectName,
-                  //     subjectColorCode: widget.subjectColorCode,
-                  //     courseCategory: widget.courseCategory,
-                  //     topicDurationAliases: widget.topicDurationAliases,
-                  //     callbackFunc: callbackFunction
-                  // );
                 }
               }
             },
@@ -134,7 +84,7 @@ class _DownloadButtonState extends State<DownloadButton> {
                 ),
                 padding: const EdgeInsets.all(6),
                 alignment: Alignment.center,
-                child: value.tapped?
+                child: (value.tapped && value.downloadingCourseId == widget.courseId)?
                 SizedBox(
                     height: 20,
                     width: 20,
@@ -152,31 +102,3 @@ class _DownloadButtonState extends State<DownloadButton> {
   }
 }
 
-runIsolateToDownloadData(List args) async {
-  BackgroundIsolateBinaryMessenger.ensureInitialized(args[1]);
-  SendPort sendPort = args[0];
-  SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
-  if(sharedPreferences.getString(Constants.accessToken) != null) {
-    Constants.accessTokenValue = sharedPreferences.getString(Constants.accessToken)!;
-  }
-  String courseId = args[2],
-      gradeName = args[3],
-      subjectName = args[4],
-      subjectColorCode = args[5];
-  Map<String, dynamic> courseCategory = args[6];
-  List<String> topicDurationAliases = args[7];
-  // Function callbackFunc = args[8];
-  // await Future.delayed(const Duration(seconds: 10));
-  // bool stat = await downloadCourseData(
-  //     // context,
-  //     courseId: courseId,
-  //     gradeName: gradeName,
-  //     subjectName: subjectName,
-  //     subjectColorCode: subjectColorCode,
-  //     courseCategory: courseCategory,
-  //     topicDurationAliases: topicDurationAliases,
-  //     // callbackFunc: callbackFunction
-  // );
-  debugPrint('!@#!@# Isolate done running');
-  // sendPort.send(stat);
-}

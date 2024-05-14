@@ -58,6 +58,8 @@ class StudentDetailsModel {
     gender = json['gender'];
     dob = json['dob'];
     photograph = json['photograph'];
-    email = json['user']['email'];
+    if(json['user'] != null) {
+      email = json['user']['email'];
+    }
   }
 }
