@@ -67,10 +67,12 @@ class _MediaScreenState extends State<MediaScreen>  {
         content = value;
         filteredContent = value;
         for(DashboardContentModel item in value) {
-          if(item.classId != null) {
-            if(!uniqueGrades.contains(item.classId?.id)) {
-              uniqueGrades.add(item.classId!.id!);
-              gradesInFetchedContent.add({item.classId!.id!: false});
+          if(item.classId.isNotEmpty) {
+            for(var grade in item.classId) {
+              if(!uniqueGrades.contains(grade.id)) {
+                uniqueGrades.add(grade.id!);
+                gradesInFetchedContent.add({grade.id!: false});
+              }
             }
           }
           if(item.contentCategory != null) {
@@ -556,36 +558,46 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                 Positioned(
                                                   top: 10,
                                                   left: 10,
-                                                  child: Container(
-                                                    decoration: BoxDecoration(
-                                                        borderRadius: BorderRadius.circular(40),
-                                                        color: appColorYellow
-                                                    ),
-                                                    child: Padding(
-                                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                                      child: Text(
-                                                        getGradeName(currentContentItem.classId?.id),
-                                                        style: setTextStyle(10, FontWeight.w500),
-                                                      ),
-                                                    ),
+                                                  child: Wrap(
+                                                    children: currentContentItem.classId.map((e) =>
+                                                        Container(
+                                                          decoration: BoxDecoration(
+                                                              borderRadius: BorderRadius.circular(40),
+                                                              color: appColorYellow
+                                                          ),
+                                                          child: Padding(
+                                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                            child: Text(
+                                                              getGradeName(e.id),
+                                                              style: setTextStyle(10, FontWeight.w500),
+                                                            ),
+                                                          ),
+                                                        )
+                                                    ).toList()
                                                   ),
                                                 ),
                                                 Positioned(
                                                   bottom: 10,
                                                   left: 10,
-                                                  child: Container(
-                                                    decoration: BoxDecoration(
-                                                        borderRadius: BorderRadius.circular(40),
-                                                        color: getColorFromHexString(getSubjectColorCode(currentContentItem.subjectId?.id))
-                                                    ),
-                                                    child: Padding(
-                                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                                      child: Text(
-                                                        getSubjectName(currentContentItem.subjectId?.id),
-                                                        style: setTextStyle(10, FontWeight.w500),
-                                                      ),
-                                                    ),
-                                                  ),
+                                                  child: Wrap(
+                                                    children: currentContentItem.subjectId.map((e) =>
+                                                        Container(
+                                                          decoration: BoxDecoration(
+                                                              borderRadius: BorderRadius.circular(40),
+                                                              color: getColorFromHexString(getSubjectColorCode(e.id))
+                                                          ),
+                                                          child: Padding(
+                                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                            child: Text(
+                                                              getSubjectName(e.id),
+                                                              style: setTextStyle(10, FontWeight.w500),
+                                                            ),
+                                                          ),
+                                                        )
+                                                    ).toList()
+
+                                                  )
+
                                                 ),
                                               ],
                                             ),
@@ -674,12 +686,23 @@ class _MediaScreenState extends State<MediaScreen>  {
             }
           }
           if(atLeastOneGradeSelected) {
-            for(var grade in gradesInFetchedContent) {
-              if(grade.keys.first == item.classId?.id && grade.values.first) {
-                gradeFilter = true;
+            for(var gradeIdGrade in item.classId) {
+              for(var grade in gradesInFetchedContent) {
+                if(grade.keys.first == gradeIdGrade.id && grade.values.first) {
+                  gradeFilter = true;
+                  break;
+                }
+              }
+              if(gradeFilter) {
                 break;
               }
             }
+            // for(var grade in gradesInFetchedContent) {
+            //   if(grade.keys.first == item.classId?.id && grade.values.first) {
+            //     gradeFilter = true;
+            //     break;
+            //   }
+            // }
           } else {
             gradeFilter = true;
           }
@@ -703,12 +726,23 @@ class _MediaScreenState extends State<MediaScreen>  {
         filteredContent = content.where((item) {
           bool gradeFilter = false, categoryFilter = false;
           if(atLeastOneGradeSelected) {
-            for(var grade in gradesInFetchedContent) {
-              if(grade.keys.first == item.classId?.id && grade.values.first) {
-                gradeFilter = true;
+            for(var gradeIdGrade in item.classId) {
+              for(var grade in gradesInFetchedContent) {
+                if(grade.keys.first == gradeIdGrade.id && grade.values.first) {
+                  gradeFilter = true;
+                  break;
+                }
+              }
+              if(gradeFilter) {
                 break;
               }
             }
+            // for(var grade in gradesInFetchedContent) {
+            //   if(grade.keys.first == item.classId?.id && grade.values.first) {
+            //     gradeFilter = true;
+            //     break;
+            //   }
+            // }
           } else {
             gradeFilter = true;
           }

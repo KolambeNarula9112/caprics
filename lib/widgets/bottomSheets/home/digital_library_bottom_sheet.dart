@@ -36,10 +36,11 @@ digitalLibraryBottomSheet(context) async {
                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const SizedBox(height: 15),
+                  if(Constants.prod)
+                    const SizedBox(height: 20),
                   if(!Constants.prod)
                     Padding(
-                      padding: const EdgeInsets.only(left: 20,right:20, top: 30,bottom: 20),
+                      padding: const EdgeInsets.all(20),
                       child: InkWell(
                         onTap: (){
                           nextScreenReplacement(context, const DigitalLibrary());
@@ -57,7 +58,7 @@ digitalLibraryBottomSheet(context) async {
                       ),
                     ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20,),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: InkWell(
                       onTap: (){
                         Constants.singOut(context);

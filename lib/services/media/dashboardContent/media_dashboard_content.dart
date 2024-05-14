@@ -14,19 +14,36 @@ Future getMediaDashboardContent() async {
     await getGrades().then(( value) {
       for(var item in dashboardContent) {
         gradeFound = false; subjectFound = false;
-        if(item.classId == null || item.subjectId == null) {
+        if(item.classId.isEmpty || item.subjectId.isEmpty) {
           continue;
         }
         for(var grade in value) {
-          if(grade.gradeId == item.classId?.id) {
-            gradeFound = true;
-          }
-          for(var subject in grade.sections) {
-            if(item.subjectId?.id == subject.subject?.subjectId) {
-              subjectFound = true;
+          for(var gradeIdGrade in item.classId) {
+            if(grade.gradeId == gradeIdGrade.id) {
+              gradeFound = true;
               break;
             }
           }
+          // if(grade.gradeId == item.classId?.id) {
+          //   gradeFound = true;
+          // }
+          for(var subjectIdSubject in item.subjectId) {
+            for(var subject in grade.sections) {
+              if(subjectIdSubject.id == subject.subject?.subjectId) {
+                subjectFound = true;
+                break;
+              }
+            }
+            if(subjectFound) {
+              break;
+            }
+          }
+          // for(var subject in grade.sections) {
+          //   if(item.subjectId?.id == subject.subject?.subjectId) {
+          //     subjectFound = true;
+          //     break;
+          //   }
+          // }
           if(gradeFound && subjectFound) {
             returnResponse.add(item);
             break;

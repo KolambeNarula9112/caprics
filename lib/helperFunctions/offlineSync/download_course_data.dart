@@ -264,7 +264,6 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
     Constants.totalStorage = courseStorage + Constants.previousCoursesStorage + domainStorage + taxanomyStorage + skillsStorage
                               + methodologiesStorage ;
     Constants.previousCoursesStorage += courseStorage;
-    // Provider.of<DownloadedCoursesProvider>(context, listen: false).getDownloadedCourses();
     sharedPreferences.setString(Constants.downloadedCoursesKey, jsonEncode(downloadedCourses));
     sharedPreferences.setInt(Constants.totalStorageKey, Constants.totalStorage);
     sharedPreferences.setInt(Constants.previousCoursesStorageKey , Constants.previousCoursesStorage);

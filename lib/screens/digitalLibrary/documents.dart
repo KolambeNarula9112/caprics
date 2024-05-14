@@ -80,7 +80,7 @@ class _DocumentState extends State<Document> {
         setState(() {}
         );
       }
-      debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
+      // debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
     });
 
     getMasterSubjects().then((value) {
@@ -89,7 +89,7 @@ class _DocumentState extends State<Document> {
       if(mounted) {
         setState(() {});
       }
-      debugPrint('in subject: $subjects');
+      // debugPrint('in subject: $subjects');
     });
 
   }
@@ -119,17 +119,30 @@ class _DocumentState extends State<Document> {
     bool contentId = false, classId = false;
     filteredContent = apiResponse.where((contentItem) {
       if(!atLeastOneSelected) {
-        return (((selectedGrade?[1] == contentItem.classId?.id) || selectedGrade?[1] ==null) &&
+        bool found = false;
+        for(var grade in contentItem.classId) {
+          if(selectedGrade?[1] == grade.id) {
+            found = true;
+            break;
+          }
+        }
+        return ((found || selectedGrade?[1] ==null) &&
             (contentItem.title ?? '').toLowerCase().contains(search.toLowerCase()));
       } else {
-        contentId = false; classId = false;
+        contentId = false; classId = false; bool found = false;
         if(contentItem.contentCategory != null){
           for(int j=0; j<contentCategorySelected.length; j++) {
             if(contentCategorySelected[j] && contentItem.contentCategory?.id == uniqueContentCategory[j].id) {
               contentId = true;
             }
           }
-          classId  = ((selectedGrade?[1] == contentItem.classId?.id) || selectedGrade?[1] ==null) ;
+          for(var grade in contentItem.classId) {
+            if(grade.id == selectedGrade?[1]) {
+              found = true;
+              break;
+            }
+          }
+          classId  = (found || selectedGrade?[1] ==null) ;
         }
         return (contentId && classId &&
             (contentItem.title ?? '').toLowerCase().contains(search.toLowerCase()));
@@ -227,12 +240,12 @@ class _DocumentState extends State<Document> {
                 ),
                 if(uniqueContentCategory.isNotEmpty)
                   SizedBox(
-                    height: 70,
+                    height: 75,
                     child: ListView.builder(
                       shrinkWrap: true,
                       scrollDirection: Axis.horizontal,
                       itemCount: uniqueContentCategory.length,
-                      itemExtent: 70,
+                      itemExtent: 75,
                       itemBuilder: (context, index) {
                         final playListItem = uniqueContentCategory[index];
                         return Padding(
@@ -251,9 +264,9 @@ class _DocumentState extends State<Document> {
                                 filterCont();
                               },
                               child: CustomPaint(
-                                painter: CategorySelectorPainter(color: contentCategorySelected[index]? getColorFromHexString('${playListItem.colorCode}'): Colors.transparent),
+                                painter: CategorySelectorPainter(color: contentCategorySelected[index]? getColorFromHexString(playListItem.colorCode): Colors.transparent),
                                 child: Padding(
-                                  padding: const EdgeInsets.all(4),
+                                  padding: const EdgeInsets.symmetric(horizontal: 4),
                                   child: Center(
                                       child: Text(
                                           playListItem.name ?? '',
@@ -309,9 +322,9 @@ class _DocumentState extends State<Document> {
                       final currentContent = filteredContent[index];
                       return GestureDetector(
                         onTap: (){
-                          debugPrint('current: $currentContent');
-                          debugPrint('current: ${currentContent.document?.fileName}');
-                          debugPrint('current doc type: ${currentContent.documentType}');
+                          // debugPrint('current: $currentContent');
+                          // debugPrint('current: ${currentContent.document?.fileName}');
+                          // debugPrint('current doc type: ${currentContent.documentType}');
                           currentContent.document != null?
                           nextScreen(context, ViewContent(content: currentContent,)
                           ): null;
@@ -331,39 +344,52 @@ class _DocumentState extends State<Document> {
                                       child: ClipRRect(
                                           borderRadius: BorderRadius.circular(8),
                                           child: currentContent.thumbnail != null ?
-                                          Image.network(Constants.capricsUploadsAPI + currentContent.thumbnail!.fileName!, fit: BoxFit.cover) :
+                                          Image.network(
+                                              currentContent.thumbnail!.fileName!.contains('s3') ?
+                                              currentContent.thumbnail!.fileName!:
+                                              Constants.capricsUploadsAPI + currentContent.thumbnail!.fileName!,
+                                              fit: BoxFit.cover) :
                                           Image.asset('assets/images/media1.png',fit: BoxFit.cover)
                                       ),
                                     ),
                                     Positioned(
                                       top: 10,
                                       left: 10,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(40), color: appColorYellow),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                          child: Text(
-                                            getGradeName(currentContent.classId?.id),
-                                            style: setTextStyle(10, FontWeight.w500),
+                                      child: Wrap(
+                                        children: currentContent.classId.map((e) => Container(
+                                          decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(40), color: appColorYellow),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                            child: Text(
+                                              getGradeName(e.id),
+                                              style: setTextStyle(10, FontWeight.w500),
+                                            ),
                                           ),
                                         ),
-                                      ),
+                                        ).toList(),
+                                      )
+
                                     ),
                                     Positioned(
                                       bottom: 10,
                                       left: 10,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(40), color: appColorSkyBlue),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                          child: Text(
-                                            getSubjectName(currentContent.subjectId?.id),
-                                            style: setTextStyle(10, FontWeight.w500),
-                                          ),
-                                        ),
-                                      ),
+                                      child: Wrap(
+                                        children: currentContent.subjectId.map((e) =>
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(40), color: appColorSkyBlue),
+                                              child: Padding(
+                                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                                child: Text(
+                                                  getSubjectName(e.id),
+                                                  style: setTextStyle(10, FontWeight.w500),
+                                                ),
+                                              ),
+                                            ),
+                                        ).toList(),
+                                      )
+
                                     ),
                                   ],
                                 ),

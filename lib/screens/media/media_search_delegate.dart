@@ -245,30 +245,37 @@ class MediaSearchDelegate extends SearchDelegate {
                                   Positioned(
                                     top: 10,
                                     left: 10,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(40),
-                                          color: appColorYellow
+                                    child: Wrap(
+                                      children: contentItem.classId.map((e) => Container(
+                                        decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(40),
+                                            color: appColorYellow
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                          child: Text(getGradeName(e.id), style: setTextStyle(10, FontWeight.w500),),
+                                        ),
                                       ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                        child: Text(getGradeName(contentItem.classId?.id), style: setTextStyle(10, FontWeight.w500),),
-                                      ),
-                                    ),
+                                      ).toList(),
+                                    )
                                   ),
                                   Positioned(
                                     bottom: 10,
                                     left: 10,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(40),
-                                          color: getColorFromHexString(getSubjectColorCode(contentItem.subjectId?.id))
+                                    child: Wrap(
+                                      children: contentItem.subjectId.map((e) => Container(
+                                        decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(40),
+                                            color: getColorFromHexString(getSubjectColorCode(e.id))
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                          child: Text(getSubjectName(e.id), style: setTextStyle(10, FontWeight.w500),),
+                                        ),
                                       ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                        child: Text(getSubjectName(contentItem.subjectId?.id), style: setTextStyle(10, FontWeight.w500),),
-                                      ),
-                                    ),
+                                      ).toList(),
+                                    )
+
                                   ),
                                 ],
                               ),

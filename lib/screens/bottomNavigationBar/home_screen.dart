@@ -4,7 +4,6 @@ import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -60,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: () {
                    Constants.singOut(context);
                   },
-                  child: Text('Sign Out')
+                  child: const Text('Sign Out')
               ),
 
             ],

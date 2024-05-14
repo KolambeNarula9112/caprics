@@ -4,9 +4,9 @@ class DashboardContentModel {
   Thumbnail? thumbnail;
   Thumbnail? document;
   String? id;
-  BoardId? boardId;
-  ClassId? classId;
-  SubjectId? subjectId;
+  List<BoardId> boardId = [];
+  List<ClassId> classId = [];
+  List<SubjectId> subjectId = [];
   VersionId? versionId;
   String? title;
   String? description, priceAvailability;
@@ -28,9 +28,9 @@ class DashboardContentModel {
     this.thumbnail,
     this.document,
     this.id,
-    this.boardId,
-    this.classId,
-    this.subjectId,
+    required this.boardId,
+    required this.classId,
+    required this.subjectId,
     this.versionId,
     this.title,
     this.description,
@@ -59,11 +59,11 @@ class DashboardContentModel {
         : null;
     id = json['_id'];
     boardId = (json['boardId'] != null && json['boardId'].isNotEmpty)
-        ? BoardId.fromJson(json['boardId'][0]) : null;
+        ? List.from(json['boardId']).map((e) => BoardId.fromJson(e)).toList() /*BoardId.fromJson(json['boardId'][0])*/ : [];
     classId = (json['classId'] != null && json['classId'].isNotEmpty)
-        ? ClassId.fromJson(json['classId'][0]) : null;
+        ? List.from(json['classId']).map((e) => ClassId.fromJson(e)).toList() /*ClassId.fromJson(json['classId'][0])*/ : [];
     subjectId = (json['subjectId'] != null && json['subjectId'].isNotEmpty)
-        ? SubjectId.fromJson(json['subjectId'][0]) : null;
+        ? List.from(json['subjectId']).map((e) => SubjectId.fromJson(e)).toList() /*SubjectId.fromJson(json['subjectId'][0])*/ : [];
     versionId = json['versionId'] != null
         ? VersionId.fromJson(json['versionId'])
         : null;
@@ -96,14 +96,14 @@ class DashboardContentModel {
       data['document'] = document!.toJson();
     }
     data['_id'] = id;
-    if (boardId != null) {
-      data['boardId'] = boardId!.toJson();
+    if (boardId.isNotEmpty) {
+      data['boardId'] = boardId.map((e) => e.toJson()).toList();
     }
-    if (classId != null) {
-      data['classId'] = classId!.toJson();
+    if (classId.isNotEmpty) {
+      data['classId'] = classId.map((e) => e.toJson()).toList();
     }
-    if (subjectId != null) {
-      data['subjectId'] = subjectId!.toJson();
+    if (subjectId.isNotEmpty) {
+      data['subjectId'] = subjectId.map((e) => e.toJson()).toList();
     }
     if (versionId != null) {
       data['versionId'] = versionId!.toJson();

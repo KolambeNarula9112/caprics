@@ -1,7 +1,6 @@
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
-import 'package:flutter/material.dart';
 
 Future getDocuments() async {
   APICalls apiCalls = APICalls(path: APIPath.getDocument,body: {});
@@ -10,7 +9,7 @@ Future getDocuments() async {
   if(response['status'] == 'success') {
     List<DashboardContentModel> contents = List<DashboardContentModel>.from(response['content'].map((e) => DashboardContentModel.fromJson(e))).toList();
     contents.removeWhere((element) => ((element.includeInDigitalLibrary ?? false) == false));
-    debugPrint('after response of get documents $contents');
+    // debugPrint('after response of get documents $contents');
     return contents;
   } else {
     return 'failed';

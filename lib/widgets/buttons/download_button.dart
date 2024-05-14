@@ -95,7 +95,6 @@ class _DownloadButtonState extends State<DownloadButton> {
                 const Icon(Icons.check, color: Colors.white, size: 18)  :
                 const Icon(Icons.download_sharp, color: Colors.white, size: 18)
                 )
-                //
             )
         );
       }
