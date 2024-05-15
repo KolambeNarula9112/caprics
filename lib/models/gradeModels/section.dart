@@ -50,7 +50,7 @@ class Subject {
     subjectId = json['subjectId'] ?? '';
     name = json['subjectName'];
     subjectCode = json['subjectCode'];
-    colorCode = json['colorCode'];
+    colorCode = json['colorCode'] ?? '';
     status = json['status'];
   }
 

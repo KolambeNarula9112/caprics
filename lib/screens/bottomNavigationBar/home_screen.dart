@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/download/downloads.dart';
+import 'package:caprics/screens/questionManagement/question_management.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -57,11 +58,16 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 20),
               ElevatedButton(
                   onPressed: () {
-                   Constants.singOut(context);
+                    Constants.singOut(context);
                   },
                   child: const Text('Sign Out')
               ),
-
+              ElevatedButton(
+                  onPressed: () {
+                    nextScreen(context, const QuestionManagement());
+                  },
+                  child: const Text('Question Management UI ')
+              )
             ],
           ),
         ),

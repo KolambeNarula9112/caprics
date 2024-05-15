@@ -411,9 +411,8 @@ class _AssignedCoursesState extends State<AssignedCourses> {
   List<CourseModel> getCategoryCourses(String categoryId, List<CourseModel> courses) {
     List<CourseModel> returnList = [];
     for (int i = 0; i < courses.length; i++) {
-      if (courses[i].courseCategoryId == categoryId) {
-        bool found = false;
-        if (!found) returnList.add(courses[i]);
+      if (courses[i].courseCategoryId == categoryId && !(courses[i].isPrePrimary ?? false)) {
+        returnList.add(courses[i]);
       }
     }
     return returnList;

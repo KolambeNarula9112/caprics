@@ -136,22 +136,25 @@ class _LoginState extends State<LoginScreen> {
                           maxHeight: 15,
                         ),
                       ),
-                      // validator: (password) {
-                      //   return null;
-                      // },
-                      validator: (password){
-                        RegExp regex =
-                        RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[!@#$&*~]).{8,}$');
-                        if (password!.isEmpty) {
+                      validator: (password) {
+                        if(password!.isEmpty) {
                           return 'Please enter password';
-                        } else {
-                          if (!regex.hasMatch(password)) {
-                            return 'Enter valid password';
-                          } else {
-                            return null;
-                          }
                         }
+                        return null;
                       },
+                      // validator: (password){
+                      //   RegExp regex =
+                      //   RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[!@#$&*~]).{8,}$');
+                      //   if (password!.isEmpty) {
+                      //     return 'Please enter password';
+                      //   } else {
+                      //     if (!regex.hasMatch(password)) {
+                      //       return 'Enter valid password';
+                      //     } else {
+                      //       return null;
+                      //     }
+                      //   }
+                      // },
                       style: setTextStyle(14.0, FontWeight.w400),
                     ),
                     const SizedBox(height: 5),
