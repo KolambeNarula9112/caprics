@@ -1,7 +1,7 @@
 class APIPath {
 
   //AUTH
-  static String loginAPI = 'auth/login';
+  static String loginAPI = 'school-admin/auth/login';
   static String registerAPI = 'auth/register';
   static String sendOTP = 'auth/send/otp';
   static String verifyOTP = 'auth/verify/otp';

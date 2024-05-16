@@ -1,6 +1,8 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/questionManagement/create_new_question.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
@@ -27,7 +29,7 @@ class _QuestionManagementState extends State<QuestionManagement> {
                   alignment: Alignment.centerRight,
                   child: ElevatedButton(
                     onPressed: () {
-
+                      nextScreen(context, const CreateNewQuestion());
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: appColorYellow,

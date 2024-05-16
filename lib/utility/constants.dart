@@ -9,9 +9,7 @@ class Constants {
   static String capricsUploadsAPI = prod ? 'https://api.caprics.app/' : 'https://apiuat.caprics.app/';
   static double height = 0, width = 0;
 
-
   static int totalStorage = 0, previousCoursesStorage = 0;
-
 
   static String userLoggedInKey = 'LOGGEDINKEY',
       accessToken = 'ACCESS_TOKEN',

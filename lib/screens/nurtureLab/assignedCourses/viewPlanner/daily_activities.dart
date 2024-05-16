@@ -9,7 +9,6 @@ import 'package:caprics/widgets/textWidgets/tab_bar_text.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 
 class DailyActivities extends StatefulWidget {
   final String courseId;
@@ -178,41 +177,43 @@ class _DailyActivitiesState extends State<DailyActivities> with TickerProviderSt
                                 if((currentActivity.tabs ?? []).isNotEmpty && !isScrolling)
                                   Padding(
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                          color: appColorYellow.withOpacity(0.1),
-                                          borderRadius: BorderRadius.circular(100)
+                                    child: IntrinsicWidth(
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                            color: appColorYellow.withOpacity(0.1),
+                                            borderRadius: BorderRadius.circular(100)
+                                        ),
+                                        child: TabBar(
+                                            tabAlignment: TabAlignment.start,
+                                            controller: tabController,
+                                            isScrollable: true,
+                                            splashFactory: NoSplash.splashFactory,
+                                            dividerColor: Colors.transparent,
+                                            indicatorColor: Colors.transparent,
+                                            indicatorWeight: 0.1,
+                                            padding: const EdgeInsets.all(5),
+                                            labelPadding: EdgeInsets.zero,
+                                            labelColor: Colors.black,
+                                            labelStyle: setTextStyle(12, FontWeight.w600),
+                                            unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
+                                            indicator: BoxDecoration(
+                                                color: appColorYellow,
+                                                borderRadius: BorderRadius.circular(100)),
+                                            onTap: (index) {
+                                              // debugPrint('index of tab $index');
+                                              tabController.index = index;
+                                              tabIndex = index;
+                                              tabController.animateTo(index);
+                                              setState(() {});
+                                            },
+                                            tabs: [
+                                              for (int i = 0; i < (currentActivity.tabs?.length ?? 0); i++)
+                                                tabBarText(
+                                                    currentActivity.tabs?[i].name, i,
+                                                    tabController.index
+                                                ),
+                                            ]),
                                       ),
-                                      child: TabBar(
-                                        // tabAlignment: TabAlignment.center,
-                                          controller: tabController,
-                                          isScrollable: true,
-                                          splashFactory: NoSplash.splashFactory,
-                                          dividerColor: Colors.transparent,
-                                          indicatorColor: Colors.transparent,
-                                          indicatorWeight: 0.1,
-                                          padding: const EdgeInsets.all(5),
-                                          labelPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 0),
-                                          labelColor: Colors.black,
-                                          labelStyle: setTextStyle(12, FontWeight.w600),
-                                          unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
-                                          indicator: BoxDecoration(
-                                              color: appColorYellow,
-                                              borderRadius: BorderRadius.circular(100)),
-                                          onTap: (index) {
-                                            debugPrint('index of tab $index');
-                                            tabController.index = index;
-                                            tabIndex = index;
-                                            tabController.animateTo(index);
-                                            setState(() {});
-                                          },
-                                          tabs: [
-                                            for (int i = 0; i < (currentActivity.tabs?.length ?? 0); i++)
-                                              tabBarText(
-                                                  currentActivity.tabs?[i].name, i,
-                                                  tabController.index
-                                              ),
-                                          ]),
                                     ),
                                   ),
                                 if((currentActivity.tabs ?? []).isNotEmpty)

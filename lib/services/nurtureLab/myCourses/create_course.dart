@@ -29,7 +29,7 @@ createCourse(context, courseDetails, isEdit, courseId) async{
   };
   if(courseDetails['outcome'] != null){
     createCourseJsonBody.addAll({
-      'outcome': QuillDeltaToHtmlConverter(courseDetails['outcome']).convert(),
+      'outcome': courseDetails['outcome'],  //QuillDeltaToHtmlConverter(courseDetails['outcome']).convert(),
     });
   }
   // debugPrint('post body: $createCourseJsonBody');

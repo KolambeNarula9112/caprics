@@ -121,78 +121,28 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                 children: [
                   const SizedBox(height: 10),
                   if(lessonPlanCategory != null && courses.isNotEmpty)
-                    Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () {
-                                  List<CourseModel> listCourses = getCategoryCourses(lessonPlanCategory!.id, courses);
-                                  nextScreen(
-                                      context,
-                                      CourseOverview(
-                                        courseList: listCourses,
-                                        lessonPlanCategory: lessonPlanCategory!,
-                                        currentBranchId: Constants.currentBranchId,
-                                        grades: grades,
-                                      ));
-                                },
-                                child: Container(
-                                  alignment: AlignmentDirectional.center,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
-                                    color: appColorCream,
-                                    boxShadow: [
-                                      BoxShadow(
-                                          color: Colors.grey.withOpacity(0.4),
-                                          blurRadius: 10,
-                                          spreadRadius: 2,
-                                          offset: const Offset(0, 2))
-                                    ],
-                                  ),
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      SizedBox(
-                                        height: 28,
-                                        child: Image.asset(
-                                          'assets/icons/LPO.png',
-                                          fit: BoxFit.fill,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Flexible(
-                                          child: Text(
-                                            'Course Overview',
-                                            maxLines: 2,
-                                            style: setTextStyle(12, FontWeight.w600),
-                                            overflow: TextOverflow.ellipsis,
-                                          ))
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () {
-                                  List<CourseModel> listCourses = getCategoryCourses(lessonPlanCategory!.id, courses);
-                                  nextScreen(
-                                      context,
-                                      UpdateProgress(
-                                        courseList: listCourses,
-                                        lessonPlanCategory: lessonPlanCategory!,
-                                        currentBranchId: Constants.currentBranchId,
-                                        grades: grades,
-                                      ));
-                                },
-                                child: Container(
-                                  alignment: AlignmentDirectional.center,
-                                  decoration: BoxDecoration(
+                    if(getOverviewAndProgressCourses(lessonPlanCategory!.id, courses).isNotEmpty)
+                      Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap: () {
+                                    List<CourseModel> listCourses = getOverviewAndProgressCourses(lessonPlanCategory!.id, courses);
+                                    nextScreen(
+                                        context,
+                                        CourseOverview(
+                                          courseList: listCourses,
+                                          lessonPlanCategory: lessonPlanCategory!,
+                                          currentBranchId: Constants.currentBranchId,
+                                          grades: grades,
+                                        ));
+                                  },
+                                  child: Container(
+                                    alignment: AlignmentDirectional.center,
+                                    decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(10),
                                       color: appColorCream,
                                       boxShadow: [
@@ -201,37 +151,88 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                                             blurRadius: 10,
                                             spreadRadius: 2,
                                             offset: const Offset(0, 2))
-                                      ]),
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      SizedBox(
+                                      ],
+                                    ),
+                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        SizedBox(
                                           height: 28,
                                           child: Image.asset(
-                                            'assets/icons/UP.png',
+                                            'assets/icons/LPO.png',
                                             fit: BoxFit.fill,
-                                          )
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Flexible(
-                                        child: Text(
-                                          'Update Progress',
-                                          maxLines: 2,
-                                          style: setTextStyle(12, FontWeight.w600),
-                                          overflow: TextOverflow.ellipsis,
+                                          ),
                                         ),
-                                      )
-                                    ],
+                                        const SizedBox(width: 6),
+                                        Flexible(
+                                            child: Text(
+                                              'Course Overview',
+                                              maxLines: 2,
+                                              style: setTextStyle(12, FontWeight.w600),
+                                              overflow: TextOverflow.ellipsis,
+                                            ))
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            )
-                          ],
-                        ),
-                        const SizedBox(height: 20),
-                      ],
-                    ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap: () {
+                                    List<CourseModel> listCourses = getOverviewAndProgressCourses(lessonPlanCategory!.id, courses);
+                                    nextScreen(
+                                        context,
+                                        UpdateProgress(
+                                          courseList: listCourses,
+                                          lessonPlanCategory: lessonPlanCategory!,
+                                          currentBranchId: Constants.currentBranchId,
+                                          grades: grades,
+                                        ));
+                                  },
+                                  child: Container(
+                                    alignment: AlignmentDirectional.center,
+                                    decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        color: appColorCream,
+                                        boxShadow: [
+                                          BoxShadow(
+                                              color: Colors.grey.withOpacity(0.4),
+                                              blurRadius: 10,
+                                              spreadRadius: 2,
+                                              offset: const Offset(0, 2))
+                                        ]),
+                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        SizedBox(
+                                            height: 28,
+                                            child: Image.asset(
+                                              'assets/icons/UP.png',
+                                              fit: BoxFit.fill,
+                                            )
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Flexible(
+                                          child: Text(
+                                            'Update Progress',
+                                            maxLines: 2,
+                                            style: setTextStyle(12, FontWeight.w600),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              )
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                        ],
+                      ),
                   if(courses.isNotEmpty)
                     Column(
                       children: [
@@ -408,10 +409,20 @@ class _AssignedCoursesState extends State<AssignedCourses> {
     );
   }
 
-  List<CourseModel> getCategoryCourses(String categoryId, List<CourseModel> courses) {
+  List<CourseModel> getOverviewAndProgressCourses(String categoryId, List<CourseModel> courses) {
     List<CourseModel> returnList = [];
     for (int i = 0; i < courses.length; i++) {
       if (courses[i].courseCategoryId == categoryId && !(courses[i].isPrePrimary ?? false)) {
+        returnList.add(courses[i]);
+      }
+    }
+    return returnList;
+  }
+
+  List<CourseModel> getCategoryCourses(String categoryId, List<CourseModel> courses) {
+    List<CourseModel> returnList = [];
+    for (int i = 0; i < courses.length; i++) {
+      if (courses[i].courseCategoryId == categoryId) {
         returnList.add(courses[i]);
       }
     }

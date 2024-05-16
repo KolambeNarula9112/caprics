@@ -1,3 +1,4 @@
+import 'package:ann_quill_html_editor/ann_quill_html_editor.dart';
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/delta_json_to_list.dart';
 import 'package:caprics/models/createCourseModels/created_course_model.dart';
@@ -29,13 +30,16 @@ class AddOutcome extends StatefulWidget {
 class _AddOutcomeState extends State<AddOutcome> {
   late Map courseDetails;
   // final QuillController quillController = QuillController.basic();
+  final QuillEditorController quillEditorController = QuillEditorController();
   bool showError = false;
+  String editText = '';
 
   @override
   void initState() {
     super.initState();
     courseDetails = widget.courseDetails;
     if (widget.isEdit) {
+      editText = widget.createdCourse?.outcome ?? '';
       // final delta = htmlToDelta(widget.createdCourse?.outcome ?? '');
       // debugPrint('6666 $delta');
       // debugPrint('6666 ${convert.jsonEncode(delta)}');
@@ -179,6 +183,68 @@ class _AddOutcomeState extends State<AddOutcome> {
               //     ),
               //   ),
               // ),
+              Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                      border: Border.all(),
+                      borderRadius: BorderRadius.circular(10)),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Column(
+                      children: [
+                        ToolBar.scroll(
+                          toolBarColor: Colors.grey.withOpacity(0.3),
+                          padding: const EdgeInsets.all(8),
+                          iconSize: 25,
+                          iconColor: Colors.black,
+                          activeIconColor: Colors.greenAccent.shade400,
+                          controller: quillEditorController,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          direction: Axis.horizontal,
+                        ),
+                        Expanded(
+                          child: QuillHtmlEditor(
+                            text: editText,
+                            controller: quillEditorController,
+                            isEnabled: true,
+                            minHeight: 500,
+                            textStyle: setTextStyle(15, FontWeight.w500),
+                            hintText: '',
+                            hintTextStyle: setTextStyle(15, FontWeight.w500),
+                            hintTextAlign: TextAlign.start,
+                            padding: const EdgeInsets.only(left: 10, top: 10),
+                            hintTextPadding: const EdgeInsets.only(left: 20),
+                            backgroundColor: Colors.white,
+                            onFocusChanged: (focus) {
+                              debugPrint('has focus $focus');
+                              setState(() {
+                                // _hasFocus = focus;
+                              });
+                            },
+                            onTextChanged: (text) {
+                              quillEditorController.getText().then((value) {
+                                editText = value;
+                                debugPrint('widget text change $value');
+                                debugPrint('widget text change $editText');
+                              });
+                            },
+                            onEditorCreated: () {
+                              debugPrint('Editor has been loaded');
+                              // setHtmlText('Testing text on load');
+                            },
+                            onEditorResized: (height) =>
+                                debugPrint('Editor resized $height'),
+                            onSelectionChanged: (sel) =>
+                                debugPrint('index ${sel.index}, range ${sel.length}'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+
               Visibility(
                 visible: showError,
                 child: Text(
@@ -191,23 +257,24 @@ class _AddOutcomeState extends State<AddOutcome> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                 child: yellowRoundedButton(() {
-                  // if (!quillController.document.isEmpty() || widget.isEdit) {
-                  //   showError = false;
-                  //   setState(() {});
-                  //   if (!quillController.document.isEmpty()) {
-                  //     courseDetails['outcome'] = toList(convert
-                  //         .jsonEncode(quillController.document.toDelta()));
-                  //   }
-                  //   nextScreenPushWithoutAnimation(
-                  //       context,
-                  //       AddKnowledge(
-                  //           courseDetails: courseDetails,
-                  //           createdCourse: widget.createdCourse,
-                  //           isEdit: widget.isEdit));
-                  // } else {
-                  //   showError = true;
-                  //   setState(() {});
-                  // }
+                  if (editText.isNotEmpty || widget.isEdit) {
+                    showError = false;
+                    setState(() {});
+                    if (editText.isNotEmpty) {
+                      courseDetails['outcome'] = editText;
+                          // toList(convert
+                          // .jsonEncode(quillController.document.toDelta()));
+                    }
+                    nextScreenPushWithoutAnimation(
+                        context,
+                        AddKnowledge(
+                            courseDetails: courseDetails,
+                            createdCourse: widget.createdCourse,
+                            isEdit: widget.isEdit));
+                  } else {
+                    showError = true;
+                    setState(() {});
+                  }
                 }, 'Next'),
               ),
             ],
