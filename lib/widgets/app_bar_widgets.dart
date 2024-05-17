@@ -26,7 +26,8 @@ getBackButtonAppBar(
       filter = false, filterFunction = func,
       cast = false,   castFunction = func,
       more = false, moreFunction = func,
-
+      addButton = false, addButtonFunction = func,
+      addHint = false, addHintFunction = func
     }) {
   return AppBar(
     backgroundColor: Colors.white,
@@ -164,7 +165,41 @@ getBackButtonAppBar(
           ],
         ),
       ),
-
+      Visibility(
+        visible: addButton,
+        child: Padding(
+          padding: const EdgeInsets.only(right: 9),
+          child: GestureDetector(
+            onTap: addButtonFunction,
+            child: Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: appColorYellow,
+                borderRadius: BorderRadius.circular(30),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.add, color: Colors.black, size: 16),
+                  Text('Add', style: setTextStyle(12, FontWeight.w500, Colors.black),),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      Visibility(
+        visible: addHint,
+        child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                shape: const CircleBorder(),
+                backgroundColor: Colors.black,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 5)),
+            onPressed: addHintFunction,
+            child: Icon(
+              Icons.lightbulb, color: appColorYellow, size: 18,
+            )),
+      )
     ],
   );
 }

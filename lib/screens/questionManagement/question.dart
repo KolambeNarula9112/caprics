@@ -1,5 +1,6 @@
 import 'package:ann_quill_html_editor/ann_quill_html_editor.dart';
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/questionManagement/answer.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -144,7 +145,7 @@ class _QuestionState extends State<Question> {
               const SizedBox(height: 10,),
               Row(
                 children: [
-                  Image.asset('assets/icons/upload_image.png', scale: 2.5),
+                  Image.asset('assets/icons/upload_image.png', scale: 3.0),
                   const SizedBox(width: 8),
                   Text('Upload image', style: setTextStyle(14, FontWeight.w500))
                 ],
@@ -153,7 +154,7 @@ class _QuestionState extends State<Question> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 50),
                 child: yellowRoundedButton(() {
-                  // nextScreenPushWithoutAnimation(context, const Question());
+                  nextScreenPushWithoutAnimation(context, const Answer());
                 }, 'Next'),
               ),
               const SizedBox(height: 15,),
