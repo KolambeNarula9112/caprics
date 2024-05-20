@@ -1,5 +1,13 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/gradeModels/grade.dart';
+import 'package:caprics/models/lessonPlanModel/taxanomy_model.dart';
+import 'package:caprics/models/questionManagementModels/topics_and_concepts_model.dart';
 import 'package:caprics/screens/questionManagement/question.dart';
+import 'package:caprics/services/nurtureLab/get_course_details.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_boards.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
+import 'package:caprics/services/questionManagement/get_topics_and_concepts.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/drop_down_button_style.dart';
@@ -17,10 +25,52 @@ class CreateNewQuestion extends StatefulWidget {
 
 class _CreateNewQuestionState extends State<CreateNewQuestion> {
 
-  String? selectedBoard, selectedSubject, selectedClass, selectedTopic, selectedConcept, selectedTaxanomy,
+  List selectedBoard = [], selectedSubject =[], selectedGrade = [], selectedTaxanomy = [],
+      boardList = [], gradeList = [], subjectList = [], taxanomyList = [], topicList = [], conceptList = [];
+
+  TopicsAndConceptsModel? selectedTopic;
+
+  String? selectedConcept,
   selectedDifficultyLevel, selectedQuestionForm, selectedQuestionScore, selectedQuestionFormat;
 
   List<String> dropdownDummy = ['data0', 'data1', 'data2', 'data3'];
+
+  @override
+  void initState() {
+    super.initState();
+    getBoards().then((value) {
+      boardList =value;
+      setState(() {});
+    });
+    getGrades().then((value) {
+      List classIds = [];
+      for(GradeModel grade in value) {
+        if(!classIds.contains(grade.gradeId)){
+          classIds.add(grade.gradeId);
+          gradeList.add([grade.gradeName, grade.gradeId]);
+        }
+      }
+      setState(() {});
+    });
+    getMasterSubjects().then((value) {
+      for(var subject in value) {
+        subjectList.add([subject.name, subject.id]);
+      }
+      setState(() {});
+    });
+    getTaxanomies().then((taxanomies) {
+      for(TaxanomyModel tax in taxanomies) {
+        taxanomyList.add([tax.name, tax.id]);
+      }
+      setState(() {});
+    });
+    getTopicsAndConcepts().then((value) {
+      debugPrint('### !###$value');
+
+    });
+
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +137,7 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                 DropdownButton2(
                   isExpanded: true,
                   underline: Container(),
-                  value: selectedBoard ,
+                  value: selectedBoard.isNotEmpty? selectedBoard: null,
                   buttonStyleData: buttonStyleData,
                   iconStyleData: const IconStyleData(
                       icon: Icon(Icons.keyboard_arrow_down_rounded)),
@@ -95,16 +145,16 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                     'Board',
                     style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                   ),
-                  items: dropdownDummy.map((e) => DropdownMenuItem(
+                  items: boardList.map((e) => DropdownMenuItem(
                       value: e,
                       child: Text(
-                        'Board $e',
+                        e[0],
                         style: setTextStyle(16.0, FontWeight.w400),
                       ))
                   ).toList(),
                   onChanged: (val) {
                     setState(() {
-                      selectedBoard = val!;
+                      selectedBoard = val as List;
                     });
                   },
                 ),
@@ -112,7 +162,7 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                 DropdownButton2(
                   isExpanded: true,
                   underline: Container(),
-                  value: selectedSubject ,
+                  value: selectedSubject.isNotEmpty? selectedSubject: null,
                   buttonStyleData: buttonStyleData,
                   iconStyleData: const IconStyleData(
                       icon: Icon(Icons.keyboard_arrow_down_rounded)),
@@ -120,16 +170,16 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                     'Subject',
                     style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                   ),
-                  items: dropdownDummy.map((e) => DropdownMenuItem(
+                  items: subjectList.map((e) => DropdownMenuItem(
                       value: e,
                       child: Text(
-                        'Subject $e',
+                        e[0],
                         style: setTextStyle(16.0, FontWeight.w400),
                       ))
                   ).toList(),
                   onChanged: (val) {
                     setState(() {
-                      selectedSubject = val!;
+                      selectedSubject = val as List;
                     });
                   },
                 ),
@@ -137,7 +187,7 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                 DropdownButton2(
                   isExpanded: true,
                   underline: Container(),
-                  value: selectedClass ,
+                  value: selectedGrade.isNotEmpty? selectedGrade: null,
                   buttonStyleData: buttonStyleData,
                   iconStyleData: const IconStyleData(
                       icon: Icon(Icons.keyboard_arrow_down_rounded)),
@@ -145,16 +195,16 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                     'Class',
                     style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                   ),
-                  items: dropdownDummy.map((e) => DropdownMenuItem(
+                  items: gradeList.map((e) => DropdownMenuItem(
                       value: e,
                       child: Text(
-                        'Class $e',
+                        e[0],
                         style: setTextStyle(16.0, FontWeight.w400),
                       ))
                   ).toList(),
                   onChanged: (val) {
                     setState(() {
-                      selectedClass = val!;
+                      selectedGrade = val as List;
                     });
                   },
                 ),
@@ -162,7 +212,7 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                 DropdownButton2(
                   isExpanded: true,
                   underline: Container(),
-                  value: selectedTopic ,
+                  value: selectedTopic,
                   buttonStyleData: buttonStyleData,
                   iconStyleData: const IconStyleData(
                       icon: Icon(Icons.keyboard_arrow_down_rounded)),
@@ -212,7 +262,7 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                 DropdownButton2(
                   isExpanded: true,
                   underline: Container(),
-                  value: selectedTaxanomy ,
+                  value: selectedTaxanomy.isNotEmpty? selectedTaxanomy: null,
                   buttonStyleData: buttonStyleData,
                   iconStyleData: const IconStyleData(
                       icon: Icon(Icons.keyboard_arrow_down_rounded)),
@@ -220,16 +270,16 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                     'Taxanomy',
                     style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                   ),
-                  items: dropdownDummy.map((e) => DropdownMenuItem(
+                  items: taxanomyList.map((e) => DropdownMenuItem(
                       value: e,
                       child: Text(
-                        'Taxanomy $e',
+                        e[0],
                         style: setTextStyle(16.0, FontWeight.w400),
                       ))
                   ).toList(),
                   onChanged: (val) {
                     setState(() {
-                      selectedTaxanomy = val!;
+                      selectedTaxanomy = val as List;
                     });
                   },
                 ),

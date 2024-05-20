@@ -88,5 +88,8 @@ class APIPath {
   static String getDigitalLibraryContentByFolderId = 'school-admin/planner/readByFolderId?folderId=';
 
 
+  /////
+  static String getTopics = 'question-topic/read';
+
 
 }
