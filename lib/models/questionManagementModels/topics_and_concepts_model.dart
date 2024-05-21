@@ -1,12 +1,12 @@
-class TopicsAndConceptsModel {
+class TopicModel {
   String? id, topicName;
   List<ConceptModel> concepts = [];
 
-  TopicsAndConceptsModel({
+  TopicModel({
     this.id, this.topicName, required this.concepts
   });
 
-  TopicsAndConceptsModel.fromJson(Map<String, dynamic> json) {
+  TopicModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     topicName = json['topicName'];
     if(json['concepts'] != null) {

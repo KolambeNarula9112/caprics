@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:ann_quill_html_editor/ann_quill_html_editor.dart';
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/questionManagement/answer.dart';
@@ -6,6 +8,8 @@ import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 class Question extends StatefulWidget {
   const Question({super.key});
@@ -21,7 +25,22 @@ class _QuestionState extends State<Question> {
   @override
   void initState() {
     super.initState();
+  }
 
+  File? image;
+  Future pickImage() async {
+    try {
+      var image = await ImagePicker().pickImage(source: ImageSource.gallery);
+      if(image == null) return;
+      final imageTemp = File(image.path);
+      List? path;
+      setState(() {
+        this.image = imageTemp;
+      });
+      // debugPrint('image: ${this.image!.path}');
+    } on PlatformException catch(e) {
+      debugPrint('Failed to pick image: $e');
+    }
   }
 
   @override
@@ -30,63 +49,64 @@ class _QuestionState extends State<Question> {
       backgroundColor: Colors.white,
       appBar: getBackButtonAppBar(context, 'Question'),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Row(
-                        children: [
-                          Icon(Icons.check_circle, color: appColorYellow),
-                          Expanded(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                  border: Border.all(color: appColorYellow)
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Row(
+                          children: [
+                            Icon(Icons.check_circle, color: appColorYellow),
+                            Expanded(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                    border: Border.all(color: appColorYellow)
+                                ),
                               ),
                             ),
-                          ),
-                          Icon(Icons.check_circle, color: appColorYellow),
-                          Expanded(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                  border: Border.all(color: Colors.grey)
+                            Icon(Icons.check_circle, color: appColorYellow),
+                            Expanded(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                    border: Border.all(color: Colors.grey)
+                                ),
                               ),
                             ),
-                          ),
-                          const Icon(Icons.radio_button_checked, color: Colors.grey,),
-                          Expanded(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                  border: Border.all(color: Colors.grey)
+                            const Icon(Icons.radio_button_checked, color: Colors.grey,),
+                            Expanded(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                    border: Border.all(color: Colors.grey)
+                                ),
                               ),
                             ),
-                          ),
-                          const Icon(Icons.radio_button_checked, color: Colors.grey,)
-                        ],
+                            const Icon(Icons.radio_button_checked, color: Colors.grey,)
+                          ],
+                        ),
                       ),
-                    ),
-                    Row(
-                      children: [
-                        Text('Step 1', style: setTextStyle(14, FontWeight.w400),),
-                        const Expanded(child: SizedBox()),
-                        Text('Step 2', style: setTextStyle(14, FontWeight.w400),),
-                        const Expanded(child: SizedBox()),
-                        Text('Step 3', style: setTextStyle(14, FontWeight.w400),),
-                        const Expanded(child: SizedBox()),
-                        Text('Step 4', style: setTextStyle(14, FontWeight.w400),),
-                      ],
-                    )
-                  ],
+                      Row(
+                        children: [
+                          Text('Step 1', style: setTextStyle(14, FontWeight.w400),),
+                          const Expanded(child: SizedBox()),
+                          Text('Step 2', style: setTextStyle(14, FontWeight.w400),),
+                          const Expanded(child: SizedBox()),
+                          Text('Step 3', style: setTextStyle(14, FontWeight.w400),),
+                          const Expanded(child: SizedBox()),
+                          Text('Step 4', style: setTextStyle(14, FontWeight.w400),),
+                        ],
+                      )
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 15,),
-              Expanded(
-                child: Container(
+                const SizedBox(height: 15,),
+                Container(
+                  height: MediaQuery.of(context).size.height*0.5,
                   decoration: BoxDecoration(
                       border: Border.all(),
                       borderRadius: BorderRadius.circular(10)),
@@ -141,25 +161,36 @@ class _QuestionState extends State<Question> {
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 10,),
-              Row(
-                children: [
-                  Image.asset('assets/icons/upload_image.png', scale: 3.0),
-                  const SizedBox(width: 8),
-                  Text('Upload image', style: setTextStyle(14, FontWeight.w500))
-                ],
-              ),
-              const SizedBox(height: 20,),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 50),
-                child: yellowRoundedButton(() {
-                  nextScreenPushWithoutAnimation(context, const Answer());
-                }, 'Next'),
-              ),
-              const SizedBox(height: 15,),
+                const SizedBox(height: 10,),
+                GestureDetector(
+                  onTap: () async {
+                    await pickImage();
+                  },
+                  child: Row(
+                    children: [
+                      Image.asset('assets/icons/upload_image.png', scale: 3.0),
+                      const SizedBox(width: 8),
+                      Text('Upload image', style: setTextStyle(14, FontWeight.w500))
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                if(image != null)
+                  SizedBox(
+                    height: MediaQuery.of(context).size.height*0.5,
+                    child: Image.file(image!, fit: BoxFit.cover),
+                  ),
+                const SizedBox(height: 20,),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 50),
+                  child: yellowRoundedButton(() {
+                    nextScreenPushWithoutAnimation(context, const Answer());
+                  }, 'Next'),
+                ),
+                const SizedBox(height: 15,),
 
-            ],
+              ],
+            ),
           ),
         ),
       ),
