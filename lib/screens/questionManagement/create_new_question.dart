@@ -452,7 +452,7 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 50),
                   child: yellowRoundedButton(() {
-                    nextScreenPushWithoutAnimation(context, const Question());
+                    nextScreenPushWithoutAnimation(context, Question(questionFormat: selectedQuestionFormat!));
                   }, 'Next'),
                 ),
                 const SizedBox(height: 15),

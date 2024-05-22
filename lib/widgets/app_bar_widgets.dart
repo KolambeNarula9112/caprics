@@ -172,7 +172,7 @@ getBackButtonAppBar(
           child: GestureDetector(
             onTap: addButtonFunction,
             child: Container(
-              padding: const EdgeInsets.all(5),
+              padding: const EdgeInsets.only(left: 5, right: 8, top: 5, bottom: 5),
               decoration: BoxDecoration(
                 color: appColorYellow,
                 borderRadius: BorderRadius.circular(30),

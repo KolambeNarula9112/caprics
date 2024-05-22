@@ -1,8 +1,12 @@
 import 'dart:io';
-
 import 'package:ann_quill_html_editor/ann_quill_html_editor.dart';
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/screens/questionManagement/answer.dart';
+import 'package:caprics/screens/questionManagement/answers_by_question_format/fill_in_the_blanks.dart';
+import 'package:caprics/screens/questionManagement/answers_by_question_format/match_the_following_answer.dart';
+import 'package:caprics/screens/questionManagement/answers_by_question_format/multi_choice_answer.dart';
+import 'package:caprics/screens/questionManagement/answers_by_question_format/one_word_answer.dart';
+import 'package:caprics/screens/questionManagement/answers_by_question_format/single_choice_answer.dart';
+import 'package:caprics/screens/questionManagement/answers_by_question_format/subjective_answer.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -12,7 +16,8 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 class Question extends StatefulWidget {
-  const Question({super.key});
+  final String questionFormat;
+  const Question({required this.questionFormat, super.key});
 
   @override
   State<Question> createState() => _QuestionState();
@@ -21,6 +26,7 @@ class Question extends StatefulWidget {
 class _QuestionState extends State<Question> {
 
   final QuillEditorController quillController = QuillEditorController();
+  String questionText = '';
 
   @override
   void initState() {
@@ -33,7 +39,6 @@ class _QuestionState extends State<Question> {
       var image = await ImagePicker().pickImage(source: ImageSource.gallery);
       if(image == null) return;
       final imageTemp = File(image.path);
-      List? path;
       setState(() {
         this.image = imageTemp;
       });
@@ -138,13 +143,11 @@ class _QuestionState extends State<Question> {
                             backgroundColor: Colors.white,
                             onFocusChanged: (focus) {
                               debugPrint('has focus $focus');
-                              setState(() {
-                                // _hasFocus = focus;
-                              });
                             },
                             onTextChanged: (text) {
-                              quillController.getText().then((value) {
+                              quillController.getPlainText().then((value) {
                                 debugPrint('widget text change $value');
+                                questionText = value;
                               });
                             },
                             onEditorCreated: () {
@@ -184,7 +187,8 @@ class _QuestionState extends State<Question> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 50),
                   child: yellowRoundedButton(() {
-                    nextScreenPushWithoutAnimation(context, const Answer());
+                    nextScreenPushWithoutAnimation(context, getAnswerPage()
+                    );
                   }, 'Next'),
                 ),
                 const SizedBox(height: 15,),
@@ -195,5 +199,24 @@ class _QuestionState extends State<Question> {
         ),
       ),
     );
+  }
+
+  getAnswerPage() {
+    switch(widget.questionFormat) {
+      case 'Single Choice':
+        return const SingleChoiceAnswer();
+      case 'Multiple Choice':
+        return const MultiChoiceAnswer();
+      case 'One Word':
+        return const OneWordAnswer();
+      case 'Subjective':
+        return const SubjectiveAnswer();
+      case 'Match the Following':
+        return const MatchTheFollowing();
+      case 'Fill in the Blank':
+        return FillInTheBlanks(question: questionText);
+      default:
+        return const SingleChoiceAnswer();
+    }
   }
 }

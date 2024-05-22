@@ -1,25 +1,23 @@
 import 'dart:io';
-
 import 'package:ann_quill_html_editor/ann_quill_html_editor.dart';
-import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/questionManagement/explanation.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
+import 'package:caprics/widgets/multiform_step3_widget.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
-class Answer extends StatefulWidget {
-  const Answer({super.key});
+class SingleChoiceAnswer extends StatefulWidget {
+  const SingleChoiceAnswer({super.key});
 
   @override
-  State<Answer> createState() => _AnswerState();
+  State<SingleChoiceAnswer> createState() => _SingleChoiceAnswerState();
 }
 
-class _AnswerState extends State<Answer> {
-
+class _SingleChoiceAnswerState extends State<SingleChoiceAnswer> {
 
   final QuillEditorController quillController = QuillEditorController();
   List answers = [];
@@ -56,64 +54,15 @@ class _AnswerState extends State<Answer> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Row(
-                            children: [
-                              Icon(Icons.check_circle, color: appColorYellow),
-                              Expanded(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                      border: Border.all(color: appColorYellow)
-                                  ),
-                                ),
-                              ),
-                              Icon(Icons.check_circle, color: appColorYellow),
-                              Expanded(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                      border: Border.all(color: appColorYellow)
-                                  ),
-                                ),
-                              ),
-                              Icon(Icons.check_circle, color: appColorYellow),
-                              Expanded(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                      border: Border.all(color: Colors.grey)
-                                  ),
-                                ),
-                              ),
-                              const Icon(Icons.radio_button_checked, color: Colors.grey,)
-                            ],
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            Text('Step 1', style: setTextStyle(14, FontWeight.w400),),
-                            const Expanded(child: SizedBox()),
-                            Text('Step 2', style: setTextStyle(14, FontWeight.w400),),
-                            const Expanded(child: SizedBox()),
-                            Text('Step 3', style: setTextStyle(14, FontWeight.w400),),
-                            const Expanded(child: SizedBox()),
-                            Text('Step 4', style: setTextStyle(14, FontWeight.w400),),
-                          ],
-                        )
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 15,),
+                  const MultiformStep3Widget(),
                   Column(
                     children: answers.map((e) => Column(
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('${String.fromCharCode(e[3])}.', style: setTextStyle(15, FontWeight.w500)),
+                            Text('${String.fromCharCode(e[3])}.',
+                                style: setTextStyle(15, FontWeight.w500)),
                             GestureDetector(
                               onTap: () {
                                 e[1] = !e[1];
