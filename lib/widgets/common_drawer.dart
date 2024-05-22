@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/ebook/ebook_dictionary.dart';
+import 'package:caprics/screens/ebook/ebook_reader.dart';
 import 'package:caprics/screens/ebook/ebook_reading_log.dart';
 import 'package:caprics/screens/ebook/highlights/ebook_high_light.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -58,7 +59,7 @@ class _CommonDrawerState extends State<CommonDrawer> {
                       nextScreen(context,const EbookDictionary());
                       break;
                     case 3:
-
+                      nextScreen(context,const EbookReader());
                       break;
                     case 4:
 
