@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/download/downloads.dart';
+import 'package:caprics/screens/ebook/ebook_screen.dart';
 import 'package:caprics/screens/questionManagement/question_management.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -33,16 +34,21 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               const SizedBox(height: 206,),
               Center(
-                child: RichText(
-                  text: TextSpan(
-                      text: 'Welcome to\n',
-                      style: setTextStyle(25, FontWeight.w400, appColorBlack.withOpacity(0.5)),
-                      children:[
-                        TextSpan(
-                          text: 'Caprics',
-                          style: setTextStyle(50, FontWeight.w600, appColorBlack.withOpacity(0.5)),
-                        )
-                      ]
+                child: InkWell(
+                  onTap: (){
+                    nextScreen(context, const EbookScreens());
+                  },
+                  child: RichText(
+                    text: TextSpan(
+                        text: 'Welcome to\n',
+                        style: setTextStyle(25, FontWeight.w400, appColorBlack.withOpacity(0.5)),
+                        children:[
+                          TextSpan(
+                            text: 'Caprics',
+                            style: setTextStyle(50, FontWeight.w600, appColorBlack.withOpacity(0.5)),
+                          )
+                        ]
+                    ),
                   ),
                 ),
               ),

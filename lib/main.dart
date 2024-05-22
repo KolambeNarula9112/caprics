@@ -59,6 +59,14 @@ class _MyAppState extends State<MyApp> {
               systemOverlayStyle: SystemUiOverlayStyle(statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
               titleSpacing: 0
           ),
+          sliderTheme: SliderThemeData(
+              overlayShape: SliderComponentShape.noThumb,
+            trackShape: RoundedRectSliderTrackShape(),
+            thumbShape: RoundSliderThumbShape(
+              enabledThumbRadius: 7,
+              disabledThumbRadius: 6
+            )
+          ),
           useMaterial3: true,
         ),
         home: const Caprics(),

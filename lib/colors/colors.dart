@@ -11,6 +11,7 @@ Color appColorViolet = const Color.fromRGBO(108, 105, 255, 1);
 Color appColorRed = const Color.fromRGBO(243, 93, 111, 1);
 Color appColorOrange = const Color.fromRGBO(255, 115, 55, 1);
 Color appColorDarkRed = const Color.fromRGBO(253, 3, 33, 1);
+Color appColorGrey = const Color.fromRGBO(126, 125, 139, 1);
 
 Color appColorLightRed = const Color.fromRGBO(255, 204, 211, 1);
 Color appColorPinkGreenDark = const Color.fromRGBO(212, 255, 218, 1);
