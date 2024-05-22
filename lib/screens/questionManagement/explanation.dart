@@ -2,7 +2,6 @@ import 'package:ann_quill_html_editor/ann_quill_html_editor.dart';
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
-import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
@@ -22,7 +21,7 @@ class _ExplanationState extends State<Explanation> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: getBackButtonAppBar(context, 'Answer'),
+      appBar: getBackButtonAppBar(context, 'Explanation'),
       body: SafeArea(
           child: SingleChildScrollView(
             child: Padding(

@@ -1,13 +1,13 @@
 class APIPath {
 
-  //AUTH
+  /// AUTH
   static String loginAPI = 'school-admin/auth/login';
   static String registerAPI = 'auth/register';
   static String sendOTP = 'auth/send/otp';
   static String verifyOTP = 'auth/verify/otp';
   static String createNewPassword = 'auth/forgot/password';
 
-  //NURTURE LAB
+  /// NURTURE LAB
   static String getGrades = 'school-admin/section/grades';
   static String getMasterSubjects = 'subject/read';
   static String getSchoolAdminSubjects = 'school-admin/subject/readByBranchId?branchId=';
@@ -56,7 +56,7 @@ class APIPath {
   static String createCoursePlannerUpdateProgress = 'course-planner-update/create';
   static String deleteCoursePlannerUpdateProgress = 'course-planner-update/delete';
 
-  //PROFILE
+  /// PROFILE
   static String getEmployeeDetails = 'staff/readByUserId';
   static String getGenderDetails = 'school-admin/lookupType/read?typeName=Gender';
   static String getBloodDetails = 'school-admin/lookupType/read?typeName=Blood Group';
@@ -74,7 +74,7 @@ class APIPath {
   static String updatePassword = 'staff/updatePassword';
 
 
-  //MEDIA
+  /// MEDIA
   static String getMediaDashboardContent = 'content/readByContentType?contentType[0]=Audio&contentType[1]=Video';
   static String recentViewedContent = 'school-admin/contentViewLog/read';
   static String createContentViewLog = 'school-admin/contentViewLog/create';
@@ -82,11 +82,17 @@ class APIPath {
   static String createPlayList = 'school-admin/playlist/create';
   static String updatePlayList = 'school-admin/playlist/updateContent';
 
-  // DIGITAL LIBRARY
+  /// DIGITAL LIBRARY
   static String getFolderList = 'school-admin/folders/read';
   static String getDocument = 'content/readByContentType?contentType[0]=Document';
   static String getDigitalLibraryContentByFolderId = 'school-admin/planner/readByFolderId?folderId=';
 
+
+  /// QUESTION MANAGEMENT
+  static String getTopics = 'question-topic/read';
+  static String getDifficultyLevelLookups = 'lookupType/read?typeName=Diffficulty Level';
+  static String getQuestionScoreLookups = 'lookupType/read?typeName=Question Score';
+  static String getQuestionFormLookups = 'lookupType/read?typeName=Question_Form';
 
 
 }
