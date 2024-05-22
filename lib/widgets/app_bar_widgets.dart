@@ -27,7 +27,10 @@ getBackButtonAppBar(
       cast = false,   castFunction = func,
       more = false, moreFunction = func,
       addButton = false, addButtonFunction = func,
-      addHint = false, addHintFunction = func
+      addHint = false, addHintFunction = func,
+      bookMark = false, bookMarkFunction = func,
+      highlights = false, highlightsFunction = func,
+      textStyle = false, textStyleFunction = func,
     }) {
   return AppBar(
     backgroundColor: Colors.white,
@@ -139,10 +142,32 @@ getBackButtonAppBar(
               ),
 
             ),
-            if (edit == false)
-              const SizedBox(
-                width: 10,
-              )
+            // if (edit == false)
+            //   const SizedBox(
+            //     width: 10,
+            //   )
+          ],
+        ),
+      ),
+      Visibility(
+        visible: textStyle,
+        child: Row(
+          children: [
+            IconButton(
+              visualDensity: const VisualDensity(
+                horizontal: -4.0,
+              ),
+              onPressed: textStyleFunction,
+              icon: const ImageIcon(
+                AssetImage('assets/sideBarIcons/text_style.png'),
+                size: 20,
+              ),
+
+            ),
+            // if (edit == false)
+            //   const SizedBox(
+            //     width: 10,
+            //   )
           ],
         ),
       ),
@@ -199,7 +224,52 @@ getBackButtonAppBar(
             child: Icon(
               Icons.lightbulb, color: appColorYellow, size: 18,
             )),
-      )
+      ),
+      Visibility(
+        visible: bookMark,
+        child: Row(
+          children: [
+            IconButton(
+              visualDensity: const VisualDensity(
+                horizontal: -4.0,
+              ),
+              onPressed: bookMarkFunction,
+              icon: const ImageIcon(
+                AssetImage('assets/sideBarIcons/bookmark.png'),
+                size: 20,
+              ),
+
+            ),
+            if (edit == false)
+              const SizedBox(
+                width: 10,
+              )
+          ],
+        ),
+      ),
+      Visibility(
+        visible: highlights,
+        child: Row(
+          children: [
+            IconButton(
+              visualDensity: const VisualDensity(
+                horizontal: -4.0,
+              ),
+              onPressed: highlightsFunction,
+              icon: const ImageIcon(
+                AssetImage('assets/sideBarIcons/highlight.png'),
+                size: 20,
+              ),
+
+            ),
+            if (edit == false)
+              const SizedBox(
+                width: 10,
+              )
+          ],
+        ),
+      ),
+
     ],
   );
 }
@@ -420,6 +490,72 @@ getMenuAppBar(context) {
               color: appColorYellow,
               size: 21,
             )),
+      ),
+    ],
+  );
+}
+
+getMenuSideAppBar(context,title,{search = false, searchFunction = func, more = false, moreFunction = func,}) {
+  return AppBar(
+    automaticallyImplyLeading: false,
+    backgroundColor: Colors.white,
+    systemOverlayStyle: const SystemUiOverlayStyle(statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
+    scrolledUnderElevation: 0,
+    // toolbarHeight: 0,
+    leading: Builder(builder: (context) {
+      return Padding(
+        padding: const EdgeInsets.all(5.0),
+        child: IconButton(
+          onPressed: () => Scaffold.of(context).openDrawer(),
+          // onPressed: () => digitalLibraryBottomSheet(context),
+          icon: const ImageIcon(
+            AssetImage('assets/icons/menu.png'),
+            size: 21,
+          ),
+        ),
+      );
+    }),
+    titleSpacing: 0,
+    title: Text(title, style: setTextStyle(18.0, FontWeight.w600,),),
+    actions: [
+      Visibility(
+        visible: search,
+        child: IconButton(
+          onPressed: searchFunction,
+          icon: const ImageIcon(
+            AssetImage('assets/icons/search.png'),
+            size: 21,
+          ),
+        ),
+      ),
+      // Visibility(
+      //   visible: true,
+      //   child: IconButton(
+      //       onPressed: () {},
+      //       icon: ImageIcon(
+      //         const AssetImage('assets/icons/notification.png'),
+      //         color: appColorYellow,
+      //         size: 21,
+      //       )),
+      // ),
+      Visibility(
+        visible: more,
+        child: Row(
+          children: [
+            IconButton(
+                visualDensity: const VisualDensity(
+                  horizontal: -4.0,
+                ),
+                onPressed: moreFunction,
+                icon: const Icon(
+                  Icons.more_vert_rounded,
+                  size: 22,
+                )),
+            const SizedBox(
+              width: 5,
+            )
+          ],
+        ),
       ),
     ],
   );
