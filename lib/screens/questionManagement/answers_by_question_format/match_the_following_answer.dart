@@ -76,10 +76,11 @@ class _MatchTheFollowingState extends State<MatchTheFollowing> {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                     child: Text(
                       'Add option',
-                      style: setTextStyle(15, FontWeight.w500),
+                      style: setTextStyle(13, FontWeight.w500),
                     ),
                   ),
                 ),
+                const SizedBox(height: 10),
                 for(int i=0; i<matching.length; i++)
                   Column(
                     children: [

@@ -1,11 +1,13 @@
 import 'dart:io';
 import 'package:ann_quill_html_editor/ann_quill_html_editor.dart';
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/screens/questionManagement/answers_by_question_format/fill_in_the_blanks.dart';
+import 'package:caprics/screens/questionManagement/answers_by_question_format/drag_and_drop.dart';
+import 'package:caprics/screens/questionManagement/answers_by_question_format/fill_in_the_blanks_answer.dart';
 import 'package:caprics/screens/questionManagement/answers_by_question_format/match_the_following_answer.dart';
 import 'package:caprics/screens/questionManagement/answers_by_question_format/multi_choice_answer.dart';
 import 'package:caprics/screens/questionManagement/answers_by_question_format/one_word_answer.dart';
 import 'package:caprics/screens/questionManagement/answers_by_question_format/single_choice_answer.dart';
+import 'package:caprics/screens/questionManagement/answers_by_question_format/sort_answer.dart';
 import 'package:caprics/screens/questionManagement/answers_by_question_format/subjective_answer.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
@@ -27,6 +29,7 @@ class _QuestionState extends State<Question> {
 
   final QuillEditorController quillController = QuillEditorController();
   String questionText = '';
+  List tapPoints = [];
 
   @override
   void initState() {
@@ -179,16 +182,56 @@ class _QuestionState extends State<Question> {
                 ),
                 const SizedBox(height: 10),
                 if(image != null)
-                  SizedBox(
-                    height: MediaQuery.of(context).size.height*0.5,
-                    child: Image.file(image!, fit: BoxFit.cover),
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+
+                      GestureDetector(
+                        onTapUp: (tapUp) {
+                          debugPrint('123456789 ${tapUp.localPosition.dx}');
+                          debugPrint('123456789 ${tapUp.localPosition.dy}');
+                          tapPoints.add([tapUp.localPosition.dx, tapUp.localPosition.dy]);
+                          setState(() {});
+                        },
+                        child: SizedBox(
+                          height: 350,
+                          width: 250,
+                          child: Image.file(image!, fit: BoxFit.cover),
+                        ),
+                      ),
+                      for(int j=0; j< tapPoints.length; j++)
+                        Row(
+                          children: [
+                            Positioned(
+                              top: tapPoints[j][1],
+                              left: j%2==0? -50: 275,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(),
+                                    color: appColorYellow
+                                ),
+                                padding: const EdgeInsets.all(5),
+                                child: Text('P$j', style: setTextStyle(15, FontWeight.w500)),
+                              ),
+                            ),
+                            // Container(
+                            //   height: 1,
+                            //   width: tapPoints[j][0]+50,
+                            //   decoration: BoxDecoration(
+                            //     border: Border.all()
+                            //   ),
+                            // )
+                          ],
+                        ),
+                    ],
                   ),
                 const SizedBox(height: 20,),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 50),
                   child: yellowRoundedButton(() {
-                    nextScreenPushWithoutAnimation(context, getAnswerPage()
-                    );
+                    nextScreen(context, getAnswerPage());
+                    // nextScreenPushWithoutAnimation(context, getAnswerPage());
                   }, 'Next'),
                 ),
                 const SizedBox(height: 15,),
@@ -215,6 +258,11 @@ class _QuestionState extends State<Question> {
         return const MatchTheFollowing();
       case 'Fill in the Blank':
         return FillInTheBlanks(question: questionText);
+      case 'Sort':
+        return const Sort();
+      case 'Drag & Drop':
+        return const DragAndDrop();
+      case 'Hotspot':
       default:
         return const SingleChoiceAnswer();
     }

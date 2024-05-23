@@ -10,7 +10,7 @@ login(context, email, password) async{
   var loginJsonData = {
     "username": email,
     "password": password,
-    "type": "email"
+    "type": "Staff"
   };
   
   APICalls apiCalls = APICalls(path: APIPath.loginAPI, body: loginJsonData);
