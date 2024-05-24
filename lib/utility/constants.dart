@@ -11,7 +11,7 @@ class Constants {
 
   static int totalStorage = 0, previousCoursesStorage = 0;
 
-  static String userLoggedInKey = 'LOGGEDINKEY',
+  static String userLoggedInKey = 'LOGGED_IN_KEY',
       accessToken = 'ACCESS_TOKEN',
       userId = 'USERID',
       accessTokenValue = '',

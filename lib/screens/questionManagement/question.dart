@@ -9,6 +9,7 @@ import 'package:caprics/screens/questionManagement/answers_by_question_format/on
 import 'package:caprics/screens/questionManagement/answers_by_question_format/single_choice_answer.dart';
 import 'package:caprics/screens/questionManagement/answers_by_question_format/sort_answer.dart';
 import 'package:caprics/screens/questionManagement/answers_by_question_format/subjective_answer.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -30,10 +31,13 @@ class _QuestionState extends State<Question> {
   final QuillEditorController quillController = QuillEditorController();
   String questionText = '';
   List tapPoints = [];
+  // late double width;
+
 
   @override
   void initState() {
     super.initState();
+    // width = MediaQuery.of(context).size.width;
   }
 
   File? image;
@@ -200,30 +204,32 @@ class _QuestionState extends State<Question> {
                         ),
                       ),
                       for(int j=0; j< tapPoints.length; j++)
-                        Row(
-                          children: [
-                            Positioned(
-                              top: tapPoints[j][1],
-                              left: j%2==0? -50: 275,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(),
-                                    color: appColorYellow
-                                ),
-                                padding: const EdgeInsets.all(5),
-                                child: Text('P$j', style: setTextStyle(15, FontWeight.w500)),
-                              ),
+                        Positioned(
+                          top: tapPoints[j][1],
+                          left: j%2==0? -((Constants.width-250)/2): Constants.width-250,
+                          child: Container(
+                            decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(),
+                                color: appColorYellow
                             ),
-                            // Container(
-                            //   height: 1,
-                            //   width: tapPoints[j][0]+50,
-                            //   decoration: BoxDecoration(
-                            //     border: Border.all()
-                            //   ),
-                            // )
-                          ],
+                            padding: const EdgeInsets.all(3),
+                            child: Text('P$j', style: setTextStyle(15, FontWeight.w500)),
+                          ),
                         ),
+                      for(int j=0; j< tapPoints.length; j++)
+                        Positioned(
+                          top: tapPoints[j][1],
+                          left: j%2==0? -50: 275,
+                          right: tapPoints[j][0],
+                          child: Container(
+                            height: 1,
+                            // width: tapPoints[j][0],
+                            decoration: BoxDecoration(
+                                border: Border.all()
+                            ),
+                          )
+                        )
                     ],
                   ),
                 const SizedBox(height: 20,),
