@@ -159,7 +159,7 @@ withIconInputDecoration(suffixIcon){
           maxWidth: 50));
 }
 
-textFieldTitle({title}) {
+textFieldTitle({title, required = false}) {
   return Positioned(
       top: -8,
       left: 15,
@@ -169,9 +169,19 @@ textFieldTitle({title}) {
             color: Colors.white,
           ),
           padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Text(
-            title,
-            style: setTextStyle(13, FontWeight.w500),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                style: setTextStyle(13, FontWeight.w500),
+              ),
+              if(required)
+                Text(
+                  ' *',
+                  style: setTextStyle(13, FontWeight.w500, Colors.red)
+                ),
+            ],
           )
       )
   );

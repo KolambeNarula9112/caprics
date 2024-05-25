@@ -11,7 +11,8 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 class SingleChoiceAnswer extends StatefulWidget {
-  const SingleChoiceAnswer({super.key});
+  final Map<String, dynamic> formData;
+  const SingleChoiceAnswer({required this.formData, super.key});
 
   @override
   State<SingleChoiceAnswer> createState() => _SingleChoiceAnswerState();
@@ -27,7 +28,7 @@ class _SingleChoiceAnswerState extends State<SingleChoiceAnswer> {
   void initState() {
     super.initState();
     File? image;
-    answers.add([QuillEditorController(), false, image, 65]);
+    answers.add([QuillEditorController(), false, image, 65, TextEditingController()]);
   }
 
   Future pickImage(index) async {
@@ -117,7 +118,7 @@ class _SingleChoiceAnswerState extends State<SingleChoiceAnswer> {
                                       });
                                     },
                                     onTextChanged: (text) {
-                                      quillController.getText().then((value) {
+                                      e[0].getText().then((value) {
                                         debugPrint('widget text change $value');
                                       });
                                     },
@@ -136,6 +137,7 @@ class _SingleChoiceAnswerState extends State<SingleChoiceAnswer> {
                           ),
                         ):
                         TextFormField(
+                          controller: e[4],
                           decoration: textInputDecoration.copyWith(
                               hintText: 'Write your answer...',
                               hintStyle: setTextStyle(12, FontWeight.w500, Colors.grey)
@@ -202,7 +204,7 @@ class _SingleChoiceAnswerState extends State<SingleChoiceAnswer> {
   addFunction() {
     debugPrint('here');
     File? image;
-    answers.add([QuillEditorController(), false, image, 65+ answers.length]);
+    answers.add([QuillEditorController(), false, image, 65+ answers.length, TextEditingController()]);
     setState(() {
 
     });

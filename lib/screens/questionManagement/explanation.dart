@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:ann_quill_html_editor/ann_quill_html_editor.dart';
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 class Explanation extends StatefulWidget {
   const Explanation({super.key});
@@ -16,6 +20,21 @@ class _ExplanationState extends State<Explanation> {
 
   final QuillEditorController explanationQuillController = QuillEditorController();
   final QuillEditorController hintQuillController = QuillEditorController();
+
+  File? explanationImage;
+
+  Future pickImage() async {
+    try {
+      var image = await ImagePicker().pickImage(source: ImageSource.gallery);
+      if(image == null) return;
+      final imageTemp = File(image.path);
+      setState(() {
+        explanationImage = imageTemp;
+      });
+    } on PlatformException catch(e) {
+      debugPrint('Failed to pick image: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +155,27 @@ class _ExplanationState extends State<Explanation> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 15,),
+                  const SizedBox(height: 5),
+                  GestureDetector(
+                    onTap: () async {
+                      await pickImage();
+                    },
+                    child: Row(
+                      children: [
+                        Image.asset('assets/icons/upload_image.png', scale: 3.0),
+                        const SizedBox(width: 8),
+                        Text('Upload image', style: setTextStyle(14, FontWeight.w500))
+                      ],
+                    ),
+                  ),
+                  if(explanationImage != null)
+                    const SizedBox(height: 15),
+                  if(explanationImage != null)
+                    SizedBox(
+                      height: 100,
+                      child: Image.file(explanationImage!, fit: BoxFit.cover),
+                    ),
+                  const SizedBox(height: 20),
                   Text(
                     'Hint',
                     style: setTextStyle(16, FontWeight.w600),

@@ -1,9 +1,11 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/lessonPlanModel/taxanomy_model.dart';
 import 'package:caprics/models/questionManagementModels/topics_and_concepts_model.dart';
 import 'package:caprics/screens/questionManagement/question.dart';
 import 'package:caprics/services/lookUp/look_ups.dart';
+import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_boards.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
@@ -30,13 +32,16 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
       selectedDifficultyLevel = [], selectedQuestionForm = [], selectedQuestionScore = [],
       boardList = [], gradeList = [], subjectList = [], taxanomyList = [], difficultyLevelList = [],
       questionFormList = [], questionScoreList = [];
-  List<TopicModel> topicList = [];
+  List<TopicModel> topicList = [], totalTopicList = [];
   List<ConceptModel> conceptList = [];
+  List<CourseModel> courses = [];
 
+  CourseModel? selectedCourse;
   TopicModel? selectedTopic;
   ConceptModel? selectedConcept;
-
   String? selectedQuestionFormat;
+  bool isError = false;
+
 
   List<String> questionFormat = ['Single Choice', 'Multiple Choice', 'One Word',
     'Subjective', 'Match the Following', 'Fill in the Blank', 'Sort', 'Drag & Drop', 'Hotspot'];
@@ -58,6 +63,7 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
           gradeList.add([grade.gradeName, grade.gradeId]);
         }
       }
+      debugPrint('!@# grades list $gradeList');
       if(mounted) {
         setState(() {});
       }
@@ -78,8 +84,20 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
         setState(() {});
       }
     });
+    getCategories().then((value) {
+      for(var assignedCourse in value) {
+        for(var course in assignedCourse.bundle.courses) {
+          if(!courses.contains(course)) {
+            courses.add(course);
+          }
+        }
+      }
+      if(mounted) {
+        setState(() {});
+      }
+    });
     getTopicsAndConcepts().then((value) {
-      topicList = value;
+      totalTopicList = value;
       if(mounted) {
         setState(() {});
       }
@@ -168,291 +186,409 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                   ),
                 ),
                 const SizedBox(height: 15),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: selectedBoard.isNotEmpty? selectedBoard: null,
-                  buttonStyleData: buttonStyleData,
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    'Board',
-                    style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
-                  ),
-                  dropdownStyleData: const DropdownStyleData(
-                      maxHeight: 150
-                  ),
-                  items: boardList.map((e) => DropdownMenuItem(
-                      value: e,
-                      child: Text(
-                        e[0],
-                        style: setTextStyle(16.0, FontWeight.w400),
-                      ))
-                  ).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      selectedBoard = val as List;
-                    });
-                  },
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    DropdownButton2(
+                      isExpanded: true,
+                      underline: Container(),
+                      value: selectedBoard.isNotEmpty? selectedBoard: null,
+                      buttonStyleData: buttonStyleData,
+                      iconStyleData: const IconStyleData(
+                          icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                      dropdownStyleData: const DropdownStyleData(
+                          maxHeight: 150
+                      ),
+                      hint: Text(
+                        '',
+                        style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                      ),
+                      items: boardList.map((e) => DropdownMenuItem(
+                          value: e,
+                          child: Text(
+                            e[0],
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ))
+                      ).toList(),
+                      onChanged: (val) {
+                        setState(() {
+                          selectedBoard = val as List;
+                        });
+                      },
+                    ),
+                    textFieldTitle(title: 'Board', required: true)
+                  ],
                 ),
                 const SizedBox(height: 15),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: selectedSubject.isNotEmpty? selectedSubject: null,
-                  buttonStyleData: buttonStyleData,
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    'Subject',
-                    style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
-                  ),
-                  dropdownStyleData: const DropdownStyleData(
-                      maxHeight: 150
-                  ),
-                  items: subjectList.map((e) => DropdownMenuItem(
-                      value: e,
-                      child: Text(
-                        e[0],
-                        style: setTextStyle(16.0, FontWeight.w400),
-                      ))
-                  ).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      selectedSubject = val as List;
-                    });
-                  },
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    DropdownButton2(
+                      isExpanded: true,
+                      underline: Container(),
+                      value: selectedSubject.isNotEmpty? selectedSubject: null,
+                      buttonStyleData: buttonStyleData,
+                      iconStyleData: const IconStyleData(
+                          icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                      dropdownStyleData: const DropdownStyleData(
+                          maxHeight: 150
+                      ),
+                      hint: Text(
+                        '',
+                        style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                      ),
+                      items: subjectList.map((e) => DropdownMenuItem(
+                          value: e,
+                          child: Text(
+                            e[0],
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ))
+                      ).toList(),
+                      onChanged: (val) {
+                        setState(() {
+                          selectedSubject = val as List;
+                        });
+                      },
+                    ),
+                    textFieldTitle(title: 'Subject', required: true)
+                  ],
                 ),
                 const SizedBox(height: 15),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: selectedGrade.isNotEmpty? selectedGrade: null,
-                  buttonStyleData: buttonStyleData,
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    'Class',
-                    style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
-                  ),
-                  dropdownStyleData: const DropdownStyleData(
-                      maxHeight: 150
-                  ),
-                  items: gradeList.map((e) => DropdownMenuItem(
-                      value: e,
-                      child: Text(
-                        e[0],
-                        style: setTextStyle(16.0, FontWeight.w400),
-                      ))
-                  ).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      selectedGrade = val as List;
-                    });
-                  },
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    DropdownButton2(
+                      isExpanded: true,
+                      underline: Container(),
+                      value: selectedGrade.isNotEmpty? selectedGrade: null,
+                      buttonStyleData: buttonStyleData,
+                      iconStyleData: const IconStyleData(
+                          icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                      dropdownStyleData: const DropdownStyleData(
+                          maxHeight: 150
+                      ),
+                      hint: Text(
+                        '',
+                        style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                      ),
+                      items: gradeList.map((e) => DropdownMenuItem(
+                          value: e,
+                          child: Text(
+                            e[0],
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ))
+                      ).toList(),
+                      onChanged: (val) {
+                        setState(() {
+                          selectedGrade = val as List;
+                        });
+                      },
+                    ),
+                    textFieldTitle(title: 'Class', required: true)
+                  ],
                 ),
                 const SizedBox(height: 15),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: selectedTopic,
-                  buttonStyleData: buttonStyleData,
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    'Topic',
-                    style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
-                  ),
-                  dropdownStyleData: const DropdownStyleData(
-                      maxHeight: 150
-                  ),
-                  items: topicList.map((e) => DropdownMenuItem(
-                      value: e,
-                      child: Text(
-                        e.topicName ?? '',
-                        style: setTextStyle(16.0, FontWeight.w400),
-                      ))
-                  ).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      selectedTopic = val!;
-                      conceptList = val.concepts ;
-                    });
-                  },
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    DropdownButton2(
+                      isExpanded: true,
+                      underline: Container(),
+                      value: selectedCourse,
+                      buttonStyleData: buttonStyleData,
+                      iconStyleData: const IconStyleData(
+                          icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                      dropdownStyleData: const DropdownStyleData(
+                          maxHeight: 150
+                      ),
+                      hint: Text(
+                        '',
+                        style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                      ),
+                      items: courses.map((e) => DropdownMenuItem(
+                          value: e,
+                          child: Text(
+                            e.name,
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ))
+                      ).toList(),
+                      onChanged: (val) {
+                        setState(() {
+                          selectedCourse = val;
+                          topicList = [];
+                          conceptList = [];
+                          selectedConcept = null;
+                          selectedTopic = null;
+                          for(int i=0; i<totalTopicList.length; i++){
+                            if(totalTopicList[i].courseId == selectedCourse?.id) {
+                              topicList.add(totalTopicList[i]);
+                            }
+                          }
+                        });
+                      },
+                    ),
+                    textFieldTitle(title: 'Course')
+                  ],
                 ),
                 const SizedBox(height: 15),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: selectedConcept ,
-                  buttonStyleData: buttonStyleData,
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    'Concept',
-                    style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
-                  ),
-                  dropdownStyleData: const DropdownStyleData(
-                      maxHeight: 150
-                  ),
-                  items: conceptList.map((e) => DropdownMenuItem(
-                      value: e,
-                      child: Text(
-                        e.conceptName ?? '',
-                        style: setTextStyle(16.0, FontWeight.w400),
-                      ))
-                  ).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      selectedConcept = val!;
-                    });
-                  },
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    DropdownButton2(
+                      isExpanded: true,
+                      underline: Container(),
+                      value: selectedTopic,
+                      buttonStyleData: buttonStyleData,
+                      iconStyleData: const IconStyleData(
+                          icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                      dropdownStyleData: const DropdownStyleData(
+                          maxHeight: 150
+                      ),
+                      hint: Text(
+                        '',
+                        style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                      ),
+                      items: topicList.map((e) => DropdownMenuItem(
+                          value: e,
+                          child: Text(
+                            e.topicName ?? '',
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ))
+                      ).toList(),
+                      onChanged: (val) {
+                        setState(() {
+                          selectedTopic = val!;
+                          conceptList = val.concepts;
+                          selectedConcept = null;
+                        });
+                      },
+                    ),
+                    textFieldTitle(title: 'Topic')
+                  ],
                 ),
                 const SizedBox(height: 15),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: selectedTaxanomy.isNotEmpty? selectedTaxanomy: null,
-                  buttonStyleData: buttonStyleData,
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    'Taxanomy',
-                    style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
-                  ),
-                  dropdownStyleData: const DropdownStyleData(
-                      maxHeight: 150
-                  ),
-                  items: taxanomyList.map((e) => DropdownMenuItem(
-                      value: e,
-                      child: Text(
-                        e[0],
-                        style: setTextStyle(16.0, FontWeight.w400),
-                      ))
-                  ).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      selectedTaxanomy = val as List;
-                    });
-                  },
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    DropdownButton2(
+                      isExpanded: true,
+                      underline: Container(),
+                      value: selectedConcept ,
+                      buttonStyleData: buttonStyleData,
+                      iconStyleData: const IconStyleData(
+                          icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                      dropdownStyleData: const DropdownStyleData(
+                          maxHeight: 150
+                      ),
+                      hint: Text(
+                        '',
+                        style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                      ),
+                      items: conceptList.map((e) => DropdownMenuItem(
+                          value: e,
+                          child: Text(
+                            e.conceptName ?? '',
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ))
+                      ).toList(),
+                      onChanged: (val) {
+                        setState(() {
+                          selectedConcept = val!;
+                        });
+                      },
+                    ),
+                    textFieldTitle(title: 'Concept')
+                  ],
                 ),
                 const SizedBox(height: 15),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: selectedDifficultyLevel.isNotEmpty? selectedDifficultyLevel: null,
-                  buttonStyleData: buttonStyleData,
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    'Difficulty Level',
-                    style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
-                  ),
-                  dropdownStyleData: const DropdownStyleData(
-                      maxHeight: 150
-                  ),
-                  items: difficultyLevelList.map((e) => DropdownMenuItem(
-                      value: e,
-                      child: Text(
-                        e[0],
-                        style: setTextStyle(16.0, FontWeight.w400),
-                      ))
-                  ).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      selectedDifficultyLevel = val! as List;
-                    });
-                  },
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    DropdownButton2(
+                      isExpanded: true,
+                      underline: Container(),
+                      value: selectedTaxanomy.isNotEmpty? selectedTaxanomy: null,
+                      buttonStyleData: buttonStyleData,
+                      iconStyleData: const IconStyleData(
+                          icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                      dropdownStyleData: const DropdownStyleData(
+                          maxHeight: 150
+                      ),
+                      hint: Text(
+                        '',
+                        style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                      ),
+                      items: taxanomyList.map((e) => DropdownMenuItem(
+                          value: e,
+                          child: Text(
+                            e[0],
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ))
+                      ).toList(),
+                      onChanged: (val) {
+                        setState(() {
+                          selectedTaxanomy = val as List;
+                        });
+                      },
+                    ),
+                    textFieldTitle(title: 'Taxanomy')
+                  ],
                 ),
                 const SizedBox(height: 15),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: selectedQuestionForm.isNotEmpty? selectedQuestionForm: null,
-                  buttonStyleData: buttonStyleData,
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    'Question Form',
-                    style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
-                  ),
-                  dropdownStyleData: const DropdownStyleData(
-                      maxHeight: 150
-                  ),
-                  items: questionFormList.map((e) => DropdownMenuItem(
-                      value: e,
-                      child: Text(
-                        e[0],
-                        style: setTextStyle(16.0, FontWeight.w400),
-                      ))
-                  ).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      selectedQuestionForm = val! as List;
-                    });
-                  },
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    DropdownButton2(
+                      isExpanded: true,
+                      underline: Container(),
+                      value: selectedDifficultyLevel.isNotEmpty? selectedDifficultyLevel: null,
+                      buttonStyleData: buttonStyleData,
+                      iconStyleData: const IconStyleData(
+                          icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                      dropdownStyleData: const DropdownStyleData(
+                          maxHeight: 150
+                      ),
+                      hint: Text(
+                        '',
+                        style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                      ),
+                      items: difficultyLevelList.map((e) => DropdownMenuItem(
+                          value: e,
+                          child: Text(
+                            e[0],
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ))
+                      ).toList(),
+                      onChanged: (val) {
+                        setState(() {
+                          selectedDifficultyLevel = val! as List;
+                        });
+                      },
+                    ),
+                    textFieldTitle(title: 'Difficulty Level')
+                  ],
                 ),
                 const SizedBox(height: 15),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: selectedQuestionScore.isNotEmpty? selectedQuestionScore: null,
-                  buttonStyleData: buttonStyleData,
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    'Question Score',
-                    style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
-                  ),
-                  dropdownStyleData: const DropdownStyleData(
-                      maxHeight: 150
-                  ),
-                  items: questionScoreList.map((e) => DropdownMenuItem(
-                      value: e,
-                      child: Text(
-                        e[0],
-                        style: setTextStyle(16.0, FontWeight.w400),
-                      ))
-                  ).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      selectedQuestionScore = val! as List;
-                    });
-                  },
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    DropdownButton2(
+                      isExpanded: true,
+                      underline: Container(),
+                      value: selectedQuestionForm.isNotEmpty? selectedQuestionForm: null,
+                      buttonStyleData: buttonStyleData,
+                      iconStyleData: const IconStyleData(
+                          icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                      dropdownStyleData: const DropdownStyleData(
+                          maxHeight: 150
+                      ),
+                      hint: Text(
+                        '',
+                        style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                      ),
+                      items: questionFormList.map((e) => DropdownMenuItem(
+                          value: e,
+                          child: Text(
+                            e[0],
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ))
+                      ).toList(),
+                      onChanged: (val) {
+                        setState(() {
+                          selectedQuestionForm = val! as List;
+                        });
+                      },
+                    ),
+                    textFieldTitle(title: 'Question Form')
+                  ],
                 ),
                 const SizedBox(height: 15),
-                DropdownButton2(
-                  isExpanded: true,
-                  underline: Container(),
-                  value: selectedQuestionFormat ,
-                  buttonStyleData: buttonStyleData,
-                  iconStyleData: const IconStyleData(
-                      icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  hint: Text(
-                    'Question Format',
-                    style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    DropdownButton2(
+                      isExpanded: true,
+                      underline: Container(),
+                      value: selectedQuestionScore.isNotEmpty? selectedQuestionScore: null,
+                      buttonStyleData: buttonStyleData,
+                      iconStyleData: const IconStyleData(
+                          icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                      dropdownStyleData: const DropdownStyleData(
+                          maxHeight: 150
+                      ),
+                      hint: Text(
+                        '',
+                        style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                      ),
+                      items: questionScoreList.map((e) => DropdownMenuItem(
+                          value: e,
+                          child: Text(
+                            e[0],
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ))
+                      ).toList(),
+                      onChanged: (val) {
+                        setState(() {
+                          selectedQuestionScore = val! as List;
+                        });
+                      },
+                    ),
+                    textFieldTitle(title: 'Question Score')
+                  ],
+                ),
+                const SizedBox(height: 15),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    DropdownButton2(
+                      isExpanded: true,
+                      underline: Container(),
+                      value: selectedQuestionFormat ,
+                      buttonStyleData: buttonStyleData,
+                      iconStyleData: const IconStyleData(
+                          icon: Icon(Icons.keyboard_arrow_down_rounded)),
+                      dropdownStyleData: const DropdownStyleData(
+                        maxHeight: 150
+                      ),
+                      hint: Text(
+                        '',
+                        style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
+                      ),
+                      items: questionFormat.map((e) => DropdownMenuItem(
+                          value: e,
+                          child: Text(
+                            e,
+                            style: setTextStyle(16.0, FontWeight.w400),
+                          ))
+                      ).toList(),
+                      onChanged: (val) {
+                        setState(() {
+                          selectedQuestionFormat = val!;
+                        });
+                      },
+                    ),
+                    textFieldTitle(title: 'Question Format', required: true)
+                  ],
+                ),
+                Visibility(
+                  visible: isError,
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 15),
+                      Text(
+                        'One of the required fields is missing',
+                        style: setTextStyle(14, FontWeight.w500, Colors.red),
+                      ),
+                    ],
                   ),
-                  dropdownStyleData: const DropdownStyleData(
-                    maxHeight: 150
-                  ),
-                  items: questionFormat.map((e) => DropdownMenuItem(
-                      value: e,
-                      child: Text(
-                        e,
-                        style: setTextStyle(16.0, FontWeight.w400),
-                      ))
-                  ).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      selectedQuestionFormat = val!;
-                    });
-                  },
                 ),
                 const SizedBox(height: 25),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 50),
                   child: yellowRoundedButton(() {
-                    nextScreenPushWithoutAnimation(context, Question(questionFormat: selectedQuestionFormat!));
+                    isError = false;
+                    setState(() {});
+                    validateFields();
                   }, 'Next'),
                 ),
                 const SizedBox(height: 15),
@@ -462,5 +598,43 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
         ),
       ),
     );
+  }
+
+  validateFields() {
+    if(selectedBoard.isEmpty || selectedSubject.isEmpty ||
+        selectedGrade.isEmpty || selectedQuestionFormat == null) {
+      isError = true;
+      setState(() {});
+    } else {
+      Map<String, dynamic> formBody = {
+        'boardId': selectedBoard[1],
+        'subjectId': selectedSubject[1],
+        'classId': selectedGrade[1],
+        'questionFormat': selectedQuestionFormat
+      };
+      if(selectedCourse !=  null) {
+        formBody.addAll({'courseId': selectedCourse?.id});
+      }
+      if(selectedTopic != null) {
+        formBody.addAll({'topicId': selectedTopic?.id});
+      }
+      if(selectedConcept != null) {
+        formBody.addAll({'conceptId': selectedConcept?.id});
+      }
+      if(selectedTaxanomy.isNotEmpty) {
+        formBody.addAll({'taxanomyId': selectedTaxanomy[1]});
+      }
+      if(selectedDifficultyLevel.isNotEmpty) {
+        formBody.addAll({'difficultLevelId': selectedDifficultyLevel[1]});
+      }
+      if(selectedQuestionForm.isNotEmpty) {
+        formBody.addAll({'questionFormId': selectedQuestionForm[1]});
+      }
+      if(selectedQuestionScore.isNotEmpty) {
+        formBody.addAll({'questionScoreId': selectedQuestionScore[1]});
+      }
+      nextScreenPushWithoutAnimation(
+          context, Question(formData: formBody));
+    }
   }
 }
