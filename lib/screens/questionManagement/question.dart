@@ -151,12 +151,12 @@ class _QuestionState extends State<Question> {
                             backgroundColor: Colors.white,
                             onFocusChanged: (focus) {
                               debugPrint('has focus $focus');
+                              if(mounted) {
+                                setState(() {});
+                              }
                             },
-                            onTextChanged: (text) {
-                              quillController.getPlainText().then((value) {
-                                debugPrint('widget text change $value');
-                                questionText = value;
-                              });
+                            onEditingComplete: (val) {
+                              debugPrint('widget text change in on editing complete $val');
                             },
                             onEditorCreated: () {
                               debugPrint('Editor has been loaded');
@@ -193,8 +193,6 @@ class _QuestionState extends State<Question> {
                       children: [
                         GestureDetector(
                           onTapUp: (tapUp) {
-                            debugPrint('123456789 ${tapUp.localPosition.dx}');
-                            debugPrint('123456789 ${tapUp.localPosition.dy}');
                             tapPoints.add([tapUp.localPosition.dx, tapUp.localPosition.dy]);
                             setState(() {});
                           },
@@ -246,7 +244,7 @@ class _QuestionState extends State<Question> {
                     children: [
                       const SizedBox(height: 15),
                       Text(
-                        'One of the required fields is missing',
+                        'Question field is missing',
                         style: setTextStyle(14, FontWeight.w500, Colors.red),
                       ),
                     ],
@@ -258,16 +256,25 @@ class _QuestionState extends State<Question> {
                   padding: const EdgeInsets.symmetric(horizontal: 50),
                   child: yellowRoundedButton(() async {
                     // nextScreen(context, getAnswerPage());
-                    await quillController.getText().then((value) {
-                      debugPrint('gggdgdgd $value');
-                      if(value.isNotEmpty) {
-                        widget.formData.addAll({'questionText': value});
+                    await quillController.getText().then((value) async {
+                      if(value.isEmpty) {
+                        isError = true;
+                        setState(() {});
+                      } else {
+                        isError = false;
+                        if(value.isNotEmpty) {
+                          widget.formData.addAll({'questionText': value});
+                        }
+                        if(image!=null) {
+                          widget.formData.addAll({'questionImage': image});
+                        }
+                        await quillController.getPlainText().then((value) {
+                          questionText = value;
+                        });
+                        nextScreenPushWithoutAnimation(context, getAnswerPage());
                       }
-                      if(image!=null) {
-                        widget.formData.addAll({'questionImage': image});
-                      }
-                      nextScreenPushWithoutAnimation(context, getAnswerPage());
                     });
+
                   }, 'Next'),
                 ),
                 const SizedBox(height: 15,),
@@ -281,22 +288,22 @@ class _QuestionState extends State<Question> {
   }
 
   getAnswerPage() {
-    switch(widget.formData['questionFormat']) {
-      case 'Single Choice':
-        return SingleChoiceAnswer(formData: widget.formData,);
-      case 'Multiple Choice':
-        return const MultiChoiceAnswer();
+    switch(widget.formData['questionType']) {
+      case 'Single Select':
+        return SingleChoiceAnswer(formData: widget.formData);
+      case 'Multi Select':
+        return MultiChoiceAnswer(formData: widget.formData);
       case 'One Word':
-        return const OneWordAnswer();
+        return OneWordAnswer(formData: widget.formData);
       case 'Subjective':
-        return const SubjectiveAnswer();
-      case 'Match the Following':
-        return const MatchTheFollowing();
-      case 'Fill in the Blank':
-        return FillInTheBlanks(question: questionText);
+        return SubjectiveAnswer(formData: widget.formData);
+      case 'Match':
+        return MatchTheFollowing(formData: widget.formData);
+      case 'Fill':
+        return FillInTheBlanks(question: questionText, formData: widget.formData);
       case 'Sort':
-        return const Sort();
-      case 'Drag & Drop':
+        return Sort(formData: widget.formData);
+      case 'Drag':
         return DragAndDrop(tapPoints: tapPoints);
       case 'Hotspot':
         return Hotspot(tapPoints: tapPoints);

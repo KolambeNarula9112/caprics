@@ -11,15 +11,14 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 class MultiChoiceAnswer extends StatefulWidget {
-  const MultiChoiceAnswer({super.key});
+  final Map<String, dynamic> formData;
+  const MultiChoiceAnswer({required this.formData, super.key});
 
   @override
   State<MultiChoiceAnswer> createState() => _MultiChoiceAnswerState();
 }
 
 class _MultiChoiceAnswerState extends State<MultiChoiceAnswer> {
-
-  final QuillEditorController quillController = QuillEditorController();
   List answers = [];
   int selectedValue = 65;
 
@@ -27,7 +26,7 @@ class _MultiChoiceAnswerState extends State<MultiChoiceAnswer> {
   void initState() {
     super.initState();
     File? image;
-    answers.add([QuillEditorController(), false, image, 65, false]);
+    answers.add([QuillEditorController(), false, image, 65, false, TextEditingController()]);
   }
 
   Future pickImage(index) async {
@@ -116,7 +115,7 @@ class _MultiChoiceAnswerState extends State<MultiChoiceAnswer> {
                                     });
                                   },
                                   onTextChanged: (text) {
-                                    quillController.getText().then((value) {
+                                    e[0].getText().then((value) {
                                       debugPrint('widget text change $value');
                                     });
                                   },
@@ -135,6 +134,7 @@ class _MultiChoiceAnswerState extends State<MultiChoiceAnswer> {
                         ),
                       ):
                       TextFormField(
+                        controller: e[5],
                         decoration: textInputDecoration.copyWith(
                             hintText: 'Write your answer...',
                             hintStyle: setTextStyle(12, FontWeight.w500, Colors.grey)
@@ -185,7 +185,7 @@ class _MultiChoiceAnswerState extends State<MultiChoiceAnswer> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 50),
                   child: yellowRoundedButton(() {
-                    nextScreenPushWithoutAnimation(context, const Explanation());
+                    addResponses();
                   }, 'Next'),
                 ),
                 const SizedBox(height: 15,),
@@ -200,9 +200,43 @@ class _MultiChoiceAnswerState extends State<MultiChoiceAnswer> {
   addFunction() {
     debugPrint('here');
     File? image;
-    answers.add([QuillEditorController(), false, image, 65+ answers.length, false]);
-    setState(() {
+    answers.add([QuillEditorController(), false, image, 65+ answers.length, false, TextEditingController()]);
+    setState(() {});
+  }
 
-    });
+  addResponses() async {
+    List responses = [], responseImages = [];
+    for(var answer in answers) {
+      Map<String, dynamic> response = {};
+      if(answer[1]) {
+        await answer[0].getText().then((val) {
+          if(val.isNotEmpty) {
+            response.addAll({'responseText': val});
+          }
+        });
+      } else {
+        if(answer[5].text.isNotEmpty) {
+          response.addAll({'responseText': answer[5].text});
+        }
+      }
+      if(answer[4]) {
+        response.addAll({'isCorrect': true});
+      } else {
+        response.addAll({'isCorrect': false});
+      }
+      if(answer[2] != null) {
+        responseImages.add(answer[2]);
+        response.addAll({'isImage': true});
+      }
+      responses.add(response);
+    }
+
+    if(responseImages.isNotEmpty) {
+      widget.formData.addAll({'responseImages': responseImages});
+    }
+    if(responses.isNotEmpty) {
+      widget.formData.addAll({'responses': responses});
+    }
+    nextScreenPushWithoutAnimation(context, Explanation(formData: widget.formData));
   }
 }

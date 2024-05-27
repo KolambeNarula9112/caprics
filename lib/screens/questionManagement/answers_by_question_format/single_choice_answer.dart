@@ -27,6 +27,7 @@ class _SingleChoiceAnswerState extends State<SingleChoiceAnswer> {
   @override
   void initState() {
     super.initState();
+    debugPrint('!@# body ${widget.formData}');
     File? image;
     answers.add([QuillEditorController(), false, image, 65, TextEditingController()]);
   }
@@ -189,7 +190,7 @@ class _SingleChoiceAnswerState extends State<SingleChoiceAnswer> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 50),
                     child: yellowRoundedButton(() {
-                      nextScreenPushWithoutAnimation(context, const Explanation());
+                      addResponses();
                     }, 'Next'),
                   ),
                   const SizedBox(height: 15,),
@@ -202,11 +203,44 @@ class _SingleChoiceAnswerState extends State<SingleChoiceAnswer> {
   }
 
   addFunction() {
-    debugPrint('here');
     File? image;
     answers.add([QuillEditorController(), false, image, 65+ answers.length, TextEditingController()]);
-    setState(() {
+    setState(() {});
+  }
 
-    });
+  addResponses() async {
+    List responses = [], responseImages = [];
+    for (int i=0; i<answers.length; i++) {
+      Map<String, dynamic> response = {};
+      if(answers[i][1]) {
+        await answers[i][0].getText().then((val) {
+          if(val.isNotEmpty) {
+            response.addAll({'responseText': val});
+          }
+        });
+      } else {
+        if(answers[i][4].text.isNotEmpty) {
+          response.addAll({'responseText': answers[i][4].text});
+        }
+      }
+      if(selectedValue == answers[i][3]) {
+        response.addAll({'isCorrect': true});
+      } else {
+        response.addAll({'isCorrect': false});
+      }
+      if(answers[i][2] != null) {
+        responseImages.add(answers[i][2]);
+        response.addAll({'isImage': true});
+      }
+      responses.add(response);
+    }
+
+    if(responseImages.isNotEmpty) {
+      widget.formData.addAll({'responseImages': responseImages});
+    }
+    if(responses.isNotEmpty) {
+      widget.formData.addAll({'responses': responses});
+    }
+    nextScreenPushWithoutAnimation(context, Explanation(formData: widget.formData));
   }
 }

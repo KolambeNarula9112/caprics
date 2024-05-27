@@ -82,7 +82,7 @@ class _HotspotState extends State<Hotspot> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 50),
                   child: yellowRoundedButton(() {
-                    nextScreenPushWithoutAnimation(context, const Explanation());
+                    nextScreenPushWithoutAnimation(context, const Explanation(formData: {}));
                   }, 'Next'),
                 ),
                 const SizedBox(height: 15,),

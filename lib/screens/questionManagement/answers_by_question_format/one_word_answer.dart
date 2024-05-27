@@ -7,13 +7,18 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
 class OneWordAnswer extends StatefulWidget {
-  const OneWordAnswer({super.key});
+  final Map<String, dynamic> formData;
+  const OneWordAnswer({required this.formData, super.key});
 
   @override
   State<OneWordAnswer> createState() => _OneWordAnswerState();
 }
 
 class _OneWordAnswerState extends State<OneWordAnswer> {
+
+  TextEditingController oneWordController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -25,17 +30,38 @@ class _OneWordAnswerState extends State<OneWordAnswer> {
           child: Column(
             children: [
               const MultiformStep3Widget(),
-              TextFormField(
-                decoration: textInputDecoration.copyWith(
-                    hintText: 'Write your answer...',
-                    hintStyle: setTextStyle(12, FontWeight.w500, Colors.grey)
+              Form(
+                key: _formKey,
+                child: TextFormField(
+                  controller: oneWordController,
+                  decoration: textInputDecoration.copyWith(
+                      hintText: 'Write your answer...',
+                      hintStyle: setTextStyle(12, FontWeight.w500, Colors.grey)
+                  ),
+                  validator: (val) {
+                    if(val!.isEmpty) {
+                      return 'Please enter answer';
+                    } else {
+                      List words = val.split(" ");
+                      if(words.length > 1) {
+                        return 'Please enter one word only!';
+                      }
+                    }
+                    return null;
+                  },
                 ),
               ),
               const SizedBox(height: 15),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 50),
                 child: yellowRoundedButton(() {
-                  nextScreenPushWithoutAnimation(context, const Explanation());
+                  if(_formKey.currentState!.validate()) {
+                    if(oneWordController.text.isNotEmpty) {
+                      widget.formData.addAll({'responses': [{'answerText': oneWordController.text}]});
+                    }
+                    nextScreenPushWithoutAnimation(context, Explanation(formData: widget.formData));
+                  }
+
                 }, 'Next'),
               ),
               const SizedBox(height: 15,),
@@ -44,5 +70,9 @@ class _OneWordAnswerState extends State<OneWordAnswer> {
         ),
       ),
     );
+  }
+
+  addResponses() {
+
   }
 }

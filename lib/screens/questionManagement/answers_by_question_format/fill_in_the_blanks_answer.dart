@@ -16,7 +16,8 @@ import 'package:image_picker/image_picker.dart';
 
 class FillInTheBlanks extends StatefulWidget {
   final String question;
-  const FillInTheBlanks({required this.question, super.key});
+  final Map<String, dynamic> formData;
+  const FillInTheBlanks({required this.question, required this.formData, super.key});
 
   @override
   State<FillInTheBlanks> createState() => _FillInTheBlanksState();
@@ -31,6 +32,7 @@ class _FillInTheBlanksState extends State<FillInTheBlanks> {
     super.initState();
     File? image;
     String? selectedQuestionPart;
+    debugPrint('!@#!@#!@# ${widget.question}');
     blanks.add([QuillEditorController(), TextEditingController(), false, image, selectedQuestionPart]);
     String tempString = '';
     for(int i=0; i<widget.question.length; i++) {
@@ -107,24 +109,24 @@ class _FillInTheBlanksState extends State<FillInTheBlanks> {
                         DropdownButton2(
                           isExpanded: true,
                           underline: Container(),
-                          value: e[4] ,
+                          value: e[4],
                           buttonStyleData: buttonStyleData,
                           iconStyleData: const IconStyleData(
                               icon: Icon(Icons.keyboard_arrow_down_rounded)
                           ),
                           hint: Text(
-                            'Question Format',
+                            'Select blank position',
                             style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                           ),
                           dropdownStyleData: const DropdownStyleData(
                               maxHeight: 150
                           ),
                           items: [
-                            for(int i=0; i<questionParts.length; i++)
+                            for(int j=0; j<questionParts.length; j++)
                               DropdownMenuItem(
-                                  value: i==0? 'Before ${questionParts[i]}': 'After ${questionParts[i]}',
+                                  value: j.toString(),
                                   child: Text(
-                                    i==0? 'Before ${questionParts[i]}': 'After ${questionParts[i]}',
+                                    j==0? 'Before ${questionParts[j]}': 'After ${questionParts[j]}',
                                     style: setTextStyle(16.0, FontWeight.w400),
                                   )
                               )
@@ -244,7 +246,9 @@ class _FillInTheBlanksState extends State<FillInTheBlanks> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 50),
                   child: yellowRoundedButton(() {
-                    nextScreenPushWithoutAnimation(context, const Explanation());
+                    debugPrint('###@@@ $blanks');
+                    addResponses();
+                    // nextScreenPushWithoutAnimation(context, const Explanation(formData: {}));
                   }, 'Next'),
                 ),
                 const SizedBox(height: 15,),
@@ -254,5 +258,36 @@ class _FillInTheBlanksState extends State<FillInTheBlanks> {
         ),
       ),
     );
+  }
+
+  addResponses() async {
+    List responses = [], answerImages = [];
+    for(var blank in blanks) {
+      Map<String, dynamic> response = {};
+      response.addAll({'responseText': blank[4]});
+      if(blank[2]) {
+        await blank[0].getText().then((val) {
+          if(val.isNotEmpty) {
+            response.addAll({'answerText': val});
+          }
+        });
+      } else {
+        if(blank[1].text.isNotEmpty) {
+          response.addAll({'answerText': blank[1].text});
+        }
+      }
+      if(blank[3] != null) {
+        response.addAll({'isAnswerImage': true});
+        answerImages.add(blank[3]);
+      }
+      responses.add(response);
+    }
+    if(answerImages.isNotEmpty) {
+      widget.formData.addAll({'answerImages': answerImages});
+    }
+    if(responses.isNotEmpty) {
+      widget.formData.addAll({'responses': responses});
+    }
+    nextScreenPushWithoutAnimation(context, Explanation(formData: widget.formData));
   }
 }

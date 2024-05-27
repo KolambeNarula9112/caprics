@@ -14,7 +14,8 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 class Sort extends StatefulWidget {
-  const Sort({super.key});
+  final Map<String, dynamic> formData;
+  const Sort({required this.formData, super.key});
 
   @override
   State<Sort> createState() => _SortState();
@@ -29,7 +30,7 @@ class _SortState extends State<Sort> {
   void initState() {
     super.initState();
     File? image;
-    sortingItems.add([QuillEditorController(), TextEditingController(), false, image]);
+    sortingItems.add([QuillEditorController(), TextEditingController(), false, image, 1]);
     selectedOrder.add('A');
   }
 
@@ -66,7 +67,7 @@ class _SortState extends State<Sort> {
                     onTap: () {
                       setState(() {
                         File? image;
-                        sortingItems.add([QuillEditorController(), TextEditingController(), false, image]);
+                        sortingItems.add([QuillEditorController(), TextEditingController(), false, image, sortingItems.length+1]);
                         selectedOrder.add(String.fromCharCode(65+sortingItems.length-1));
                       });
                     },
@@ -229,6 +230,8 @@ class _SortState extends State<Sort> {
                         onChanged: (val) {
                           setState(() {
                             debugPrint('!@#!@# $val');
+                            sortingItems[i][4] = i+1;
+                            debugPrint('!@#!@# $sortingItems');
                             selectedOrder[i] = val!;
                             debugPrint('!@#!@# $selectedOrder');
                           });
@@ -240,7 +243,7 @@ class _SortState extends State<Sort> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 50),
                   child: yellowRoundedButton(() {
-                    nextScreenPushWithoutAnimation(context, const Explanation());
+                    addResponses();
                   }, 'Next'),
                 ),
                 const SizedBox(height: 15,),
@@ -250,5 +253,37 @@ class _SortState extends State<Sort> {
         ),
       ),
     );
+  }
+
+  addResponses() async{
+    List responses = [], answerImages = [];
+    for(var sort in sortingItems) {
+      Map<String, dynamic> response = {};
+      if(sort[2]) {
+        await sort[0].getText.then((val) {
+          if(val.isNotEmpty) {
+            response.addAll({'answerText': val});
+          }
+        });
+      } else {
+        if(sort[1].text.isNotEmpty) {
+          response.addAll({'answerText': sort[1].text});
+        }
+      }
+      response.addAll({'responseText': sort[4]});
+      if(sort[3] != null) {
+        response.addAll({'isAnswerImage': true});
+        answerImages.add(sort[3]);
+      }
+      responses.add(response);
+    }
+    if(answerImages.isNotEmpty) {
+      widget.formData.addAll({'answerImages': answerImages});
+    }
+    if(responses.isNotEmpty) {
+      widget.formData.addAll({'responses': responses});
+    }
+    nextScreenPushWithoutAnimation(context, Explanation(formData: widget.formData));
+
   }
 }

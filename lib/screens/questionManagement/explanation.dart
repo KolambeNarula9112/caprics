@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:ann_quill_html_editor/ann_quill_html_editor.dart';
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/services/questionManagement/create_question.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -10,7 +11,8 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 class Explanation extends StatefulWidget {
-  const Explanation({super.key});
+  final Map<String, dynamic> formData;
+  const Explanation({required this.formData, super.key});
 
   @override
   State<Explanation> createState() => _ExplanationState();
@@ -20,8 +22,13 @@ class _ExplanationState extends State<Explanation> {
 
   final QuillEditorController explanationQuillController = QuillEditorController();
   final QuillEditorController hintQuillController = QuillEditorController();
-
   File? explanationImage;
+
+  @override
+  void initState() {
+    super.initState();
+    debugPrint('!@# body ${widget.formData}');
+  }
 
   Future pickImage() async {
     try {
@@ -214,9 +221,6 @@ class _ExplanationState extends State<Explanation> {
                               backgroundColor: Colors.white,
                               onFocusChanged: (focus) {
                                 debugPrint('has focus $focus');
-                                setState(() {
-                                  // _hasFocus = focus;
-                                });
                               },
                               onTextChanged: (text) {
                                 explanationQuillController.getText().then((value) {
@@ -240,8 +244,22 @@ class _ExplanationState extends State<Explanation> {
                   const SizedBox(height: 20),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 50),
-                    child: yellowRoundedButton(() {
-
+                    child: yellowRoundedButton(() async {
+                      await explanationQuillController.getText().then((value) {
+                        if(value.isNotEmpty) {
+                          widget.formData.addAll({'explanationText': value});
+                        }
+                      });
+                      await hintQuillController.getText().then((value) {
+                        if(value.isNotEmpty) {
+                          widget.formData.addAll({'hintText': value});
+                        }
+                      });
+                      if(explanationImage != null) {
+                        widget.formData.addAll({'explanationImage': explanationImage});
+                      }
+                      debugPrint('!@# body ${widget.formData}');
+                      createQuestion(widget.formData);
                     }, 'Save'),
                   ),
                   const SizedBox(height: 15,),

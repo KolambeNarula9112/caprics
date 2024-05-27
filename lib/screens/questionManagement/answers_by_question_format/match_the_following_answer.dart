@@ -13,7 +13,8 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 class MatchTheFollowing extends StatefulWidget {
-  const MatchTheFollowing({super.key});
+  final Map<String, dynamic> formData;
+  const MatchTheFollowing({required this.formData, super.key});
 
   @override
   State<MatchTheFollowing> createState() => _MatchTheFollowingState();
@@ -306,7 +307,7 @@ class _MatchTheFollowingState extends State<MatchTheFollowing> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 50),
                   child: yellowRoundedButton(() {
-                    nextScreenPushWithoutAnimation(context, const Explanation());
+                    addResponses();
                   }, 'Next'),
                 ),
                 const SizedBox(height: 15,),
@@ -316,6 +317,61 @@ class _MatchTheFollowingState extends State<MatchTheFollowing> {
         ),
       ),
     );
+  }
+
+  addResponses() async {
+    List responses = [], responseImages = [], answerImages = [];
+    
+    for(MatchingItemModel match in matching) {
+      Map<String, dynamic> response = {};
+      if(match.leftEditor) {
+        await match.leftQuillController.getText().then((value) {
+          if(value.isNotEmpty) {
+            response.addAll({'responseText': value});
+          }
+        });
+      } else {
+        if(match.leftTextController.text.isNotEmpty) {
+          response.addAll({'responseText': match.leftTextController.text});
+        }
+      }
+      if(match.leftImage !=  null) {
+        response.addAll({'isImage': true});
+        responseImages.add(match.leftImage);
+      } else {
+        response.addAll({'isImage': false});
+      }
+
+      if(match.rightEditor) {
+        await match.rightQuillController.getText().then((value) {
+          if(value.isNotEmpty) {
+            response.addAll({'answerText': value});
+          }
+        });
+      } else {
+        if(match.rightTextController.text.isNotEmpty) {
+          response.addAll({'answerText': match.rightTextController.text});
+        }
+      }
+      if(match.rightImage !=  null) {
+        response.addAll({'isAnswerImage': true});
+        answerImages.add(match.rightImage);
+      } else {
+        response.addAll({'isAnswerImage': false});
+      }
+      responses.add(response);
+    }
+
+    if(responseImages.isNotEmpty) {
+      widget.formData.addAll({'responseImages': responseImages});
+    }
+    if(answerImages.isNotEmpty) {
+      widget.formData.addAll({'answerImages': answerImages});
+    }
+    if(responses.isNotEmpty) {
+      widget.formData.addAll({'responses': responses});
+    }
+    nextScreenPushWithoutAnimation(context, Explanation(formData: widget.formData));
   }
 }
 

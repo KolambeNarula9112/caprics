@@ -8,7 +8,8 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 
 class SubjectiveAnswer extends StatefulWidget {
-  const SubjectiveAnswer({super.key});
+  final Map<String, dynamic> formData;
+  const SubjectiveAnswer({required this.formData, super.key});
 
   @override
   State<SubjectiveAnswer> createState() => _SubjectiveAnswerState();
@@ -17,6 +18,7 @@ class SubjectiveAnswer extends StatefulWidget {
 class _SubjectiveAnswerState extends State<SubjectiveAnswer> {
 
   List keywords = [], sentences = [];
+  TextEditingController maxWordCountController = TextEditingController();
 
   @override
   void initState() {
@@ -45,6 +47,7 @@ class _SubjectiveAnswerState extends State<SubjectiveAnswer> {
                 ),
                 const SizedBox(height: 15),
                 TextFormField(
+                  controller: maxWordCountController,
                   decoration: textInputDecoration.copyWith(
                       hintText: 'Enter max word count',
                       hintStyle: setTextStyle(12, FontWeight.w500, Colors.grey),
@@ -225,7 +228,7 @@ class _SubjectiveAnswerState extends State<SubjectiveAnswer> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 50),
                   child: yellowRoundedButton(() {
-                    nextScreenPushWithoutAnimation(context, const Explanation());
+                    addResponses();
                   }, 'Next'),
                 ),
                 const SizedBox(height: 15,),
@@ -235,6 +238,50 @@ class _SubjectiveAnswerState extends State<SubjectiveAnswer> {
         ),
       ),
     );
+  }
+
+  addResponses() {
+    Map<String, dynamic> extraDetails = {};
+    List keywordsObjects = [], sentencesObjects = [];
+    
+    if(maxWordCountController.text.isNotEmpty) {
+      extraDetails.addAll({"maxWordCount": maxWordCountController.text});
+    }
+    for(var keyword in keywords) {
+      Map<String, String> objMap = {};
+      if(keyword[0].text.isNotEmpty) {
+        objMap.addAll({'name': keyword[0].text});
+      }
+      if(keyword[1].text.isNotEmpty) {
+        objMap.addAll({'weightage': keyword[1].text});
+      }
+      keywordsObjects.add(objMap);
+    }
+
+    for(var sentence in sentences) {
+      Map<String, String> objMap = {};
+      if(sentence[0].text.isNotEmpty) {
+        objMap.addAll({'name': sentence[0].text});
+      }
+      if(sentence[1].text.isNotEmpty) {
+        objMap.addAll({'weightage': sentence[1].text});
+      }
+      sentencesObjects.add(objMap);
+    }
+
+    if(keywordsObjects.isNotEmpty) {
+      extraDetails.addAll({"keywords": keywordsObjects});
+    }
+
+    if(sentencesObjects.isNotEmpty) {
+      extraDetails.addAll({"sentences": sentencesObjects});
+    }
+
+    if(extraDetails.isNotEmpty) {
+      widget.formData.addAll({"extraDetails": extraDetails});
+    }
+
+    nextScreenPushWithoutAnimation(context, Explanation(formData: widget.formData));
   }
 
 }

@@ -29,7 +29,7 @@ class CreateNewQuestion extends StatefulWidget {
 class _CreateNewQuestionState extends State<CreateNewQuestion> {
 
   List selectedBoard = [], selectedSubject =[], selectedGrade = [], selectedTaxanomy = [],
-      selectedDifficultyLevel = [], selectedQuestionForm = [], selectedQuestionScore = [],
+      selectedDifficultyLevel = [], selectedQuestionForm = [], selectedQuestionScore = [], selectedQuestionFormat = [],
       boardList = [], gradeList = [], subjectList = [], taxanomyList = [], difficultyLevelList = [],
       questionFormList = [], questionScoreList = [];
   List<TopicModel> topicList = [], totalTopicList = [];
@@ -39,12 +39,19 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
   CourseModel? selectedCourse;
   TopicModel? selectedTopic;
   ConceptModel? selectedConcept;
-  String? selectedQuestionFormat;
   bool isError = false;
 
-
-  List<String> questionFormat = ['Single Choice', 'Multiple Choice', 'One Word',
-    'Subjective', 'Match the Following', 'Fill in the Blank', 'Sort', 'Drag & Drop', 'Hotspot'];
+  List<List<String>> questionFormat = [
+    ['Single Choice', 'Single Select'],
+    ['Multiple Choice', 'Multi Select'],
+    ['One Word', 'One Word'],
+    ['Subjective', 'Subjective'],
+    ['Match the Following', 'Match'],
+    ['Fill in the Blank', 'Fill'],
+    ['Sort', 'Sort'],
+    ['Drag & Drop', 'Drag'],
+    ['Hotspot', 'Hotspot']
+  ];
 
   @override
   void initState() {
@@ -543,7 +550,7 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                     DropdownButton2(
                       isExpanded: true,
                       underline: Container(),
-                      value: selectedQuestionFormat ,
+                      value: selectedQuestionFormat.isNotEmpty? selectedQuestionFormat: null,
                       buttonStyleData: buttonStyleData,
                       iconStyleData: const IconStyleData(
                           icon: Icon(Icons.keyboard_arrow_down_rounded)),
@@ -557,7 +564,7 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                       items: questionFormat.map((e) => DropdownMenuItem(
                           value: e,
                           child: Text(
-                            e,
+                            e[0],
                             style: setTextStyle(16.0, FontWeight.w400),
                           ))
                       ).toList(),
@@ -602,36 +609,36 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
 
   validateFields() {
     if(selectedBoard.isEmpty || selectedSubject.isEmpty ||
-        selectedGrade.isEmpty || selectedQuestionFormat == null) {
+        selectedGrade.isEmpty || selectedQuestionFormat.isEmpty) {
       isError = true;
       setState(() {});
     } else {
       Map<String, dynamic> formBody = {
-        'boardId': selectedBoard[1],
-        'subjectId': selectedSubject[1],
-        'classId': selectedGrade[1],
-        'questionFormat': selectedQuestionFormat
+        'board': selectedBoard[1],
+        'subject': selectedSubject[1],
+        'class': selectedGrade[1],
+        'questionType': selectedQuestionFormat[1]
       };
       if(selectedCourse !=  null) {
-        formBody.addAll({'courseId': selectedCourse?.id});
+        formBody.addAll({'course': selectedCourse?.id});
       }
       if(selectedTopic != null) {
-        formBody.addAll({'topicId': selectedTopic?.id});
+        formBody.addAll({'topic': selectedTopic?.id});
       }
       if(selectedConcept != null) {
-        formBody.addAll({'conceptId': selectedConcept?.id});
+        formBody.addAll({'concept': selectedConcept?.id});
       }
       if(selectedTaxanomy.isNotEmpty) {
-        formBody.addAll({'taxanomyId': selectedTaxanomy[1]});
+        formBody.addAll({'taxonomy': selectedTaxanomy[1]});
       }
       if(selectedDifficultyLevel.isNotEmpty) {
-        formBody.addAll({'difficultLevelId': selectedDifficultyLevel[1]});
+        formBody.addAll({'difficultyLevel': selectedDifficultyLevel[1]});
       }
       if(selectedQuestionForm.isNotEmpty) {
-        formBody.addAll({'questionFormId': selectedQuestionForm[1]});
+        formBody.addAll({'questionForm': selectedQuestionForm[1]});
       }
       if(selectedQuestionScore.isNotEmpty) {
-        formBody.addAll({'questionScoreId': selectedQuestionScore[1]});
+        formBody.addAll({'questionScore': selectedQuestionScore[1]});
       }
       nextScreenPushWithoutAnimation(
           context, Question(formData: formBody));

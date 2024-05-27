@@ -138,7 +138,7 @@ class _DragAndDropState extends State<DragAndDrop> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 50),
                     child: yellowRoundedButton(() {
-                      nextScreenPushWithoutAnimation(context, const Explanation());
+                      nextScreenPushWithoutAnimation(context, Explanation(formData: {}));
                     }, 'Next'),
                   ),
                   const SizedBox(height: 15,),
