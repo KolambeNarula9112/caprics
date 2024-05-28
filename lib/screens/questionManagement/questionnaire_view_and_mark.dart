@@ -166,23 +166,25 @@ class _QuestionnaireViewAndMarkState extends State<QuestionnaireViewAndMark> wit
                 padding: const EdgeInsets.only(left: 5, right: 5, top: 20, bottom: 0),
                 child: Container(
                   decoration: BoxDecoration(
-                      border: Border.all(color: saveClicked? Colors.transparent: appColorYellow),
-                      borderRadius: BorderRadius.circular(77),
+                      border: Border.all(color: appColorYellow),
+                      borderRadius: BorderRadius.circular(40),
                     color: saveClicked?
                     ((!e.isCorrect && singleSelectAnswer == j)? appColorRed: (e.isCorrect? appColorGreen: Colors.transparent)):
                     singleSelectAnswer == j? appColorYellow: Colors.transparent
                   ),
-                  padding: const EdgeInsets.only(left: 30, top: 10, bottom: 10),
+                  padding: const EdgeInsets.only(left: 15, top: 10, bottom: 10, right: 4),
                   child: Row(
                     children: [
                       Text(
                           '${String.fromCharCode(65+j)}.',
                           style: setTextStyle(18, FontWeight.w600)),
                       const SizedBox(width: 10),
-                      HtmlWidget(
-                        html_parser.parse(
-                            e.responseText).outerHtml,
-                        textStyle: setTextStyle(18, FontWeight.w500)
+                      Flexible(
+                        child: HtmlWidget(
+                          html_parser.parse(
+                              e.responseText).outerHtml,
+                          textStyle: setTextStyle(18, FontWeight.w500)
+                        ),
                       ),
                       // Text('Assam', style: setTextStyle(18, FontWeight.w600, appColorYellow)),
                     ],
@@ -210,24 +212,26 @@ class _QuestionnaireViewAndMarkState extends State<QuestionnaireViewAndMark> wit
                     padding: const EdgeInsets.only(left: 5, right: 5, top: 20, bottom: 0),
                     child: Container(
                       decoration: BoxDecoration(
-                          border: Border.all(color: saveClicked? Colors.transparent: appColorYellow),
-                          borderRadius: BorderRadius.circular(77),
+                          border: Border.all(color: appColorYellow),
+                          borderRadius: BorderRadius.circular(40),
                           color: saveClicked?
-                          (appColorGreen
+                          ((!e.isCorrect && multiSelectedAnswer[j])? appColorRed: (e.isCorrect? appColorGreen: Colors.transparent)
                           ):
                           multiSelectedAnswer[j]? appColorYellow: Colors.transparent
                       ),
-                      padding: const EdgeInsets.only(left: 30, top: 10, bottom: 10),
+                      padding: const EdgeInsets.only(left: 15, top: 10, bottom: 10, right: 4),
                       child: Row(
                         children: [
                           Text(
                               '${String.fromCharCode(65+j)}.',
                               style: setTextStyle(18, FontWeight.w600)),
                           const SizedBox(width: 10),
-                          HtmlWidget(
-                              html_parser.parse(
-                                  e.responseText).outerHtml,
-                              textStyle: setTextStyle(18, FontWeight.w500)
+                          Flexible(
+                            child: HtmlWidget(
+                                html_parser.parse(
+                                    e.responseText).outerHtml,
+                                textStyle: setTextStyle(18, FontWeight.w500)
+                            ),
                           ),
                           // Text('Assam', style: setTextStyle(18, FontWeight.w600, appColorYellow)),
                         ],
