@@ -71,8 +71,4 @@ class _OneWordAnswerState extends State<OneWordAnswer> {
       ),
     );
   }
-
-  addResponses() {
-
-  }
 }

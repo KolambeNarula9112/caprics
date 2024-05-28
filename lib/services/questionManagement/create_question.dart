@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import 'package:caprics/main.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/utility/constants.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
@@ -113,5 +115,5 @@ createQuestion(Map<String, dynamic> formData) async {
   final http.StreamedResponse streamedResponse = await request.send();
   final http.Response response = await http.Response.fromStream(streamedResponse);
   debugPrint('### ${response.body}');
-
+  popScreen(navKey.currentState!.context);
 }

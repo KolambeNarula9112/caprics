@@ -9,7 +9,8 @@ import 'package:flutter/material.dart';
 
 class DragAndDrop extends StatefulWidget {
   final List tapPoints;
-  const DragAndDrop({required this.tapPoints, super.key});
+  final Map<String, dynamic> formData;
+  const DragAndDrop({required this.formData, required this.tapPoints, super.key});
 
   @override
   State<DragAndDrop> createState() => _DragAndDropState();
@@ -25,6 +26,7 @@ class _DragAndDropState extends State<DragAndDrop> {
     for(int i=0; i< widget.tapPoints.length; i++){
       pointAnswers.add([TextEditingController(), QuillEditorController(), false]);
     }
+    debugPrint('!@# in drag ${widget.tapPoints}');
     setState(() {});
   }
 
@@ -99,9 +101,7 @@ class _DragAndDropState extends State<DragAndDrop> {
                                       backgroundColor: Colors.white,
                                       onFocusChanged: (focus) {
                                         debugPrint('has focus $focus');
-                                        setState(() {
-                                          // _hasFocus = focus;
-                                        });
+
                                       },
                                       onTextChanged: (text) {
                                         e[1].getText().then((value) {
@@ -138,7 +138,7 @@ class _DragAndDropState extends State<DragAndDrop> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 50),
                     child: yellowRoundedButton(() {
-                      nextScreenPushWithoutAnimation(context, Explanation(formData: {}));
+                      addResponses();
                     }, 'Next'),
                   ),
                   const SizedBox(height: 15,),
@@ -148,5 +148,30 @@ class _DragAndDropState extends State<DragAndDrop> {
           )
       ),
     );
+  }
+
+  addResponses() async {
+    List points = [];
+    for(int i=0; i<pointAnswers.length; i++) {
+      Map<String, dynamic> map = {};
+      if(pointAnswers[i][2]) {
+        await pointAnswers[i][1].getText().then((val) {
+          if(val.isNotEmpty) {
+            map.addAll({'answerText': val});
+          }
+        });
+      } else {
+        if(pointAnswers[i][0].text.isNotEmpty) {
+          map.addAll({'answerText': pointAnswers[i][0].text});
+        }
+      }
+      map.addAll({'x': widget.tapPoints[i][0]});
+      map.addAll({'y': widget.tapPoints[i][1]});
+      points.add(map);
+    }
+    if(points.isNotEmpty) {
+      widget.formData.addAll({'extraDetails': {'points': points}});
+    }
+    nextScreenPushWithoutAnimation(context, Explanation(formData: widget.formData));
   }
 }

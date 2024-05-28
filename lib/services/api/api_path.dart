@@ -94,6 +94,6 @@ class APIPath {
   static String getQuestionScoreLookups = 'lookupType/read?typeName=Question Score';
   static String getQuestionFormLookups = 'lookupType/read?typeName=Question_Form';
   static String createQuestion = 'question/create';
-
+  static String getAllQuestion = 'question/read/all?isInactive=1';
 
 }

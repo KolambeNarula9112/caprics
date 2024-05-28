@@ -9,7 +9,8 @@ import 'package:flutter/material.dart';
 class Hotspot extends StatefulWidget {
 
   final List tapPoints;
-  const Hotspot({required this.tapPoints, super.key});
+  final Map<String, dynamic> formData;
+  const Hotspot({required this.formData, required this.tapPoints, super.key});
 
   @override
   State<Hotspot> createState() => _HotspotState();
@@ -82,7 +83,7 @@ class _HotspotState extends State<Hotspot> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 50),
                   child: yellowRoundedButton(() {
-                    nextScreenPushWithoutAnimation(context, const Explanation(formData: {}));
+                    addResponses();
                   }, 'Next'),
                 ),
                 const SizedBox(height: 15,),
@@ -94,5 +95,24 @@ class _HotspotState extends State<Hotspot> {
       ),
 
     );
+  }
+
+  addResponses() {
+    List points = [];
+    for(int i=0; i<widget.tapPoints.length; i++) {
+      Map<String, dynamic> map = {};
+      map.addAll({'x': widget.tapPoints[i][0]});
+      map.addAll({'y': widget.tapPoints[i][1]});
+      if(selectedValue == 'P${i+1}') {
+        map.addAll({'isCorrect': true});
+      } else {
+        map.addAll({'isCorrect': false});
+      }
+      points.add(map);
+    }
+    if(points.isNotEmpty) {
+      widget.formData.addAll({'extraDetails': {'points': points}});
+    }
+    nextScreenPushWithoutAnimation(context, Explanation(formData: widget.formData));
   }
 }

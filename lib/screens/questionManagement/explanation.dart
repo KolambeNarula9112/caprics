@@ -258,7 +258,6 @@ class _ExplanationState extends State<Explanation> {
                       if(explanationImage != null) {
                         widget.formData.addAll({'explanationImage': explanationImage});
                       }
-                      debugPrint('!@# body ${widget.formData}');
                       createQuestion(widget.formData);
                     }, 'Save'),
                   ),

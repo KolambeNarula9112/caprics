@@ -187,7 +187,7 @@ class _QuestionState extends State<Question> {
                 ),
                 const SizedBox(height: 10),
                 if(image != null)
-                  if(widget.formData['questionFormat'] == 'Hotspot' || widget.formData['questionFormat'] == 'Drag & Drop')
+                  if(widget.formData['questionType'] == 'Hotspot' || widget.formData['questionType'] == 'Drag')
                     Stack(
                       clipBehavior: Clip.none,
                       children: [
@@ -304,9 +304,9 @@ class _QuestionState extends State<Question> {
       case 'Sort':
         return Sort(formData: widget.formData);
       case 'Drag':
-        return DragAndDrop(tapPoints: tapPoints);
+        return DragAndDrop(tapPoints: tapPoints, formData: widget.formData);
       case 'Hotspot':
-        return Hotspot(tapPoints: tapPoints);
+        return Hotspot(tapPoints: tapPoints, formData: widget.formData);
       default:
         return SingleChoiceAnswer(formData: widget.formData);
     }
