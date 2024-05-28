@@ -235,7 +235,10 @@ class _DigitalLibraryFolderContentState extends State<DigitalLibraryFolderConten
                                                       child: ClipRRect(
                                                         borderRadius: BorderRadius.circular(8),
                                                         child: Image.network(
-                                                          Constants.capricsUploadsAPI + ('${gradeItem?.image}'),
+                                                          !(gradeItem?.image ?? '').contains('s3')
+                                                          ? Constants.capricsUploadsAPI + ('${gradeItem?.image}')
+                                                          : ('${gradeItem?.image}'),
+                                                          // Constants.capricsUploadsAPI + ('${gradeItem?.image}'),
                                                           fit: BoxFit.cover,
                                                         ),
                                                       ),
