@@ -502,6 +502,16 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
           ],
         );
         break;
+      case 'Fill':
+        content = Column(
+          children: [
+            HtmlWidget(
+                html_parser.parse(question.responses[0].responseText).outerHtml,
+                textStyle: setTextStyle(18, FontWeight.w500)
+            ),
+          ],
+        );
+        break;
     }
 
     return content;
