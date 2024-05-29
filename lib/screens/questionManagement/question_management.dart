@@ -2,7 +2,7 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/questionManagementModels/question_model.dart';
 import 'package:caprics/screens/questionManagement/create_new_question.dart';
-import 'package:caprics/screens/questionManagement/questionnaire_view_and_mark.dart';
+import 'package:caprics/screens/questionManagement/question_view_and_mark.dart';
 import 'package:caprics/services/questionManagement/get_all_questions.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -85,7 +85,7 @@ class _QuestionManagementState extends State<QuestionManagement> {
                           children: [
                             GestureDetector(
                               onTap: () async {
-                                nextScreen(context, QuestionnaireViewAndMark(question: question));
+                                nextScreen(context, QuestionViewAndMark(question: question));
                               },
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(vertical: 20),
