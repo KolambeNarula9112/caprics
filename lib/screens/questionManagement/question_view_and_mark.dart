@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/questionManagementModels/question_model.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -103,8 +101,11 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
                   // ),
                   // Flexible(child: QuestionView(questionNo: tabController.index))
                   Text('Question: ', style: setTextStyle(18, FontWeight.w600)),
-                  HtmlWidget(html_parser.parse(question.questionText).outerHtml,
-                      textStyle: setTextStyle(15, FontWeight.w500)),
+                  if(question.questionType != 'Fill')
+                    HtmlWidget(html_parser.parse(question.questionText).outerHtml,
+                        textStyle: setTextStyle(15, FontWeight.w500))
+                  else
+                    getFillInBlankWidget(),
                   if (question.questionImage != null)
                     SizedBox(
                       height: 200,
@@ -123,7 +124,6 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
                     }, 'Save'),
                   ),
                   const SizedBox(height: 30),
-
                   Visibility(
                       visible: saveClicked &&
                           (question.explanationText != null ||
@@ -153,7 +153,6 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
                             ),
                         ],
                       )),
-
                   const SizedBox(height: 10),
                 ],
               ),
@@ -163,6 +162,49 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
       ),
     );
   }
+
+  Widget getFillInBlankWidget() {
+    List<String> words = [];
+    String tempString = '';
+    for(int i=0; i< (question.questionText ?? '').length; i++) {
+      if(question.questionText![i] != " ") {
+        tempString += question.questionText![i];
+      }
+      else if(question.questionText![i] == " " && tempString.isNotEmpty) {
+        words.add(tempString);
+        tempString = '';
+      }
+    }
+    List<TextEditingController> fillControllers =
+        List.filled(question.responses.length, TextEditingController());
+    int controllerIndex = 0;
+    Widget content = const Text('Fill');
+    content = Wrap(
+      children: [
+        for(int i=0; i<words.length; i++)
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              for(var response in question.responses)
+                if(response.responseText == i.toString())
+                  TextFormField(
+                    controller: fillControllers[controllerIndex],
+                    decoration: textInputDecoration.copyWith(
+                        hintText: '',
+                      constraints: BoxConstraints(
+                        maxWidth: 120
+                      )
+                    ),
+                  ),
+              Text(words[i])
+            ],
+          )
+
+      ],
+    );
+    return content;
+  }
+
 
   Widget optionsWidget() {
     Widget content = Container(

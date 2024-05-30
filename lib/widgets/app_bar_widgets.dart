@@ -18,60 +18,71 @@ AppBar appBar = AppBar(
 );
 
 getBackButtonAppBar(
-    context,
-    title, {
-      back = true,
-      edit = false, editFunction = func,
-      search = false, searchFunction = func,
-      filter = false, filterFunction = func,
-      cast = false,   castFunction = func,
-      more = false, moreFunction = func,
-      addButton = false, addButtonFunction = func,
-      addHint = false, addHintFunction = func,
-      bookMark = false, bookMarkFunction = func,
-      highlights = false, highlightsFunction = func,
-      textStyle = false, textStyleFunction = func,
-    }) {
+  context,
+  title, {
+  back = true,
+  edit = false,
+  editFunction = func,
+  search = false,
+  searchFunction = func,
+  filter = false,
+  filterFunction = func,
+  cast = false,
+  castFunction = func,
+  more = false,
+  moreFunction = func,
+  addButton = false,
+  addButtonFunction = func,
+  addHint = false,
+  addHintFunction = func,
+  bookMark = false,
+  bookMarkFunction = func,
+  highlights = false,
+  highlightsFunction = func,
+  textStyle = false,
+  textStyleFunction = func,
+}) {
   return AppBar(
     backgroundColor: Colors.white,
     automaticallyImplyLeading: false,
-    systemOverlayStyle: const SystemUiOverlayStyle(statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
+    systemOverlayStyle: const SystemUiOverlayStyle(
+        statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
     scrolledUnderElevation: 0,
-    leading: back == false ?
-    Builder(builder: (context) {
-      return Padding(
-        padding: const EdgeInsets.all(5.0),
-        child: IconButton(
-          // onPressed: () => Scaffold.of(context).openDrawer(),
-          onPressed: () => digitalLibraryBottomSheet(context),
-          icon: const ImageIcon(
-            AssetImage('assets/icons/menu.png'),
-            size: 21,
+    leading: back == false
+        ? Builder(builder: (context) {
+            return Padding(
+              padding: const EdgeInsets.all(5.0),
+              child: IconButton(
+                // onPressed: () => Scaffold.of(context).openDrawer(),
+                onPressed: () => digitalLibraryBottomSheet(context),
+                icon: const ImageIcon(
+                  AssetImage('assets/icons/menu.png'),
+                  size: 21,
+                ),
+              ),
+            );
+          })
+        : Padding(
+            padding: const EdgeInsets.all(10.0),
+            child: IconButton(
+              onPressed: () {
+                if (Navigator.of(context).canPop()) {
+                  Navigator.pop(context);
+                } else {
+                  nextScreenReplacement(
+                      context,
+                      const LandingScreen(
+                        landingIndex: 0,
+                      ));
+                }
+              },
+              // onPressed: (){Navigator.pop(context);},
+              icon: SvgPicture.asset(
+                'assets/icons/backArrow.svg',
+                height: 22,
+              ),
+            ),
           ),
-        ),
-      );
-    }):
-    Padding(
-      padding: const EdgeInsets.all(10.0),
-      child: IconButton(
-        onPressed: () {
-          if (Navigator.of(context).canPop()) {
-            Navigator.pop(context);
-          } else {
-            nextScreenReplacement(
-                context,
-                const LandingScreen(
-                  landingIndex: 0,
-                ));
-          }
-        },
-        // onPressed: (){Navigator.pop(context);},
-        icon: SvgPicture.asset(
-          'assets/icons/backArrow.svg',
-          height: 22,
-        ),
-      ),
-    ),
     titleSpacing: 0,
     title: Text(
       title,
@@ -84,8 +95,13 @@ getBackButtonAppBar(
           children: [
             InkWell(
                 onTap: editFunction,
-                child: Text('Edit',style: setTextStyle(12, FontWeight.w400),)),
-            const SizedBox(width: 15,)
+                child: Text(
+                  'Edit',
+                  style: setTextStyle(12, FontWeight.w400),
+                )),
+            const SizedBox(
+              width: 15,
+            )
           ],
         ),
       ),
@@ -140,7 +156,6 @@ getBackButtonAppBar(
                 AssetImage('assets/icons/search.png'),
                 size: 20,
               ),
-
             ),
             // if (edit == false)
             //   const SizedBox(
@@ -162,7 +177,6 @@ getBackButtonAppBar(
                 AssetImage('assets/sideBarIcons/text_style.png'),
                 size: 20,
               ),
-
             ),
             // if (edit == false)
             //   const SizedBox(
@@ -197,7 +211,8 @@ getBackButtonAppBar(
           child: GestureDetector(
             onTap: addButtonFunction,
             child: Container(
-              padding: const EdgeInsets.only(left: 5, right: 8, top: 5, bottom: 5),
+              padding:
+                  const EdgeInsets.only(left: 5, right: 8, top: 5, bottom: 5),
               decoration: BoxDecoration(
                 color: appColorYellow,
                 borderRadius: BorderRadius.circular(30),
@@ -205,7 +220,10 @@ getBackButtonAppBar(
               child: Row(
                 children: [
                   const Icon(Icons.add, color: Colors.black, size: 16),
-                  Text('Add', style: setTextStyle(12, FontWeight.w500, Colors.black),),
+                  Text(
+                    'Add',
+                    style: setTextStyle(12, FontWeight.w500, Colors.black),
+                  ),
                 ],
               ),
             ),
@@ -221,9 +239,12 @@ getBackButtonAppBar(
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 5)),
             onPressed: addHintFunction,
-            child: Icon(
-              Icons.lightbulb, color: appColorYellow, size: 18,
-            )),
+            child: Image.asset(
+              'assets/icons/flashbulbOn.png',
+              height: 25,
+              color: appColorYellow,
+            ),
+        ),
       ),
       Visibility(
         visible: bookMark,
@@ -238,7 +259,6 @@ getBackButtonAppBar(
                 AssetImage('assets/sideBarIcons/bookmark.png'),
                 size: 20,
               ),
-
             ),
             if (edit == false)
               const SizedBox(
@@ -260,7 +280,6 @@ getBackButtonAppBar(
                 AssetImage('assets/sideBarIcons/highlight.png'),
                 size: 20,
               ),
-
             ),
             if (edit == false)
               const SizedBox(
@@ -269,21 +288,25 @@ getBackButtonAppBar(
           ],
         ),
       ),
-
     ],
   );
 }
 
 func() {}
 
-getBackButtonSliverAppBar(
-  context,
-  title, {
-  search = false, searchFunction = func,
-  more = false, moreFunction = func,
-  addKnowledge = false, addKnowledgeFunction = func,
-  addYellowActionableButton = false, addYellowButtonOnTap = func, addYellowButtonTitle = '', searchDelegate = false, courses = const [], categories = const []
-    }) {
+getBackButtonSliverAppBar(context, title,
+    {search = false,
+    searchFunction = func,
+    more = false,
+    moreFunction = func,
+    addKnowledge = false,
+    addKnowledgeFunction = func,
+    addYellowActionableButton = false,
+    addYellowButtonOnTap = func,
+    addYellowButtonTitle = '',
+    searchDelegate = false,
+    courses = const [],
+    categories = const []}) {
   return SliverAppBar(
     automaticallyImplyLeading: false,
     floating: true,
@@ -351,13 +374,13 @@ getBackButtonSliverAppBar(
         child: IconButton(
             onPressed: () {
               showSearch(
-                  context: context, delegate: NurtureLabSearchDelegate(courses, categories));
+                  context: context,
+                  delegate: NurtureLabSearchDelegate(courses, categories));
             },
             icon: const ImageIcon(
               AssetImage('assets/icons/search.png'),
               size: 21,
-            )
-        ),
+            )),
       ),
       Visibility(
         visible: search,
@@ -410,7 +433,8 @@ getBackButtonSliverAppBar(
                 padding: const EdgeInsets.symmetric(vertical: 8)),
             onPressed: addKnowledgeFunction,
             child: const Icon(
-              Icons.add, color: Colors.black,
+              Icons.add,
+              color: Colors.black,
             )),
       ),
       Visibility(
@@ -427,8 +451,15 @@ getBackButtonSliverAppBar(
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.add, color: Colors.black, size: 20,),
-                  Text('Add $addYellowButtonTitle', style: setTextStyle(11, FontWeight.w500, Colors.black),),
+                  const Icon(
+                    Icons.add,
+                    color: Colors.black,
+                    size: 20,
+                  ),
+                  Text(
+                    'Add $addYellowButtonTitle',
+                    style: setTextStyle(11, FontWeight.w500, Colors.black),
+                  ),
                 ],
               ),
             ),
@@ -459,7 +490,7 @@ getMenuAppBar(context) {
       return Padding(
         padding: const EdgeInsets.all(5.0),
         child: IconButton(
-         // onPressed: () => Scaffold.of(context).openDrawer(),
+          // onPressed: () => Scaffold.of(context).openDrawer(),
           onPressed: () => digitalLibraryBottomSheet(context),
           icon: const ImageIcon(
             AssetImage('assets/icons/menu.png'),
@@ -495,11 +526,19 @@ getMenuAppBar(context) {
   );
 }
 
-getMenuSideAppBar(context,title,{search = false, searchFunction = func, more = false, moreFunction = func,}) {
+getMenuSideAppBar(
+  context,
+  title, {
+  search = false,
+  searchFunction = func,
+  more = false,
+  moreFunction = func,
+}) {
   return AppBar(
     automaticallyImplyLeading: false,
     backgroundColor: Colors.white,
-    systemOverlayStyle: const SystemUiOverlayStyle(statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
+    systemOverlayStyle: const SystemUiOverlayStyle(
+        statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark),
     scrolledUnderElevation: 0,
     // toolbarHeight: 0,
     leading: Builder(builder: (context) {
@@ -516,7 +555,13 @@ getMenuSideAppBar(context,title,{search = false, searchFunction = func, more = f
       );
     }),
     titleSpacing: 0,
-    title: Text(title, style: setTextStyle(18.0, FontWeight.w600,),),
+    title: Text(
+      title,
+      style: setTextStyle(
+        18.0,
+        FontWeight.w600,
+      ),
+    ),
     actions: [
       Visibility(
         visible: search,
