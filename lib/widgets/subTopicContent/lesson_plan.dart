@@ -425,26 +425,28 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       case "video":
         {
-          if(jsonDecode(page.content)['file'] != null) {
-            var source = PodPlayerVideoSource.network;
-            if(jsonDecode(page.content)['file'].toString().contains('vimeo')) {
-              source = PodPlayerVideoSource.vimeo;
-            } else if(jsonDecode(page.content)['file'].toString().contains('youtube')) {
-              source = PodPlayerVideoSource.youtube;
+          if(page.contentId.isEmpty) {
+            if(jsonDecode(page.content)['file'] != null) {
+              var source = PodPlayerVideoSource.network;
+              if(jsonDecode(page.content)['file'].toString().contains('vimeo')) {
+                source = PodPlayerVideoSource.vimeo;
+              } else if(jsonDecode(page.content)['file'].toString().contains('youtube')) {
+                source = PodPlayerVideoSource.youtube;
+              }
+              contentWidget = jsonDecode(page.content)['file'].toString().contains('vimeo')?
+              AspectRatio(
+                  aspectRatio: 16/9,
+                  child: VimeoPlayer(videoId: jsonDecode(page.content)['file'].toString().split('/').toList().last)):
+              PodVideoPlayerWidget(
+                podPlayerController: initializePodPlayer(source, jsonDecode(page.content)['file'], false),
+              );
             }
-            contentWidget = jsonDecode(page.content)['file'].toString().contains('vimeo')?
-            AspectRatio(
-                aspectRatio: 16/9,
-                child: VimeoPlayer(videoId: jsonDecode(page.content)['file'].toString().split('/').toList().last)):
-                PodVideoPlayerWidget(
-              podPlayerController: initializePodPlayer(source, jsonDecode(page.content)['file'], false),
-            );
           }
           else {
             contentWidget = (gotContents[page.contentId]?.contentUrl ?? '').contains('vimeo')?
             AspectRatio(
                 aspectRatio: 16/9,
-                child: VimeoPlayer(videoId: jsonDecode(page.content)['file'].toString().split('/').toList().last)):
+                child: VimeoPlayer(videoId: (gotContents[page.contentId]?.contentUrl ?? '').split('/').toList().last)):
             PodVideoPlayerWidget(
               podPlayerController: initializePodPlayer(
                   gotContents[page.contentId]?.videoType == 'Youtube'?
@@ -789,6 +791,13 @@ class _LessonPlanState extends State<LessonPlan> {
         return const Divider();
     }
     return Text(page.type);
+  }
+
+  @override
+  void didUpdateWidget(covariant LessonPlan oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    getContents();
+    getGradesAndProgress();
   }
 
   @override

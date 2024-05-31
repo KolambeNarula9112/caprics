@@ -4,6 +4,8 @@ import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/models/subjectModels/school_admin_subject_model.dart';
 import 'package:caprics/screens/media/playlist_details.dart';
+import 'package:caprics/services/media/recentContent/create_content_viewlog.dart';
+import 'package:caprics/stateManagementProviders/media/recent_viewed_content_provider.dart';
 import 'package:caprics/widgets/bottomSheets/media/cast_media.dart';
 import 'package:caprics/screens/media/media_search_delegate.dart';
 import 'package:caprics/services/media/dashboardContent/media_dashboard_content.dart';
@@ -62,6 +64,7 @@ class _MediaScreenState extends State<MediaScreen>  {
   @override
   void initState() {
     super.initState();
+    Provider.of<RecentViewedContentProvider>(context, listen: false).getRecentViewedContent();
     getMediaDashboardContent().then((value) {
       if(value != 'failed') {
         content = value;
@@ -159,11 +162,11 @@ class _MediaScreenState extends State<MediaScreen>  {
   @override
   Widget build(BuildContext context) {
     return Consumer2<FloatingPlayerWidgetProvider, GetAllPlaylistProvider>(
-        builder: (context, value, allPlaylists, child) {
+        builder: (context, floatingPlayer, allPlaylists, child) {
         return  dataFetched?
         Scaffold(
           backgroundColor: Colors.white,
-          appBar: value.heightOfBottomSheet == MediaQuery.of(context).size.height?
+          appBar: floatingPlayer.heightOfBottomSheet == MediaQuery.of(context).size.height?
           AppBar(
             toolbarHeight: 0,
           ):
@@ -171,7 +174,7 @@ class _MediaScreenState extends State<MediaScreen>  {
               context, '',
               filter: true,
               filterFunction: filterBottomSheet,
-              cast: value.getBottomPlayerVisibilityStatus,
+              cast: floatingPlayer.getBottomPlayerVisibilityStatus,
               castFunction: castScreen,
               search: true,
               searchFunction: searchFunction
@@ -227,47 +230,61 @@ class _MediaScreenState extends State<MediaScreen>  {
                         )
                       else if(failedToGetData)
                         Center(child: Text('Failed to fetch tags!', style: setTextStyle(14, FontWeight.w500),),),
-                      FutureBuilder(
-                          future: recentViewedContentFuture,
-                          builder: (context, snapshot) {
-                            if(snapshot.connectionState == ConnectionState.waiting) {
-                              return Center(
-                                child: getCircularProgressIndicator(),
-                              );
-                            }
-                            else if(snapshot.hasData) {
-                              List<RecentViewedContentModel> recentViewedContent = snapshot.data!;
+                      Consumer<RecentViewedContentProvider>(
+                          builder: (context, value, child) {
+                            List<RecentViewedContentModel> recentViewedContent = value.recentViewedContent;
 
-                              return snapshot.data!.isNotEmpty?
-                              Column(
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          'Continue for Deepak',
-                                          style: setTextStyle(15, FontWeight.w600),
-                                        ),
-                                        InkWell(
-                                          onTap: () {},
-                                          child: Text(
-                                            'View all',
-                                            style: setTextStyle(13, FontWeight.w500),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                            return recentViewedContent.isNotEmpty?
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 15, bottom: 10),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        'Continue for ${Constants.userName}',
+                                        style: setTextStyle(15, FontWeight.w600),
+                                      ),
+                                      // InkWell(
+                                      //   onTap: () {},
+                                      //   child: Text(
+                                      //     'View all',
+                                      //     style: setTextStyle(13, FontWeight.w500),
+                                      //   ),
+                                      // ),
+                                    ],
                                   ),
-                                  SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Wrap(
-                                      children: recentViewedContent.map((e) {
-                                        final contentItem = e;
-                                        return contentItem.contentId!=null?
-                                        Padding(
-                                          padding: const EdgeInsets.only(left: 10, right: 5, top: 10, bottom: 10),
+                                ),
+                                SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: Wrap(
+                                    children: recentViewedContent.map((e) {
+                                      final contentItem = e;
+                                      return contentItem.contentId!=null?
+                                      Padding(
+                                        padding: const EdgeInsets.only(left: 10, right: 5, top: 10, bottom: 10),
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            DashboardContentModel? currentContentItem2;
+                                            for(var item in filteredContent) {
+                                              if(item.id == contentItem.contentId?.id) {
+                                                currentContentItem2 = item;
+                                                break;
+                                              }
+                                            }
+                                            if(currentContentItem2 != null) {
+                                              floatingPlayer.setBottomPlayerVisibilityStatus(true);
+                                              floatingPlayer.flushQueue(true);
+                                              floatingPlayer.addContentInQueue(currentContentItem2);
+                                              floatingPlayer.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
+                                              createContentViewLog(context, currentContentItem2.id!, DateTime.now());
+                                            } else {
+                                              showSnackbar(context, 'Could not fetch details.');
+                                            }
+
+                                          },
                                           child: Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
@@ -282,6 +299,8 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                   children: [
                                                     (contentItem.contentId?.thumbnail?.fileName != null)?
                                                     Image.network(
+                                                        (contentItem.contentId?.thumbnail?.fileName ?? '').contains('s3')?
+                                                        (contentItem.contentId?.thumbnail?.fileName ?? ''):
                                                         Constants.capricsUploadsAPI+ (contentItem.contentId?.thumbnail?.fileName ?? '')
                                                     ):
                                                     Image.asset(
@@ -307,16 +326,15 @@ class _MediaScreenState extends State<MediaScreen>  {
                                               ),
                                             ],
                                           ),
-                                        ):
-                                        const SizedBox.shrink();
-                                      }).toList(),
-                                    ),
-                                  )
-                                ],
-                              ):
-                              const SizedBox.shrink();
-                            }
-                            return Center(child: Text('Failed to load recent viewed content!', style: setTextStyle(22, FontWeight.w500)));
+                                        ),
+                                      ):
+                                      const SizedBox.shrink();
+                                    }).toList(),
+                                  ),
+                                )
+                              ],
+                            ):
+                            const SizedBox.shrink();
                           }
                       ),
                       Padding(
@@ -328,6 +346,9 @@ class _MediaScreenState extends State<MediaScreen>  {
                           ],
                         ),
                       ),
+
+
+
                       Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -339,12 +360,12 @@ class _MediaScreenState extends State<MediaScreen>  {
                                     const SizedBox()
                                   else if(allPlaylists.playListGetter!.playlist!.isNotEmpty)
                                     SizedBox(
-                                      height: 124,
+                                      height: 160,
                                       child: ListView.builder(
                                           shrinkWrap: true,
                                           scrollDirection: Axis.horizontal,
                                           itemCount: allPlaylists.playListGetter!.playlist?.length,
-                                          itemExtent: 130,
+                                          itemExtent: 150,
                                           itemBuilder: (context, index) {
                                             final playListItem = allPlaylists.playListGetter!.playlist?[index];
                                             if(playListItem!.contents != null){
@@ -368,8 +389,8 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                           Positioned(
                                                             top: -3,
                                                             child: Container(
-                                                              height: 50,
-                                                              width: 110,
+                                                              height: 100,
+                                                              width: 130,
                                                               // clipBehavior: Clip.antiAlias,
                                                               decoration: BoxDecoration(
                                                                 color: appColorYellow.withOpacity(.80),
@@ -379,21 +400,27 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                             ),
                                                           ),
                                                           Container(
+                                                              width: 150,
+                                                              height: 100,
                                                               clipBehavior: Clip.antiAlias,
                                                               decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(12)),),
-                                                              child: (playListItem.contents!.isNotEmpty)
-                                                                  ? (playListItem.contents?[0].thumbnail?.fileName != null ?
+                                                              child: (playListItem.contents!.isNotEmpty) ?
+                                                              (playListItem.contents?[0].thumbnail?.fileName != null ?
                                                               Image.network(
+                                                                  (playListItem.contents![0].thumbnail!.fileName!).contains('s3')?
+                                                                  (playListItem.contents![0].thumbnail!.fileName!):
                                                                   Constants.capricsUploadsAPI + (playListItem.contents![0].thumbnail!.fileName!),
                                                                   fit: BoxFit.cover
-                                                              )
-                                                                  : Image.asset('assets/images/media1.png',fit: BoxFit.cover))
-                                                                  : Image.asset('assets/images/media1.png',fit: BoxFit.cover)
+                                                              ) :
+                                                              Image.asset('assets/images/media1.png',fit: BoxFit.cover)) :
+                                                              Image.asset('assets/images/media1.png',fit: BoxFit.cover)
                                                           ),
                                                           Positioned(
+                                                            top: 0,
+                                                            bottom: 0,
                                                             child: Container(
-                                                              width: 130,
-                                                              height: 70,
+                                                              width: 140,
+                                                              // height: 70,
                                                               clipBehavior: Clip.antiAlias,
                                                               decoration: BoxDecoration(
                                                                   borderRadius: const BorderRadius.all(Radius.circular(12)),
@@ -493,12 +520,15 @@ class _MediaScreenState extends State<MediaScreen>  {
                           itemExtent: 220,
                           itemBuilder: (context, index) {
                             DashboardContentModel currentContentItem = filteredContent[index];
+
                             return GestureDetector(
                               onTap: () {
-                                value.setBottomPlayerVisibilityStatus(true);
-                                value.flushQueue(true);
-                                value.addContentInQueue(currentContentItem);
-                                value.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
+                                floatingPlayer.setBottomPlayerVisibilityStatus(true);
+                                floatingPlayer.flushQueue(true);
+                                floatingPlayer.addContentInQueue(currentContentItem);
+                                floatingPlayer.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
+                                createContentViewLog(context, currentContentItem.id!, DateTime.now());
+
                                 // showModalBottomSheet(
                                       //     context: context,
                                       //     backgroundColor: Colors.transparent,
@@ -655,7 +685,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                 )
               )
           ),
-          bottomSheet: value.getBottomPlayerVisibilityStatus?
+          bottomSheet: floatingPlayer.getBottomPlayerVisibilityStatus?
           const DraggableBottomSheet():
           const SizedBox.shrink(),
         ):

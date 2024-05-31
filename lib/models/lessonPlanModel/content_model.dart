@@ -48,9 +48,9 @@ class ContentIdModel {
         ? Thumbnail.fromJson(json['thumbnail'])
         : null;
     id = json['_id'];
-    boardId = json['boardId'];
-    classId = json['classId'];
-    subjectId = json['subjectId'];
+    boardId = json['boardId'][0];
+    classId = json['classId'][0];
+    subjectId = json['subjectId'][0];
     versionId = json['versionId'];
     title = json['title'];
     description = json['description'];

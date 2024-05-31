@@ -129,17 +129,16 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
                   child: Column(
                     children: [
                       ControlButtons(
-                          sourceUrl: Constants.capricsUploadsAPI +
+                          sourceUrl:
+                          (currentDashboardContentModel.contentUrl ?? '').contains('s3')?
+                          (currentDashboardContentModel.contentUrl ?? ''):
+                          Constants.capricsUploadsAPI +
                               (currentDashboardContentModel.contentUrl ?? '')
                       )
                     ],
                   )
               ),
             ),
-            // ControlButtons(
-            //     sourceUrl: Constants.capricsUploadsAPI +
-            //     (currentDashboardContentModel.contentUrl ?? '')
-            // ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(

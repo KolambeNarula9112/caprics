@@ -3,6 +3,7 @@ import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/models/subjectModels/school_admin_subject_model.dart';
+import 'package:caprics/services/media/recentContent/create_content_viewlog.dart';
 import 'package:caprics/stateManagementProviders/media/get_all_playlist_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/bottomSheets/media/draggable_bottom_sheet.dart';
@@ -195,6 +196,7 @@ class MediaSearchDelegate extends SearchDelegate {
                         value.flushQueue(true);
                         value.addContentInQueue(contentItem);
                         value.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
+                        createContentViewLog(context, contentItem.id!, DateTime.now());
                         // showModalBottomSheet(
                         //     context: context,
                         //     backgroundColor: Colors.transparent,

@@ -421,7 +421,8 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                                           contentItem['contentId']['description'] ?? '',
                                           style: setTextStyle(16, FontWeight.w500),
                                         ),
-                                        const SizedBox(height: 20),
+                                        if(contentItem['contentId']['description'].toString().isNotEmpty)
+                                          const SizedBox(height: 20),
                                         Align(
                                             alignment: Alignment.center,
                                             child: Container(

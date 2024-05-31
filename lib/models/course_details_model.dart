@@ -217,7 +217,7 @@ class PageModel {
   PageModel.fromJson(Map<String, dynamic> json) {
     // print("PAGE : $json");
     type = json['type'];
-    content = jsonEncode(json['content']);
+    content = jsonEncode(json['content'] ?? {}) ;
     priorityOrder = json['priorityOrder'];
     contentId = json['contentId'] ?? "";
     id = json['_id'];

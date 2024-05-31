@@ -82,7 +82,7 @@ class _BasicDetailsState extends State<BasicDetails> {
       genderDetails = value;
       if(value.lookupTypes != null && (value.lookupTypes ?? []).isNotEmpty) {
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          genderList.add([val.code, val.sId]);
+          genderList.add([val.code, val.id]);
         }
       }
 
@@ -102,7 +102,7 @@ class _BasicDetailsState extends State<BasicDetails> {
       bloodGroupDetails = value;
       if(value.lookupTypes != null && (value.lookupTypes ?? []).isNotEmpty) {
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          bloodGroupList.add([val.code, val.sId]);
+          bloodGroupList.add([val.code, val.id]);
         }
       }
 
@@ -122,7 +122,7 @@ class _BasicDetailsState extends State<BasicDetails> {
       maritalDetails = value;
       if(value.lookupTypes != null && (value.lookupTypes ?? []).isNotEmpty) {
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          maritalList.add([val.code, val.sId]);
+          maritalList.add([val.code, val.id]);
         }
       }
 
@@ -142,7 +142,7 @@ class _BasicDetailsState extends State<BasicDetails> {
       nationalityDetails = value;
       if(value.lookupTypes != null && (value.lookupTypes ?? []).isNotEmpty) {
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          nationalityList.add([val.code, val.sId]);
+          nationalityList.add([val.code, val.id]);
         }
       }
 

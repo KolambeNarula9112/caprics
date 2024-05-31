@@ -73,7 +73,7 @@ class Contents {
   String? title;
   String? description;
   String? contentUrl;
-  String? contentType;
+  String? contentType, videoType;
   String? visibility;
 
   Contents(
@@ -84,6 +84,7 @@ class Contents {
         this.description,
         this.contentUrl,
         this.contentType,
+        this.videoType,
         this.visibility,
       });
 
@@ -96,6 +97,7 @@ class Contents {
     description = json['description'];
     contentUrl = json['contentUrl'];
     contentType = json['contentType'];
+    videoType = json['videoType'];
     visibility = json['visibility'];
   }
 
@@ -109,6 +111,7 @@ class Contents {
     data['description'] = description;
     data['contentUrl'] = contentUrl;
     data['contentType'] = contentType;
+    data['videoType'] = videoType;
     data['visibility'] = visibility;
     return data;
   }

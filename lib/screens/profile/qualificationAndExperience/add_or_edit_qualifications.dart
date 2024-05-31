@@ -56,7 +56,7 @@ class _AddOrEditQualificationsState extends State<AddOrEditQualifications> {
       getDegreeDetails().then((value){
         degreeDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          degreeList.add([val.code, val.sId]);
+          degreeList.add([val.code, val.id]);
         }
         if(mounted) {
           setState(() {
@@ -84,7 +84,7 @@ class _AddOrEditQualificationsState extends State<AddOrEditQualifications> {
       getDegreeDetails().then((value){
         degreeDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          degreeList.add([val.code, val.sId]);
+          degreeList.add([val.code, val.id]);
         }
         for(var degree in degreeList) {
           if(degree[1] == qualificationData.degree?.id) {

@@ -75,7 +75,6 @@ dependencies:
   firebase_core:
   ann_quill_html_editor:
   vocsy_epub_viewer: ^2.0.0
-#  epub_view:
 
 
 

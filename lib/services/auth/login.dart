@@ -21,8 +21,10 @@ login(context, email, password) async{
     sharedPreferences.setBool(Constants.userLoggedInKey, true);
     sharedPreferences.setString(Constants.accessToken, response['accessToken']);
     sharedPreferences.setString(Constants.userId, response['user']['_id']);
+    sharedPreferences.setString(Constants.userNameKey, response['user']['fName']);
     Constants.accessTokenValue = response['accessToken'];
     Constants.userIdValue = response['user']['_id'];
+    Constants.userName = response['user']['fName'];
     if(response['user']['usertype'] == 'Staff') {
       nextScreenReplacement(context, const LandingScreen(showVideo: false));
     } else {

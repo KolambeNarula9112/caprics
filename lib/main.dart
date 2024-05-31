@@ -99,6 +99,7 @@ class _CapricsState extends State<Caprics> {
     if((sharedPreferences.getString(Constants.accessToken) != null) && (sharedPreferences.getString(Constants.accessToken) != '')){
       Constants.accessTokenValue = sharedPreferences.getString(Constants.accessToken)!;
       Constants.userIdValue = sharedPreferences.getString(Constants.userId)!;
+      Constants.userName = sharedPreferences.getString(Constants.userNameKey)!;
       Constants.totalStorage = sharedPreferences.getInt(Constants.totalStorageKey) ?? 0;
       Constants.previousCoursesStorage = sharedPreferences.getInt(Constants.previousCoursesStorageKey) ?? 0;
     }

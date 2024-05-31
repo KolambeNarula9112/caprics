@@ -24,9 +24,6 @@ Future getMediaDashboardContent() async {
               break;
             }
           }
-          // if(grade.gradeId == item.classId?.id) {
-          //   gradeFound = true;
-          // }
           for(var subjectIdSubject in item.subjectId) {
             for(var subject in grade.sections) {
               if(subjectIdSubject.id == subject.subject?.subjectId) {
@@ -38,12 +35,6 @@ Future getMediaDashboardContent() async {
               break;
             }
           }
-          // for(var subject in grade.sections) {
-          //   if(item.subjectId?.id == subject.subject?.subjectId) {
-          //     subjectFound = true;
-          //     break;
-          //   }
-          // }
           if(gradeFound && subjectFound) {
             returnResponse.add(item);
             break;
@@ -51,7 +42,7 @@ Future getMediaDashboardContent() async {
         }
       }
     });
-    returnResponse.removeWhere((element) => ((element.includeInDigitalLibrary ?? false) == false));
+    returnResponse.removeWhere((element) => (!(element.includeInDigitalLibrary ?? false) || !(element.accessibility?.contains('Instructors') ?? false)));
     // debugPrint('response of get api: $response');
     return returnResponse;
   }

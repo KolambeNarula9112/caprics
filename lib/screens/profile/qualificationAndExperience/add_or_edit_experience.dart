@@ -56,7 +56,7 @@ class _AddExperienceState extends State<AddExperience> {
       getEmployeeTypeDetails().then((value){
         employeeTypeDetails = value;
         for(var val in (value.lookupTypes![0].lookupValues ?? [])) {
-          employeeTypeList.add([val.code, val.sId]);
+          employeeTypeList.add([val.code, val.id]);
         }
         if(mounted) {
           setState(() {

@@ -276,30 +276,6 @@ class _DocumentState extends State<Document> {
                                   ),
                                 ),
                               )
-                            // Container(
-                            //   alignment: Alignment.center,
-                            //   decoration: BoxDecoration(
-                            //     // color: contentCategorySelected[index]? getColorFromHexString('${playListItem.colorCode}'): Colors.red,
-                            //     image: DecorationImage(
-                            //         image: Svg(
-                            //             'assets/icons/doc_elipse.svg',
-                            //             color: contentCategorySelected[index]? getColorFromHexString('${playListItem.colorCode}'): Colors.red
-                            //         ),
-                            //       colorFilter: ColorFilter.mode(
-                            //           contentCategorySelected[index]? getColorFromHexString('${playListItem.colorCode}'): Colors.red,
-                            //           BlendMode.color
-                            //       )
-                            //     ),
-                            //   ),
-                            //   child: Padding(
-                            //     padding: const EdgeInsets.all(8.0),
-                            //     child: Text(
-                            //       '${playListItem.name}',
-                            //       style: setTextStyle(8, FontWeight.w700, contentCategorySelected[index]? Colors.white: Colors.black),
-                            //       textAlign: TextAlign.center,
-                            //     ),
-                            //   ),
-                            // ),
                           ),
                         );
                       },
@@ -322,9 +298,6 @@ class _DocumentState extends State<Document> {
                       final currentContent = filteredContent[index];
                       return GestureDetector(
                         onTap: (){
-                          // debugPrint('current: $currentContent');
-                          // debugPrint('current: ${currentContent.document?.fileName}');
-                          // debugPrint('current doc type: ${currentContent.documentType}');
                           currentContent.document != null?
                           nextScreen(context, ViewContent(content: currentContent,)
                           ): null;
@@ -416,7 +389,7 @@ class _DocumentState extends State<Document> {
                                         IconButton(
                                             onPressed: (){
                                               FileDownloader.downloadFile(
-                                                  url: '${Constants.capricsUploadsAPI}${currentContent.document?.fileName}' ,
+                                                  url: (currentContent.document?.fileName ?? '').contains('s3')? (currentContent.document?.fileName ?? ''): '${Constants.capricsUploadsAPI}${currentContent.document?.fileName}' ,
                                                   name: "${currentContent.document?.originalName}",
                                                   notificationType: NotificationType.all,
                                                   onProgress: (String? fileName, double progress) {

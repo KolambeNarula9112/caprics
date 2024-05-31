@@ -45,7 +45,7 @@ class RecentViewedContentModel {
 
 class ContentId {
   Thumbnail? thumbnail;
-  String? sId;
+  String? id;
   String? title;
   String? description;
   String? contentUrl;
@@ -57,7 +57,7 @@ class ContentId {
   ContentId(
       {
         this.thumbnail,
-        this.sId,
+        this.id,
         this.title,
         this.description,
         this.contentUrl,
@@ -71,7 +71,7 @@ class ContentId {
     thumbnail = json['thumbnail'] != null
         ? Thumbnail.fromJson(json['thumbnail'])
         : null;
-    sId = json['_id'];
+    id = json['_id'];
     title = json['title'];
     description = json['description'];
     contentUrl = json['contentUrl'];
@@ -86,7 +86,7 @@ class ContentId {
     if (thumbnail != null) {
       data['thumbnail'] = thumbnail!.toJson();
     }
-    data['_id'] = sId;
+    data['_id'] = id;
     data['title'] = title;
     data['description'] = description;
     data['contentUrl'] = contentUrl;

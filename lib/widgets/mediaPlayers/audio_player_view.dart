@@ -14,20 +14,33 @@ class ControlButtons extends StatefulWidget {
 class _ControlButtonsState extends State<ControlButtons> with TickerProviderStateMixin {
   late AnimationController controller;
   AudioPlayer player = AudioPlayer();
+  int totalLength = 1, currentPosition =0 ;
 
   @override
   void initState() {
     super.initState();
+    debugPrint('!@#!@# init');
     player.setAudioSource(AudioSource.uri(
         Uri.parse(widget.sourceUrl))).then((value) {
       // debugPrint('len ${player.duration!.inMilliseconds}');
+      totalLength = player.duration?.inMilliseconds ?? 1;
+      currentPosition = player.currentIndex ?? 0;
+      player.positionStream.listen((position) {
+        debugPrint('!@#!@# position $currentPosition total length $totalLength');
+        if (position.inMilliseconds > 0 && position.inMilliseconds < totalLength) {
+          setState(() {
+            currentPosition = position.inMilliseconds;
+            debugPrint('!@#!@# position $currentPosition');
+          });
+        }
+      });
       controller = AnimationController(
         vsync: this,
         duration: Duration(milliseconds: player.duration!.inMilliseconds),
-      )..addListener(() {
-        setState(() {});
-      });
+      );
     });
+
+
   }
 
   @override
@@ -98,12 +111,13 @@ class _ControlButtonsState extends State<ControlButtons> with TickerProviderStat
                 }
               },
             ),
-            // Flexible(
-            //   child: LinearProgressIndicator(
-            //     value: 0.1,
-            //   ),
-            // )
-            // Opens speed slider dialog
+            Flexible(
+              child: LinearProgressIndicator(
+                value: currentPosition/totalLength,
+                backgroundColor: Colors.grey,
+                valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+              ),
+            ),
             // StreamBuilder<double>(
             //   stream: player.speedStream,
             //   builder: (context, snapshot) => IconButton(
