@@ -187,46 +187,45 @@ class _LandingScreenState extends State<LandingScreen> {
           branchesFetched
               ? (Constants.prod
                 ? (showNurtureLab
-                    ? NurtureLabScreen() // navigationScreensForProd.elementAt(_selectedIndex)
-                            // :  const MediaScreen()
-                            // : MediaScreen()
-                    : Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 50),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      RichText(
-                                        textAlign: TextAlign.center,
-                                        text: TextSpan(
-                                            text: 'You do not have access to the ',
-                                            style: setTextStyle(18, FontWeight.w600),
-                                            children: [
-                                              TextSpan(
-                                                text: '"LMS module". ',
-                                                style: setTextStyle(18, FontWeight.w600).copyWith(
-                                                        fontStyle: FontStyle.italic)
-                                              ),
-                                              TextSpan(
-                                                text: 'Please contact you branch for the access.',
-                                                style: setTextStyle(18, FontWeight.w600))
-                                            ]
-                                        ),
-                                      ),
-                                      const SizedBox(height: 40),
-                                      ElevatedButton(
-                                          onPressed: () {
-                                            Constants.singOut(context);
-                                          },
-                                          child: Text(
-                                            'Sign Out',
-                                            style: setTextStyle(14, FontWeight.w600),
-                                          )
-                                      )
-                                    ],
-                                  ),
-                                ),
-                            )
+                    ? navigationScreensForProd.elementAt(_selectedIndex) // NurtureLabScreen() //
+                    :  const MediaScreen()
+                    // : Center(
+                    //             child: Padding(
+                    //               padding: const EdgeInsets.symmetric(horizontal: 50),
+                    //               child: Column(
+                    //                 mainAxisSize: MainAxisSize.min,
+                    //                 children: [
+                    //                   RichText(
+                    //                     textAlign: TextAlign.center,
+                    //                     text: TextSpan(
+                    //                         text: 'You do not have access to the ',
+                    //                         style: setTextStyle(18, FontWeight.w600),
+                    //                         children: [
+                    //                           TextSpan(
+                    //                             text: '"LMS module". ',
+                    //                             style: setTextStyle(18, FontWeight.w600).copyWith(
+                    //                                     fontStyle: FontStyle.italic)
+                    //                           ),
+                    //                           TextSpan(
+                    //                             text: 'Please contact you branch for the access.',
+                    //                             style: setTextStyle(18, FontWeight.w600))
+                    //                         ]
+                    //                     ),
+                    //                   ),
+                    //                   const SizedBox(height: 40),
+                    //                   ElevatedButton(
+                    //                       onPressed: () {
+                    //                         Constants.singOut(context);
+                    //                       },
+                    //                       child: Text(
+                    //                         'Sign Out',
+                    //                         style: setTextStyle(14, FontWeight.w600),
+                    //                       )
+                    //                   )
+                    //                 ],
+                    //               ),
+                    //             ),
+                    //         )
                 )
                 : (showNurtureLab
                     ? navigationScreens.elementAt(_selectedIndex)
@@ -234,10 +233,10 @@ class _LandingScreenState extends State<LandingScreen> {
                 )
               )
               : getCircularProgressIndicator()
-          : NoInternet(),
+          : const NoInternet(),
         ),
       ),
-      bottomNavigationBar: (Constants.prod /*&& !showNurtureLab*/)?
+      bottomNavigationBar: (Constants.prod && !showNurtureLab)?
       null:
       (branchesFetched && videoDone?
       Padding(

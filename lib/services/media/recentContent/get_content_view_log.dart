@@ -7,7 +7,6 @@ Future<List<RecentViewedContentModel>> getRecentViewedContentLog() async {
   List<RecentViewedContentModel> viewLog = [];
   APICalls apiCalls = APICalls(path: APIPath.recentViewedContent, body: {});
   dynamic response = await apiCalls.getData(withHeader: true,);
-  debugPrint('response@@@@@@@@@@@@@@@@@@@@ $response ${DateTime.now()}');
   if(response['status'] == 'success') {
      viewLog = List<RecentViewedContentModel>.from(response['data'].map((e) => RecentViewedContentModel.fromJson(e))).toList();
   }
