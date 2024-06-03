@@ -25,7 +25,8 @@ class APICalls {
           headers: {
             'Authorization': 'Bearer ${Constants.accessTokenValue}',
             'Content-Type': 'application/json',
-            'Connection': 'keep-alive'
+            "Connection": "Keep-Alive",
+            "Keep-Alive": "timeout=5, max=1000"
           },
         );
       } else {

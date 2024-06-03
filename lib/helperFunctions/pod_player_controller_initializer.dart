@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:pod_player/pod_player.dart';
 
 initializePodPlayer(source, videoPath, autoPlay) {
-  debugPrint('@@@ ${videoPath}');
+  debugPrint('@@@ $videoPath');
   switch(source) {
     case PodPlayerVideoSource.youtube:
       debugPrint('@@@ entered youtube');
       return PodPlayerController(
           playVideoFrom: PlayVideoFrom.youtube(
-              videoPath, live: false),
+              videoPath.toString().split('/').toList().last, live: false),
           podPlayerConfig: PodPlayerConfig(
               autoPlay: autoPlay,
               videoQualityPriority: [1080, 720, 360]
@@ -27,17 +27,17 @@ initializePodPlayer(source, videoPath, autoPlay) {
           )
       )..initialise();
     default:
-      debugPrint('@@@ entered network');
+
+      String uri = videoPath.contains('s3')? videoPath: (Constants.capricsUploadsAPI + videoPath);
+      debugPrint('@@@ entered network $uri');
       return PodPlayerController(
           playVideoFrom: PlayVideoFrom.network(
-              Constants.capricsUploadsAPI + videoPath,
-            videoPlayerOptions: VideoPlayerOptions(
-
-            )
+              uri,
+              // videoPlayerOptions: VideoPlayerOptions()
           ),
           podPlayerConfig: PodPlayerConfig(
               autoPlay: autoPlay,
-              videoQualityPriority: [1080, 720, 360]
+              // videoQualityPriority: [1080, 720, 360]
           )
       )..initialise();
   }

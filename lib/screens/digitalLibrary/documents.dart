@@ -46,8 +46,11 @@ class _DocumentState extends State<Document> {
   @override
   void initState() {
     super.initState();
+    initializeValues();
+  }
 
-    getDocuments().then((value) {
+  initializeValues() async{
+    await getDocuments().then((value) {
       if(value != 'failed') {
         apiResponse = value;
         filteredContent = value;
@@ -65,25 +68,24 @@ class _DocumentState extends State<Document> {
       }
     });
 
-
-    getGrades().then((value) {
+    await getGrades().then((value) {
       grades = value;
       gradesFetched = true;
       for(var grade in grades) {
         if(!uniqueGradeIds.contains(grade.gradeId)) {
           gradeList.add([grade.gradeName, grade.gradeId]);
+          selectedGrade = gradeList[0];
           uniqueGradeIds.add(grade.gradeId);
         }
 
       }
       if(mounted) {
-        setState(() {}
-        );
+        setState(() {});
       }
       // debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
     });
 
-    getMasterSubjects().then((value) {
+    await getMasterSubjects().then((value) {
       subjects = value;
       subjectsFetched = true;
       if(mounted) {
@@ -91,7 +93,7 @@ class _DocumentState extends State<Document> {
       }
       // debugPrint('in subject: $subjects');
     });
-
+    filterCont();
   }
 
   getGradeName(gradeID) {
@@ -260,11 +262,10 @@ class _DocumentState extends State<Document> {
                                     break;
                                   }
                                 }
-                                // setState(() {});
                                 filterCont();
                               },
                               child: CustomPaint(
-                                painter: CategorySelectorPainter(color: contentCategorySelected[index]? getColorFromHexString(playListItem.colorCode): Colors.transparent),
+                                painter: CategorySelectorPainter(color: contentCategorySelected[index]? getColorFromHexString(playListItem.colorCode): appColorYellow),
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 4),
                                   child: Center(
@@ -389,8 +390,10 @@ class _DocumentState extends State<Document> {
                                         IconButton(
                                             onPressed: (){
                                               FileDownloader.downloadFile(
-                                                  url: (currentContent.document?.fileName ?? '').contains('s3')? (currentContent.document?.fileName ?? ''): '${Constants.capricsUploadsAPI}${currentContent.document?.fileName}' ,
-                                                  name: "${currentContent.document?.originalName}",
+                                                  url: (currentContent.contentUrl ?? '').contains('s3')
+                                                      ? (currentContent.contentUrl ?? '').replaceAll('%20', " ")
+                                                      : '${Constants.capricsUploadsAPI}${(currentContent.contentUrl ?? '').replaceAll('%20', " ")}',
+                                                  name: "${currentContent.title}",
                                                   notificationType: NotificationType.all,
                                                   onProgress: (String? fileName, double progress) {
                                                     debugPrint('FILE fileName HAS PROGRESS $progress');

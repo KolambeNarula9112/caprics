@@ -19,6 +19,8 @@ import 'package:flutter_highlighter/themes/github.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html/parser.dart' as html_parser;
+import 'package:pod_player/pod_player.dart';
+import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:caprics/models/lessonPlanModel/content_model.dart';
 import 'package:caprics/models/course_details_model.dart';
@@ -153,6 +155,9 @@ class _LessonPlanState extends State<LessonPlan> {
         ContentIdModel con = await getContent(widget.page[i].contentId);
         gotContents[widget.page[i].contentId] = con;
       }
+    }
+    if(mounted) {
+      setState((){});
     }
   }
 
@@ -430,16 +435,26 @@ class _LessonPlanState extends State<LessonPlan> {
               var source = PodPlayerVideoSource.network;
               if(jsonDecode(page.content)['file'].toString().contains('vimeo')) {
                 source = PodPlayerVideoSource.vimeo;
-              } else if(jsonDecode(page.content)['file'].toString().contains('youtube')) {
+              } else if(jsonDecode(page.content)['file'].toString().contains('youtube') || jsonDecode(page.content)['file'].contains('youtu.be')) {
                 source = PodPlayerVideoSource.youtube;
               }
+              // if(jsonDecode(page.content)['file'].toString().contains('vimeo')) {
+              //   contentWidget = ;
+              // }
+              // else {
+              //   PodPlayerController podController = ;
+              //   podController.initialise().then((value) {
+              //     contentWidget =
+              //   });
+              // }
               contentWidget = jsonDecode(page.content)['file'].toString().contains('vimeo')?
               AspectRatio(
                   aspectRatio: 16/9,
-                  child: VimeoPlayer(videoId: jsonDecode(page.content)['file'].toString().split('/').toList().last)):
-              PodVideoPlayerWidget(
+                  child: VimeoPlayer(videoId: jsonDecode(page.content)['file'].toString().split('/').toList().last))
+              :PodVideoPlayerWidget(
                 podPlayerController: initializePodPlayer(source, jsonDecode(page.content)['file'], false),
               );
+
             }
           }
           else {
@@ -547,6 +562,11 @@ class _LessonPlanState extends State<LessonPlan> {
               gotContents[page.contentId] != null) {
             contentWidget = InkWell(
               onTap: () {
+                if(gotContents[page.contentId]?.visibility == 'Public') {
+                  openPdfViewBottomSheet(gotContents[page.contentId]?.contentUrl, download: true);
+                } else {
+                  openPdfViewBottomSheet(gotContents[page.contentId]?.contentUrl, download: false);
+                }
                 // print(gotContents[page.contentId]!.contentUrl);
               },
               child: Align(
@@ -582,9 +602,9 @@ class _LessonPlanState extends State<LessonPlan> {
             var fileName = jsonDecode(page.content)['file'].toString();
             contentWidget = InkWell(
               onTap: () {
-                launchUrl(
-                    Uri.parse(fileName),
-                    mode: LaunchMode.externalApplication);
+                // debugPrint('inApp view $fileName');
+                openPdfViewBottomSheet(fileName, download: true);
+
               },
               child: Row(
                 children: [
@@ -744,6 +764,41 @@ class _LessonPlanState extends State<LessonPlan> {
           ],
         ),
       ),
+    );
+  }
+
+  openPdfViewBottomSheet(fileName, {download = false}){
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) {
+        return Stack(
+          children: [
+            SfPdfViewer.network(fileName.contains('s3')? fileName: (Constants.capricsUploadsAPI + fileName)),
+            if(download)
+              Positioned(
+                  right: 20,
+                  bottom: 30,
+                  child: GestureDetector(
+                    onTap: () {
+                      launchUrl(
+                          Uri.parse(fileName.contains('s3')? fileName: (Constants.capricsUploadsAPI + fileName)),
+                          mode: LaunchMode.externalApplication);
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                          color: appColorYellow,
+                          shape: BoxShape.circle
+                      ),
+                      padding: const EdgeInsets.all(10),
+                      child: const Icon(Icons.download),
+                    ),
+                  )
+              ),
+          ],
+        );
+      },
     );
   }
 

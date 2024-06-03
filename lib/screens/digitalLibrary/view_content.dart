@@ -36,9 +36,9 @@ class _ViewContentState extends State<ViewContent> {
           child: content.documentType != 'Image' ?
           (
               content.documentType == 'Pdf'?
-              SfPdfViewer.network(Constants.capricsUploadsAPI + (content.document?.fileName ?? '')):
+              SfPdfViewer.network((content.document?.fileName ?? '').contains('s3')? (content.document?.fileName ?? ''): Constants.capricsUploadsAPI + (content.document?.fileName ?? '')):
               EasyDocsViewer(
-                url:Constants.capricsUploadsAPI + (content.document?.fileName ?? ''),
+                url: (content.document?.fileName ?? '').contains('s3')? (content.document?.fileName ?? ''): Constants.capricsUploadsAPI + (content.document?.fileName ?? ''),
               )
           ):
           Container(
