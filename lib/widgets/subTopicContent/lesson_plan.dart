@@ -339,15 +339,49 @@ class _LessonPlanState extends State<LessonPlan> {
         }
       case "image":
         {
-          contentWidget = Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 10),
-              GestureDetector(
-                onTap: () {
-                  nextScreen(context, ViewImageInFullScreen(filePath: jsonDecode(page.content)['image'], source: 'network'));
-                },
-                child: Align(
+          if(page.contentId.isNotEmpty && gotContents[page.contentId] != null) {
+            contentWidget = Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 10),
+                GestureDetector(
+                  onTap: () {
+                    nextScreen(context, ViewImageInFullScreen(filePath: gotContents[page.contentId]?.thumbnail?.fileName ?? '', source: 'network'));
+                  },
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: gotContents[page.contentId]?.thumbnail != null?
+                    Image.network(
+                      (gotContents[page.contentId]?.thumbnail?.fileName ?? '').contains('s3')?
+                      (gotContents[page.contentId]?.thumbnail?.fileName ?? ''):
+                      Constants.capricsUploadsAPI + (gotContents[page.contentId]?.thumbnail?.fileName ?? ''),
+                      fit: BoxFit.fill,
+                      height: 150,
+                    ):
+                    const SizedBox.shrink(),
+                  ),
+                ),
+                if((gotContents[page.contentId]?.description ?? '').isNotEmpty)
+                  const SizedBox(height: 20),
+                (gotContents[page.contentId]?.description ?? '').isNotEmpty?
+                Text(
+                  (gotContents[page.contentId]?.description ?? ''),
+                  style: setTextStyle(15, FontWeight.w500),
+                ):
+                const SizedBox.shrink()
+              ],
+            );
+          }
+          else if (jsonDecode(page.content).isNotEmpty){
+            contentWidget = Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 10),
+                GestureDetector(
+                  onTap: () {
+                    nextScreen(context, ViewImageInFullScreen(filePath: jsonDecode(page.content)['image'], source: 'network'));
+                  },
+                  child: Align(
                     alignment: Alignment.center,
                     child: jsonDecode(page.content) != null?
                     Image.network(
@@ -357,19 +391,23 @@ class _LessonPlanState extends State<LessonPlan> {
                       fit: BoxFit.fill,
                       height: 150,
                     ):
-                  const SizedBox.shrink(),
+                    const SizedBox.shrink(),
+                  ),
                 ),
-              ),
-              if((jsonDecode(page.content)['caption'] ?? '').isNotEmpty)
-                const SizedBox(height: 20),
-              jsonDecode(page.content) != null?
-              Text(
-                jsonDecode(page.content)['caption'] ?? '',
-                style: setTextStyle(15, FontWeight.w500),
-              ):
-              const SizedBox.shrink()
-            ],
-          );
+                if((jsonDecode(page.content)['caption'] ?? '').isNotEmpty)
+                  const SizedBox(height: 20),
+                jsonDecode(page.content) != null?
+                Text(
+                  jsonDecode(page.content)['caption'] ?? '',
+                  style: setTextStyle(15, FontWeight.w500),
+                ):
+                const SizedBox.shrink()
+              ],
+            );
+          }
+          else {
+            contentWidget = const SizedBox.shrink();
+          }
           break;
         }
       case "mindmap":
@@ -414,14 +452,19 @@ class _LessonPlanState extends State<LessonPlan> {
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                         color: Colors.grey.withOpacity(0.7),
-                        borderRadius:
-                            const BorderRadius.all(Radius.circular(16))),
+                        borderRadius: const BorderRadius.all(Radius.circular(16))),
                     child: Column(
                       children: [
                         ControlButtons(
-                            sourceUrl: Constants.capricsUploadsAPI + (
-                                jsonDecode(page.content)['file'] ?? (gotContents[page.contentId]?.contentUrl ?? '')
-                            )
+                            sourceUrl: (page.contentId.isNotEmpty && gotContents[page.contentId] != null)?
+                                ((gotContents[page.contentId]?.contentUrl ?? '').contains('s3')?
+                                (gotContents[page.contentId]?.contentUrl ?? ''):
+                                Constants.capricsUploadsAPI + (gotContents[page.contentId]?.contentUrl ?? '')
+                                ):
+                                ((gotContents[page.contentId]?.contentUrl ?? '').contains('s3')?
+                                (gotContents[page.contentId]?.contentUrl ?? ''):
+                                Constants.capricsUploadsAPI + (gotContents[page.contentId]?.contentUrl ?? '')
+                                )
                         )
                       ],
                     ))),
@@ -434,27 +477,50 @@ class _LessonPlanState extends State<LessonPlan> {
             if(jsonDecode(page.content)['file'] != null) {
               var source = PodPlayerVideoSource.network;
               if(jsonDecode(page.content)['file'].toString().contains('vimeo')) {
-                source = PodPlayerVideoSource.vimeo;
+                contentWidget = AspectRatio(
+                  aspectRatio: 16/9,
+                  child: VimeoPlayer(videoId: jsonDecode(page.content)['file'].toString().split('/').toList().last));
               } else if(jsonDecode(page.content)['file'].toString().contains('youtube') || jsonDecode(page.content)['file'].contains('youtu.be')) {
                 source = PodPlayerVideoSource.youtube;
-              }
-              // if(jsonDecode(page.content)['file'].toString().contains('vimeo')) {
-              //   contentWidget = ;
-              // }
-              // else {
-              //   PodPlayerController podController = ;
-              //   podController.initialise().then((value) {
-              //     contentWidget =
-              //   });
-              // }
-              contentWidget = jsonDecode(page.content)['file'].toString().contains('vimeo')?
-              AspectRatio(
-                  aspectRatio: 16/9,
-                  child: VimeoPlayer(videoId: jsonDecode(page.content)['file'].toString().split('/').toList().last))
-              :PodVideoPlayerWidget(
-                podPlayerController: initializePodPlayer(source, jsonDecode(page.content)['file'], false),
-              );
+                // PodPlayerController pc = initializePodPlayer(source, jsonDecode(page.content)['file'], false);
+                PodPlayerController? pc1;
+                if(source == PodPlayerVideoSource.youtube) {
+                  contentWidget = PodVideoPlayerWidget(
+                      podPlayerController: initializePodPlayer(
+                          source,
+                          jsonDecode(page.content)['file'].toString().split('/').last,
+                          false
+                      )
+                  );
 
+                  // contentWidget = PodVideoPlayerWidget(podPlayerController: PodPlayerController(
+                  //     playVideoFrom: PlayVideoFrom.youtube(
+                  //         jsonDecode(page.content)['file'].toString().split('/').last, live: false),
+                  //     podPlayerConfig:  PodPlayerConfig(
+                  //         autoPlay: false,
+                  //         videoQualityPriority: [1080, 720, 360]
+                  //     )
+                  // )..initialise());
+                } else {
+                  contentWidget = PodVideoPlayerWidget(podPlayerController: initializePodPlayer(source, jsonDecode(page.content)['file'].toString().contains('s3')?
+                  jsonDecode(page.content)['file']:
+                  (Constants.capricsUploadsAPI + jsonDecode(page.content)['file']), false));
+                  // contentWidget = PodVideoPlayerWidget(
+                  //     podPlayerController: PodPlayerController(
+                  //         playVideoFrom: PlayVideoFrom.network(
+                  //           jsonDecode(page.content)['file'].toString().contains('s3')?
+                  //           jsonDecode(page.content)['file']:
+                  //           (Constants.capricsUploadsAPI + jsonDecode(page.content)['file']),
+                  //           // videoPlayerOptions: VideoPlayerOptions()
+                  //         ),
+                  //         podPlayerConfig: PodPlayerConfig(
+                  //           autoPlay: false,
+                  //           // videoQualityPriority: [1080, 720, 360]
+                  //         )
+                  //     )..initialise()
+                  // );
+                }
+              }
             }
           }
           else {
@@ -561,7 +627,7 @@ class _LessonPlanState extends State<LessonPlan> {
           if (page.contentId.isNotEmpty &&
               gotContents[page.contentId] != null) {
             contentWidget = InkWell(
-              onTap: () {
+              onTap: (gotContents[page.contentId]?.contentUrl ?? '').isEmpty ? null: () {
                 if(gotContents[page.contentId]?.visibility == 'Public') {
                   openPdfViewBottomSheet(gotContents[page.contentId]?.contentUrl, download: true);
                 } else {

@@ -51,6 +51,12 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
 
     getGrades().then((value) {
       grades = value;
+      getMediaDashboardContent(value).then((dashboardContent) {
+        mediaContentLength = dashboardContent.length;
+        if(mounted) {
+          setState(() {});
+        }
+      });
       gradesFetched = true;
       for(var grade in grades) {
         if(!uniqueGradeIds.contains(grade.gradeId)) {
@@ -79,12 +85,7 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
         setState(() {});
       }
     });
-    getMediaDashboardContent().then((value) {
-      mediaContentLength = value.length;
-      if(mounted) {
-        setState(() {});
-      }
-    });
+
   }
 
   @override

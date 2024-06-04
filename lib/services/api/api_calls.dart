@@ -26,7 +26,6 @@ class APICalls {
             'Authorization': 'Bearer ${Constants.accessTokenValue}',
             'Content-Type': 'application/json',
             "Connection": "Keep-Alive",
-            "Keep-Alive": "timeout=5, max=1000"
           },
         );
       } else {
@@ -49,7 +48,8 @@ class APICalls {
         body: convert.jsonEncode(body),
         headers: {
           'Authorization': 'Bearer ${Constants.accessTokenValue}',
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          "Connection": "Keep-Alive"
         },
       );
     } else {
@@ -77,7 +77,8 @@ class APICalls {
     if (withHeader) {
       Map<String, String> headers = {
         "Authorization": "Bearer ${Constants.accessTokenValue}",
-        "Content-type": "multipart/form-data"
+        "Content-type": "multipart/form-data",
+        "Connection": "Keep-Alive",
       };
       request.headers.addAll(headers);
     }
@@ -149,7 +150,8 @@ class APICalls {
     if (withHeader) {
       Map<String, String> headers = {
         "Authorization": "Bearer ${Constants.accessTokenValue}",
-        "Content-type": "multipart/form-data"
+        "Content-type": "multipart/form-data",
+        "Connection": "Keep-Alive",
       };
       request.headers.addAll(headers);
     }
@@ -176,7 +178,8 @@ class APICalls {
     if (withHeader) {
       Map<String, String> headers = {
         "Authorization": "Bearer ${Constants.accessTokenValue}",
-        "Content-type": "multipart/form-data"
+        "Content-type": "multipart/form-data",
+        "Connection": "Keep-Alive",
       };
       request.headers.addAll(headers);
     }
@@ -214,7 +217,8 @@ class APICalls {
           Uri.parse(Constants.capricsBaseAPI + path),
           headers: {
             'Authorization': 'Bearer ${Constants.accessTokenValue}',
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            "Connection": "Keep-Alive",
           },
           body: convert.jsonEncode(body),
         );
@@ -243,7 +247,8 @@ class APICalls {
           Uri.parse(Constants.capricsBaseAPI + path),
           headers: {
             'Authorization': 'Bearer ${Constants.accessTokenValue}',
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            "Connection": "Keep-Alive",
           },
           body: convert.jsonEncode(body),
         );

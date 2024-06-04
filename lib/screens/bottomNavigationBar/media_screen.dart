@@ -58,61 +58,59 @@ class _MediaScreenState extends State<MediaScreen>  {
       atLeastOneGradeSelected = false,
       atLeastOneContentCategorySelected = false;
 
-  final String url = 'https://vod-progressive.akamaized.net/exp=1709562049~acl=%2Fvimeo-prod-skyfire-std-us%2F01%2F1798%2F15%2F383991325%2F1613929065.mp4~hmac=a33c39ceea94880cb71cedfac34240645b3f9278bed11513656d44a84f29cbb3/vimeo-prod-skyfire-std-us/01/1798/15/383991325/1613929065.mp4?filename=file.mp4';
-
-
   @override
   void initState() {
     super.initState();
     Provider.of<RecentViewedContentProvider>(context, listen: false).getRecentViewedContent();
-    getMediaDashboardContent().then((value) {
-      if(value != 'failed') {
-        content = value;
-        filteredContent = value;
-        for(DashboardContentModel item in value) {
-          if(item.classId.isNotEmpty) {
-            for(var grade in item.classId) {
-              if(!uniqueGrades.contains(grade.id)) {
-                uniqueGrades.add(grade.id!);
-                gradesInFetchedContent.add({grade.id!: false});
+    getGrades().then((allGrades) {
+      getMediaDashboardContent(allGrades).then((value) {
+        if(value != 'failed') {
+          content = value;
+          filteredContent = value;
+          for(DashboardContentModel item in value) {
+            if(item.classId.isNotEmpty) {
+              for(var grade in item.classId) {
+                if(!uniqueGrades.contains(grade.id)) {
+                  uniqueGrades.add(grade.id!);
+                  gradesInFetchedContent.add({grade.id!: false});
+                }
+              }
+            }
+            if(item.contentCategory != null) {
+              if(!uniqueContentCategory.contains(item.contentCategory?.id)) {
+                uniqueContentCategory.add(item.contentCategory!.id!);
+                contentCategories.add([item.contentCategory!.id!, item.contentCategory!.name!, false]);
+              }
+            }
+
+            for(var tag in (item.tags ?? [])) {
+              if(!uniqueTags.contains(tag)) {
+                uniqueTags.add(tag);
+                tagList.add({tag: false});
               }
             }
           }
-          if(item.contentCategory != null) {
-            if(!uniqueContentCategory.contains(item.contentCategory?.id)) {
-              uniqueContentCategory.add(item.contentCategory!.id!);
-              contentCategories.add([item.contentCategory!.id!, item.contentCategory!.name!, false]);
-            }
+          // debugPrint('###1 $gradesInFetchedContent');
+          // debugPrint('###2 $contentCategories');
+          dataFetched = true;
+          if(mounted) {
+            setState(() {});
           }
-
-          for(var tag in (item.tags ?? [])) {
-            if(!uniqueTags.contains(tag)) {
-              uniqueTags.add(tag);
-              tagList.add({tag: false});
-            }
+        } else {
+          failedToGetData = true;
+          dataFetched = true;
+          if(mounted) {
+            setState(() {});
           }
         }
-        // debugPrint('###1 $gradesInFetchedContent');
-        // debugPrint('###2 $contentCategories');
-        dataFetched = true;
-        if(mounted) {
-          setState(() {});
-        }
-      } else {
-        failedToGetData = true;
-        dataFetched = true;
-        if(mounted) {
-          setState(() {});
-        }
-      }
-    });
-    getGrades().then((value) {
-      grades = value;
+      });
+      grades = allGrades;
       gradesFetched = true;
       if(mounted) {
         setState(() {});
       }
     });
+
 
     getSchoolAdminSubjectsByBranchId().then((value) {
       subjects = value;
