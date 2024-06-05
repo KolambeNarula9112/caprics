@@ -1,8 +1,28 @@
-import 'package:caprics/models/mediaModels/thumbnail.dart';
+import 'package:caprics/models/mediaModels/thumbnailAndDocumentModel.dart';
+
+class DashboardContentPaginationDataModel {
+  late final int total, page, pages;
+
+  DashboardContentPaginationDataModel({required this.total, required this.page, required this.pages});
+
+  DashboardContentPaginationDataModel.fromJson(var json) {
+    total = json['total'] ?? 0;
+    page = json['page'] ?? 0;
+    pages = json['pages'] ?? 0;
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['total'] = total;
+    data['page'] = page;
+    data['pages'] = pages;
+    return data;
+  }
+}
 
 class DashboardContentModel {
-  Thumbnail? thumbnail;
-  Thumbnail? document;
+  ThumbnailAndDocumentModel? thumbnail;
+  ThumbnailAndDocumentModel? document;
   String? id;
   List<BoardId> boardId = [];
   List<ClassId> classId = [];
@@ -52,10 +72,10 @@ class DashboardContentModel {
 
   DashboardContentModel.fromJson(Map<String, dynamic> json) {
     thumbnail = json['thumbnail'] != null
-        ? Thumbnail.fromJson(json['thumbnail'])
+        ? ThumbnailAndDocumentModel.fromJson(json['thumbnail'])
         : null;
     document = json['document'] != null
-        ? Thumbnail.fromJson(json['document'])
+        ? ThumbnailAndDocumentModel.fromJson(json['document'])
         : null;
     id = json['_id'];
     boardId = (json['boardId'] != null && json['boardId'].isNotEmpty)

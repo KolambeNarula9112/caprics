@@ -1,7 +1,7 @@
-import 'package:caprics/models/mediaModels/thumbnail.dart';
+import 'package:caprics/models/mediaModels/thumbnailAndDocumentModel.dart';
 
 class ContentIdModel {
-  Thumbnail? thumbnail;
+  ThumbnailAndDocumentModel? thumbnail, document;
   String? id;
   String? boardId;
   String? classId;
@@ -23,6 +23,7 @@ class ContentIdModel {
 
   ContentIdModel({
     this.thumbnail,
+    this.document,
     this.id,
     this.boardId,
     this.classId,
@@ -45,7 +46,10 @@ class ContentIdModel {
 
   ContentIdModel.fromJson(Map<String, dynamic> json) {
     thumbnail = json['thumbnail'] != null
-        ? Thumbnail.fromJson(json['thumbnail'])
+        ? ThumbnailAndDocumentModel.fromJson(json['thumbnail'])
+        : null;
+    document = json['document'] != null
+        ? ThumbnailAndDocumentModel.fromJson(json['document'])
         : null;
     id = json['_id'];
     boardId = json['boardId'][0];
@@ -71,6 +75,9 @@ class ContentIdModel {
     final Map<String, dynamic> data = <String, dynamic>{};
     if (thumbnail != null) {
       data['thumbnail'] = thumbnail!.toJson();
+    }
+    if (document != null) {
+      data['document'] = document!.toJson();
     }
     data['_id'] = id;
     data['boardId'] = boardId;

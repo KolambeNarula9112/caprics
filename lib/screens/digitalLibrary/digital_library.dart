@@ -52,7 +52,7 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
     getGrades().then((value) {
       grades = value;
       getMediaDashboardContent(value).then((dashboardContent) {
-        mediaContentLength = dashboardContent.length;
+        mediaContentLength = dashboardContent[1].total;
         if(mounted) {
           setState(() {});
         }
@@ -80,7 +80,7 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
       // debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
     });
     getDocuments().then((value) {
-      documentContentLength = value.length;
+      documentContentLength = value[1].total;
       if(mounted) {
         setState(() {});
       }

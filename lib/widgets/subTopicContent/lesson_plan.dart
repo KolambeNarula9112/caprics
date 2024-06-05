@@ -19,7 +19,6 @@ import 'package:flutter_highlighter/themes/github.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html/parser.dart' as html_parser;
-import 'package:pod_player/pod_player.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:caprics/models/lessonPlanModel/content_model.dart';
@@ -35,6 +34,7 @@ import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_s
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:vimeo_player_flutter/vimeo_player_flutter.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 class LessonPlan extends StatefulWidget {
   String subtopicId;
@@ -154,10 +154,10 @@ class _LessonPlanState extends State<LessonPlan> {
       if (widget.page[i].contentId.isNotEmpty) {
         ContentIdModel con = await getContent(widget.page[i].contentId);
         gotContents[widget.page[i].contentId] = con;
+        if(mounted) {
+          setState((){});
+        }
       }
-    }
-    if(mounted) {
-      setState((){});
     }
   }
 
@@ -482,25 +482,16 @@ class _LessonPlanState extends State<LessonPlan> {
                   child: VimeoPlayer(videoId: jsonDecode(page.content)['file'].toString().split('/').toList().last));
               } else if(jsonDecode(page.content)['file'].toString().contains('youtube') || jsonDecode(page.content)['file'].contains('youtu.be')) {
                 source = PodPlayerVideoSource.youtube;
-                // PodPlayerController pc = initializePodPlayer(source, jsonDecode(page.content)['file'], false);
-                PodPlayerController? pc1;
                 if(source == PodPlayerVideoSource.youtube) {
-                  contentWidget = PodVideoPlayerWidget(
-                      podPlayerController: initializePodPlayer(
-                          source,
-                          jsonDecode(page.content)['file'].toString().split('/').last,
-                          false
-                      )
+                  final controller = YoutubePlayerController.fromVideoId(
+                    videoId: jsonDecode(page.content)['file'].toString().split('/').last,
+                    autoPlay: false,
+                    params: const YoutubePlayerParams(showFullscreenButton: true),
                   );
-
-                  // contentWidget = PodVideoPlayerWidget(podPlayerController: PodPlayerController(
-                  //     playVideoFrom: PlayVideoFrom.youtube(
-                  //         jsonDecode(page.content)['file'].toString().split('/').last, live: false),
-                  //     podPlayerConfig:  PodPlayerConfig(
-                  //         autoPlay: false,
-                  //         videoQualityPriority: [1080, 720, 360]
-                  //     )
-                  // )..initialise());
+                  contentWidget = YoutubePlayer(
+                    controller: controller,
+                    aspectRatio: 16 / 9,
+                  );
                 } else {
                   contentWidget = PodVideoPlayerWidget(podPlayerController: initializePodPlayer(source, jsonDecode(page.content)['file'].toString().contains('s3')?
                   jsonDecode(page.content)['file']:
@@ -524,17 +515,31 @@ class _LessonPlanState extends State<LessonPlan> {
             }
           }
           else {
-            contentWidget = (gotContents[page.contentId]?.contentUrl ?? '').contains('vimeo')?
-            AspectRatio(
-                aspectRatio: 16/9,
-                child: VimeoPlayer(videoId: (gotContents[page.contentId]?.contentUrl ?? '').split('/').toList().last)):
-            PodVideoPlayerWidget(
-              podPlayerController: initializePodPlayer(
-                  gotContents[page.contentId]?.videoType == 'Youtube'?
-                  PodPlayerVideoSource.youtube: PodPlayerVideoSource.network,
-                  gotContents[page.contentId]?.contentUrl ?? '',
-                  false),
-            );
+            if((gotContents[page.contentId]?.contentUrl ?? '').contains('vimeo')) {
+              contentWidget = AspectRatio(
+                  aspectRatio: 16/9,
+                  child: VimeoPlayer(videoId: (gotContents[page.contentId]?.contentUrl ?? '').split('/').toList().last));
+            }
+            else if(gotContents[page.contentId]?.videoType == 'Youtube') {
+              final controller = YoutubePlayerController.fromVideoId(
+                videoId: (gotContents[page.contentId]?.contentUrl ?? '').toString().split('/').last,
+                autoPlay: false,
+                params: const YoutubePlayerParams(showFullscreenButton: true),
+              );
+              contentWidget = YoutubePlayer(
+                controller: controller,
+                aspectRatio: 16 / 9,
+              );
+            }
+            else{
+              contentWidget = PodVideoPlayerWidget(
+                podPlayerController: initializePodPlayer(
+                    PodPlayerVideoSource.network,
+                    gotContents[page.contentId]?.contentUrl ?? '',
+                    false),
+              );
+            }
+
           }
           break;
         }
@@ -627,11 +632,17 @@ class _LessonPlanState extends State<LessonPlan> {
           if (page.contentId.isNotEmpty &&
               gotContents[page.contentId] != null) {
             contentWidget = InkWell(
-              onTap: (gotContents[page.contentId]?.contentUrl ?? '').isEmpty ? null: () {
-                if(gotContents[page.contentId]?.visibility == 'Public') {
-                  openPdfViewBottomSheet(gotContents[page.contentId]?.contentUrl, download: true);
-                } else {
-                  openPdfViewBottomSheet(gotContents[page.contentId]?.contentUrl, download: false);
+              onTap: () {
+                String contentLink = gotContents[page.contentId]?.contentUrl ?? '';
+                if((gotContents[page.contentId]?.contentUrl ?? '').isEmpty) {
+                  contentLink = gotContents[page.contentId]?.document?.fileName ?? '';
+                }
+                if(contentLink.isNotEmpty) {
+                  if(gotContents[page.contentId]?.visibility == 'Public') {
+                    openPdfViewBottomSheet(contentLink, download: true);
+                  } else {
+                    openPdfViewBottomSheet(contentLink, download: false);
+                  }
                 }
                 // print(gotContents[page.contentId]!.contentUrl);
               },

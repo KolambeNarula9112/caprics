@@ -1,5 +1,5 @@
 
-import 'package:caprics/models/mediaModels/thumbnail.dart';
+import 'package:caprics/models/mediaModels/thumbnailAndDocumentModel.dart';
 
 class RecentViewedContentModel {
   String? sId;
@@ -44,7 +44,7 @@ class RecentViewedContentModel {
 }
 
 class ContentId {
-  Thumbnail? thumbnail;
+  ThumbnailAndDocumentModel? thumbnail;
   String? id;
   String? title;
   String? description;
@@ -69,7 +69,7 @@ class ContentId {
 
   ContentId.fromJson(Map<String, dynamic> json) {
     thumbnail = json['thumbnail'] != null
-        ? Thumbnail.fromJson(json['thumbnail'])
+        ? ThumbnailAndDocumentModel.fromJson(json['thumbnail'])
         : null;
     id = json['_id'];
     title = json['title'];

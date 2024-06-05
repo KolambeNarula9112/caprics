@@ -54,7 +54,7 @@ android {
         minSdkVersion 21
         targetSdkVersion flutter.targetSdkVersion
         versionCode 5
-        versionName "1.0.6.2"
+        versionName "1.0.6.3"
         multiDexEnabled true
     }
 

@@ -75,10 +75,7 @@ dependencies:
   firebase_core:
   ann_quill_html_editor:
   vocsy_epub_viewer: ^2.0.0
-
-
-
-
+  youtube_player_iframe: ^4.0.4
 
 dev_dependencies:
   flutter_test:

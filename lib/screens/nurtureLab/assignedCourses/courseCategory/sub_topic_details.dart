@@ -19,7 +19,7 @@ class SubTopicDetails extends StatefulWidget {
   final CourseModel? course;
   final Function getStaffProgressByCourseCallback;
   final bool viewOnly;
-  const SubTopicDetails(
+  SubTopicDetails(
       this.course, this.topicName,
       this.subtopic, this.getStaffProgressByCourseCallback ,
       {super.key, this.viewOnly = false});

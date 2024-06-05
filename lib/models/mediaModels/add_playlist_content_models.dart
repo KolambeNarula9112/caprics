@@ -1,4 +1,4 @@
-import 'package:caprics/models/mediaModels/thumbnail.dart';
+import 'package:caprics/models/mediaModels/thumbnailAndDocumentModel.dart';
 
 class AddPlayListContentModels {
   String? status;
@@ -34,7 +34,7 @@ class AddPlayListContentModels {
 }
 
 class Content {
-  Thumbnail? thumbnail;
+  ThumbnailAndDocumentModel? thumbnail;
   String? sId;
   String? title;
   String? description;
@@ -59,7 +59,7 @@ class Content {
 
   Content.fromJson(Map<String, dynamic> json) {
     thumbnail = json['thumbnail'] != null
-        ? Thumbnail.fromJson(json['thumbnail'])
+        ? ThumbnailAndDocumentModel.fromJson(json['thumbnail'])
         : null;
     sId = json['_id'];
     title = json['title'];

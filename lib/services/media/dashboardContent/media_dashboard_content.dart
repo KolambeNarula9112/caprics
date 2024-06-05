@@ -5,8 +5,8 @@ import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:flutter/material.dart';
 
-Future getMediaDashboardContent(List<GradeModel> allGrades) async {
-  String apiPath = 'content/readByContentType?contentType=Video&contentType=Audio&includeInDigitalLibrary=1&page=1&limit=10';
+Future getMediaDashboardContent(List<GradeModel> allGrades, {int page = 0}) async {
+  String apiPath = 'content/readByContentType?contentType=Video&contentType=Audio&includeInDigitalLibrary=1&page=$page&limit=10';
 
   for(var grade in allGrades) {
     if(!apiPath.contains(grade.gradeId)) {
@@ -26,6 +26,8 @@ Future getMediaDashboardContent(List<GradeModel> allGrades) async {
   dynamic response = await apiCalls.getData(withHeader: true);
 
   if(response['status'] == 'success') {
+    DashboardContentPaginationDataModel dashboardContentPaginationData = DashboardContentPaginationDataModel.fromJson(response['pagination']);
+    // debugPrint('dashboardContentPaginationData ${dashboardContentPaginationData.toJson()}');
     List<DashboardContentModel> dashboardContent = List<DashboardContentModel>.from(response['content'].map((e) => DashboardContentModel.fromJson(e))).toList();
     List<DashboardContentModel> returnResponse = [];
     bool gradeFound = false, subjectFound = false;
@@ -62,7 +64,7 @@ Future getMediaDashboardContent(List<GradeModel> allGrades) async {
     });
     returnResponse.removeWhere((element) => (!(element.includeInDigitalLibrary ?? false) || !(element.accessibility?.contains('Instructors') ?? false)));
     // debugPrint('response of get api: $response');
-    return returnResponse;
+    return [returnResponse, dashboardContentPaginationData];
   }
   else {
     return 'failed';

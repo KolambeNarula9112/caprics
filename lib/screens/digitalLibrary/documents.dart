@@ -52,9 +52,9 @@ class _DocumentState extends State<Document> {
   initializeValues() async{
     await getDocuments().then((value) {
       if(value != 'failed') {
-        apiResponse = value;
-        filteredContent = value;
-        for(DashboardContentModel item in value) {
+        apiResponse = value[0];
+        filteredContent = value[0];
+        for(DashboardContentModel item in value[0]) {
           if(item.contentCategory != null) {
             if(!uniqueContentCategoryIds.contains(item.contentCategory?.id)) {
               uniqueContentCategoryIds.add(item.contentCategory!.id!);
