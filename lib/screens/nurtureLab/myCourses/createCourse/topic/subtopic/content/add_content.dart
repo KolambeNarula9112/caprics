@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/helperFunctions/delta_json_to_list.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/get_file_icon.dart';
 import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
@@ -20,7 +19,6 @@ import 'package:flutter_highlighter/themes/github.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:http/http.dart' as http;
 import 'package:html/parser.dart' as html_parser;
-import 'dart:convert' as convert;
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -720,20 +718,32 @@ class _AddContentState extends State<AddContent> {
                                 case "video":
                                   {
                                     // debugPrint('### ${Constants.capricsUploadsAPI}${jsonDecode(page.content)['file']}');
-                                    contentDataWidget = content['content']['file'].toString().contains('vimeo') ?
-                                    AspectRatio(
-                                        aspectRatio: 16/9,
-                                        child: VimeoPlayer(
-                                            videoId: content['content']['file'].toString().split('/').toList().last)
-                                    ) :
-                                    PodVideoPlayerWidget(
-                                      podPlayerController: initializePodPlayer(
-                                          content['content']['file'].toString().contains('youtube') ?
-                                          PodPlayerVideoSource.youtube :
-                                          PodPlayerVideoSource.network,
-                                          content['content']['file'],
-                                          false),
-                                    );
+                                    contentDataWidget = content['content']
+                                                ['file']
+                                            .toString()
+                                            .contains('vimeo')
+                                        ? AspectRatio(
+                                            aspectRatio: 16 / 9,
+                                            child: VimeoPlayer(
+                                                videoId: content['content']
+                                                        ['file']
+                                                    .toString()
+                                                    .split('/')
+                                                    .toList()
+                                                    .last))
+                                        : PodVideoPlayerWidget(
+                                            podPlayerController:
+                                                initializePodPlayer(
+                                                    content['content']['file']
+                                                            .toString()
+                                                            .contains('youtube')
+                                                        ? PodPlayerVideoSource
+                                                            .youtube
+                                                        : PodPlayerVideoSource
+                                                            .network,
+                                                    content['content']['file'],
+                                                    false),
+                                          );
                                     break;
                                   }
                                 case "orderedlist":

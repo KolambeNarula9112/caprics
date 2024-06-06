@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:caprics/models/courseModels/methodologies.dart';
 import 'package:caprics/models/courseModels/skills.dart';
 
@@ -38,7 +36,13 @@ class Details {
   List<SkillsModel> skills = [];
   List<MethodologyModel> methodologies = [];
 
-  Details({this.name, this.description, this.dayOrder, this.day, this.topic, this.id});
+  Details(
+      {this.name,
+      this.description,
+      this.dayOrder,
+      this.day,
+      this.topic,
+      this.id});
 
   Details.fromJson(Map<String, dynamic> json) {
     name = json['name'];
@@ -46,11 +50,15 @@ class Details {
     dayOrder = json['dayOrder'];
     day = json['day'];
     topic = json['topic'] != null ? Topic.fromJson(json['topic']) : null;
-    if(json['skills'] != null) {
-      skills = List.from(json['skills']).map((e) => SkillsModel.fromJson(e)).toList();
+    if (json['skills'] != null) {
+      skills = List.from(json['skills'])
+          .map((e) => SkillsModel.fromJson(e))
+          .toList();
     }
-    if(json['methodologies'] != null) {
-      methodologies = List.from(json['methodologies']).map((e) => MethodologyModel.fromJson(e)).toList();
+    if (json['methodologies'] != null) {
+      methodologies = List.from(json['methodologies'])
+          .map((e) => MethodologyModel.fromJson(e))
+          .toList();
     }
     id = json['_id'];
   }
@@ -64,10 +72,10 @@ class Details {
     if (topic != null) {
       data['topic'] = topic!.toJson();
     }
-    if(skills.isNotEmpty) {
+    if (skills.isNotEmpty) {
       data['skills'] = skills.map((e) => e.toJson()).toList();
     }
-    if(methodologies.isNotEmpty) {
+    if (methodologies.isNotEmpty) {
       data['methodologies'] = methodologies.map((e) => e.toJson()).toList();
     }
     data['_id'] = id;
@@ -90,21 +98,20 @@ class Topic {
   String? updatedBy;
   late final int duration;
 
-  Topic({
-    this.id,
-    this.courseId,
-    this.topicName,
-    this.learningObjective,
-    this.skills,
-    this.methodologies,
-    this.createdAt,
-    this.createdBy,
-    this.iV,
-    required this.topicOrder,
-    this.updatedAt,
-    this.updatedBy,
-    required this.duration
-  });
+  Topic(
+      {this.id,
+      this.courseId,
+      this.topicName,
+      this.learningObjective,
+      this.skills,
+      this.methodologies,
+      this.createdAt,
+      this.createdBy,
+      this.iV,
+      required this.topicOrder,
+      this.updatedAt,
+      this.updatedBy,
+      required this.duration});
 
   Topic.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
@@ -142,13 +149,12 @@ class Topic {
       data['skills'] = skills!.map((v) => v.toJson()).toList();
     }
     if (methodologies != null) {
-      data['methodologies'] =
-          methodologies!.map((v) => v.toJson()).toList();
+      data['methodologies'] = methodologies!.map((v) => v.toJson()).toList();
     }
     data['createdAt'] = createdAt;
     data['createdBy'] = createdBy;
     data['__v'] = iV;
-    if(topicOrder != -1) {
+    if (topicOrder != -1) {
       data['topicOrder'] = topicOrder;
     }
     data['updatedAt'] = updatedAt;

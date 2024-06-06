@@ -32,7 +32,8 @@ class QRDetails extends StatefulWidget {
 
 class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
   late Future getQrContentFuture;
-  late List<AssignedCoursesAllCategoriesModel> assignedCoursesAllCategoriesModel;
+  late List<AssignedCoursesAllCategoriesModel>
+      assignedCoursesAllCategoriesModel;
   List<CourseCategoryModel> categories = [];
   List uniqueCategories = [];
   List<GradeModel> gradeList = [];
@@ -46,19 +47,36 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
     getCategories().then((value) {
       assignedCoursesAllCategoriesModel = value;
       for (int i = 0; i < assignedCoursesAllCategoriesModel.length; i++) {
-        for (int j = 0; j < assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds.length; j++) {
-          if (!uniqueCategories.contains(assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j].id)) {
-            categories.add(assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j]);
-            uniqueCategories.add(assignedCoursesAllCategoriesModel[i].bundle.courseCategoryIds[j].id);
+        if (assignedCoursesAllCategoriesModel[i].bundle != null) {
+          for (int j = 0;
+              j <
+                  assignedCoursesAllCategoriesModel[i]
+                      .bundle!
+                      .courseCategoryIds
+                      .length;
+              j++) {
+            if (!uniqueCategories.contains(assignedCoursesAllCategoriesModel[i]
+                .bundle!
+                .courseCategoryIds[j]
+                .id)) {
+              categories.add(assignedCoursesAllCategoriesModel[i]
+                  .bundle!
+                  .courseCategoryIds[j]);
+              uniqueCategories.add(assignedCoursesAllCategoriesModel[i]
+                  .bundle!
+                  .courseCategoryIds[j]
+                  .id);
+            }
           }
-        }
-        for(var course in assignedCoursesAllCategoriesModel[i].bundle.courses) {
-          if(!courseIds.contains(course.id)) {
-            courseIds.add(course.id);
+          for (var course
+              in assignedCoursesAllCategoriesModel[i].bundle!.courses) {
+            if (!courseIds.contains(course.id)) {
+              courseIds.add(course.id);
+            }
           }
         }
       }
-      if(mounted) {
+      if (mounted) {
         setState(() {});
       }
     });
@@ -72,18 +90,18 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
     });
   }
 
-  getSubjectName(subjectId){
-    for(MasterSubjectModel subject in subjects) {
-      if(subject.id == subjectId) {
+  getSubjectName(subjectId) {
+    for (MasterSubjectModel subject in subjects) {
+      if (subject.id == subjectId) {
         return subject.name;
       }
     }
     return 'Subject Name';
   }
 
-  getSubjectBgColorCode (subjectId){
-    for(MasterSubjectModel subject in subjects) {
-      if(subject.id == subjectId) {
+  getSubjectBgColorCode(subjectId) {
+    for (MasterSubjectModel subject in subjects) {
+      if (subject.id == subjectId) {
         return subject.colorCode;
       }
     }
@@ -91,17 +109,17 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
   }
 
   getSubjectCode(subjectId) {
-    for(MasterSubjectModel subject in subjects) {
-      if(subject.id == subjectId) {
+    for (MasterSubjectModel subject in subjects) {
+      if (subject.id == subjectId) {
         return subject.subjectCode;
       }
     }
     return "001";
   }
-  
+
   getGradeName(gradeId) {
-    for(GradeModel grade in gradeList) {
-      if(grade.gradeId == gradeId) {
+    for (GradeModel grade in gradeList) {
+      if (grade.gradeId == gradeId) {
         return grade.gradeName;
       }
     }
@@ -110,11 +128,11 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
 
   getCurrentCategory(String id) {
     for (int i = 0; i < categories.length; i++) {
-      try{
-        if(categories[i].id == id) {
+      try {
+        if (categories[i].id == id) {
           return categories[i];
         }
-      } catch (e){
+      } catch (e) {
         throw 'Category Not Found!';
       }
     }
@@ -155,7 +173,6 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
     return const SizedBox.shrink();
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -163,15 +180,17 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
       body: FutureBuilder(
         future: getQrContentFuture,
         builder: (context, snapshot) {
-          if(snapshot.hasError || snapshot.data == 'error') {
+          if (snapshot.hasError || snapshot.data == 'error') {
             Navigator.pop(context);
             showSnackbar(context, 'Could not fetch content!');
             return const SizedBox.shrink();
-          } else if(!snapshot.hasData) {
-            return Center(child: CircularProgressIndicator(color: appColorYellow));
+          } else if (!snapshot.hasData) {
+            return Center(
+                child: CircularProgressIndicator(color: appColorYellow));
           } else {
             // debugPrint('### ${snapshot.data}');
-            final SplayTreeMap<int, dynamic> orderedContentMap = snapshot.data[0];
+            final SplayTreeMap<int, dynamic> orderedContentMap =
+                snapshot.data[0];
             String description = '';
             description = snapshot.data[1];
             return CustomScrollView(
@@ -180,13 +199,14 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                 SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      if(description != '')
+                      if (description != '')
                         Container(
                           width: double.maxFinite,
                           decoration: const BoxDecoration(
                             color: Color.fromRGBO(248, 248, 248, 1),
                           ),
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 10),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -196,9 +216,8 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                               ),
                               Text(
                                 description,
-                                style: setTextStyle(13, FontWeight.w400).copyWith(
-                                    fontStyle: FontStyle.italic
-                                ),
+                                style: setTextStyle(13, FontWeight.w400)
+                                    .copyWith(fontStyle: FontStyle.italic),
                                 maxLines: 5,
                                 overflow: TextOverflow.ellipsis,
                               )
@@ -206,30 +225,30 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                           ),
                         ),
                       const SizedBox(height: 20),
-                      orderedContentMap.isNotEmpty?
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: ListView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          padding: const EdgeInsets.all(0),
-                          itemCount: orderedContentMap.length,
-                          itemBuilder: (context, index) {
-                            return (orderedContentMap[index+1] != null)?
-                            getContentItemWidget(orderedContentMap[index+1]):
-                            const SizedBox.shrink();
-
-                          },
-                        ),
-                      ):
-                      Text(
-                        'No content found!',
-                        style: setTextStyle(18, FontWeight.w600),
-                      ),
+                      orderedContentMap.isNotEmpty
+                          ? Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 20),
+                              child: ListView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                padding: const EdgeInsets.all(0),
+                                itemCount: orderedContentMap.length,
+                                itemBuilder: (context, index) {
+                                  return (orderedContentMap[index + 1] != null)
+                                      ? getContentItemWidget(
+                                          orderedContentMap[index + 1])
+                                      : const SizedBox.shrink();
+                                },
+                              ),
+                            )
+                          : Text(
+                              'No content found!',
+                              style: setTextStyle(18, FontWeight.w600),
+                            ),
                     ],
                   ),
                 )
-
               ],
             );
           }
@@ -239,46 +258,58 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
   }
 
   getContentItemWidget(contentItem) {
-    if(contentItem['type'] != null ) {
-      switch(contentItem['type']) {
+    if (contentItem['type'] != null) {
+      switch (contentItem['type']) {
         case 'Course':
           Widget courseWidget;
-          if(contentItem['courseId'] == null || getGradeName(contentItem['courseId']['classId']) == '') {
+          if (contentItem['courseId'] == null ||
+              getGradeName(contentItem['courseId']['classId']) == '') {
             courseWidget = const SizedBox.shrink();
           } else {
             courseWidget = Column(
               children: [
                 GestureDetector(
-                  onTap: courseIds.contains(contentItem['courseId']['_id'])?
-                      () {
-                    // debugPrint('on tap// ${contentItem['courseId']}');
-                    contentItem['courseId']['classId'] = {
-                      "_id": contentItem['courseId']['classId'],
-                      "name": getGradeName(contentItem['courseId']['classId'])
-                    };
-                    contentItem['courseId']['subjectId'] = {
-                      "_id": contentItem['courseId']['subjectId'],
-                      "name": getSubjectName(contentItem['courseId']['subjectId']),
-                      "subjectCode": getSubjectCode(contentItem['courseId']['subjectId']),
-                      "colorCode": getSubjectBgColorCode(contentItem['courseId']['subjectId'])
-                    };
-                    // debugPrint('on tap// ${contentItem['courseId']}');
-                    CourseModel courseDetails = CourseModel.fromJson(contentItem['courseId']);
-                    nextScreen(
-                      context,
-                      CourseDetails(
-                        courseDetails,
-                        getCategoryWidget(contentItem['courseId']['courseCategoryId']),
-                        getCurrentCategory(contentItem['courseId']['courseCategoryId']),
-                      ),
-                    );
-                    contentItem['courseId']['classId'] = contentItem['courseId']['classId']['_id'];
-                    contentItem['courseId']['subjectId'] = contentItem['courseId']['subjectId']['_id'];
-                    // debugPrint('on tap// ${contentItem['courseId']}');
-                  }:
-                      (){
-                    showSnackbar(context, 'You do not have access to this course!', duration: 1);
-                  },
+                  onTap: courseIds.contains(contentItem['courseId']['_id'])
+                      ? () {
+                          // debugPrint('on tap// ${contentItem['courseId']}');
+                          contentItem['courseId']['classId'] = {
+                            "_id": contentItem['courseId']['classId'],
+                            "name":
+                                getGradeName(contentItem['courseId']['classId'])
+                          };
+                          contentItem['courseId']['subjectId'] = {
+                            "_id": contentItem['courseId']['subjectId'],
+                            "name": getSubjectName(
+                                contentItem['courseId']['subjectId']),
+                            "subjectCode": getSubjectCode(
+                                contentItem['courseId']['subjectId']),
+                            "colorCode": getSubjectBgColorCode(
+                                contentItem['courseId']['subjectId'])
+                          };
+                          // debugPrint('on tap// ${contentItem['courseId']}');
+                          CourseModel courseDetails =
+                              CourseModel.fromJson(contentItem['courseId']);
+                          nextScreen(
+                            context,
+                            CourseDetails(
+                              courseDetails,
+                              getCategoryWidget(
+                                  contentItem['courseId']['courseCategoryId']),
+                              getCurrentCategory(
+                                  contentItem['courseId']['courseCategoryId']),
+                            ),
+                          );
+                          contentItem['courseId']['classId'] =
+                              contentItem['courseId']['classId']['_id'];
+                          contentItem['courseId']['subjectId'] =
+                              contentItem['courseId']['subjectId']['_id'];
+                          // debugPrint('on tap// ${contentItem['courseId']}');
+                        }
+                      : () {
+                          showSnackbar(
+                              context, 'You do not have access to this course!',
+                              duration: 1);
+                        },
                   child: Card(
                     surfaceTintColor: Colors.white,
                     color: Colors.white,
@@ -290,23 +321,24 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                         children: [
                           Expanded(
                               flex: 4,
-                              child: contentItem['courseId']['fileName'] != null?
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: Image.network(
-                                  Constants.capricsUploadsAPI + contentItem['courseId']['fileName'],
-                                  fit: BoxFit.cover,
-                                  height: 100,
-                                ),
-                              ):
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: Image.asset(
-                                  'assets/qrImages/courseName.png',
-                                  fit: BoxFit.cover,
-                                  height: 100,
-                                ),
-                              )),
+                              child: contentItem['courseId']['fileName'] != null
+                                  ? ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Image.network(
+                                        Constants.capricsUploadsAPI +
+                                            contentItem['courseId']['fileName'],
+                                        fit: BoxFit.cover,
+                                        height: 100,
+                                      ),
+                                    )
+                                  : ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Image.asset(
+                                        'assets/qrImages/courseName.png',
+                                        fit: BoxFit.cover,
+                                        height: 100,
+                                      ),
+                                    )),
                           Expanded(
                             flex: 7,
                             child: Padding(
@@ -315,13 +347,16 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Flexible(
                                           child: Text(
                                             contentItem['courseId']['name'],
-                                            style: setTextStyle(16, FontWeight.w500),
+                                            style: setTextStyle(
+                                                16, FontWeight.w500),
                                           ),
                                         ),
                                         Row(
@@ -333,42 +368,60 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                                             const SizedBox(
                                               width: 4,
                                             ),
-                                            Text('${contentItem['courseId']['durationValue']} ${contentItem['courseId']['durationUnit']}',
-                                                style: setTextStyle(11, FontWeight.w400)),
+                                            Text(
+                                                '${contentItem['courseId']['durationValue']} ${contentItem['courseId']['durationUnit']}',
+                                                style: setTextStyle(
+                                                    11, FontWeight.w400)),
                                           ],
                                         ),
                                       ]),
                                   const SizedBox(height: 5),
-                                  getCategoryWidget(contentItem['courseId']['courseCategoryId']),
+                                  getCategoryWidget(contentItem['courseId']
+                                      ['courseCategoryId']),
                                   const SizedBox(height: 10),
                                   Row(
                                     children: [
-                                      if(contentItem['contentId'] != null)
-                                        getGradeName(contentItem['contentId']['classId']).isEmpty?
-                                        const SizedBox.shrink():
-                                        Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(26),
-                                            color:
-                                            appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
-                                          ),
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 8, vertical: 2),
-                                          child: Text(
-                                            getGradeName(contentItem['courseId']['classId']),
-                                            style: setTextStyle(10, FontWeight.w500),
-                                          ),
-                                        ),
+                                      if (contentItem['contentId'] != null)
+                                        getGradeName(contentItem['contentId']
+                                                    ['classId'])
+                                                .isEmpty
+                                            ? const SizedBox.shrink()
+                                            : Container(
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(26),
+                                                  color:
+                                                      appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
+                                                ),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 8,
+                                                        vertical: 2),
+                                                child: Text(
+                                                  getGradeName(
+                                                      contentItem['courseId']
+                                                          ['classId']),
+                                                  style: setTextStyle(
+                                                      10, FontWeight.w500),
+                                                ),
+                                              ),
                                       const SizedBox(width: 10),
                                       Container(
                                         decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(26),
-                                          color: getColorFromHexString(getSubjectBgColorCode(contentItem['courseId']['subjectId'])),
+                                          borderRadius:
+                                              BorderRadius.circular(26),
+                                          color: getColorFromHexString(
+                                              getSubjectBgColorCode(
+                                                  contentItem['courseId']
+                                                      ['subjectId'])),
                                         ),
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 2),
                                         child: Text(
-                                          getSubjectName(contentItem['courseId']['subjectId']),
-                                          style: setTextStyle(10, FontWeight.w500),
+                                          getSubjectName(contentItem['courseId']
+                                              ['subjectId']),
+                                          style:
+                                              setTextStyle(10, FontWeight.w500),
                                         ),
                                       ),
                                     ],
@@ -382,84 +435,106 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10,),
+                const SizedBox(
+                  height: 10,
+                ),
               ],
             );
           }
           return courseWidget;
         case 'Content':
           Widget contentWidget;
-          if(contentItem['contentId'] == null) {
+          if (contentItem['contentId'] == null) {
             contentWidget = const SizedBox.shrink();
           } else {
             contentWidget = Column(
               children: [
                 GestureDetector(
-                  onTap: () async{
-                    switch(contentItem['contentId']['contentType'] ) {
-                      case 'Audio' :
+                  onTap: () async {
+                    switch (contentItem['contentId']['contentType']) {
+                      case 'Audio':
                         showModalBottomSheet(
                             useSafeArea: true,
                             context: context,
                             isScrollControlled: true,
-                            builder: (context) => StatefulBuilder(
-                                builder: (context, setState)
-                                {
+                            builder: (context) =>
+                                StatefulBuilder(builder: (context, setState) {
                                   return Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 20, vertical: 20),
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        if(contentItem['contentId']['title'] !=  null)
+                                        if (contentItem['contentId']['title'] !=
+                                            null)
                                           Text(
-                                            contentItem['contentId']['title'] ?? '',
-                                            style: setTextStyle(16, FontWeight.w600),
+                                            contentItem['contentId']['title'] ??
+                                                '',
+                                            style: setTextStyle(
+                                                16, FontWeight.w600),
                                           ),
                                         const SizedBox(height: 20),
                                         Text(
-                                          contentItem['contentId']['description'] ?? '',
-                                          style: setTextStyle(16, FontWeight.w500),
+                                          contentItem['contentId']
+                                                  ['description'] ??
+                                              '',
+                                          style:
+                                              setTextStyle(16, FontWeight.w500),
                                         ),
-                                        if(contentItem['contentId']['description'].toString().isNotEmpty)
+                                        if (contentItem['contentId']
+                                                ['description']
+                                            .toString()
+                                            .isNotEmpty)
                                           const SizedBox(height: 20),
                                         Align(
                                             alignment: Alignment.center,
                                             child: Container(
-                                                padding: const EdgeInsets.all(8),
+                                                padding:
+                                                    const EdgeInsets.all(8),
                                                 decoration: BoxDecoration(
-                                                    color: Colors.grey.withOpacity(0.7),
-                                                    borderRadius: const BorderRadius.all(
-                                                        Radius.circular(16))),
+                                                    color: Colors.grey
+                                                        .withOpacity(0.7),
+                                                    borderRadius:
+                                                        const BorderRadius.all(
+                                                            Radius.circular(
+                                                                16))),
                                                 child: Column(
-                                                  children: [ControlButtons(sourceUrl: contentItem['contentId']['contentUrl'],)],
+                                                  children: [
+                                                    ControlButtons(
+                                                      sourceUrl: contentItem[
+                                                              'contentId']
+                                                          ['contentUrl'],
+                                                    )
+                                                  ],
                                                 )))
                                       ],
                                     ),
                                   );
-                                }
-                            )
-                        );
+                                }));
                         break;
                       case 'Document':
-                        var uri = Uri.parse(Constants.capricsUploadsAPI + contentItem['contentId']['document']['fileName']);
+                        var uri = Uri.parse(Constants.capricsUploadsAPI +
+                            contentItem['contentId']['document']['fileName']);
                         await launchUrl(uri).onError((error, stackTrace) {
                           showSnackbar(context, 'Url Not Found!', duration: 1);
                           return false;
                         });
                         break;
-                    // case 'Video' :
-                    //   await launchUrl(Uri.parse(contentItem['contentId']['contentUrl']));
-                    //   break;
-                    // case 'Video':
-                    //   break;
-                    // case 'Audio':
-                    //   break;
-                    // case 'H5P':
-                    //
-                    //   break;
+                      // case 'Video' :
+                      //   await launchUrl(Uri.parse(contentItem['contentId']['contentUrl']));
+                      //   break;
+                      // case 'Video':
+                      //   break;
+                      // case 'Audio':
+                      //   break;
+                      // case 'H5P':
+                      //
+                      //   break;
                       default:
-                        nextScreen(context, QRContent(qrContentItem: contentItem));
+                        nextScreen(
+                            context, QRContent(qrContentItem: contentItem));
                     }
                   },
                   child: Card(
@@ -473,27 +548,31 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                         children: [
                           Flexible(
                               flex: 4,
-                              child: (contentItem['contentId']['thumbnail'] != null) ?
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: Image.network(
-                                  contentItem['contentId']['thumbnail']['fileName'].contains('s3')?
-                                  contentItem['contentId']['thumbnail']['fileName']:
-                                  Constants.capricsUploadsAPI +
-                                      contentItem['contentId']['thumbnail']['fileName'],
-                                  fit: BoxFit.cover,
-                                  height: 100,
-                                ),
-                              ):
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: Image.asset(
-                                  'assets/qrImages/contentName.png',
-                                  fit: BoxFit.cover,
-                                  height: 100,
-                                ),
-                              )
-                          ),
+                              child: (contentItem['contentId']['thumbnail'] !=
+                                      null)
+                                  ? ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Image.network(
+                                        contentItem['contentId']['thumbnail']
+                                                    ['fileName']
+                                                .contains('s3')
+                                            ? contentItem['contentId']
+                                                ['thumbnail']['fileName']
+                                            : Constants.capricsUploadsAPI +
+                                                contentItem['contentId']
+                                                    ['thumbnail']['fileName'],
+                                        fit: BoxFit.cover,
+                                        height: 100,
+                                      ),
+                                    )
+                                  : ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Image.asset(
+                                        'assets/qrImages/contentName.png',
+                                        fit: BoxFit.cover,
+                                        height: 100,
+                                      ),
+                                    )),
                           Expanded(
                             flex: 7,
                             child: Padding(
@@ -506,7 +585,8 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                                     style: setTextStyle(16, FontWeight.w500),
                                   ),
                                   Text(
-                                    contentItem['contentId']['contentType'] ?? '',
+                                    contentItem['contentId']['contentType'] ??
+                                        '',
                                     style: setTextStyle(12, FontWeight.w400),
                                   ),
                                   const SizedBox(
@@ -514,41 +594,58 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                                   ),
                                   Row(
                                     children: [
-                                      getGradeName(contentItem['contentId']['classId']).isEmpty?
-                                      const SizedBox.shrink():
-                                      Flexible(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Flexible(
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(26),
-                                                  color:
-                                                  appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
-                                                ),
-                                                padding: const EdgeInsets.symmetric(
-                                                    horizontal: 8, vertical: 2),
-                                                child: Text(
-                                                  getGradeName(contentItem['contentId']['classId']),
-                                                  style: setTextStyle(10, FontWeight.w500),
-                                                ),
+                                      getGradeName(contentItem['contentId']
+                                                  ['classId'])
+                                              .isEmpty
+                                          ? const SizedBox.shrink()
+                                          : Flexible(
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Flexible(
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(26),
+                                                        color:
+                                                            appColorYellow, //const Color.fromRGBO(141, 205, 251, 1)
+                                                      ),
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          horizontal: 8,
+                                                          vertical: 2),
+                                                      child: Text(
+                                                        getGradeName(
+                                                            contentItem[
+                                                                    'contentId']
+                                                                ['classId']),
+                                                        style: setTextStyle(10,
+                                                            FontWeight.w500),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 10),
+                                                ],
                                               ),
                                             ),
-                                            const SizedBox(width: 10),
-                                          ],
-                                        ),
-                                      ),
                                       Flexible(
                                         child: Container(
                                           decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(26),
-                                              color: getColorFromHexString(getSubjectBgColorCode(contentItem['contentId']['subjectId'][0]))
-                                          ),
-                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                              borderRadius:
+                                                  BorderRadius.circular(26),
+                                              color: getColorFromHexString(
+                                                  getSubjectBgColorCode(
+                                                      contentItem['contentId']
+                                                          ['subjectId'][0]))),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 2),
                                           child: Text(
-                                            getSubjectName(contentItem['contentId']['subjectId'][0]),
-                                            style: setTextStyle(10, FontWeight.w500),
+                                            getSubjectName(
+                                                contentItem['contentId']
+                                                    ['subjectId'][0]),
+                                            style: setTextStyle(
+                                                10, FontWeight.w500),
                                           ),
                                         ),
                                       ),
@@ -563,14 +660,16 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10,),
+                const SizedBox(
+                  height: 10,
+                ),
               ],
             );
           }
           return contentWidget;
         case 'Link':
           Widget linkWidget;
-          if(contentItem['link'] == null) {
+          if (contentItem['link'] == null) {
             linkWidget = const SizedBox.shrink();
           } else {
             linkWidget = Column(
@@ -578,7 +677,8 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                 GestureDetector(
                   onTap: () async {
                     // var uri = Uri.parse('https://www.africau.edu/images/default/sample.pdf');
-                    var uri = Uri.parse(Constants.capricsUploadsAPI + contentItem['link']);
+                    var uri = Uri.parse(
+                        Constants.capricsUploadsAPI + contentItem['link']);
                     await launchUrl(uri).onError((error, stackTrace) {
                       showSnackbar(context, 'Url Not Found!', duration: 1);
                       return false;
@@ -595,7 +695,8 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                         children: [
                           Flexible(
                               flex: 4,
-                              child: Image.asset('assets/qrImages/viewLink.png')),
+                              child:
+                                  Image.asset('assets/qrImages/viewLink.png')),
                           Expanded(
                             flex: 7,
                             child: Padding(
@@ -650,7 +751,9 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10,),
+                const SizedBox(
+                  height: 10,
+                ),
               ],
             );
           }
