@@ -18,7 +18,9 @@ class AssignedCoursesAllCategoriesModel{
     // debugPrint('enter 1');
     id = json['_id'];
     branch = json['branch'];
-    bundle = BundleModel.fromJson(json['bundle']);
+    if(json['bundle'] != null) {
+      bundle = BundleModel.fromJson(json['bundle']);
+    }
     if (json['sections'] != null) {
       sectionsAccess = <SectionAccessModel>[];
       json['sections'].forEach((v) {

@@ -208,37 +208,39 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
                   //   ],
                   // ),
                   // const SizedBox(height: 10),
-                  Container(
-                    decoration: BoxDecoration(
-                        color: appColorYellow.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(100)),
-                    child: TabBar(
-                      // tabAlignment: TabAlignment.center,
-                        controller: tabController,
-                        isScrollable: true,
-                        splashFactory: NoSplash.splashFactory,
-                        dividerColor: Colors.transparent,
-                        indicatorColor: Colors.transparent,
-                        indicatorWeight: 0.1,
-                        padding: const EdgeInsets.all(5),
-                        labelPadding: const EdgeInsets.symmetric(vertical: 0,horizontal: 0),
-                        labelColor: Colors.black,
-                        labelStyle: setTextStyle(12, FontWeight.w600),
-                        unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
-                        indicator: BoxDecoration(
-                            color: appColorYellow,
-                            borderRadius: BorderRadius.circular(100)),
-                        onTap: (index) {
-                          setState(() {});
-                        },
-                        tabs: [
-                          for (int i = 0; i < widget.categories.length; i++)
-                            if(widget.categories[i].categoryId?.name != null)
-                              tabBarText(widget.categories[i].categoryId?.name, 0,
-                                tabController.index)
-                          else
-                            const SizedBox.shrink(),
-                        ]),
+                  IntrinsicWidth(
+                    child: Container(
+                      decoration: BoxDecoration(
+                          color: appColorYellow.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(100)),
+                      child: TabBar(
+                          tabAlignment: TabAlignment.center,
+                          controller: tabController,
+                          isScrollable: true,
+                          splashFactory: NoSplash.splashFactory,
+                          dividerColor: Colors.transparent,
+                          indicatorColor: Colors.transparent,
+                          indicatorWeight: 0.1,
+                          padding: const EdgeInsets.all(5),
+                          labelPadding: const EdgeInsets.symmetric(vertical: 0,horizontal: 0),
+                          labelColor: Colors.black,
+                          labelStyle: setTextStyle(12, FontWeight.w600),
+                          unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
+                          indicator: BoxDecoration(
+                              color: appColorYellow,
+                              borderRadius: BorderRadius.circular(100)),
+                          onTap: (index) {
+                            setState(() {});
+                          },
+                          tabs: [
+                            for (int i = 0; i < widget.categories.length; i++)
+                              if(widget.categories[i].categoryId?.name != null)
+                                tabBarText(widget.categories[i].categoryId?.name, 0,
+                                  tabController.index)
+                            else
+                              const SizedBox.shrink(),
+                          ]),
+                    ),
                   ),
                   const SizedBox(height: 10),
                   ListView.builder(

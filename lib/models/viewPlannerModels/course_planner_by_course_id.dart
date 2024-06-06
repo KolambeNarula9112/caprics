@@ -1,3 +1,5 @@
+import 'dart:ffi';
+
 import 'package:caprics/models/courseModels/methodologies.dart';
 import 'package:caprics/models/courseModels/skills.dart';
 
@@ -83,6 +85,7 @@ class Topic {
   String? createdAt;
   String? createdBy;
   int? iV;
+  late int topicOrder;
   String? updatedAt;
   String? updatedBy;
   late final int duration;
@@ -97,6 +100,7 @@ class Topic {
     this.createdAt,
     this.createdBy,
     this.iV,
+    required this.topicOrder,
     this.updatedAt,
     this.updatedBy,
     required this.duration
@@ -122,6 +126,7 @@ class Topic {
     createdAt = json['createdAt'];
     createdBy = json['createdBy'];
     iV = json['__v'];
+    topicOrder = json['topicOrder'] ?? double.maxFinite.toInt();
     updatedAt = json['updatedAt'];
     updatedBy = json['updatedBy'];
     duration = json['duration'] ?? -1;
@@ -143,6 +148,9 @@ class Topic {
     data['createdAt'] = createdAt;
     data['createdBy'] = createdBy;
     data['__v'] = iV;
+    if(topicOrder != -1) {
+      data['topicOrder'] = topicOrder;
+    }
     data['updatedAt'] = updatedAt;
     data['updatedBy'] = updatedBy;
     data['duration'] = duration;

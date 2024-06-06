@@ -24,6 +24,27 @@ Future getPlannerByCourseId(id) async {
           }
         }
       }
+      // for(var weekData in coursePlannerByCourseId) {
+      //   int m, n;
+      //   bool swapped = false;
+      //   for(m =0; m< (weekData.details ?? []).length-1; m++) {
+      //     swapped = false;
+      //     for(n=0; n<(weekData.details ?? []).length-m-1; n++) {
+      //       debugPrint('111123121221111111 ${weekData.details![n].topic!.topicOrder}');
+      //       if (weekData.details![n].topic!.topicOrder > weekData.details![n+1].topic!.topicOrder) {
+      //         Details tempTopic = weekData.details![n];
+      //         weekData.details![n] = weekData.details![n+1];
+      //         weekData.details![n+1] = tempTopic;
+      //         swapped = true;
+      //       }
+      //     }
+      //     if(!swapped) {
+      //       break;
+      //     }
+      //   }
+      //
+      // }
+      //
       // debugPrint('response in model: $coursePlannerByCourseId');
       return coursePlannerByCourseId;
     } else {

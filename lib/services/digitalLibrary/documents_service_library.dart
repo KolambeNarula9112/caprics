@@ -5,7 +5,7 @@ import 'package:caprics/services/api/api_path.dart';
 Future getDocuments() async {
   APICalls apiCalls = APICalls(path: APIPath.getDocument,body: {});
   dynamic response = await apiCalls.getData(withHeader: true);
-  // debugPrint('doucuments: ${response['content']}');
+  // debugPrint('documents: ${response['content']}');
   if(response['status'] == 'success') {
     DashboardContentPaginationDataModel dashboardContentPaginationData = DashboardContentPaginationDataModel.fromJson(response['pagination']);
     // debugPrint('dashboardContentPaginationData ${dashboardContentPaginationData.toJson()}');

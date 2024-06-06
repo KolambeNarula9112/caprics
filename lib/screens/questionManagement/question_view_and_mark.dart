@@ -63,43 +63,6 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // TabBar(
-                  //     tabAlignment: TabAlignment.center,
-                  //     controller: tabController,
-                  //     isScrollable: true,
-                  //     splashFactory: NoSplash.splashFactory,
-                  //     dividerColor: Colors.transparent,
-                  //     indicatorColor: Colors.transparent,
-                  //     indicatorWeight: 0.1,
-                  //     padding: const EdgeInsets.symmetric(horizontal: 15),
-                  //     labelPadding: const EdgeInsets.symmetric(horizontal: 5),
-                  //     labelColor: Colors.black,
-                  //     labelStyle: setTextStyle(12, FontWeight.w600),
-                  //     unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
-                  //     indicatorSize: TabBarIndicatorSize.label,
-                  //     indicatorPadding: EdgeInsets.zero,
-                  //     indicator: BoxDecoration(
-                  //         color: appColorYellow,
-                  //         shape: BoxShape.circle,
-                  //         // borderRadius: BorderRadius.circular(100)
-                  //     ),
-                  //     onTap: (index) {
-                  //       setState(() {});
-                  //     },
-                  //     tabs: [
-                  //       for(int i=0; i<16; i++)
-                  //         Container(
-                  //             decoration: BoxDecoration(
-                  //                 shape: BoxShape.circle,
-                  //                 border: Border.all(color: appColorYellow)
-                  //             ),
-                  //             padding: const EdgeInsets.all(20),
-                  //             child: Text('${i+1}')
-                  //         )
-                  //     ]
-                  //
-                  // ),
-                  // Flexible(child: QuestionView(questionNo: tabController.index))
                   Text('Question: ', style: setTextStyle(18, FontWeight.w600)),
                   if(question.questionType != 'Fill')
                     HtmlWidget(html_parser.parse(question.questionText).outerHtml,
@@ -191,7 +154,7 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
                     controller: fillControllers[controllerIndex],
                     decoration: textInputDecoration.copyWith(
                         hintText: '',
-                      constraints: BoxConstraints(
+                      constraints: const BoxConstraints(
                         maxWidth: 120
                       )
                     ),
@@ -424,6 +387,26 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
       case 'Match':
         content = Stack(
           children: [
+            Positioned(
+              top: -160,
+              left: -25,
+              child: Column(
+                  children: question.responses.map((e){
+                    if(matches.keys.contains(e.responseText)) {
+                      return  CustomPaint(
+                        painter: LinePainter(
+                            x1: matches[e.responseText][0].globalPosition.dx,
+                            y1: matches[e.responseText][0].globalPosition.dy,
+                            x2: matches[e.responseText][1].globalPosition.dx,
+                            y2: matches[e.responseText][1].globalPosition.dy),
+                      );
+                    }
+                    else {
+                      return SizedBox.shrink();
+                    }
+                  }).toList()
+              ),
+            ),
             Column(
               mainAxisSize: MainAxisSize.min,
               children: question.responses.map((e) {
@@ -522,25 +505,6 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
                 );
               }).toList(),
             ),
-            Positioned(
-              top: 0,
-              child: Column(
-                  children: question.responses.map((e){
-                    if(matches.keys.contains(e.responseText)) {
-                      return  CustomPaint(
-                        painter: LinePainter(
-                            x1: matches[e.responseText][0].globalPosition.dx,
-                            y1: matches[e.responseText][0].globalPosition.dy,
-                            x2: matches[e.responseText][1].globalPosition.dx,
-                            y2: matches[e.responseText][1].globalPosition.dy),
-                      );
-                    }
-                    else {
-                      return SizedBox.shrink();
-                    }
-                  }).toList()
-              ),
-            )
           ],
         );
         break;
@@ -594,6 +558,11 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
               }
             }
           }
+        }
+        break;
+      case 'Match':
+        if(matches.isNotEmpty) {
+
         }
         break;
     }

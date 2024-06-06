@@ -299,7 +299,7 @@ class _DocumentState extends State<Document> {
                       final currentContent = filteredContent[index];
                       return GestureDetector(
                         onTap: (){
-                          currentContent.document != null?
+                          (currentContent.document != null || (currentContent.contentUrl ?? '').isNotEmpty)?
                           nextScreen(context, ViewContent(content: currentContent,)
                           ): null;
                         },

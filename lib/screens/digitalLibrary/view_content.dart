@@ -20,10 +20,16 @@ class ViewContent extends StatefulWidget {
 class _ViewContentState extends State<ViewContent> {
 
   late DashboardContentModel content;
+  String contentLink = '';
 
   @override
   void initState() {
     super.initState();
+    if((widget.content.contentUrl ?? '').isNotEmpty) {
+      contentLink = widget.content.contentUrl!;
+    } else {
+      contentLink =  widget.content.document?.fileName ?? '';
+    }
     content = widget.content;
   }
 
@@ -36,16 +42,16 @@ class _ViewContentState extends State<ViewContent> {
           child: content.documentType != 'Image' ?
           (
               content.documentType == 'Pdf'?
-              SfPdfViewer.network((content.document?.fileName ?? '').contains('s3')? (content.document?.fileName ?? ''): Constants.capricsUploadsAPI + (content.document?.fileName ?? '')):
+              SfPdfViewer.network(contentLink.contains('s3')? contentLink: (Constants.capricsUploadsAPI + contentLink)):
               EasyDocsViewer(
-                url: (content.document?.fileName ?? '').contains('s3')? (content.document?.fileName ?? ''): Constants.capricsUploadsAPI + (content.document?.fileName ?? ''),
+                url: (contentLink.contains('s3')? contentLink: (Constants.capricsUploadsAPI + contentLink)),
               )
           ):
           Container(
             width: double.maxFinite,
             padding: const EdgeInsets.only(top: 150),
             child: Image.network(
-                Constants.capricsUploadsAPI + (content.document?.fileName ?? ''),
+              (contentLink.contains('s3')? contentLink: (Constants.capricsUploadsAPI + contentLink)),
               fit: BoxFit.fill,
             ),
           ),

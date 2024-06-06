@@ -115,6 +115,7 @@ class _MediaScreenState extends State<MediaScreen>  {
             }
           }
         }
+        filterContent();
         // debugPrint('###1 $gradesInFetchedContent');
         // debugPrint('###2 $contentCategories');
         dataFetched = true;
@@ -532,23 +533,6 @@ class _MediaScreenState extends State<MediaScreen>  {
                                     floatingPlayer.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
                                     createContentViewLog(context, currentContentItem.id!, DateTime.now());
 
-                                    // showModalBottomSheet(
-                                          //     context: context,
-                                          //     backgroundColor: Colors.transparent,
-                                          //     barrierColor: Colors.white,
-                                          //     useSafeArea: true,
-                                          //     enableDrag: false,
-                                          //     shape: const RoundedRectangleBorder(),
-                                          //     isScrollControlled: true,
-                                          //     builder: (context) {
-                                          //       return const PlayerBottomSheet();
-                                          //     },
-                                          //     anchorPoint: const Offset(0, 200),
-                                          //     transitionAnimationController: animationController).
-                                          // whenComplete(() {
-                                          //       Provider.of<FloatingPlayerWidgetProvider>(context, listen: false).setHeightOfBottomSheet(MediaQuery.of(context).size.height*0.1);
-                                          //     },
-                                          // );
                                   },
                                   child: Card(
                                           surfaceTintColor: Colors.white,
