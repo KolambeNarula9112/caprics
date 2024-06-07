@@ -27,11 +27,21 @@ class CreateNewQuestion extends StatefulWidget {
 }
 
 class _CreateNewQuestionState extends State<CreateNewQuestion> {
-
-  List selectedBoard = [], selectedSubject =[], selectedGrade = [], selectedTaxanomy = [],
-      selectedDifficultyLevel = [], selectedQuestionForm = [], selectedQuestionScore = [], selectedQuestionFormat = [],
-      boardList = [], gradeList = [], subjectList = [], taxanomyList = [], difficultyLevelList = [],
-      questionFormList = [], questionScoreList = [];
+  List selectedBoard = [],
+      selectedSubject = [],
+      selectedGrade = [],
+      selectedTaxanomy = [],
+      selectedDifficultyLevel = [],
+      selectedQuestionForm = [],
+      selectedQuestionScore = [],
+      selectedQuestionFormat = [],
+      boardList = [],
+      gradeList = [],
+      subjectList = [],
+      taxanomyList = [],
+      difficultyLevelList = [],
+      questionFormList = [],
+      questionScoreList = [];
   List<TopicModel> topicList = [], totalTopicList = [];
   List<ConceptModel> conceptList = [];
   List<CourseModel> courses = [];
@@ -57,79 +67,79 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
   void initState() {
     super.initState();
     getBoards().then((value) {
-      boardList =value;
-      if(mounted) {
+      boardList = value;
+      if (mounted) {
         setState(() {});
       }
     });
     getGrades().then((value) {
       List classIds = [];
-      for(GradeModel grade in value) {
-        if(!classIds.contains(grade.gradeId)){
+      for (GradeModel grade in value) {
+        if (!classIds.contains(grade.gradeId)) {
           classIds.add(grade.gradeId);
           gradeList.add([grade.gradeName, grade.gradeId]);
         }
       }
       debugPrint('!@# grades list $gradeList');
-      if(mounted) {
+      if (mounted) {
         setState(() {});
       }
     });
     getMasterSubjects().then((value) {
-      for(var subject in value) {
+      for (var subject in value) {
         subjectList.add([subject.name, subject.id]);
       }
-      if(mounted) {
+      if (mounted) {
         setState(() {});
       }
     });
     getTaxanomies().then((taxanomies) {
-      for(TaxanomyModel tax in taxanomies) {
+      for (TaxanomyModel tax in taxanomies) {
         taxanomyList.add([tax.name, tax.id]);
       }
-      if(mounted) {
+      if (mounted) {
         setState(() {});
       }
     });
     getCategories().then((value) {
-      for(var assignedCourse in value) {
-        for(var course in assignedCourse.bundle.courses) {
-          if(!courses.contains(course)) {
-            courses.add(course);
+      for (var assignedCourse in value) {
+        if (assignedCourse.bundle != null) {
+          for (var course in assignedCourse.bundle!.courses) {
+            if (!courses.contains(course)) {
+              courses.add(course);
+            }
           }
         }
       }
-      if(mounted) {
+      if (mounted) {
         setState(() {});
       }
     });
     getTopicsAndConcepts().then((value) {
       totalTopicList = value;
-      if(mounted) {
+      if (mounted) {
         setState(() {});
       }
     });
     getDifficultyLevel().then((value) {
       difficultyLevelList = value;
-      if(mounted) {
+      if (mounted) {
         setState(() {});
       }
     });
     getQuestionForm().then((value) {
       questionFormList = value;
-      if(mounted) {
+      if (mounted) {
         setState(() {});
       }
     });
     getQuestionScore().then((value) {
       questionScoreList = value;
-      if(mounted) {
+      if (mounted) {
         setState(() {});
       }
     });
-
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +153,8 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
                   child: Column(
                     children: [
                       Padding(
@@ -154,39 +165,57 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                             Expanded(
                               child: Container(
                                 decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey)
-                                ),
+                                    border: Border.all(color: Colors.grey)),
                               ),
                             ),
-                            const Icon(Icons.radio_button_checked, color: Colors.grey,),
+                            const Icon(
+                              Icons.radio_button_checked,
+                              color: Colors.grey,
+                            ),
                             Expanded(
                               child: Container(
                                 decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey)
-                                ),
+                                    border: Border.all(color: Colors.grey)),
                               ),
                             ),
-                            const Icon(Icons.radio_button_checked, color: Colors.grey,),
+                            const Icon(
+                              Icons.radio_button_checked,
+                              color: Colors.grey,
+                            ),
                             Expanded(
                               child: Container(
                                 decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey)
-                                ),
+                                    border: Border.all(color: Colors.grey)),
                               ),
                             ),
-                            const Icon(Icons.radio_button_checked, color: Colors.grey,)
+                            const Icon(
+                              Icons.radio_button_checked,
+                              color: Colors.grey,
+                            )
                           ],
                         ),
                       ),
                       Row(
                         children: [
-                          Text('Step 1', style: setTextStyle(14, FontWeight.w400),),
+                          Text(
+                            'Step 1',
+                            style: setTextStyle(14, FontWeight.w400),
+                          ),
                           const Expanded(child: SizedBox()),
-                          Text('Step 2', style: setTextStyle(14, FontWeight.w400),),
+                          Text(
+                            'Step 2',
+                            style: setTextStyle(14, FontWeight.w400),
+                          ),
                           const Expanded(child: SizedBox()),
-                          Text('Step 3', style: setTextStyle(14, FontWeight.w400),),
+                          Text(
+                            'Step 3',
+                            style: setTextStyle(14, FontWeight.w400),
+                          ),
                           const Expanded(child: SizedBox()),
-                          Text('Step 4', style: setTextStyle(14, FontWeight.w400),),
+                          Text(
+                            'Step 4',
+                            style: setTextStyle(14, FontWeight.w400),
+                          ),
                         ],
                       )
                     ],
@@ -199,24 +228,24 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                     DropdownButton2(
                       isExpanded: true,
                       underline: Container(),
-                      value: selectedBoard.isNotEmpty? selectedBoard: null,
+                      value: selectedBoard.isNotEmpty ? selectedBoard : null,
                       buttonStyleData: buttonStyleData,
                       iconStyleData: const IconStyleData(
                           icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                      dropdownStyleData: const DropdownStyleData(
-                          maxHeight: 150
-                      ),
+                      dropdownStyleData:
+                          const DropdownStyleData(maxHeight: 150),
                       hint: Text(
                         '',
                         style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                       ),
-                      items: boardList.map((e) => DropdownMenuItem(
-                          value: e,
-                          child: Text(
-                            e[0],
-                            style: setTextStyle(16.0, FontWeight.w400),
-                          ))
-                      ).toList(),
+                      items: boardList
+                          .map((e) => DropdownMenuItem(
+                              value: e,
+                              child: Text(
+                                e[0],
+                                style: setTextStyle(16.0, FontWeight.w400),
+                              )))
+                          .toList(),
                       onChanged: (val) {
                         setState(() {
                           selectedBoard = val as List;
@@ -233,24 +262,25 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                     DropdownButton2(
                       isExpanded: true,
                       underline: Container(),
-                      value: selectedSubject.isNotEmpty? selectedSubject: null,
+                      value:
+                          selectedSubject.isNotEmpty ? selectedSubject : null,
                       buttonStyleData: buttonStyleData,
                       iconStyleData: const IconStyleData(
                           icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                      dropdownStyleData: const DropdownStyleData(
-                          maxHeight: 150
-                      ),
+                      dropdownStyleData:
+                          const DropdownStyleData(maxHeight: 150),
                       hint: Text(
                         '',
                         style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                       ),
-                      items: subjectList.map((e) => DropdownMenuItem(
-                          value: e,
-                          child: Text(
-                            e[0],
-                            style: setTextStyle(16.0, FontWeight.w400),
-                          ))
-                      ).toList(),
+                      items: subjectList
+                          .map((e) => DropdownMenuItem(
+                              value: e,
+                              child: Text(
+                                e[0],
+                                style: setTextStyle(16.0, FontWeight.w400),
+                              )))
+                          .toList(),
                       onChanged: (val) {
                         setState(() {
                           selectedSubject = val as List;
@@ -267,24 +297,24 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                     DropdownButton2(
                       isExpanded: true,
                       underline: Container(),
-                      value: selectedGrade.isNotEmpty? selectedGrade: null,
+                      value: selectedGrade.isNotEmpty ? selectedGrade : null,
                       buttonStyleData: buttonStyleData,
                       iconStyleData: const IconStyleData(
                           icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                      dropdownStyleData: const DropdownStyleData(
-                          maxHeight: 150
-                      ),
+                      dropdownStyleData:
+                          const DropdownStyleData(maxHeight: 150),
                       hint: Text(
                         '',
                         style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                       ),
-                      items: gradeList.map((e) => DropdownMenuItem(
-                          value: e,
-                          child: Text(
-                            e[0],
-                            style: setTextStyle(16.0, FontWeight.w400),
-                          ))
-                      ).toList(),
+                      items: gradeList
+                          .map((e) => DropdownMenuItem(
+                              value: e,
+                              child: Text(
+                                e[0],
+                                style: setTextStyle(16.0, FontWeight.w400),
+                              )))
+                          .toList(),
                       onChanged: (val) {
                         setState(() {
                           selectedGrade = val as List;
@@ -305,20 +335,20 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                       buttonStyleData: buttonStyleData,
                       iconStyleData: const IconStyleData(
                           icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                      dropdownStyleData: const DropdownStyleData(
-                          maxHeight: 150
-                      ),
+                      dropdownStyleData:
+                          const DropdownStyleData(maxHeight: 150),
                       hint: Text(
                         '',
                         style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                       ),
-                      items: courses.map((e) => DropdownMenuItem(
-                          value: e,
-                          child: Text(
-                            e.name,
-                            style: setTextStyle(16.0, FontWeight.w400),
-                          ))
-                      ).toList(),
+                      items: courses
+                          .map((e) => DropdownMenuItem(
+                              value: e,
+                              child: Text(
+                                e.name,
+                                style: setTextStyle(16.0, FontWeight.w400),
+                              )))
+                          .toList(),
                       onChanged: (val) {
                         setState(() {
                           selectedCourse = val;
@@ -326,8 +356,9 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                           conceptList = [];
                           selectedConcept = null;
                           selectedTopic = null;
-                          for(int i=0; i<totalTopicList.length; i++){
-                            if(totalTopicList[i].courseId == selectedCourse?.id) {
+                          for (int i = 0; i < totalTopicList.length; i++) {
+                            if (totalTopicList[i].courseId ==
+                                selectedCourse?.id) {
                               topicList.add(totalTopicList[i]);
                             }
                           }
@@ -348,20 +379,20 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                       buttonStyleData: buttonStyleData,
                       iconStyleData: const IconStyleData(
                           icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                      dropdownStyleData: const DropdownStyleData(
-                          maxHeight: 150
-                      ),
+                      dropdownStyleData:
+                          const DropdownStyleData(maxHeight: 150),
                       hint: Text(
                         '',
                         style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                       ),
-                      items: topicList.map((e) => DropdownMenuItem(
-                          value: e,
-                          child: Text(
-                            e.topicName ?? '',
-                            style: setTextStyle(16.0, FontWeight.w400),
-                          ))
-                      ).toList(),
+                      items: topicList
+                          .map((e) => DropdownMenuItem(
+                              value: e,
+                              child: Text(
+                                e.topicName ?? '',
+                                style: setTextStyle(16.0, FontWeight.w400),
+                              )))
+                          .toList(),
                       onChanged: (val) {
                         setState(() {
                           selectedTopic = val!;
@@ -380,24 +411,24 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                     DropdownButton2(
                       isExpanded: true,
                       underline: Container(),
-                      value: selectedConcept ,
+                      value: selectedConcept,
                       buttonStyleData: buttonStyleData,
                       iconStyleData: const IconStyleData(
                           icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                      dropdownStyleData: const DropdownStyleData(
-                          maxHeight: 150
-                      ),
+                      dropdownStyleData:
+                          const DropdownStyleData(maxHeight: 150),
                       hint: Text(
                         '',
                         style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                       ),
-                      items: conceptList.map((e) => DropdownMenuItem(
-                          value: e,
-                          child: Text(
-                            e.conceptName ?? '',
-                            style: setTextStyle(16.0, FontWeight.w400),
-                          ))
-                      ).toList(),
+                      items: conceptList
+                          .map((e) => DropdownMenuItem(
+                              value: e,
+                              child: Text(
+                                e.conceptName ?? '',
+                                style: setTextStyle(16.0, FontWeight.w400),
+                              )))
+                          .toList(),
                       onChanged: (val) {
                         setState(() {
                           selectedConcept = val!;
@@ -414,24 +445,25 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                     DropdownButton2(
                       isExpanded: true,
                       underline: Container(),
-                      value: selectedTaxanomy.isNotEmpty? selectedTaxanomy: null,
+                      value:
+                          selectedTaxanomy.isNotEmpty ? selectedTaxanomy : null,
                       buttonStyleData: buttonStyleData,
                       iconStyleData: const IconStyleData(
                           icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                      dropdownStyleData: const DropdownStyleData(
-                          maxHeight: 150
-                      ),
+                      dropdownStyleData:
+                          const DropdownStyleData(maxHeight: 150),
                       hint: Text(
                         '',
                         style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                       ),
-                      items: taxanomyList.map((e) => DropdownMenuItem(
-                          value: e,
-                          child: Text(
-                            e[0],
-                            style: setTextStyle(16.0, FontWeight.w400),
-                          ))
-                      ).toList(),
+                      items: taxanomyList
+                          .map((e) => DropdownMenuItem(
+                              value: e,
+                              child: Text(
+                                e[0],
+                                style: setTextStyle(16.0, FontWeight.w400),
+                              )))
+                          .toList(),
                       onChanged: (val) {
                         setState(() {
                           selectedTaxanomy = val as List;
@@ -448,24 +480,26 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                     DropdownButton2(
                       isExpanded: true,
                       underline: Container(),
-                      value: selectedDifficultyLevel.isNotEmpty? selectedDifficultyLevel: null,
+                      value: selectedDifficultyLevel.isNotEmpty
+                          ? selectedDifficultyLevel
+                          : null,
                       buttonStyleData: buttonStyleData,
                       iconStyleData: const IconStyleData(
                           icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                      dropdownStyleData: const DropdownStyleData(
-                          maxHeight: 150
-                      ),
+                      dropdownStyleData:
+                          const DropdownStyleData(maxHeight: 150),
                       hint: Text(
                         '',
                         style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                       ),
-                      items: difficultyLevelList.map((e) => DropdownMenuItem(
-                          value: e,
-                          child: Text(
-                            e[0],
-                            style: setTextStyle(16.0, FontWeight.w400),
-                          ))
-                      ).toList(),
+                      items: difficultyLevelList
+                          .map((e) => DropdownMenuItem(
+                              value: e,
+                              child: Text(
+                                e[0],
+                                style: setTextStyle(16.0, FontWeight.w400),
+                              )))
+                          .toList(),
                       onChanged: (val) {
                         setState(() {
                           selectedDifficultyLevel = val! as List;
@@ -482,24 +516,26 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                     DropdownButton2(
                       isExpanded: true,
                       underline: Container(),
-                      value: selectedQuestionForm.isNotEmpty? selectedQuestionForm: null,
+                      value: selectedQuestionForm.isNotEmpty
+                          ? selectedQuestionForm
+                          : null,
                       buttonStyleData: buttonStyleData,
                       iconStyleData: const IconStyleData(
                           icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                      dropdownStyleData: const DropdownStyleData(
-                          maxHeight: 150
-                      ),
+                      dropdownStyleData:
+                          const DropdownStyleData(maxHeight: 150),
                       hint: Text(
                         '',
                         style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                       ),
-                      items: questionFormList.map((e) => DropdownMenuItem(
-                          value: e,
-                          child: Text(
-                            e[0],
-                            style: setTextStyle(16.0, FontWeight.w400),
-                          ))
-                      ).toList(),
+                      items: questionFormList
+                          .map((e) => DropdownMenuItem(
+                              value: e,
+                              child: Text(
+                                e[0],
+                                style: setTextStyle(16.0, FontWeight.w400),
+                              )))
+                          .toList(),
                       onChanged: (val) {
                         setState(() {
                           selectedQuestionForm = val! as List;
@@ -516,24 +552,26 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                     DropdownButton2(
                       isExpanded: true,
                       underline: Container(),
-                      value: selectedQuestionScore.isNotEmpty? selectedQuestionScore: null,
+                      value: selectedQuestionScore.isNotEmpty
+                          ? selectedQuestionScore
+                          : null,
                       buttonStyleData: buttonStyleData,
                       iconStyleData: const IconStyleData(
                           icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                      dropdownStyleData: const DropdownStyleData(
-                          maxHeight: 150
-                      ),
+                      dropdownStyleData:
+                          const DropdownStyleData(maxHeight: 150),
                       hint: Text(
                         '',
                         style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                       ),
-                      items: questionScoreList.map((e) => DropdownMenuItem(
-                          value: e,
-                          child: Text(
-                            e[0],
-                            style: setTextStyle(16.0, FontWeight.w400),
-                          ))
-                      ).toList(),
+                      items: questionScoreList
+                          .map((e) => DropdownMenuItem(
+                              value: e,
+                              child: Text(
+                                e[0],
+                                style: setTextStyle(16.0, FontWeight.w400),
+                              )))
+                          .toList(),
                       onChanged: (val) {
                         setState(() {
                           selectedQuestionScore = val! as List;
@@ -550,24 +588,26 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
                     DropdownButton2(
                       isExpanded: true,
                       underline: Container(),
-                      value: selectedQuestionFormat.isNotEmpty? selectedQuestionFormat: null,
+                      value: selectedQuestionFormat.isNotEmpty
+                          ? selectedQuestionFormat
+                          : null,
                       buttonStyleData: buttonStyleData,
                       iconStyleData: const IconStyleData(
                           icon: Icon(Icons.keyboard_arrow_down_rounded)),
-                      dropdownStyleData: const DropdownStyleData(
-                        maxHeight: 150
-                      ),
+                      dropdownStyleData:
+                          const DropdownStyleData(maxHeight: 150),
                       hint: Text(
                         '',
                         style: setTextStyle(16.0, FontWeight.w400, Colors.grey),
                       ),
-                      items: questionFormat.map((e) => DropdownMenuItem(
-                          value: e,
-                          child: Text(
-                            e[0],
-                            style: setTextStyle(16.0, FontWeight.w400),
-                          ))
-                      ).toList(),
+                      items: questionFormat
+                          .map((e) => DropdownMenuItem(
+                              value: e,
+                              child: Text(
+                                e[0],
+                                style: setTextStyle(16.0, FontWeight.w400),
+                              )))
+                          .toList(),
                       onChanged: (val) {
                         setState(() {
                           selectedQuestionFormat = val!;
@@ -608,8 +648,10 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
   }
 
   validateFields() {
-    if(selectedBoard.isEmpty || selectedSubject.isEmpty ||
-        selectedGrade.isEmpty || selectedQuestionFormat.isEmpty) {
+    if (selectedBoard.isEmpty ||
+        selectedSubject.isEmpty ||
+        selectedGrade.isEmpty ||
+        selectedQuestionFormat.isEmpty) {
       isError = true;
       setState(() {});
     } else {
@@ -619,29 +661,28 @@ class _CreateNewQuestionState extends State<CreateNewQuestion> {
         'class': selectedGrade[1],
         'questionType': selectedQuestionFormat[1]
       };
-      if(selectedCourse !=  null) {
+      if (selectedCourse != null) {
         formBody.addAll({'course': selectedCourse?.id});
       }
-      if(selectedTopic != null) {
+      if (selectedTopic != null) {
         formBody.addAll({'topic': selectedTopic?.id});
       }
-      if(selectedConcept != null) {
+      if (selectedConcept != null) {
         formBody.addAll({'concept': selectedConcept?.id});
       }
-      if(selectedTaxanomy.isNotEmpty) {
+      if (selectedTaxanomy.isNotEmpty) {
         formBody.addAll({'taxonomy': selectedTaxanomy[1]});
       }
-      if(selectedDifficultyLevel.isNotEmpty) {
+      if (selectedDifficultyLevel.isNotEmpty) {
         formBody.addAll({'difficultyLevel': selectedDifficultyLevel[1]});
       }
-      if(selectedQuestionForm.isNotEmpty) {
+      if (selectedQuestionForm.isNotEmpty) {
         formBody.addAll({'questionForm': selectedQuestionForm[1]});
       }
-      if(selectedQuestionScore.isNotEmpty) {
+      if (selectedQuestionScore.isNotEmpty) {
         formBody.addAll({'questionScore': selectedQuestionScore[1]});
       }
-      nextScreenPushWithoutAnimation(
-          context, Question(formData: formBody));
+      nextScreenPushWithoutAnimation(context, Question(formData: formBody));
     }
   }
 }

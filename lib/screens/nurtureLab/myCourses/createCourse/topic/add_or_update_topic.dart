@@ -1,7 +1,5 @@
-import 'package:caprics/helperFunctions/delta_json_to_list.dart';
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/services/nurtureLab/myCourses/topic/create_or_patch_topic.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_methodologies.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_skills.dart';
@@ -17,7 +15,6 @@ import 'package:flutter/material.dart';
 import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
 import 'package:multi_select_flutter/util/multi_select_item.dart';
 import 'package:multi_select_flutter/util/multi_select_list_type.dart';
-import 'dart:convert' as convert;
 
 class AddOrUpdateTopic extends StatefulWidget {
   final NewCourseModel newCourse;

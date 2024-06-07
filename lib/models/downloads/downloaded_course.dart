@@ -1,10 +1,8 @@
 import 'package:caprics/models/courseModels/course_knowledge_gained.dart';
-import 'package:caprics/utility/constants.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_file_downloader/flutter_file_downloader.dart';
 
 class DownloadedCourse {
-  String? id, className,
+  String? id,
+      className,
       subjectName,
       subjectColorCode,
       courseName,
@@ -17,21 +15,20 @@ class DownloadedCourse {
   List<CourseKnowledgeGained> knowledgeGained = [];
   CourseCategory? courseCategory;
 
-  DownloadedCourse({
-    this.id,
-    this.className,
-    this.subjectName,
-    this.subjectColorCode,
-    this.courseName,
-    this.thumbnailPath,
-    this.durationUnit,
-    this.outcome,
-    required this.topicDurationUnitAliases,
-    this.durationValue,
-    required this.topics,
-    required this.knowledgeGained,
-    this.courseCategory
-  });
+  DownloadedCourse(
+      {this.id,
+      this.className,
+      this.subjectName,
+      this.subjectColorCode,
+      this.courseName,
+      this.thumbnailPath,
+      this.durationUnit,
+      this.outcome,
+      required this.topicDurationUnitAliases,
+      this.durationValue,
+      required this.topics,
+      required this.knowledgeGained,
+      this.courseCategory});
 
   DownloadedCourse.fromJson(Map<String, dynamic> json) {
     id = json['_id'];
@@ -49,14 +46,14 @@ class DownloadedCourse {
           .toList();
     }
     if (json['topics'] != null) {
-      topics = List.from(json['topics']).map((e) => TopicModel.fromJson(e)).toList();
+      topics =
+          List.from(json['topics']).map((e) => TopicModel.fromJson(e)).toList();
     }
-    if(json['courseCategoryId'] != null) {
+    if (json['courseCategoryId'] != null) {
       courseCategory = CourseCategory.fromJson(json['courseCategoryId']);
     }
     thumbnailPath = json['fileName'];
   }
-
 
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
@@ -69,13 +66,13 @@ class DownloadedCourse {
     data['durationValue'] = durationValue;
     data['outcome'] = outcome;
     data['topicDurationAliases'] = topicDurationUnitAliases;
-    if(knowledgeGained.isNotEmpty) {
+    if (knowledgeGained.isNotEmpty) {
       data['knowledgeGained'] = knowledgeGained.map((e) => e.toJson()).toList();
     }
-    if(topics.isNotEmpty) {
+    if (topics.isNotEmpty) {
       data['topics'] = topics.map((e) => e.toJson()).toList();
     }
-    if(courseCategory != null) {
+    if (courseCategory != null) {
       data['courseCategoryId'] = courseCategory!.toJson();
     }
     data['fileName'] = thumbnailPath;
@@ -94,7 +91,6 @@ class CourseCategory {
     iconPath = json['iconPath'];
   }
 
-
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
     data['iconPath'] = iconPath;
@@ -111,14 +107,13 @@ class TopicModel {
   List<SkillsMethodologies> methodologies = [];
   List<Subtopic> subtopics = [];
 
-  TopicModel({
-    this.duration,
-    this.topicName,
-    this.learningObjective,
-    required this.skills,
-    required this.methodologies,
-    required this.subtopics
-  });
+  TopicModel(
+      {this.duration,
+      this.topicName,
+      this.learningObjective,
+      required this.skills,
+      required this.methodologies,
+      required this.subtopics});
 
   TopicModel.fromJson(Map<String, dynamic> json) {
     duration = json['duration'] ?? -1;
@@ -134,7 +129,7 @@ class TopicModel {
           .map((e) => SkillsMethodologies.fromJson(e))
           .toList();
     }
-    if(json['subTopics'] != null) {
+    if (json['subTopics'] != null) {
       subtopics = List.from(json['subTopics'])
           .map((e) => Subtopic.fromJson(e))
           .toList();
@@ -152,7 +147,7 @@ class TopicModel {
     if (methodologies.isNotEmpty) {
       data['methodologies'] = methodologies.map((e) => e.toJson()).toList();
     }
-    if(subtopics.isNotEmpty) {
+    if (subtopics.isNotEmpty) {
       data['subTopics'] = subtopics.map((e) => e.toJson()).toList();
     }
 
@@ -164,7 +159,6 @@ class SkillsMethodologies {
   String? name, fileName, id, colorCode;
 
   SkillsMethodologies({this.id, this.name, this.fileName, this.colorCode});
-
 
   SkillsMethodologies.fromJson(Map<String, dynamic> json) {
     name = json['name'];
@@ -181,7 +175,6 @@ class SkillsMethodologies {
     data['colorCode'] = colorCode;
     return data;
   }
-
 }
 
 class Subtopic {
@@ -193,7 +186,7 @@ class Subtopic {
   Subtopic.fromJson(Map<String, dynamic> json) {
     subtopicName = json['name'];
     description = json['description'];
-    if(json['tabs'] != null || json['tabs'].isNotEmpty) {
+    if (json['tabs'] != null || json['tabs'].isNotEmpty) {
       tabs = List.from(json['tabs']).map((e) => Tab.fromJson(e)).toList();
     }
   }
@@ -202,7 +195,7 @@ class Subtopic {
     final data = <String, dynamic>{};
     data['name'] = subtopicName;
     data['description'] = description;
-    if(tabs.isNotEmpty) {
+    if (tabs.isNotEmpty) {
       data['tabs'] = tabs.map((e) => e.toJson()).toList();
     }
     return data;
@@ -217,20 +210,21 @@ class Tab {
 
   Tab.fromJson(Map<String, dynamic> json) {
     name = json['name'];
-    if(json['page'] != null) {
-      pages = List.from(json['page']).map((e) => DownloadPageModel.fromJson(e)).toList();
+    if (json['page'] != null) {
+      pages = List.from(json['page'])
+          .map((e) => DownloadPageModel.fromJson(e))
+          .toList();
     }
   }
 
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
     data['name'] = name;
-    if(pages.isNotEmpty) {
+    if (pages.isNotEmpty) {
       data['page'] = List.from(pages.map((e) => e.toJson()));
     }
     return data;
   }
-
 }
 
 class DownloadPageModel {
@@ -243,7 +237,7 @@ class DownloadPageModel {
   DownloadPageModel.fromJson(Map<String, dynamic> json) {
     type = json['type'];
     priorityOrder = json['priorityOrder'];
-    if(json['content'] != null) {
+    if (json['content'] != null) {
       content = Content.fromJson(json['content']);
     }
   }
@@ -252,7 +246,7 @@ class DownloadPageModel {
     final data = <String, dynamic>{};
     data['type'] = type;
     data['priorityOrder'] = priorityOrder;
-    if(content != null) {
+    if (content != null) {
       data['content'] = content!.toJson();
     }
     return data;
@@ -260,92 +254,97 @@ class DownloadPageModel {
 }
 
 class Content {
-  String? file, text, textContent, code, caption, image, html, domainId, taxonomyId;
+  String? file,
+      text,
+      textContent,
+      code,
+      caption,
+      image,
+      html,
+      domainId,
+      taxonomyId;
   List table = [];
   List images = [], captions = [], list = [];
 
-  Content({
-    this.file,
-    this.text,
-    this.textContent,
-    this.code,
-    this.caption,
-    this.image,
-    this.html,
-    required this.table,
-    this.images = const  [],
-    this.captions = const [],
-    required this.list,
-    this.domainId,
-    this.taxonomyId
-  });
+  Content(
+      {this.file,
+      this.text,
+      this.textContent,
+      this.code,
+      this.caption,
+      this.image,
+      this.html,
+      required this.table,
+      this.images = const [],
+      this.captions = const [],
+      required this.list,
+      this.domainId,
+      this.taxonomyId});
 
   Content.fromJson(Map<String, dynamic> json) {
-
     file = json['file'];
     text = json['text'];
     textContent = json['textContent'];
     code = json['code'];
     html = json['html'];
 
-    if(json['table'] != null) {
+    if (json['table'] != null) {
       table = json['table'];
     }
 
-    if(json['caption'] != null) {
-      if(json['caption'].runtimeType == String) {
+    if (json['caption'] != null) {
+      if (json['caption'].runtimeType == String) {
         caption = json['caption'];
-      }else {
+      } else {
         captions = json['caption'].cast<String>();
       }
     }
-    if(json['image'] != null) {
-      if(json['image'].runtimeType == String) {
+    if (json['image'] != null) {
+      if (json['image'].runtimeType == String) {
         image = json['image'];
       } else {
         images = json['image'];
       }
     }
-    if(json['list'] != null) {
+    if (json['list'] != null) {
       list = json['list'].cast<String>();
     }
-    if(json['domainId'] != null) {
+    if (json['domainId'] != null) {
       domainId = json['domainId'];
     }
-    if(json['taxonomyId'] != null) {
+    if (json['taxonomyId'] != null) {
       taxonomyId = json['taxonomyId'];
     }
   }
 
   Map<String, dynamic> toJson() {
-    final data = <String, dynamic> {};
+    final data = <String, dynamic>{};
     data['file'] = file;
     data['text'] = text;
     data['textContent'] = textContent;
     data['code'] = code;
-    if(captions.isEmpty){
+    if (captions.isEmpty) {
       data['caption'] = caption;
     } else {
       data['caption'] = captions;
     }
-    if(images.isEmpty){
+    if (images.isEmpty) {
       data['image'] = image;
     } else {
       data['image'] = images;
     }
 
     data['html'] = html;
-    if(table.isNotEmpty) {
+    if (table.isNotEmpty) {
       data['table'] = table;
     }
     data['list'] = list;
-    if(domainId != null) {
+    if (domainId != null) {
       data['domainId'] = domainId;
     }
-    if(taxonomyId != null) {
+    if (taxonomyId != null) {
       data['taxonomyId'] = taxonomyId;
     }
     return data;
   }
-
 }

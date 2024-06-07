@@ -21,18 +21,21 @@ import 'package:caprics/models/courseOverviewModels/topic_level_model.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:provider/provider.dart';
 
-
 class CourseOverviewRelatedCourses extends StatefulWidget {
   final List<Categories> categories;
   final CourseModel course;
   final int initialIndex;
-  const CourseOverviewRelatedCourses(this.categories, this.course, this.initialIndex, {super.key});
+  const CourseOverviewRelatedCourses(
+      this.categories, this.course, this.initialIndex,
+      {super.key});
 
   @override
-  State<CourseOverviewRelatedCourses> createState() => _CourseOverviewRelatedCoursesState();
+  State<CourseOverviewRelatedCourses> createState() =>
+      _CourseOverviewRelatedCoursesState();
 }
 
-class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCourses> with TickerProviderStateMixin {
+class _CourseOverviewRelatedCoursesState
+    extends State<CourseOverviewRelatedCourses> with TickerProviderStateMixin {
   late TabController tabController;
   TextStyle selectedStyle = setTextStyle(14, FontWeight.w600, appColorYellow),
       unselectedStyle = setTextStyle(14, FontWeight.w600);
@@ -42,7 +45,6 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
   List<Map<String, List>> overallCourseProgress = [];
   late CourseProgressDetailsProvider courseProgressDetailsModel;
 
-
   @override
   void initState() {
     super.initState();
@@ -51,21 +53,27 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
       // setState(() {});
     });
     getCategories().then((value) {
-      for(AssignedCoursesAllCategoriesModel elem in value) {
-        for(CourseModel course in elem.bundle.courses) {
-          if (!allCourses.contains(course)) {
-            allCourses.add(course);
+      for (AssignedCoursesAllCategoriesModel elem in value) {
+        if (elem.bundle != null) {
+          for (CourseModel course in elem.bundle!.courses) {
+            if (!allCourses.contains(course)) {
+              allCourses.add(course);
+            }
           }
         }
       }
-      if(mounted) {
+      if (mounted) {
         setState(() {});
       }
-      courseProgressDetailsModel = Provider.of<CourseProgressDetailsProvider>(context, listen: false);
+      courseProgressDetailsModel =
+          Provider.of<CourseProgressDetailsProvider>(context, listen: false);
       courseProgressDetailsModel.addCourses(allCourses);
       courseProgressDetailsModel.getProgressOfCourse();
     });
-    tabController = TabController(length: widget.categories.length, vsync: this, initialIndex: widget.initialIndex);
+    tabController = TabController(
+        length: widget.categories.length,
+        vsync: this,
+        initialIndex: widget.initialIndex);
   }
 
   getCategoryWidget() {
@@ -100,10 +108,10 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
   }
 
   getGradeName(courseId) {
-    for(var course in allCourses) {
-      if(course.id == courseId) {
-        for(var grade in grades) {
-          if(grade.gradeId == course.gradeId.id) {
+    for (var course in allCourses) {
+      if (course.id == courseId) {
+        for (var grade in grades) {
+          if (grade.gradeId == course.gradeId.id) {
             return grade.gradeName;
           }
         }
@@ -114,10 +122,10 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
   }
 
   getSectionId(courseId) {
-    for(var course in allCourses) {
-      if(course.id == courseId) {
-        for(var grade in grades) {
-          if(grade.gradeId == course.gradeId.id) {
+    for (var course in allCourses) {
+      if (course.id == courseId) {
+        for (var grade in grades) {
+          if (grade.gradeId == course.gradeId.id) {
             return grade.id;
           }
         }
@@ -128,8 +136,8 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
   }
 
   getTappedCourseModel(courseId) {
-    for(var course in allCourses) {
-      if(course.id == courseId) {
+    for (var course in allCourses) {
+      if (course.id == courseId) {
         return course;
       }
     }
@@ -138,11 +146,11 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
 
   @override
   Widget build(BuildContext context) {
-
-    courseProgressList = context.watch<CourseProgressDetailsProvider>().courseProgressListGetter;
-    for(CourseProgressModel courseProgress in courseProgressList) {
-      List progress = [0,0];
-      for(int i=0; i<(courseProgress.courseProgress?.length ?? 0); i++) {
+    courseProgressList =
+        context.watch<CourseProgressDetailsProvider>().courseProgressListGetter;
+    for (CourseProgressModel courseProgress in courseProgressList) {
+      List progress = [0, 0];
+      for (int i = 0; i < (courseProgress.courseProgress?.length ?? 0); i++) {
         progress[0] += courseProgress.courseProgress?[i].progress?[0];
         progress[1] += courseProgress.courseProgress?[i].progress?[1];
       }
@@ -155,7 +163,7 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
         child: NestedScrollView(
           floatHeaderSlivers: true,
           headerSliverBuilder: (context, innerBoxIsScrolled) =>
-          [getBackButtonSliverAppBar(context, widget.course.name)],
+              [getBackButtonSliverAppBar(context, widget.course.name)],
           body: SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -222,10 +230,12 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
                           indicatorColor: Colors.transparent,
                           indicatorWeight: 0.1,
                           padding: const EdgeInsets.all(5),
-                          labelPadding: const EdgeInsets.symmetric(vertical: 0,horizontal: 0),
+                          labelPadding: const EdgeInsets.symmetric(
+                              vertical: 0, horizontal: 0),
                           labelColor: Colors.black,
                           labelStyle: setTextStyle(12, FontWeight.w600),
-                          unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
+                          unselectedLabelStyle:
+                              setTextStyle(12, FontWeight.w400),
                           indicator: BoxDecoration(
                               color: appColorYellow,
                               borderRadius: BorderRadius.circular(100)),
@@ -234,11 +244,13 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
                           },
                           tabs: [
                             for (int i = 0; i < widget.categories.length; i++)
-                              if(widget.categories[i].categoryId?.name != null)
-                                tabBarText(widget.categories[i].categoryId?.name, 0,
-                                  tabController.index)
-                            else
-                              const SizedBox.shrink(),
+                              if (widget.categories[i].categoryId?.name != null)
+                                tabBarText(
+                                    widget.categories[i].categoryId?.name,
+                                    0,
+                                    tabController.index)
+                              else
+                                const SizedBox.shrink(),
                           ]),
                     ),
                   ),
@@ -246,28 +258,34 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
                   ListView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    itemCount: widget.categories[tabController.index].courses!.length,
+                    itemCount:
+                        widget.categories[tabController.index].courses!.length,
                     itemExtent: 140,
                     itemBuilder: (context, index) {
-                      List progress = [0,1];
-                      for(Map<String, List> element in overallCourseProgress) {
-                        if(element.keys.first == widget.categories[tabController.index].courses![index].id) {
+                      List progress = [0, 1];
+                      for (Map<String, List> element in overallCourseProgress) {
+                        if (element.keys.first ==
+                            widget.categories[tabController.index]
+                                .courses![index].id) {
                           progress = element[element.keys.first]!;
                         }
                       }
                       return GestureDetector(
                         onTap: () {
-                          var course = getTappedCourseModel(widget.categories[tabController.index].courses?[index].id);
-                          if(course == '404') {
+                          var course = getTappedCourseModel(widget
+                              .categories[tabController.index]
+                              .courses?[index]
+                              .id);
+                          if (course == '404') {
                             showSnackbar(context, 'Course Not Available!');
                           } else {
                             nextScreen(
-                                context,
-                                CourseDetails(
-                                    course,
-                                    getCategoryWidget(),
-                                    widget.categories[tabController.index].categoryId!
-                                ),
+                              context,
+                              CourseDetails(
+                                  course,
+                                  getCategoryWidget(),
+                                  widget.categories[tabController.index]
+                                      .categoryId!),
                             );
                           }
                         },
@@ -285,15 +303,26 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
                                     Padding(
                                       padding: const EdgeInsets.all(5.0),
                                       child: ClipRRect(
-                                        borderRadius:
-                                        BorderRadius.circular(10),
-                                        child: widget.categories[tabController.index]
-                                            .courses![index].fileName != null
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: widget
+                                                    .categories[
+                                                        tabController.index]
+                                                    .courses![index]
+                                                    .fileName !=
+                                                null
                                             ? Image.network(
-                                          Constants.capricsUploadsAPI + widget.categories[tabController.index].courses![index].fileName!,
-                                          fit: BoxFit.fill,
-                                        )
-                                            : Image.asset('assets/images/stMarySchool.png', fit: BoxFit.fill,),
+                                                Constants.capricsUploadsAPI +
+                                                    widget
+                                                        .categories[
+                                                            tabController.index]
+                                                        .courses![index]
+                                                        .fileName!,
+                                                fit: BoxFit.fill,
+                                              )
+                                            : Image.asset(
+                                                'assets/images/stMarySchool.png',
+                                                fit: BoxFit.fill,
+                                              ),
                                       ),
                                     ),
                                     Positioned(
@@ -301,13 +330,18 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
                                       left: 10,
                                       child: Container(
                                         decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(40),
+                                            borderRadius:
+                                                BorderRadius.circular(40),
                                             color: appColorYellow),
                                         child: Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 5, vertical: 2),
                                           child: Text(
                                             // 'Grade 1',
-                                            getGradeName(widget.categories[tabController.index].courses![index].id),
+                                            getGradeName(widget
+                                                .categories[tabController.index]
+                                                .courses![index]
+                                                .id),
                                             style: setTextStyle(
                                                 10, FontWeight.w500),
                                           ),
@@ -320,7 +354,7 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
                                       child: Container(
                                         decoration: BoxDecoration(
                                             borderRadius:
-                                            BorderRadius.circular(40),
+                                                BorderRadius.circular(40),
                                             color: getColorFromHexString(widget
                                                 .categories[tabController.index]
                                                 .categoryId!
@@ -337,40 +371,61 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
                               ),
                               Flexible(
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 5, vertical: 8),
                                   child: Column(
-                                    crossAxisAlignment:CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             // mainAxisSize: MainAxisSize.min,
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
                                               Flexible(
                                                   child: Text(
-                                                    widget.categories[tabController.index].courses![index].name!,
-                                                    maxLines: 2,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: setTextStyle(15, FontWeight.w600),
-                                                  )
-                                              ),
+                                                widget
+                                                    .categories[
+                                                        tabController.index]
+                                                    .courses![index]
+                                                    .name!,
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: setTextStyle(
+                                                    15, FontWeight.w600),
+                                              )),
                                               const SizedBox(width: 5),
-                                              getCircularPercentIndicatorWidget(progress[0]/(progress[1]==0?1:progress[1]), '${(progress[0]/(progress[1]==0?1:progress[1])*100).toInt()}%'),
+                                              getCircularPercentIndicatorWidget(
+                                                  progress[0] /
+                                                      (progress[1] == 0
+                                                          ? 1
+                                                          : progress[1]),
+                                                  '${(progress[0] / (progress[1] == 0 ? 1 : progress[1]) * 100).toInt()}%'),
                                             ],
                                           ),
                                           const SizedBox(height: 4),
                                           Container(
                                             decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(26),
-                                                color: getColorFromHexString(widget.course.subjectId.colorCode)),// const Color.fromRGBO(141, 205, 251, 1)),
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                borderRadius:
+                                                    BorderRadius.circular(26),
+                                                color: getColorFromHexString(widget
+                                                    .course
+                                                    .subjectId
+                                                    .colorCode)), // const Color.fromRGBO(141, 205, 251, 1)),
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 8, vertical: 2),
                                             child: Text(
                                               widget.course.subjectId.name,
-                                              style: setTextStyle(12, FontWeight.w500),
+                                              style: setTextStyle(
+                                                  12, FontWeight.w500),
                                             ),
                                           ),
                                           const SizedBox(height: 4),
@@ -383,32 +438,45 @@ class _CourseOverviewRelatedCoursesState extends State<CourseOverviewRelatedCour
                                               const SizedBox(width: 6),
                                               Text(
                                                   '${widget.categories[tabController.index].courses![index].durationValue} ${widget.categories[tabController.index].courses![index].durationUnit}',
-                                                  style: setTextStyle(11, FontWeight.w400)
-                                              ),
+                                                  style: setTextStyle(
+                                                      11, FontWeight.w400)),
                                             ],
                                           )
                                         ],
                                       ),
-                                      if (widget.categories[tabController.index].categoryId!.isAssignedToStudents)
+                                      if (widget.categories[tabController.index]
+                                          .categoryId!.isAssignedToStudents)
                                         InkWell(
                                           onTap: () {
                                             showAssignToClassBottomSheet(
-                                                context,
-                                                widget.course.gradeId.id,
-                                                widget.categories[tabController.index].courses![index].id,
-                                                widget.categories[tabController.index].courses![index].name,
-                                                widget.course.bundleId,
+                                              context,
+                                              widget.course.gradeId.id,
+                                              widget
+                                                  .categories[
+                                                      tabController.index]
+                                                  .courses![index]
+                                                  .id,
+                                              widget
+                                                  .categories[
+                                                      tabController.index]
+                                                  .courses![index]
+                                                  .name,
+                                              widget.course.bundleId,
                                             );
                                           },
                                           child: Container(
                                             decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(20),
-                                                color: Colors.black
-                                            ),
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                                color: Colors.black),
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 8, vertical: 2),
                                             child: Text(
                                               'Assign',
-                                              style: setTextStyle(15, FontWeight.w500, Colors.white),
+                                              style: setTextStyle(
+                                                  15,
+                                                  FontWeight.w500,
+                                                  Colors.white),
                                             ),
                                           ),
                                         ),

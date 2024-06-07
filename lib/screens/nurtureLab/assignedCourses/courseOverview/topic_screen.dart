@@ -46,22 +46,19 @@ class _TopicScreenState extends State<TopicScreen> {
       body: SafeArea(
         child: NestedScrollView(
           floatHeaderSlivers: true,
-          headerSliverBuilder: (context, innerBoxIsScrolled) => [
-            getBackButtonSliverAppBar(context, topic.topicName)
-          ],
+          headerSliverBuilder: (context, innerBoxIsScrolled) =>
+              [getBackButtonSliverAppBar(context, topic.topicName)],
           body: SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 children: [
-                  if((topic.learningObjective ?? '').isNotEmpty)
+                  if ((topic.learningObjective ?? '').isNotEmpty)
                     HtmlWidget(
                       html_parser.parse(topic.learningObjective).outerHtml,
-                      textStyle: const TextStyle(
-                          fontFamily: 'Poppins'
-                      ),
+                      textStyle: const TextStyle(fontFamily: 'Poppins'),
                     ),
-                  if ((topic.skills ?? []).isNotEmpty)
+                  if ((topic.skills).isNotEmpty)
                     Row(
                       children: [
                         Text('Skills',
@@ -72,11 +69,14 @@ class _TopicScreenState extends State<TopicScreen> {
                             scrollDirection: Axis.horizontal,
                             child: Wrap(
                                 spacing: 8,
-                                children: (topic.skills ?? []).map((skill) {
+                                children: (topic.skills).map((skill) {
                                   return Container(
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(20),
-                                      color: skill.colorCode != null? getColorFromHexString(skill.colorCode): Colors.red,
+                                      color: skill.colorCode != null
+                                          ? getColorFromHexString(
+                                              skill.colorCode)
+                                          : Colors.red,
                                     ),
                                     padding: const EdgeInsets.all(2),
                                     child: Row(
@@ -89,18 +89,22 @@ class _TopicScreenState extends State<TopicScreen> {
                                           height: 35,
                                           padding: const EdgeInsets.all(3),
                                           child: ClipRRect(
-                                            borderRadius: BorderRadius.circular(100),
+                                            borderRadius:
+                                                BorderRadius.circular(100),
                                             child: Image.network(
-                                                (skill.fileName ?? '').contains('s3')?
-                                                (skill.fileName ?? ''):
-                                                Constants.capricsUploadsAPI + (skill.fileName ?? '')
-                                            ),
+                                                (skill.fileName ?? '')
+                                                        .contains('s3')
+                                                    ? (skill.fileName ?? '')
+                                                    : Constants
+                                                            .capricsUploadsAPI +
+                                                        (skill.fileName ?? '')),
                                           ),
                                         ),
                                         const SizedBox(width: 4),
                                         Text(
                                           (skill.name ?? ''),
-                                          style: setTextStyle(13, FontWeight.w500),
+                                          style:
+                                              setTextStyle(13, FontWeight.w500),
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         const SizedBox(width: 8),
@@ -112,7 +116,7 @@ class _TopicScreenState extends State<TopicScreen> {
                         ),
                       ],
                     ),
-                  if ((topic.methodologies ?? []).isNotEmpty)
+                  if ((topic.methodologies).isNotEmpty)
                     Column(
                       children: [
                         const SizedBox(
@@ -120,8 +124,7 @@ class _TopicScreenState extends State<TopicScreen> {
                         ),
                         Row(
                           children: [
-                            Text(
-                                'Methodology',
+                            Text('Methodology',
                                 style: setTextStyle(16, FontWeight.w600)),
                             const SizedBox(
                                 width: 8), // Add some spacing if needed
@@ -130,11 +133,14 @@ class _TopicScreenState extends State<TopicScreen> {
                                 scrollDirection: Axis.horizontal,
                                 child: Wrap(
                                   spacing: 8,
-                                  children: (topic.methodologies ?? []).map((method) {
+                                  children: (topic.methodologies).map((method) {
                                     return Container(
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(20),
-                                        color: method.colorCode != null? getColorFromHexString(method.colorCode): Colors.red,
+                                        color: method.colorCode != null
+                                            ? getColorFromHexString(
+                                                method.colorCode)
+                                            : Colors.red,
                                       ),
                                       padding: const EdgeInsets.all(2),
                                       child: Row(
@@ -149,11 +155,13 @@ class _TopicScreenState extends State<TopicScreen> {
                                             child: ClipRRect(
                                               borderRadius:
                                                   BorderRadius.circular(100),
-                                              child: Image.network(
-                                                  method.fileName.contains('s3')?
-                                                  method.fileName:
-                                                  Constants.capricsUploadsAPI + (method.fileName)
-                                              ),
+                                              child: Image.network(method
+                                                      .fileName
+                                                      .contains('s3')
+                                                  ? method.fileName
+                                                  : Constants
+                                                          .capricsUploadsAPI +
+                                                      (method.fileName)),
                                             ),
                                           ),
                                           const SizedBox(width: 4),
@@ -176,154 +184,258 @@ class _TopicScreenState extends State<TopicScreen> {
                       ],
                     ),
                   const SizedBox(height: 12),
-                  for (int ind = 0; ind < ((courseOverview?.topicLevel?.length) ?? 0); ind++)
-                    if (courseOverview?.topicLevel?[ind].topicId?.id == topic.id && courseOverview!.topicLevel![ind].categories!.isNotEmpty)
+                  for (int ind = 0;
+                      ind < ((courseOverview?.topicLevel?.length) ?? 0);
+                      ind++)
+                    if (courseOverview?.topicLevel?[ind].topicId?.id ==
+                            topic.id &&
+                        courseOverview!.topicLevel![ind].categories!.isNotEmpty)
                       Row(
                         // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Related', style: setTextStyle(16, FontWeight.w600)),
+                          Text('Related',
+                              style: setTextStyle(16, FontWeight.w600)),
                           const SizedBox(width: 8),
                           Expanded(
                             child: SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               child: Wrap(
                                   spacing: 8,
-                                  children: courseOverview?.topicLevel?[ind].categories?.map((e) => GestureDetector(
-                                    onTap: () {
-                                      int index = courseOverview?.topicLevel?[ind].categories?.indexOf(e) ?? 0;
-                                      nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.topicLevel![ind].categories!, widget.course, index));
-                                    },
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(20),
-                                        color: e.categoryId?.colorCode == null? Colors.red: getColorFromHexString(e.categoryId?.colorCode),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Container(
-                                            decoration: const BoxDecoration(
-                                              shape: BoxShape.circle,
-                                            ),
-                                            height: 35,
-                                            padding: const EdgeInsets.all(3),
-                                            child: ClipRRect(
-                                                borderRadius: BorderRadius.circular(100),
-                                                child: Image.network(Constants.capricsUploadsAPI + (e.categoryId?.logo ?? ''))),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Flexible(
-                                            child: Text(
-                                              '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.topicAliasPlural : e.categoryId?.topicAliasSingular}',
-                                              style: setTextStyle(13, FontWeight.w500),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                        ],
-                                      ),
-                                    ),
-                                  )).toList() ?? []
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                  Column(
-                      children: (topic.subTopics ?? []).map((subtopic) => GestureDetector(
-                        onTap: () {
-                          nextScreen(
-                              context,
-                              SubTopicDetails(
-                                  widget.course,
-                                  topic.topicName ?? '',
-                                  subtopic,
-                                      () {}
-                              ));
-                          },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          child: Container(
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                boxShadow: [
-                                  BoxShadow(color: Colors.grey.withOpacity(0.4), offset: const Offset(0, 0), blurRadius: 4, spreadRadius: 0.1)
-                                ],
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1))),
-                            padding: const EdgeInsets.all(10),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        subtopic.name,
-                                        style: setTextStyle(16, FontWeight.w600),
-                                      ),
-                                    ),
-                                    const Icon(Icons.keyboard_arrow_right_rounded)
-                                  ],
-                                ),
-                                if (subtopic.description.isNotEmpty)
-                                  Text(
-                                    subtopic.description,
-                                    style: setTextStyle(13, FontWeight.w100),
-                                    softWrap: true,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                // const SizedBox(height: 15),
-                                for (int i = 0; i < ((courseOverview?.subtopicLevel?.length) ?? 0); i++)
-                                  if (courseOverview?.subtopicLevel?[i].subTopicId?.id == subtopic.id)
-                                    SingleChildScrollView(
-                                      scrollDirection: Axis.horizontal,
-                                      child: Wrap(
-                                          spacing: 8,
-                                          children: courseOverview?.subtopicLevel?[i].categories?.map((e) =>
-                                              GestureDetector(
+                                  children: courseOverview
+                                          ?.topicLevel?[ind].categories
+                                          ?.map((e) => GestureDetector(
                                                 onTap: () {
-                                                  int index = courseOverview?.subtopicLevel?[i].categories?.indexOf(e) ?? 0;
-                                                  nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.subtopicLevel![i].categories!, widget.course, index));
+                                                  int index = courseOverview
+                                                          ?.topicLevel?[ind]
+                                                          .categories
+                                                          ?.indexOf(e) ??
+                                                      0;
+                                                  nextScreen(
+                                                      context,
+                                                      CourseOverviewRelatedCourses(
+                                                          courseOverview!
+                                                              .topicLevel![ind]
+                                                              .categories!,
+                                                          widget.course,
+                                                          index));
                                                 },
                                                 child: Container(
                                                   decoration: BoxDecoration(
-                                                    borderRadius: BorderRadius.circular(20),
-                                                    color: getColorFromHexString(e.categoryId?.colorCode),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            20),
+                                                    color: e.categoryId
+                                                                ?.colorCode ==
+                                                            null
+                                                        ? Colors.red
+                                                        : getColorFromHexString(
+                                                            e.categoryId
+                                                                ?.colorCode),
                                                   ),
                                                   child: Row(
-                                                    mainAxisSize: MainAxisSize.min,
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
                                                     children: [
                                                       Container(
-                                                        decoration: const BoxDecoration(
-                                                          shape: BoxShape.circle,
+                                                        decoration:
+                                                            const BoxDecoration(
+                                                          shape:
+                                                              BoxShape.circle,
                                                         ),
                                                         height: 35,
-                                                        padding: const EdgeInsets.all(3),
-                                                        child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId?.logo ?? ''))),
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .all(3),
+                                                        child: ClipRRect(
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        100),
+                                                            child: Image.network(Constants
+                                                                    .capricsUploadsAPI +
+                                                                (e.categoryId
+                                                                        ?.logo ??
+                                                                    ''))),
                                                       ),
                                                       const SizedBox(width: 4),
                                                       Flexible(
                                                         child: Text(
-                                                          '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.subTopicAliasPlural : e.categoryId!.subTopicAliasSingular}',
-                                                          style: setTextStyle(13, FontWeight.w500),
-                                                          overflow: TextOverflow.ellipsis,
+                                                          '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.topicAliasPlural : e.categoryId?.topicAliasSingular}',
+                                                          style: setTextStyle(
+                                                              13,
+                                                              FontWeight.w500),
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
                                                         ),
                                                       ),
                                                       const SizedBox(width: 8),
                                                     ],
                                                   ),
                                                 ),
-                                              )).toList() ?? []),
-                                    )
-                              ],
+                                              ))
+                                          .toList() ??
+                                      []),
                             ),
                           ),
-                        ),
-                      )).toList()
-                  )
+                        ],
+                      ),
+                  Column(
+                      children: (topic.subTopics)
+                          .map((subtopic) => GestureDetector(
+                                onTap: () {
+                                  nextScreen(
+                                      context,
+                                      SubTopicDetails(
+                                          widget.course,
+                                          topic.topicName ?? '',
+                                          subtopic,
+                                          () {}));
+                                },
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 10),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        boxShadow: [
+                                          BoxShadow(
+                                              color:
+                                                  Colors.grey.withOpacity(0.4),
+                                              offset: const Offset(0, 0),
+                                              blurRadius: 4,
+                                              spreadRadius: 0.1)
+                                        ],
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                            color: const Color.fromRGBO(
+                                                45, 45, 69, 0.1))),
+                                    padding: const EdgeInsets.all(10),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                subtopic.name,
+                                                style: setTextStyle(
+                                                    16, FontWeight.w600),
+                                              ),
+                                            ),
+                                            const Icon(Icons
+                                                .keyboard_arrow_right_rounded)
+                                          ],
+                                        ),
+                                        if (subtopic.description.isNotEmpty)
+                                          Text(
+                                            subtopic.description,
+                                            style: setTextStyle(
+                                                13, FontWeight.w100),
+                                            softWrap: true,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        // const SizedBox(height: 15),
+                                        for (int i = 0;
+                                            i <
+                                                ((courseOverview?.subtopicLevel
+                                                        ?.length) ??
+                                                    0);
+                                            i++)
+                                          if (courseOverview?.subtopicLevel?[i]
+                                                  .subTopicId?.id ==
+                                              subtopic.id)
+                                            SingleChildScrollView(
+                                              scrollDirection: Axis.horizontal,
+                                              child: Wrap(
+                                                  spacing: 8,
+                                                  children: courseOverview
+                                                          ?.subtopicLevel?[i]
+                                                          .categories
+                                                          ?.map((e) =>
+                                                              GestureDetector(
+                                                                onTap: () {
+                                                                  int index = courseOverview
+                                                                          ?.subtopicLevel?[
+                                                                              i]
+                                                                          .categories
+                                                                          ?.indexOf(
+                                                                              e) ??
+                                                                      0;
+                                                                  nextScreen(
+                                                                      context,
+                                                                      CourseOverviewRelatedCourses(
+                                                                          courseOverview!
+                                                                              .subtopicLevel![i]
+                                                                              .categories!,
+                                                                          widget.course,
+                                                                          index));
+                                                                },
+                                                                child:
+                                                                    Container(
+                                                                  decoration:
+                                                                      BoxDecoration(
+                                                                    borderRadius:
+                                                                        BorderRadius.circular(
+                                                                            20),
+                                                                    color: getColorFromHexString(e
+                                                                        .categoryId
+                                                                        ?.colorCode),
+                                                                  ),
+                                                                  child: Row(
+                                                                    mainAxisSize:
+                                                                        MainAxisSize
+                                                                            .min,
+                                                                    children: [
+                                                                      Container(
+                                                                        decoration:
+                                                                            const BoxDecoration(
+                                                                          shape:
+                                                                              BoxShape.circle,
+                                                                        ),
+                                                                        height:
+                                                                            35,
+                                                                        padding: const EdgeInsets
+                                                                            .all(
+                                                                            3),
+                                                                        child: ClipRRect(
+                                                                            borderRadius:
+                                                                                BorderRadius.circular(100),
+                                                                            child: Image.network(Constants.capricsUploadsAPI + (e.categoryId?.logo ?? ''))),
+                                                                      ),
+                                                                      const SizedBox(
+                                                                          width:
+                                                                              4),
+                                                                      Flexible(
+                                                                        child:
+                                                                            Text(
+                                                                          '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.subTopicAliasPlural : e.categoryId!.subTopicAliasSingular}',
+                                                                          style: setTextStyle(
+                                                                              13,
+                                                                              FontWeight.w500),
+                                                                          overflow:
+                                                                              TextOverflow.ellipsis,
+                                                                        ),
+                                                                      ),
+                                                                      const SizedBox(
+                                                                          width:
+                                                                              8),
+                                                                    ],
+                                                                  ),
+                                                                ),
+                                                              ))
+                                                          .toList() ??
+                                                      []),
+                                            )
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ))
+                          .toList())
                 ],
               ),
             ),

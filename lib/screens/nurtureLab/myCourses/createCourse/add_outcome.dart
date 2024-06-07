@@ -1,6 +1,5 @@
 import 'package:ann_quill_html_editor/ann_quill_html_editor.dart';
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/helperFunctions/delta_json_to_list.dart';
 import 'package:caprics/models/createCourseModels/created_course_model.dart';
 import 'package:caprics/screens/nurtureLab/myCourses/createCourse/add_knowledge.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -9,7 +8,6 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 // import 'package:flutter_quill/flutter_quill.dart';
-import 'dart:convert' as convert;
 import 'package:html/parser.dart' show parse;
 import 'package:quill_delta/quill_delta.dart' as qd;
 
@@ -234,8 +232,8 @@ class _AddOutcomeState extends State<AddOutcome> {
                             },
                             onEditorResized: (height) =>
                                 debugPrint('Editor resized $height'),
-                            onSelectionChanged: (sel) =>
-                                debugPrint('index ${sel.index}, range ${sel.length}'),
+                            onSelectionChanged: (sel) => debugPrint(
+                                'index ${sel.index}, range ${sel.length}'),
                           ),
                         ),
                       ],
@@ -262,8 +260,8 @@ class _AddOutcomeState extends State<AddOutcome> {
                     setState(() {});
                     if (editText.isNotEmpty) {
                       courseDetails['outcome'] = editText;
-                          // toList(convert
-                          // .jsonEncode(quillController.document.toDelta()));
+                      // toList(convert
+                      // .jsonEncode(quillController.document.toDelta()));
                     }
                     nextScreenPushWithoutAnimation(
                         context,
