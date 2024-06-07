@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:caprics/models/courseModels/methodologies.dart';
 import 'package:caprics/models/courseModels/skills.dart';
 
@@ -148,7 +146,7 @@ class Topic {
     data['createdAt'] = createdAt;
     data['createdBy'] = createdBy;
     data['__v'] = iV;
-    if(topicOrder != -1) {
+    if(topicOrder != double.maxFinite.toInt()) {
       data['topicOrder'] = topicOrder;
     }
     data['updatedAt'] = updatedAt;

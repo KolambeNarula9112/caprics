@@ -233,7 +233,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                           const SizedBox(height: 20),
                         ],
                       ),
-                  if(courses.isNotEmpty)
+                  if(courses.isNotEmpty && isOnlyPrimaryCourses())
                     Column(
                       children: [
                         GestureDetector(
@@ -362,34 +362,6 @@ class _AssignedCoursesState extends State<AssignedCourses> {
                   ):
                   Center(child: Text('No ${categories.length > 1 ? 'categories' : 'category'} available!')),
                   const SizedBox(height: 20),
-                  // AspectRatio(
-                  //   aspectRatio: 16/9,
-                  //   child: VimeoPlayer(videoId: '710672758'),
-                  // ),
-                  // InkWell(
-                  //   onTap: () async {
-                  //     await FileDownloader.downloadFile(
-                  //         url: 'https://player.vimeo.com/video/884814505/config',
-                  //         name: 'Vimeo-123456789',
-                  //         notificationType: NotificationType.disabled,
-                  //         downloadDestination: DownloadDestinations.appFiles,
-                  //         onProgress: (String? fileName, double progress) {
-                  //           debugPrint('FILE HAS PROGRESS $progress');
-                  //         },
-                  //         onDownloadCompleted: (String path) {
-                  //           debugPrint('FILE DOWNLOADED TO PATH: $path');
-                  //         },
-                  //         onDownloadError: (String error) {
-                  //           debugPrint('DOWNLOAD ERROR: $error');
-                  //         }
-                  //     );
-                  //   },
-                  //   child: Padding(
-                  //     padding: const EdgeInsets.all(8.0),
-                  //     child: Text('download', style: setTextStyle(25, FontWeight.w900),),
-                  //   ),
-                  // ),
-
                   RecentCoursesHorizontalGrid(title: 'Recent Courses', categories: categories, courses: courses, grades: grades),
                   const SizedBox(height: 20),
                   StudentGradesCardGrid(
@@ -418,6 +390,18 @@ class _AssignedCoursesState extends State<AssignedCourses> {
     }
     return returnList;
   }
+
+  bool isOnlyPrimaryCourses() {
+    bool found = false;
+    for(var course in courses) {
+      if(course.isPrePrimary ?? false) {
+        found = true;
+        break;
+      }
+    }
+    return found;
+  }
+
 
   List<CourseModel> getCategoryCourses(String categoryId, List<CourseModel> courses) {
     List<CourseModel> returnList = [];

@@ -90,7 +90,8 @@ class TopicModel {
     required this.skills,
     required this.methodologies,
     required this.id,
-    required this.duration
+    required this.duration,
+    required this.topicOrder
   });
   String? topicName;
   String? learningObjective;
@@ -98,7 +99,7 @@ class TopicModel {
   List<MethodologyModel> methodologies = [];
   List<SubTopicModel> subTopics = [];
   String? id;
-  late final int duration;
+  late final int duration, topicOrder;
 
   TopicModel.fromJson(Map<String, dynamic> json) {
     topicName = json['topicName'];
@@ -116,6 +117,7 @@ class TopicModel {
     }
 
     id = json['_id'];
+    topicOrder = json['topicOrder'] ?? double.maxFinite.toInt();
     duration = json['duration'] ?? -1;
   }
 
@@ -130,6 +132,9 @@ class TopicModel {
     }
     if(methodologies.isNotEmpty) {
       data['methodologies'] = methodologies.map((e) => e.toJson()).toList();
+    }
+    if(topicOrder != double.maxFinite.toInt()) {
+      data['topicOrder'] = topicOrder;
     }
     if(subTopics.isNotEmpty) {
       data['subTopics'] = subTopics.map((e) => e.toJson()).toList();

@@ -56,7 +56,7 @@ class _CourseDetailsState extends State<CourseDetails> {
       gradeWiseSkippedStatus = [],
       gradesMarked = [];
   int totalSubtopics = 0, totalSkipped = 0, totalCompleted = 0;
-  late final PodPlayerController podPlayerController;
+  PodPlayerController? podPlayerController;
   String courseOutcome = '';
   String gradeName = '';
 
@@ -82,9 +82,15 @@ class _CourseDetailsState extends State<CourseDetails> {
       }
       getGradesByCourse();
     });
-    podPlayerController = widget.course.fileName.split('.').last == 'mp4'?
-        initializePodPlayer(PodPlayerVideoSource.network, widget.course.fileName, false):
-        initializePodPlayer(PodPlayerVideoSource.youtube, 'https://youtu.be/FU4zMv1i4mg?si=hlAwCRcPKe98EkY0', false);
+    if(widget.course.fileName.contains('mp4')) {
+      if(widget.course.fileName.contains('vimeo')) {
+        podPlayerController = initializePodPlayer(PodPlayerVideoSource.vimeo, widget.course.fileName, false);
+      } else if(widget.course.fileName.contains('youtube') || widget.course.fileName.contains('youtu.be')) {
+        podPlayerController = initializePodPlayer(PodPlayerVideoSource.youtube, widget.course.fileName, false);
+      } else {
+        podPlayerController = initializePodPlayer(PodPlayerVideoSource.network, widget.course.fileName, false);
+      }
+    }
     courseOutcome = (widget.course.outcome.isNotEmpty && widget.course.outcome.length>150)? widget.course.outcome.substring(0, 150): widget.course.outcome;
     // debugPrint('### ${}');
   }
@@ -194,14 +200,16 @@ class _CourseDetailsState extends State<CourseDetails> {
         return widget.course.fileName.contains('vimeo')?
         VimeoPlayer(videoId: widget.course.fileName.toString().split('/').toList().last):
         PodVideoPlayerWidget(
-          podPlayerController: podPlayerController
+          podPlayerController: podPlayerController!
         );
     }
   }
 
   @override
   void dispose() {
-    podPlayerController.dispose();
+    if(widget.course.fileName.contains('mp4')) {
+      podPlayerController!.dispose();
+    }
     super.dispose();
   }
 
@@ -898,7 +906,9 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                     children: [
                                                       GestureDetector(
                                                         onTap: () {
-                                                          podPlayerController.pause();
+                                                          if(podPlayerController != null) {
+                                                            podPlayerController!.pause();
+                                                          }
                                                           nextScreen(
                                                               context,
                                                               SubTopicDetails(

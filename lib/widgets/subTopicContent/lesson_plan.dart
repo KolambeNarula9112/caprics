@@ -3,6 +3,8 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/get_file_icon.dart';
 import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
+import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
+import 'package:caprics/screens/digitalLibrary/view_content.dart';
 import 'package:caprics/screens/in_app_web_view.dart';
 import 'package:caprics/screens/view_image_in_fullscreen.dart';
 import 'package:caprics/widgets/mediaPlayers/audio_player_view.dart';
@@ -21,7 +23,6 @@ import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:caprics/models/lessonPlanModel/content_model.dart';
 import 'package:caprics/models/course_details_model.dart';
 import 'package:caprics/models/lessonPlanModel/domain_model.dart';
 import 'package:caprics/models/lessonPlanModel/taxanomy_model.dart';
@@ -58,7 +59,7 @@ class LessonPlan extends StatefulWidget {
 class _LessonPlanState extends State<LessonPlan> {
   List<DomainModel> allDomains = [];
   List<TaxanomyModel> allTaxanomy = [];
-  Map<String, ContentIdModel> gotContents = {};
+  Map<String, DashboardContentModel> gotContents = {};
   bool domainFetched = false, taxanomyFetched = false, gradesFetched = false;
   List<Map<GradeModel, CompleteStatus>> gradesList = [];
   int complete = 0, skip =0;
@@ -152,7 +153,7 @@ class _LessonPlanState extends State<LessonPlan> {
     for (int i = 0; i < widget.page.length; i++) {
       // debugPrint('Content ID: ${widget.page[i].contentId}');
       if (widget.page[i].contentId.isNotEmpty) {
-        ContentIdModel con = await getContent(widget.page[i].contentId);
+        DashboardContentModel con = await getContent(widget.page[i].contentId);
         gotContents[widget.page[i].contentId] = con;
         if(mounted) {
           setState((){});
@@ -639,9 +640,10 @@ class _LessonPlanState extends State<LessonPlan> {
                 }
                 if(contentLink.isNotEmpty) {
                   if(gotContents[page.contentId]?.visibility == 'Public') {
-                    openPdfViewBottomSheet(contentLink, download: true);
+                    nextScreen(context, ViewContent(content: gotContents[page.contentId]!, download: true));
+                    // openPdfViewBottomSheet(contentLink, download: true);
                   } else {
-                    openPdfViewBottomSheet(contentLink, download: false);
+                    nextScreen(context, ViewContent(content: gotContents[page.contentId]!, download: false));
                   }
                 }
                 // print(gotContents[page.contentId]!.contentUrl);
@@ -680,7 +682,9 @@ class _LessonPlanState extends State<LessonPlan> {
             contentWidget = InkWell(
               onTap: () {
                 // debugPrint('inApp view $fileName');
-                openPdfViewBottomSheet(fileName, download: true);
+                nextScreen(context, ViewContent(download: true, fileName: fileName));
+
+                // openPdfViewBottomSheet(fileName, download: true);
 
               },
               child: Row(

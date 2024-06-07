@@ -1,6 +1,6 @@
 import 'package:caprics/models/mediaModels/thumbnailAndDocumentModel.dart';
 
-class ContentIdModel {
+class ContentModel {
   ThumbnailAndDocumentModel? thumbnail, document;
   String? id;
   String? boardId;
@@ -21,7 +21,7 @@ class ContentIdModel {
   String? createdBy;
   int? v;
 
-  ContentIdModel({
+  ContentModel({
     this.thumbnail,
     this.document,
     this.id,
@@ -44,7 +44,7 @@ class ContentIdModel {
     this.v
   });
 
-  ContentIdModel.fromJson(Map<String, dynamic> json) {
+  ContentModel.fromJson(Map<String, dynamic> json) {
     thumbnail = json['thumbnail'] != null
         ? ThumbnailAndDocumentModel.fromJson(json['thumbnail'])
         : null;
