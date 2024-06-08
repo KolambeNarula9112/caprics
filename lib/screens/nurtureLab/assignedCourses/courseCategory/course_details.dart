@@ -6,6 +6,7 @@ import 'package:caprics/models/courseOverviewModels/course_overview.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/subjectModels/school_admin_subject_model.dart';
 import 'package:caprics/screens/landing_screen.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/all_subtopic_%20slider_view.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/course_overview_related_courses.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/lessonPlanOverview/lesson_plan_overview.dart';
@@ -706,292 +707,333 @@ class _CourseDetailsState extends State<CourseDetails> {
                 ),
                 const Divider(),
                 if (courseFetched)
-                  ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: courseDetails.topics.length,
-                      itemBuilder: (context, i) {
-                        int topicDuration = courseDetails.topics[i].duration == -1? courseDetails.topics[i].subTopics.length: courseDetails.topics[i].duration;
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 20, bottom: 10, left: 20, right: 20),
-                          child: Container(
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                color: Colors.white,
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: Colors.grey.withOpacity(0.5),
-                                      offset: const Offset(0, 1),
-                                      blurRadius: 4,
-                                      spreadRadius: 0.5)
-                                ]),
-                            child: ExpandablePanel(
-                                controller: expandableControllerList[i]
-                                  ..addListener(() {
-                                    setState(() {});
-                                  }),
-                                theme: const ExpandableThemeData(
-                                    hasIcon: false,
-                                    useInkWell: false,
-                                    animationDuration: Duration(milliseconds: 200)
-                                ),
-                                header: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius:
-                                        expandableControllerList[i].expanded
-                                            ? const BorderRadius.only(
-                                                topLeft: Radius.circular(10),
-                                                topRight: Radius.circular(10))
-                                            : BorderRadius.circular(10),
-                                    color: appColorCream,
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(left: 15, right: 15, top: 10, bottom: 20),
-                                    child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Flexible(
-                                          child: Row(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              expandableControllerList[i].expanded ?
-                                              const Icon(Icons.keyboard_arrow_up_rounded,) :
-                                              const Icon(Icons.keyboard_arrow_down_rounded,),
-                                              const SizedBox(width: 8),
-                                              Flexible(
-                                                child: Text(
-                                                  courseDetails.topics[i].topicName ?? '',
-                                                  style: setTextStyle(16, FontWeight.w600),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        if(topicDuration > 0)
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.end,
-                                          children: [
-                                            Text(
-                                              '$topicDuration ${(topicDuration) > 1 ? widget.currentCategory.subTopicAliasPlural : widget.currentCategory.subTopicAliasSingular}',
-                                              style: setTextStyle(
-                                                  14, FontWeight.w400),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
+                  FutureBuilder(
+                      future: lessonPlanOverview(context, courseDetails.id),
+                      builder: (context, snapshot) {
+                        if (snapshot.hasError || snapshot.data.toString() == 'error') {
+                          return const Text('Failed to load related tags!');
+                        }
+                        else if (!snapshot.hasData) {
+                          return Center(child: CircularProgressIndicator(color: appColorYellow,),);
+                        }
+                        else {
+                          CourseOverviewModel? courseOverview;
+                          if (snapshot.data.toString() != 'empty') {
+                            courseOverview = snapshot.data;
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              if (courseOverview?.courseId?.id == courseDetails.id)
+                                GestureDetector(
+                                  onTap: (){
+                                    nextScreen(context, CourseOverviewRelatedCourses(courseOverview?.courseLevelCategories ?? [], widget.course, 0));
+                                  },
+                                  child: const Padding(
+                                    padding: EdgeInsets.only(left: 30, right: 30, top: 10),
+                                    child: ImageIcon(
+                                      AssetImage('assets/icons/link.png'),
+                                      size: 15,
                                     ),
                                   ),
                                 ),
-                                collapsed: Container(),
-                                expanded: Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 12),
-                                  child: FutureBuilder(
-                                      future: lessonPlanOverview(context, courseDetails.id),
-                                      builder: (context, snapshot) {
-                                        if (snapshot.hasError || snapshot.data.toString() == 'error') {
-                                          return const Text('Failed to load related tags!');
-                                        }
-                                        else if (!snapshot.hasData) {
-                                          return Center(child: CircularProgressIndicator(color: appColorYellow,),);
-                                        }
-                                        else {
-                                          CourseOverviewModel? courseOverview;
-                                          if (snapshot.data.toString() != 'empty') {
-                                            courseOverview = snapshot.data;
-                                          }
-                                          return Column(
-                                            crossAxisAlignment: CrossAxisAlignment.end,
-                                            children: [
-                                              for (int k = 0; k < ((courseOverview?.topicLevel?.length) ?? 0); k++)
-                                                if ((courseOverview?.topicLevel?[k].topicId?.id == courseDetails.topics[i].id) && courseOverview!.topicLevel![k].categories!.isNotEmpty)
-                                                  GestureDetector(
-                                                    onTap: (){
-                                                      nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.topicLevel![k].categories!, widget.course, 0));
-                                                    },
-                                                    child: const ImageIcon(
-                                                      AssetImage('assets/icons/link.png'),
-                                                      size: 15,
-                                                    ),
-                                                  ),
-                                              if ((courseDetails.topics[i].learningObjective ?? '').isNotEmpty)
-                                                Padding(
-                                                  padding: const EdgeInsets.symmetric(vertical: 5),
-                                                  child: HtmlWidget(
-                                                    HtmlUnescape().convert(courseDetails.topics[i].learningObjective ?? ''),
-                                                    textStyle: const TextStyle(
-                                                      fontFamily: 'Poppins'
-                                                    ),
-                                                  )
-                                                ),
-                                              if ((courseDetails.topics[i].skills).isNotEmpty)
-                                                Row(
+                              ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: courseDetails.topics.length,
+                                  itemBuilder: (context, i) {
+                                    int topicDuration = courseDetails.topics[i].duration == -1? courseDetails.topics[i].subTopics.length: courseDetails.topics[i].duration;
+                                    return Padding(
+                                      padding: const EdgeInsets.only(top: 20, bottom: 10, left: 20, right: 20),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(10),
+                                            color: Colors.white,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                  color: Colors.grey.withOpacity(0.5),
+                                                  offset: const Offset(0, 1),
+                                                  blurRadius: 4,
+                                                  spreadRadius: 0.5)
+                                            ]),
+                                        child: ExpandablePanel(
+                                            controller: expandableControllerList[i]..addListener(() {
+                                              setState(() {});
+                                            }),
+                                            theme: const ExpandableThemeData(
+                                                hasIcon: false,
+                                                useInkWell: false,
+                                                animationDuration: Duration(milliseconds: 200)
+                                            ),
+                                            header: Container(
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                expandableControllerList[i].expanded
+                                                    ? const BorderRadius.only(
+                                                    topLeft: Radius.circular(10),
+                                                    topRight: Radius.circular(10))
+                                                    : BorderRadius.circular(10),
+                                                color: appColorCream,
+                                              ),
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(left: 15, right: 15, top: 10, bottom: 20),
+                                                child: Row(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                   children: [
-                                                    Text(
-                                                      'Skills',
-                                                      style: setTextStyle(14, FontWeight.w600),
-                                                    ),
-                                                    const SizedBox(width: 8),
-                                                    Expanded(
-                                                      child: SingleChildScrollView(
-                                                        scrollDirection: Axis.horizontal,
-                                                        child: Wrap(
-                                                          spacing: 0,
-                                                          children: (courseDetails.topics[i].skills).map((skill) {
-                                                            return Tooltip(
-                                                              message: skill.name,
-                                                              triggerMode: TooltipTriggerMode.tap,
-                                                              child: Container(
-                                                                height: 40,
-                                                                padding: const EdgeInsets.all(5),
-                                                                child: Image.network(
-                                                                    (skill.fileName ?? '').contains('s3')?
-                                                                    (skill.fileName ?? ''):
-                                                                    Constants.capricsUploadsAPI + (skill.fileName ?? ''),
-                                                                    fit: BoxFit.fill
-                                                                ),
-                                                              ),
-                                                            );
-                                                          }).toList(),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-
-                                              if ((courseDetails.topics[i].methodologies).isNotEmpty)
-                                                Column(
-                                                  children: [
-                                                    const SizedBox(height: 10),
-                                                    Row(
-                                                      children: [
-                                                        Text(
-                                                            'Methodology',
-                                                            style: setTextStyle(14, FontWeight.w600)
-                                                        ),
-                                                        const SizedBox(width: 8),
-                                                        Expanded(
-                                                          child: SingleChildScrollView(
-                                                            scrollDirection:
-                                                            Axis.horizontal,
-                                                            child: Wrap(
-                                                              children: (courseDetails.topics[i].methodologies).map((method) {
-                                                                return Tooltip(
-                                                                  message: method.name,
-                                                                  triggerMode: TooltipTriggerMode.tap,
-                                                                  child: Container(
-                                                                    height: 40,
-                                                                    padding: const EdgeInsets.all(5),
-                                                                    child: Image.network(
-                                                                      method.fileName.contains('s3')?
-                                                                      method.fileName:
-                                                                      Constants.capricsUploadsAPI + method.fileName,
-                                                                    ),
-                                                                  ),
-                                                                );
-                                                              }).toList(),
+                                                    Flexible(
+                                                      child: Row(
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        children: [
+                                                          expandableControllerList[i].expanded ?
+                                                          const Icon(Icons.keyboard_arrow_up_rounded,) :
+                                                          const Icon(Icons.keyboard_arrow_down_rounded,),
+                                                          const SizedBox(width: 8),
+                                                          Flexible(
+                                                            child: Text(
+                                                              courseDetails.topics[i].topicName ?? '',
+                                                              style: setTextStyle(16, FontWeight.w600),
                                                             ),
                                                           ),
-                                                        ),
-                                                      ],
+                                                        ],
+                                                      ),
                                                     ),
+                                                    if(topicDuration > 0)
+                                                      Row(
+                                                        mainAxisAlignment:
+                                                        MainAxisAlignment.end,
+                                                        children: [
+                                                          Text(
+                                                            '$topicDuration ${(topicDuration) > 1 ? widget.currentCategory.subTopicAliasPlural : widget.currentCategory.subTopicAliasSingular}',
+                                                            style: setTextStyle(
+                                                                14, FontWeight.w400),
+                                                          ),
+                                                        ],
+                                                      ),
                                                   ],
                                                 ),
-                                              const SizedBox(height: 12),
-                                              Column(
-                                                children: (courseDetails.topics[i].subTopics).map((e) {
-                                                  int j = (courseDetails.topics[i].subTopics).indexOf(e);
-                                                  return Column(
-                                                    children: [
-                                                      GestureDetector(
-                                                        onTap: () {
-                                                          if(podPlayerController != null) {
-                                                            podPlayerController!.pause();
-                                                          }
-                                                          nextScreen(
-                                                              context,
-                                                              SubTopicDetails(
-                                                                  widget.course,
-                                                                  courseDetails.topics[i].topicName ?? '',
-                                                                  courseDetails.topics[i].subTopics[j],
-                                                                  getStaffProgressByCourse
-                                                              )
-                                                          );
-                                                        },
-                                                        child: Container(
-                                                          decoration: BoxDecoration(
-                                                              color: Colors.white,
-                                                              borderRadius: BorderRadius.circular(10),
-                                                              border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1)),
-                                                              boxShadow: [
-                                                                BoxShadow(
-                                                                    color: Colors.grey.withOpacity(0.4),
-                                                                    offset: const Offset(0, 0),
-                                                                    blurRadius: 4,
-                                                                    spreadRadius: 0.1)
-                                                              ]
-                                                          ),
-                                                          padding: const EdgeInsets.all(10),
-                                                          child: Column(
-                                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                                            children: [
-                                                              Row(
-                                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                                children: [
-                                                                  Flexible(
-                                                                    child: Text(
-                                                                      courseDetails.topics[i].subTopics[j].name,
-                                                                      style: setTextStyle(16, FontWeight.w500),
-                                                                    ),
-                                                                  ),
-                                                                  Row(
-                                                                    children: [
-                                                                      for (int l = 0; l < ((courseOverview?.subtopicLevel?.length) ?? 0); l++)
-                                                                        if (courseOverview?.subtopicLevel?[l].subTopicId?.id == courseDetails.topics[i].subTopics[j].id)
-                                                                          InkWell(
-                                                                            onTap: () {
-                                                                              nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.subtopicLevel![l].categories!, widget.course, 0));
-                                                                            },
-                                                                            child: const ImageIcon(
-                                                                              AssetImage('assets/icons/link.png'),
-                                                                              size: 15,
-                                                                            ),
-                                                                          ),
-                                                                      const SizedBox(width: 5),
-                                                                      const Icon(Icons.keyboard_arrow_right)
-                                                                    ],
-                                                                  )
-                                                                ],
-                                                              ),
-                                                              (courseDetails.topics[i].subTopics[j].description).isNotEmpty?
-                                                              Text(
-                                                                courseDetails.topics[i].subTopics[j].description,
-                                                                style: setTextStyle(13, FontWeight.w400),
-                                                                softWrap: true,
-                                                                maxLines: 4,
-                                                                overflow: TextOverflow.ellipsis,
-                                                              ):
-                                                              const SizedBox.shrink()
-                                                            ],
+                                              ),
+                                            ),
+                                            collapsed: Container(),
+                                            expanded: Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 12),
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                                  children: [
+                                                    for (int k = 0; k < ((courseOverview?.topicLevel?.length) ?? 0); k++)
+                                                      if ((courseOverview?.topicLevel?[k].topicId?.id == courseDetails.topics[i].id) && courseOverview!.topicLevel![k].categories!.isNotEmpty)
+                                                        GestureDetector(
+                                                          onTap: (){
+                                                            nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.topicLevel![k].categories!, widget.course, 0));
+                                                          },
+                                                          child: const ImageIcon(
+                                                            AssetImage('assets/icons/link.png'),
+                                                            size: 15,
                                                           ),
                                                         ),
+                                                    if ((courseDetails.topics[i].learningObjective ?? '').isNotEmpty)
+                                                      Padding(
+                                                          padding: const EdgeInsets.symmetric(vertical: 5),
+                                                          child: HtmlWidget(
+                                                            HtmlUnescape().convert(courseDetails.topics[i].learningObjective ?? ''),
+                                                            textStyle: const TextStyle(
+                                                                fontFamily: 'Poppins'
+                                                            ),
+                                                          )
                                                       ),
-                                                      const SizedBox(height: 10),
-                                                    ],
-                                                  );
-                                                }).toList()
-                                              )
+                                                    if ((courseDetails.topics[i].skills).isNotEmpty)
+                                                      Row(
+                                                        children: [
+                                                          Text(
+                                                            'Skills',
+                                                            style: setTextStyle(14, FontWeight.w600),
+                                                          ),
+                                                          const SizedBox(width: 8),
+                                                          Expanded(
+                                                            child: SingleChildScrollView(
+                                                              scrollDirection: Axis.horizontal,
+                                                              child: Wrap(
+                                                                spacing: 0,
+                                                                children: (courseDetails.topics[i].skills).map((skill) {
+                                                                  return Tooltip(
+                                                                    message: skill.name,
+                                                                    triggerMode: TooltipTriggerMode.tap,
+                                                                    child: Container(
+                                                                      height: 40,
+                                                                      padding: const EdgeInsets.all(5),
+                                                                      child: Image.network(
+                                                                          (skill.fileName ?? '').contains('s3')?
+                                                                          (skill.fileName ?? ''):
+                                                                          Constants.capricsUploadsAPI + (skill.fileName ?? ''),
+                                                                          fit: BoxFit.fill
+                                                                      ),
+                                                                    ),
+                                                                  );
+                                                                }).toList(),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
 
-                                            ],
-                                          );
-                                        }
-                                      }
-                                  ),
-                                )),
-                          ),
-                        );
-                      }),
+                                                    if ((courseDetails.topics[i].methodologies).isNotEmpty)
+                                                      Column(
+                                                        children: [
+                                                          const SizedBox(height: 10),
+                                                          Row(
+                                                            children: [
+                                                              Text(
+                                                                  'Methodology',
+                                                                  style: setTextStyle(14, FontWeight.w600)
+                                                              ),
+                                                              const SizedBox(width: 8),
+                                                              Expanded(
+                                                                child: SingleChildScrollView(
+                                                                  scrollDirection:
+                                                                  Axis.horizontal,
+                                                                  child: Wrap(
+                                                                    children: (courseDetails.topics[i].methodologies).map((method) {
+                                                                      return Tooltip(
+                                                                        message: method.name,
+                                                                        triggerMode: TooltipTriggerMode.tap,
+                                                                        child: Container(
+                                                                          height: 40,
+                                                                          padding: const EdgeInsets.all(5),
+                                                                          child: Image.network(
+                                                                            method.fileName.contains('s3')?
+                                                                            method.fileName:
+                                                                            Constants.capricsUploadsAPI + method.fileName,
+                                                                          ),
+                                                                        ),
+                                                                      );
+                                                                    }).toList(),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    const SizedBox(height: 12),
+                                                    Column(
+                                                        children: (courseDetails.topics[i].subTopics).map((e) {
+                                                          int j = (courseDetails.topics[i].subTopics).indexOf(e);
+                                                          return Column(
+                                                            children: [
+                                                              GestureDetector(
+                                                                onTap: () {
+                                                                  if(podPlayerController != null) {
+                                                                    podPlayerController!.pause();
+                                                                  }
+                                                                  nextScreen(
+                                                                      context,
+                                                                      AllSubtopicSliderView(
+                                                                        course: widget.course,
+                                                                        topic: courseDetails.topics[i],
+                                                                        getStaffProgressByCourseCallback: getStaffProgressByCourse,
+                                                                        selectedIndex: j,
+                                                                      )
+                                                                    // SubTopicDetails(
+                                                                    //     widget.course,
+                                                                    //     courseDetails.topics[i].topicName ?? '',
+                                                                    //     courseDetails.topics[i].subTopics[j],
+                                                                    //     getStaffProgressByCourse
+                                                                    // )
+                                                                  );
+                                                                },
+                                                                child: Container(
+                                                                  decoration: BoxDecoration(
+                                                                      color: Colors.white,
+                                                                      borderRadius: BorderRadius.circular(10),
+                                                                      border: Border.all(color: const Color.fromRGBO(45, 45, 69, 0.1)),
+                                                                      boxShadow: [
+                                                                        BoxShadow(
+                                                                            color: Colors.grey.withOpacity(0.4),
+                                                                            offset: const Offset(0, 0),
+                                                                            blurRadius: 4,
+                                                                            spreadRadius: 0.1)
+                                                                      ]
+                                                                  ),
+                                                                  padding: const EdgeInsets.all(10),
+                                                                  child: Column(
+                                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                                    children: [
+                                                                      Row(
+                                                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                        children: [
+                                                                          Flexible(
+                                                                            child: Text(
+                                                                              courseDetails.topics[i].subTopics[j].name,
+                                                                              style: setTextStyle(16, FontWeight.w500),
+                                                                            ),
+                                                                          ),
+                                                                          Row(
+                                                                            children: [
+                                                                              for (int l = 0; l < ((courseOverview?.subtopicLevel?.length) ?? 0); l++)
+                                                                                if (courseOverview?.subtopicLevel?[l].subTopicId?.id == courseDetails.topics[i].subTopics[j].id)
+                                                                                  InkWell(
+                                                                                    onTap: () {
+                                                                                      nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.subtopicLevel![l].categories!, widget.course, 0));
+                                                                                    },
+                                                                                    child: const ImageIcon(
+                                                                                      AssetImage('assets/icons/link.png'),
+                                                                                      size: 15,
+                                                                                    ),
+                                                                                  ),
+                                                                              const SizedBox(width: 5),
+                                                                              const Icon(Icons.keyboard_arrow_right)
+                                                                            ],
+                                                                          )
+                                                                        ],
+                                                                      ),
+                                                                      (courseDetails.topics[i].subTopics[j].description).isNotEmpty?
+                                                                      Text(
+                                                                        courseDetails.topics[i].subTopics[j].description,
+                                                                        style: setTextStyle(13, FontWeight.w400),
+                                                                        softWrap: true,
+                                                                        maxLines: 4,
+                                                                        overflow: TextOverflow.ellipsis,
+                                                                      ):
+                                                                      const SizedBox.shrink()
+                                                                    ],
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              const SizedBox(height: 10),
+                                                            ],
+                                                          );
+                                                        }).toList()
+                                                    )
+
+                                                  ],
+                                                )
+                                              // FutureBuilder(
+                                              //     future: lessonPlanOverview(context, courseDetails.id),
+                                              //     builder: (context, snapshot) {
+                                              //       if (snapshot.hasError || snapshot.data.toString() == 'error') {
+                                              //         return const Text('Failed to load related tags!');
+                                              //       }
+                                              //       else if (!snapshot.hasData) {
+                                              //         return Center(child: CircularProgressIndicator(color: appColorYellow,),);
+                                              //       }
+                                              //       else {
+                                              //
+                                              //
+                                              //
+                                              //
+                                              //         return ;
+                                              //       }
+                                              //     }
+                                              // ),
+                                            )),
+                                      ),
+                                    );
+                                  }),
+                            ],
+                          );
+                        }
+                      }
+                  ),
                 if (courseFetched && widget.course.knowledgeGained.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),

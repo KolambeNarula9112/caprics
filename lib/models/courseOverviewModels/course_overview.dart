@@ -4,14 +4,14 @@ import 'package:caprics/models/courseOverviewModels/topic_level_model.dart';
 class CourseOverviewModel {
   String? id;
   CourseIdModel? courseId;
-  List<Categories>? courseLevel;
+  List<Categories>? courseLevelCategories;
   List<TopicLevelModel>? topicLevel;
   List<SubtopicLevelModel>? subtopicLevel;
 
   CourseOverviewModel(
       {this.id,
       this.courseId,
-      this.courseLevel,
+      this.courseLevelCategories,
       this.topicLevel,
       this.subtopicLevel});
 
@@ -22,9 +22,9 @@ class CourseOverviewModel {
         ? CourseIdModel.fromJson(json['courseId'])
         : null;
     if (json['courseLevel'] != null) {
-      courseLevel = [];
+      courseLevelCategories = [];
       json['courseLevel'].forEach((course) {
-        courseLevel!.add(Categories.fromJson(course));
+        courseLevelCategories!.add(Categories.fromJson(course));
       });
     }
     if (json['topicLevel'] != null) {
@@ -43,19 +43,19 @@ class CourseOverviewModel {
 }
 
 class CourseIdModel {
-  String? sId;
+  String? id;
   String? name;
 
-  CourseIdModel({this.sId, this.name});
+  CourseIdModel({this.id, this.name});
 
   CourseIdModel.fromJson(Map<String, dynamic> json) {
-    sId = json['_id'];
+    id = json['_id'];
     name = json['name'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
-    data['_id'] = sId;
+    data['_id'] = id;
     data['name'] = name;
     return data;
   }

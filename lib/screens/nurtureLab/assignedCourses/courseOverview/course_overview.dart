@@ -370,13 +370,13 @@ class _CourseOverviewState extends State<CourseOverview> {
                                                       scrollDirection: Axis.horizontal,
                                                       child: Wrap(
                                                           spacing: 8,
-                                                          children: courseOverview?.courseLevel?.map((e) =>
+                                                          children: courseOverview?.courseLevelCategories?.map((e) =>
                                                               GestureDetector(
                                                                 onTap: () {
-                                                                  int index = courseOverview?.courseLevel?.indexOf(e) ?? 0;
+                                                                  int index = courseOverview?.courseLevelCategories?.indexOf(e) ?? 0;
                                                                   nextScreen(
                                                                       context,
-                                                                      CourseOverviewRelatedCourses(courseOverview!.courseLevel!, filteredCourses[index], index));
+                                                                      CourseOverviewRelatedCourses(courseOverview!.courseLevelCategories!, filteredCourses[index], index));
                                                                   },
                                                                 child:
                                                                 Container(
