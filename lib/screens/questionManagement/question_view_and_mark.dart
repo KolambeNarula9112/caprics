@@ -24,6 +24,7 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
   int singleSelectAnswer = -1;
   double totalWeightage = 0, scoredWeightage = 0;
   List<bool> multiSelectedAnswer = [];
+  Map<String, Color> matchedStat = {};
   TextEditingController oneWordAndSubjectiveAnswer = TextEditingController();
   final formKey = GlobalKey<FormState>();
 
@@ -300,34 +301,50 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
         );
         break;
       case 'Sort':
-        content = ListView.builder(
-          physics: const NeverScrollableScrollPhysics(),
-          shrinkWrap: true,
-          itemCount: question.responses.length,
-          itemBuilder: (context, index) {
-            Response currentResponse = question.responses[index];
-            return Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(40),
-                  border: Border.all(color: appColorYellow)
+        content = ReorderableListView.builder(
+            physics: const NeverScrollableScrollPhysics(),
+            shrinkWrap: true,
+            itemBuilder: (context, index) {
+              Response currentResponse = question.responses[index];
+              return Padding(
+                key: ValueKey('${String.fromCharCode(65 + index)}.'),
+                padding: const EdgeInsets.all(8.0),
+                child: Container(
+                  decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(40),
+                      border: Border.all(color: saveClicked? Colors.transparent: appColorYellow),
+                      color: saveClicked? ((index+1).toString() == currentResponse.responseText? Colors.green: Colors.red): Colors.white
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('${String.fromCharCode(65 + index)}.',
+                          style: setTextStyle(18, FontWeight.w600)),
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Text(
+                          (currentResponse.answerText ?? ''),
+                          style: setTextStyle(18, FontWeight.w500),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                child: Row(
-                  children: [
-                    Text('${String.fromCharCode(65 + index)}.',
-                        style: setTextStyle(18, FontWeight.w600)),
-                    const SizedBox(width: 10),
-                    Text(
-                        currentResponse.answerText ?? '',
-                      style: setTextStyle(18, FontWeight.w500),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
+              );
+            },
+            itemCount: question.responses.length,
+            onReorder: (oldIndex, newIndex) {
+              if(!saveClicked) {
+                setState(() {
+                  if(oldIndex < newIndex) {
+                    newIndex--;
+                  }
+                  final tile = question.responses.removeAt(oldIndex);
+                  question.responses.insert(newIndex, tile);
+                });
+              }
+            }
         );
         break;
       case 'Subjective':
@@ -402,7 +419,7 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
                       );
                     }
                     else {
-                      return SizedBox.shrink();
+                      return const SizedBox.shrink();
                     }
                   }).toList()
               ),
@@ -419,19 +436,19 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
                       child: Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: GestureDetector(
-                          onTapUp: (tapUp) {
+                          onTapUp: saveClicked? null: (tapUp) {
                             leftSelected = true;
                             leftIndex = j;
                             leftTapUpDetails = tapUp;
-                            debugPrint('@@@ left tap point x: ${tapUp.globalPosition.dx} ,y: ${tapUp.globalPosition.dy}');
+                            // debugPrint('@@@ left tap point x: ${tapUp.globalPosition.dx} ,y: ${tapUp.globalPosition.dy}');
                             setState(() {
                             });
                           },
                           child: Container(
                             decoration: BoxDecoration(
-                                border: Border.all(color: appColorYellow),
+                                border: Border.all(color: !saveClicked? appColorYellow: Colors.transparent),
                                 borderRadius: BorderRadius.circular(40),
-                                color: (leftSelected && leftIndex == j)? appColorYellow: Colors.white,
+                                color: saveClicked? matchedStat[e.responseText]: (leftSelected && leftIndex == j)? appColorYellow: Colors.white,
                             ),
                             padding: const EdgeInsets.only(
                                 left: 15, top: 10, bottom: 10, right: 8),
@@ -461,26 +478,26 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
                       child: Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: GestureDetector(
-                          onTapUp: (tapUp) {
+                          onTapUp:saveClicked? null: (tapUp) {
                             rightSelected = true;
                             rightIndex = j;
                             rightTapUpDetails = tapUp;
-                            debugPrint('@@@ right tap point x: ${tapUp.globalPosition.dx} ,y: ${tapUp.globalPosition.dy}');
+                            // debugPrint('@@@ right tap point x: ${tapUp.globalPosition.dx} ,y: ${tapUp.globalPosition.dy}');
 
                             if(leftSelected && rightSelected) {
                               matches.addAll({question.responses[leftIndex].responseText!: [leftTapUpDetails, rightTapUpDetails, rightShuffledResponses[rightIndex].answerText]});
                               leftSelected = false; rightSelected = false;
                             }
-                            debugPrint('@#@#@#@#@#@ $matches');
+                            // debugPrint('@#@#@#@#@#@ $matches');
                             setState(() {
 
                             });
                           },
                           child: Container(
                             decoration: BoxDecoration(
-                                border: Border.all(color: appColorYellow),
+                                border: Border.all(color: !saveClicked? appColorYellow: Colors.transparent),
                                 borderRadius: BorderRadius.circular(40),
-                                color: (rightSelected && rightIndex == j)? appColorYellow: Colors.white
+                                color: saveClicked? matchedStat[e.responseText]: (rightSelected && rightIndex == j)? appColorYellow: Colors.white
                             ),
                             padding: const EdgeInsets.only(
                                 left: 15, top: 10, bottom: 10, right: 8),
@@ -546,24 +563,36 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
           if(formKey.currentState!.validate()) {
             saveClicked = true;
             for(KeywordsAndSentences keyword in (question.extraDetails?.keywords ?? [])) {
-              totalWeightage += keyword.weightage!;
+              totalWeightage += (keyword.weightage ?? 0);
               if(oneWordAndSubjectiveAnswer.text.toLowerCase().contains(keyword.name!.toLowerCase())) {
-                scoredWeightage += keyword.weightage!;
+                scoredWeightage += (keyword.weightage ?? 0);
               }
             }
             for(KeywordsAndSentences sentence in (question.extraDetails?.sentences ?? [])) {
-              totalWeightage += sentence.weightage!;
+              totalWeightage += (sentence.weightage ?? 0);
               if(oneWordAndSubjectiveAnswer.text.toLowerCase().contains(sentence.name!.toLowerCase())) {
-                scoredWeightage += sentence.weightage!;
+                scoredWeightage += (sentence.weightage ?? 0);
               }
             }
           }
         }
         break;
       case 'Match':
-        if(matches.isNotEmpty) {
-
+        if(matches.isNotEmpty && !saveClicked) {
+          saveClicked = true;
+          for(var response in question.responses) {
+            matchedStat.addAll({response.responseText ?? '': Colors.red});
+            if(matches.containsKey(response.responseText)) {
+              if(matches[response.responseText][2] == response.answerText) {
+                matchedStat.addAll({response.responseText ?? '': Colors.green});
+              }
+            }
+          }
+          debugPrint('On matching saved: $matchedStat');
         }
+        break;
+      case 'Sort':
+        saveClicked = true;
         break;
     }
     setState(() {});

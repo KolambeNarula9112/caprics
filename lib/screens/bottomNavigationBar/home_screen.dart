@@ -72,7 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: () {
                     nextScreen(context, const QuestionManagement());
                   },
-                  child: const Text('Question Management UI ')
+                  child: const Text('Question Management')
               )
             ],
           ),
