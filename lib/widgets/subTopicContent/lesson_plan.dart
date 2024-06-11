@@ -516,7 +516,7 @@ class _LessonPlanState extends State<LessonPlan> {
             }
           }
           else {
-            if((gotContents[page.contentId]?.contentUrl ?? '').contains('vimeo')) {
+            if(gotContents[page.contentId]?.videoType == 'vimeo') {
               contentWidget = AspectRatio(
                   aspectRatio: 16/9,
                   child: VimeoPlayer(videoId: (gotContents[page.contentId]?.contentUrl ?? '').split('/').toList().last));
@@ -532,13 +532,16 @@ class _LessonPlanState extends State<LessonPlan> {
                 aspectRatio: 16 / 9,
               );
             }
-            else{
+            else if(gotContents[page.contentId]?.videoType == 'Network'){
               contentWidget = PodVideoPlayerWidget(
                 podPlayerController: initializePodPlayer(
                     PodPlayerVideoSource.network,
                     gotContents[page.contentId]?.contentUrl ?? '',
                     false),
               );
+            }
+            else {
+              contentWidget = getCircularProgressIndicator();
             }
 
           }

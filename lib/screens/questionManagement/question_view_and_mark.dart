@@ -1,7 +1,9 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/questionManagementModels/question_model.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
@@ -32,7 +34,7 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
   bool leftSelected = false, rightSelected = false;
   TapUpDetails? leftTapUpDetails, rightTapUpDetails;
   int leftIndex = -1, rightIndex = -1;
-
+  List<TextEditingController> fillControllers = [];
   List<Response> rightShuffledResponses = [];
 
 
@@ -45,6 +47,10 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
       rightShuffledResponses.add(question.responses[i]);
     }
     rightShuffledResponses.shuffle();
+    fillControllers = [];
+    for(int z=0; z< question.responses.length; z++){
+      fillControllers.add(TextEditingController());
+    }
     // tabController = TabController(length: 16, vsync: this);
   }
 
@@ -71,12 +77,33 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
                   else
                     getFillInBlankWidget(),
                   if (question.questionImage != null)
-                    SizedBox(
-                      height: 200,
-                      child: Image.network(
-                        question.questionImage ?? '',
-                        fit: BoxFit.contain,
-                      ),
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        SizedBox(
+                          height: 350,
+                          width: 250,
+                          child: Image.network(
+                            question.questionImage ?? '',
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        for(int i=0; i< (question.extraDetails?.points ?? []).length; i++)
+                          Positioned(
+                              top: double.parse(question.extraDetails?.points[i].y ?? '0'),
+                              // left: 10,
+                              // right: 10,
+                              // top: double.parse(question.extraDetails?.points[i].y ?? '0'),
+                              left:  i%2==0? 0: double.parse(question.extraDetails?.points[i].x ?? '0'),
+                              right: i%2==0? double.parse(question.extraDetails?.points[i].x ?? '0'): -((Constants.width-260)/2),
+                              child: Container(
+                                height: 1,
+                                decoration: BoxDecoration(
+                                    border: Border.all()
+                                ),
+                              )
+                          ),
+                      ],
                     ),
                   const SizedBox(height: 20),
                   optionsWidget(),
@@ -130,6 +157,7 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
   Widget getFillInBlankWidget() {
     List<String> words = [];
     String tempString = '';
+    question.questionText  = removeAllHtmlTags(question.questionText!);
     for(int i=0; i< (question.questionText ?? '').length; i++) {
       if(question.questionText![i] != " ") {
         tempString += question.questionText![i];
@@ -139,28 +167,37 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
         tempString = '';
       }
     }
-    List<TextEditingController> fillControllers =
-        List.filled(question.responses.length, TextEditingController());
-    int controllerIndex = 0;
+    if(tempString.isNotEmpty) {
+      words.add(tempString);
+    }
     Widget content = const Text('Fill');
     content = Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         for(int i=0; i<words.length; i++)
           Wrap(
             alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              for(var response in question.responses)
-                if(response.responseText == i.toString())
-                  TextFormField(
-                    controller: fillControllers[controllerIndex],
-                    decoration: textInputDecoration.copyWith(
-                        hintText: '',
-                      constraints: const BoxConstraints(
-                        maxWidth: 120
-                      )
+              Text('${words[i]} '),
+              for(int j=0; j<question.responses.length; j++)
+                if(question.responses[j].responseText == (i+1).toString())
+                  Padding(
+                    padding: const EdgeInsets.only(right: 5),
+                    child: TextFormField(
+                      enabled: !saveClicked,
+                      controller: fillControllers[j],
+                      decoration: textInputDecoration.copyWith(
+                          hintText: '',
+                          filled: true,
+                          fillColor: saveClicked? ((removeAllHtmlTags(question.responses[j].answerText ?? '') == fillControllers[j].text)?Colors.green : Colors.red) :Colors.transparent,
+                          constraints: const BoxConstraints(
+                              maxWidth: 120
+                          )
+                      ),
                     ),
                   ),
-              Text(words[i])
             ],
           )
 
@@ -526,14 +563,10 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
         );
         break;
       case 'Fill':
-        content = Column(
-          children: [
-            HtmlWidget(
-                html_parser.parse(question.responses[0].responseText).outerHtml,
-                textStyle: setTextStyle(18, FontWeight.w500)
-            ),
-          ],
-        );
+        content = const SizedBox.shrink();
+        break;
+      case 'Drag':
+        // content =
         break;
     }
 
@@ -594,8 +627,31 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
       case 'Sort':
         saveClicked = true;
         break;
+      case 'Fill':
+        bool empty = false;
+        for(var controller in fillControllers) {
+          if(controller.text.isEmpty) {
+            empty = true;
+            showSnackbar(context, 'Please enter empty fields');
+            break;
+          }
+        }
+        if(!saveClicked && !empty) {
+          saveClicked = true;
+        }
+        break;
     }
     setState(() {});
+  }
+
+  String removeAllHtmlTags(String htmlText) {
+    RegExp exp = RegExp(
+        r"<[^>]*>",
+        multiLine: true,
+        caseSensitive: true
+    );
+
+    return htmlText.replaceAll(exp, '');
   }
 
   addHintFunction() {}
