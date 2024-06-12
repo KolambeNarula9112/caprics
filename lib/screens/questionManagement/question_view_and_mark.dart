@@ -77,33 +77,47 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
                   else
                     getFillInBlankWidget(),
                   if (question.questionImage != null)
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        SizedBox(
-                          height: 350,
-                          width: 250,
-                          child: Image.network(
-                            question.questionImage ?? '',
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                        for(int i=0; i< (question.extraDetails?.points ?? []).length; i++)
-                          Positioned(
-                              top: double.parse(question.extraDetails?.points[i].y ?? '0'),
-                              // left: 10,
-                              // right: 10,
-                              // top: double.parse(question.extraDetails?.points[i].y ?? '0'),
-                              left:  i%2==0? 0: double.parse(question.extraDetails?.points[i].x ?? '0'),
-                              right: i%2==0? double.parse(question.extraDetails?.points[i].x ?? '0'): -((Constants.width-260)/2),
-                              child: Container(
-                                height: 1,
-                                decoration: BoxDecoration(
-                                    border: Border.all()
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          // alignment: Alignment.center,
+                          children: [
+                            Container(
+                              // color: Colors.cyanAccent,
+                              height: 350,
+                              width: 250,
+                              child: Image.network(
+                                question.questionImage ?? '',
+                                fit: BoxFit.fitHeight,
+                              ),
+                            ),
+                            for(int i=0; i< (question.extraDetails?.points ?? []).length; i++)
+                              CustomPaint(
+                                painter: LinePainter(
+                                    x1: 0,
+                                    y1: double.parse(question.extraDetails?.points[i].y ?? '0') * (350/question.canvasHeight),
+                                    x2: double.parse(question.extraDetails?.points[i].x ?? '0') * (250/question.canvasHeight),
+                                    y2: double.parse(question.extraDetails?.points[i].y ?? '0') * (350/question.canvasHeight)
                                 ),
-                              )
-                          ),
-                      ],
+                              ),
+
+                              // Positioned(
+                              //     top: double.parse(question.extraDetails?.points[i].y ?? '0') * (350/question.canvasHeight),
+                              //     left:  i%2==0? 0: double.parse(question.extraDetails?.points[i].x ?? '0'),
+                              //     right: i%2==0? double.parse(question.extraDetails?.points[i].x ?? '0'): -((Constants.width-260)/2),
+                              //     child: Container(
+                              //       height: 1,
+                              //       decoration: BoxDecoration(
+                              //           border: Border.all()
+                              //       ),
+                              //     )
+                              // ),
+                          ],
+                        ),
+                      ),
                     ),
                   const SizedBox(height: 20),
                   optionsWidget(),
@@ -191,7 +205,7 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
                       decoration: textInputDecoration.copyWith(
                           hintText: '',
                           filled: true,
-                          fillColor: saveClicked? ((removeAllHtmlTags(question.responses[j].answerText ?? '') == fillControllers[j].text)?Colors.green : Colors.red) :Colors.transparent,
+                          fillColor: saveClicked? ((removeAllHtmlTags(question.responses[j].answerText ?? '').toLowerCase() == fillControllers[j].text.toLowerCase())?Colors.green : Colors.red) :Colors.transparent,
                           constraints: const BoxConstraints(
                               maxWidth: 120
                           )
@@ -563,7 +577,43 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
         );
         break;
       case 'Fill':
-        content = const SizedBox.shrink();
+        content = Wrap(
+          spacing: 12,
+          runSpacing: 10,
+          children: [
+            for(int i=0; i< question.responses.length; i++)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Draggable(
+                      feedback: Container(
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(25),
+                              border: Border.all()
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          child: HtmlWidget(
+                              html_parser.parse(rightShuffledResponses[i].answerText).outerHtml,
+                              textStyle: setTextStyle(15, FontWeight.w500)
+                          )
+                      ),
+                      childWhenDragging: const SizedBox.shrink(),
+                      child: Container(
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(25),
+                              border: Border.all()
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          child: HtmlWidget(
+                              html_parser.parse(rightShuffledResponses[i].answerText).outerHtml,
+                              textStyle: setTextStyle(15, FontWeight.w500)
+                          )
+                      ),
+                  ),
+                ],
+              )
+          ],
+        );
         break;
       case 'Drag':
         // content =

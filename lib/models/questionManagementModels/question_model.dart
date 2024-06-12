@@ -14,6 +14,7 @@ class QuestionModel {
       explanationImage,
       hintText,
       questionForm;
+  late int canvasWidth, canvasHeight;
   TaxanomyModel? taxonomy;
   TopicModelForQM? topicModel;
   DifficultyLevelQuestionScore? difficultyLevel, questionScore;
@@ -34,6 +35,8 @@ class QuestionModel {
     explanationImage = json['explanationImage'];
     hintText = json['hintText'];
     questionForm = json['questionForm'];
+    canvasWidth = json['canvasWidth'];
+    canvasHeight = json['canvasHeight'];
     if(json['taxonomy'] != null) {
       taxonomy = TaxanomyModel.fromJson(json['taxonomy']);
     }

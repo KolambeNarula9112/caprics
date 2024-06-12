@@ -10,7 +10,7 @@ import 'package:http_parser/http_parser.dart';
 
 
 createQuestion(Map<String, dynamic> formData) async {
-  debugPrint('!@# body $formData');
+  // debugPrint('!@# body $formData');
   var request = http.MultipartRequest(
     'POST', Uri.parse(Constants.capricsBaseAPI + APIPath.createQuestion)
   );
@@ -21,6 +21,8 @@ createQuestion(Map<String, dynamic> formData) async {
   });
 
   Map<String, String> multipartRequestBody = {
+    "canvasWidth": '250',
+    "canvasHeight": '350',
     'board': formData['board'],
     'subject': formData['subject'],
     'class': formData['class'],
@@ -114,6 +116,6 @@ createQuestion(Map<String, dynamic> formData) async {
   
   final http.StreamedResponse streamedResponse = await request.send();
   final http.Response response = await http.Response.fromStream(streamedResponse);
-  debugPrint('### ${response.body}');
+  // debugPrint('### ${response.body}');
   popScreen(navKey.currentState!.context);
 }
