@@ -74,9 +74,7 @@ class _AssignedCoursesState extends State<AssignedCourses> {
               categories = [];
               List uniqueCategories = [];
               courses = [];
-              for (int i = 0;
-                  i < assignedCoursesAllCategoriesModel.length;
-                  i++) {
+              for (int i = 0; i < assignedCoursesAllCategoriesModel.length; i++) {
                 if (assignedCoursesAllCategoriesModel[i].bundle != null) {
                   for (int j = 0;
                       j <

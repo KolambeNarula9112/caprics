@@ -573,16 +573,6 @@ getMenuSideAppBar(
           ),
         ),
       ),
-      // Visibility(
-      //   visible: true,
-      //   child: IconButton(
-      //       onPressed: () {},
-      //       icon: ImageIcon(
-      //         const AssetImage('assets/icons/notification.png'),
-      //         color: appColorYellow,
-      //         size: 21,
-      //       )),
-      // ),
       Visibility(
         visible: more,
         child: Row(

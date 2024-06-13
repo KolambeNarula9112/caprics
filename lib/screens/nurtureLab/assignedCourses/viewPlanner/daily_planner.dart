@@ -9,6 +9,7 @@ import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/viewPlannerModels/course_planner_by_course_id.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/course_overview_related_courses.dart';
+import 'package:caprics/screens/nurtureLab/assignedCourses/viewPlanner/view_planner_all_subtopics_day_wise.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
@@ -588,32 +589,45 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                               return GestureDetector(
                                                 onTap: () {
                                                   // debugPrint('current detail ${jsonEncode(currentDetail)}');
-                                                  SubTopicModel? passingSubtopic;
-                                                  for(var topic in courseDetails.topics) {
-                                                    if(topic.id == currentDetail.topic?.id) {
-                                                      for(var subtopic in (topic.subTopics)) {
-                                                        if(subtopic.id == currentDetail.id) {
-                                                          passingSubtopic = subtopic;
-                                                          break;
-                                                        }
-                                                      }
-                                                      if(passingSubtopic != null) {
-                                                        break;
-                                                      }
-                                                    }
-                                                  }
-                                                  if(passingSubtopic != null) {
-                                                    currentSubtopicId = passingSubtopic.id;
-                                                    nextScreen(
-                                                        context,
-                                                        SubTopicDetails(
-                                                            course,
-                                                            currentDetail.topic?.topicName ?? '',
-                                                            passingSubtopic, callbackFunction,
-                                                            viewOnly: course.isPrePrimary ?? false,
-                                                        )
-                                                    );
-                                                  }
+
+                                                  nextScreen(
+                                                      context,
+                                                      ViewPlannerAllSubtopicsDayWise(
+                                                          course: course,
+                                                          details: details,
+                                                          selectedIndex: index,
+                                                          courseDetails: courseDetails,
+                                                          getStaffProgressByCourseCallback: callbackFunction
+                                                      )
+                                                  );
+
+
+                                                  // SubTopicModel? passingSubtopic;
+                                                  // for(var topic in courseDetails.topics) {
+                                                  //   if(topic.id == currentDetail.topic?.id) {
+                                                  //     for(var subtopic in (topic.subTopics)) {
+                                                  //       if(subtopic.id == currentDetail.id) {
+                                                  //         passingSubtopic = subtopic;
+                                                  //         break;
+                                                  //       }
+                                                  //     }
+                                                  //     if(passingSubtopic != null) {
+                                                  //       break;
+                                                  //     }
+                                                  //   }
+                                                  // }
+                                                  // if(passingSubtopic != null) {
+                                                  //   currentSubtopicId = passingSubtopic.id;
+                                                  //   nextScreen(
+                                                  //       context,
+                                                  //       SubTopicDetails(
+                                                  //           course,
+                                                  //           currentDetail.topic?.topicName ?? '',
+                                                  //           passingSubtopic, callbackFunction,
+                                                  //           viewOnly: course.isPrePrimary ?? false,
+                                                  //       )
+                                                  //   );
+                                                  // }
                                                 },
                                                 child: Padding(
                                                   padding: const EdgeInsets.only(top:5, bottom: 5, left: 10, right: 10),

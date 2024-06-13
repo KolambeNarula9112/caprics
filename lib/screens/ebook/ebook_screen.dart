@@ -80,16 +80,8 @@ class _EbookScreensState extends State<EbookScreens> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: getMenuSideAppBar(context,'E-book',more: true,moreFunction: moreFunction(),search: true,searchFunction: searchFunctions()),
+      appBar: getMenuSideAppBar(context,'E-book',more: true,moreFunction: moreFunction,search: true,searchFunction: searchFunctions),
       drawer: const CommonDrawer(),
-      // Drawer(
-      //   surfaceTintColor: appColorBlack,
-      //   shape: Border.all(
-      //       color: Colors.white,
-      //       strokeAlign: BorderSide.strokeAlignOutside
-      //   ),
-      //   child: bodyWithReturnArgs(),
-      // ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -108,20 +100,8 @@ class _EbookScreensState extends State<EbookScreens> {
                       return Padding(
                         padding: const EdgeInsets.only(left: 5, right: 5, top: 10, bottom: 0),
                         child: GestureDetector(
-                            onTap: (){
-                              // contentCategorySelected[index] = !contentCategorySelected[index];
-                              // atLeastOneSelected = false;
-                              // for(var item in contentCategorySelected) {
-                              //   if(item) {
-                              //     atLeastOneSelected = true;
-                              //     break;
-                              //   }
-                              // }
-                              // setState(() {});
-                           //   filterCont();
-                            },
+                            onTap: () { },
                             child: CustomPaint(
-                            //  painter: CategorySelectorPainter(color: contentCategorySelected[index] ? getColorFromHexString(playListItem['colorCode']): Colors.transparent),
                               painter: CategorySelectorPainter(color: getColorFromHexString(playListItem['colorCode'])),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 4),
