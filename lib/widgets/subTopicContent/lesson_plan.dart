@@ -516,7 +516,7 @@ class _LessonPlanState extends State<LessonPlan> {
             }
           }
           else {
-            if(gotContents[page.contentId]?.videoType == 'vimeo') {
+            if(gotContents[page.contentId]?.videoType == 'Vimeo') {
               contentWidget = AspectRatio(
                   aspectRatio: 16/9,
                   child: VimeoPlayer(videoId: (gotContents[page.contentId]?.contentUrl ?? '').split('/').toList().last));
@@ -531,7 +531,6 @@ class _LessonPlanState extends State<LessonPlan> {
                 controller: controller,
                 aspectRatio: 16 / 9,
               );
-              contentWidget = Text('data');
             }
             else if(gotContents[page.contentId]?.videoType == 'Network'){
               contentWidget = PodVideoPlayerWidget(

@@ -33,6 +33,7 @@ class _PlaylistBottomSheetItemPlayerState extends State<PlaylistBottomSheetItemP
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('contentent irl ${item.contentUrl}');
     PodPlayerController? podPlayerController;
     if(item.contentUrl != null) {
       if(item.videoType == 'Youtube') {

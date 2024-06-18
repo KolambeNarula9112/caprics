@@ -4,15 +4,9 @@ import 'package:caprics/stateManagementProviders/profile/floating_player_widget_
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/media/playlist/playlist_items.dart';
-import 'package:caprics/widgets/mediaPlayers/audio_player_view.dart';
-import 'package:caprics/widgets/mediaPlayers/pod_video_player.dart';
-import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:pod_player/pod_player.dart';
 import 'package:provider/provider.dart';
-import 'package:vimeo_player_flutter/vimeo_player_flutter.dart';
-import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 class PlaylistDetails extends StatefulWidget {
   final Playlist playlist;
@@ -67,10 +61,7 @@ class _PlaylistDetailsState extends State<PlaylistDetails> {
                             backgroundColor: Colors.white,
                             barrierColor: Colors.white,
                             context: context,
-                            builder: (context) => StatefulBuilder(builder: (context, setState) {
-                              debugPrint ('###rebuild ${item.contentUrl}');
-                              return PlaylistBottomSheetItemPlayer(item: item, contents: playlist.contents ?? []);
-                            }),
+                            builder: (context) => PlaylistBottomSheetItemPlayer(item: item, contents: playlist.contents ?? [])
                           );
                         },
                         child: Card(
