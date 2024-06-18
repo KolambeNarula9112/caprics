@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:pod_player/pod_player.dart';
 import 'package:provider/provider.dart';
 import 'package:vimeo_player_flutter/vimeo_player_flutter.dart';
+import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 class FullScreenVideoPlayer extends StatefulWidget {
   const FullScreenVideoPlayer({super.key});
@@ -80,10 +81,10 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
               onPressed: () async {
                 // watchedDuration = podPlayerController.currentVideoPosition;
                 // provider.setWatchedDuration(watchedDuration!);
-                debugPrint('###watchedDuration ${watchedDuration?.inHours}');
-                debugPrint('###watchedDuration ${watchedDuration?.inMinutes}');
-                debugPrint('###watchedDuration ${watchedDuration?.inSeconds}');
-                debugPrint('###watchedDuration ${watchedDuration?.inMilliseconds}');
+                // debugPrint('###watchedDuration ${watchedDuration?.inHours}');
+                // debugPrint('###watchedDuration ${watchedDuration?.inMinutes}');
+                // debugPrint('###watchedDuration ${watchedDuration?.inSeconds}');
+                // debugPrint('###watchedDuration ${watchedDuration?.inMilliseconds}');
                 // podPlayerController.pause();
                 await Future.delayed(const Duration(milliseconds: 500));
                 value.setHeightOfBottomSheet(60);
@@ -94,7 +95,7 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
                   color: Colors.grey[100]
                 ),
                   padding: const EdgeInsets.all(4),
-                  child: const Icon(Icons.keyboard_arrow_down_rounded)),
+                  child: const Icon(Icons.arrow_back, size: 20)),
             ),
             Visibility(
               visible: value.showTooltip,
@@ -116,7 +117,19 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
                 aspectRatio: 16/9,
                 child: VimeoPlayer(videoId: currentDashboardContentModel.contentUrl.toString().split('/').toList().last)
             ):
-            PodVideoPlayerWidget(podPlayerController: podPlayerController)):
+            (
+              currentDashboardContentModel.videoType == 'Youtube'?
+              YoutubePlayer(
+                controller: YoutubePlayerController.fromVideoId(
+                  videoId: currentDashboardContentModel.contentUrl.toString().split('/').toList().last,
+                  autoPlay: false,
+                  params: const YoutubePlayerParams(showFullscreenButton: true),
+                ),
+                aspectRatio: 16 / 9,
+              )
+              :PodVideoPlayerWidget(podPlayerController: podPlayerController)
+            )
+            ):
 
             Center(
               child: Container(

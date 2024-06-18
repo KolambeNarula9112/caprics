@@ -6,6 +6,7 @@ import 'package:caprics/models/courseModels/skills.dart';
 import 'package:caprics/models/downloads/downloaded_course.dart';
 import 'package:caprics/models/lessonPlanModel/domain_model.dart';
 import 'package:caprics/models/lessonPlanModel/taxanomy_model.dart';
+import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
@@ -234,6 +235,19 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
                     }
                   });
                 }
+                else if(page['contentId'].toString().isNotEmpty) {
+                  DashboardContentModel con = await getContent(page['contentId']);
+                  await getFile(con.thumbnail?.fileName).then((value) async {
+                    page['contentId'] = value;
+                    int len = 0;
+                    try {
+                      len = await File(value.replaceAll('%20', ' ')).length();
+                      courseStorage += len;
+                    } catch (e) {
+                      Exception(PathNotFoundException);
+                    }
+                  });
+                }
                 break;
               case 'images':
                 if(page['content'] != null) {
@@ -250,6 +264,13 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
                     });
                   }
                 }
+                break;
+
+              case 'video':
+                if(page['content'] != null) {
+
+                }
+                break;
             }
 
           }
@@ -278,8 +299,8 @@ Future<String> getFile(url) async {
   String filePath = '';
   await FileDownloader.downloadFile(
       url: url.contains('s3')?
-      url:
-      Constants.capricsUploadsAPI + url,
+           url:
+           Constants.capricsUploadsAPI + url,
       name: url,
       notificationType: NotificationType.disabled,
       downloadDestination: DownloadDestinations.appFiles,

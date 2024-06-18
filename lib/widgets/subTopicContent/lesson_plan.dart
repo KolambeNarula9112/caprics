@@ -531,6 +531,7 @@ class _LessonPlanState extends State<LessonPlan> {
                 controller: controller,
                 aspectRatio: 16 / 9,
               );
+              contentWidget = Text('data');
             }
             else if(gotContents[page.contentId]?.videoType == 'Network'){
               contentWidget = PodVideoPlayerWidget(

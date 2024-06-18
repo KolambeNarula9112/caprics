@@ -9,6 +9,7 @@ import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/painter.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -37,7 +38,7 @@ class _DocumentState extends State<Document> {
   List<DashboardContentModel> filteredContent = [];
   bool loading = false, atLeastOneSelected = false, isVisible = false;
   FocusNode searchFocusNode = FocusNode();
-  String lastSearch = '';
+  String lastSearch = '', currentDownloadingContent = '';
   double animationsHeight = 0;
   List<String>? selectedGrade;
   List<String> uniqueGradeIds = [];
@@ -388,8 +389,11 @@ class _DocumentState extends State<Document> {
                                         ),
                                         currentContent.visibility == 'Public' ?
                                         IconButton(
-                                            onPressed: (){
-                                              FileDownloader.downloadFile(
+                                            onPressed: () async {
+                                              debugPrint('on tap ##### 1');
+                                              currentDownloadingContent = currentContent.id!;
+                                              setState(() {});
+                                              await FileDownloader.downloadFile(
                                                   url: (currentContent.contentUrl ?? '').contains('s3')
                                                       ? (currentContent.contentUrl ?? '').replaceAll('%20', " ")
                                                       : '${Constants.capricsUploadsAPI}${(currentContent.contentUrl ?? '').replaceAll('%20', " ")}',
@@ -404,10 +408,19 @@ class _DocumentState extends State<Document> {
                                                   onDownloadError: (String error) {
                                                     debugPrint('DOWNLOAD ERROR: $error');
                                                   });
+                                              currentDownloadingContent = '';
+                                              setState(() {});
+                                              debugPrint('on tap ##### 2');
                                             },
                                             padding: const EdgeInsets.all(4),
                                             visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
-                                            icon: Image.asset('assets/icons/download.png',height: 20,)
+                                            constraints: const BoxConstraints(
+                                              maxWidth: 25,
+                                              maxHeight: 18
+                                            ),
+                                            icon: currentDownloadingContent != currentContent.id
+                                                ? Image.asset('assets/icons/download.png',height: 20,)
+                                                :getCircularProgressIndicator(width: 2)
                                         ):
                                         const SizedBox()
                                       ],

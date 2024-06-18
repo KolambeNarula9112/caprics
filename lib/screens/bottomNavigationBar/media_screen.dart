@@ -176,7 +176,7 @@ class _MediaScreenState extends State<MediaScreen>  {
             toolbarHeight: 0,
           ):
           getBackButtonAppBar(
-              context, '',
+              context, 'Media',
               filter: true,
               filterFunction: filterBottomSheet,
               cast: floatingPlayer.getBottomPlayerVisibilityStatus,
@@ -455,10 +455,6 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                                 overflow: TextOverflow.ellipsis,
                                                               ),
                                                             ),
-                                                            // InkWell(
-                                                            //     onTap: () {},
-                                                            //     child: const Icon(Icons.more_vert_rounded, size: 15,)
-                                                            // ),
                                                           ],
                                                         ),
                                                       ),
@@ -672,7 +668,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                     onTap: () {
                                       initializeData();
                                     },
-                                    child: const Text('View more')
+                                    child: const Text('View more label')
                                 ),
                               )
                           ],
