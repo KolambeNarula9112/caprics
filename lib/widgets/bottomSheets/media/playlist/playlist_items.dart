@@ -33,7 +33,7 @@ class _PlaylistBottomSheetItemPlayerState extends State<PlaylistBottomSheetItemP
 
   @override
   Widget build(BuildContext context) {
-    debugPrint('contentent irl ${item.contentUrl}');
+    debugPrint('contentent irl ${item.contentUrl.toString().split('/').toList().last}');
     PodPlayerController? podPlayerController;
     if(item.contentUrl != null) {
       if(item.videoType == 'Youtube') {
@@ -125,48 +125,51 @@ class _PlaylistBottomSheetItemPlayerState extends State<PlaylistBottomSheetItemP
               itemBuilder: (context, innerIndex) {
                 return GestureDetector(
                   onTap: () {
-                    item = widget.contents![innerIndex];
+                    item = widget.contents[innerIndex];
                     setState(() {});
                   },
-                  child: Container(
+                  child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                        color: Colors.grey[100]
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          flex: 5,
-                          child: AspectRatio(
-                            aspectRatio: 16/9,
-                            child: widget.contents?[innerIndex].thumbnail != null?
-                            ClipRRect(
-                                borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), bottomLeft: Radius.circular(10)),
-                                child: Image.network(
-                                  widget.contents![innerIndex].thumbnail!.fileName!.contains('s3')?
-                                  widget.contents![innerIndex].thumbnail!.fileName! :
-                                  Constants.capricsUploadsAPI + widget.contents![innerIndex].thumbnail!.fileName!, fit: BoxFit.cover,)
-                            ):
-                            ClipRRect(
-                                borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), bottomLeft: Radius.circular(10)),
-                                child: Image.asset('assets/images/media1.png', fit: BoxFit.cover,)
+                    child: Container(
+                      decoration: BoxDecoration(
+                          color: Colors.grey[200],
+                          borderRadius: BorderRadius.circular(10)
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 5,
+                            child: AspectRatio(
+                              aspectRatio: 16/9,
+                              child: widget.contents[innerIndex].thumbnail != null?
+                              ClipRRect(
+                                  borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), bottomLeft: Radius.circular(10)),
+                                  child: Image.network(
+                                    widget.contents[innerIndex].thumbnail!.fileName!.contains('s3')?
+                                    widget.contents[innerIndex].thumbnail!.fileName! :
+                                    Constants.capricsUploadsAPI + widget.contents[innerIndex].thumbnail!.fileName!, fit: BoxFit.cover,)
+                              ):
+                              ClipRRect(
+                                  borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), bottomLeft: Radius.circular(10)),
+                                  child: Image.asset('assets/images/media1.png', fit: BoxFit.cover,)
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          flex: 8,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(widget.contents![innerIndex].title!, style: setTextStyle(15, FontWeight.w500),),
-                              Text(widget.contents![innerIndex].description!, style: setTextStyle(13, FontWeight.w400),)
-                            ],
-                          ),
-                        )
-                      ],
+                          const SizedBox(width: 4),
+                          Expanded(
+                            flex: 8,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(widget.contents[innerIndex].title!, style: setTextStyle(15, FontWeight.w500),),
+                                Text(widget.contents[innerIndex].description!, style: setTextStyle(13, FontWeight.w400),)
+                              ],
+                            ),
+                          )
+                        ],
+                      ),
                     ),
                   ),
                 );
