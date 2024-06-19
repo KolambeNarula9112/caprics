@@ -1,10 +1,11 @@
 
+import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/models/mediaModels/thumbnailAndDocumentModel.dart';
 
 class RecentViewedContentModel {
   String? sId;
   String? userId;
-  ContentId? contentId;
+  DashboardContentModel? contentId;
   String? startDateTime;
   String? endDate;
   int? lastPositionInSec;
@@ -22,7 +23,7 @@ class RecentViewedContentModel {
     sId = json['_id'];
     userId = json['userId'];
     contentId = json['contentId'] != null
-        ? ContentId.fromJson(json['contentId'])
+        ? DashboardContentModel.fromJson(json['contentId'])
         : null;
     startDateTime = json['startDateTime'];
     endDate = json['endDate'];
@@ -43,57 +44,3 @@ class RecentViewedContentModel {
   }
 }
 
-class ContentId {
-  ThumbnailAndDocumentModel? thumbnail;
-  String? id;
-  String? title;
-  String? description;
-  String? contentUrl;
-  String? contentType;
-  String? videoType;
-  String? visibility;
-  String? contentCategory;
-
-  ContentId(
-      {
-        this.thumbnail,
-        this.id,
-        this.title,
-        this.description,
-        this.contentUrl,
-        this.contentType,
-        this.videoType,
-        this.visibility,
-        this.contentCategory
-      });
-
-  ContentId.fromJson(Map<String, dynamic> json) {
-    thumbnail = json['thumbnail'] != null
-        ? ThumbnailAndDocumentModel.fromJson(json['thumbnail'])
-        : null;
-    id = json['_id'];
-    title = json['title'];
-    description = json['description'];
-    contentUrl = json['contentUrl'];
-    contentType = json['contentType'];
-    videoType = json['videoType'];
-    visibility = json['visibility'];
-    contentCategory = json['contentCategory'];
-  }
-
-  Map<String, dynamic> toJson() {
-    final data = <String, dynamic>{};
-    if (thumbnail != null) {
-      data['thumbnail'] = thumbnail!.toJson();
-    }
-    data['_id'] = id;
-    data['title'] = title;
-    data['description'] = description;
-    data['contentUrl'] = contentUrl;
-    data['contentType'] = contentType;
-    data['videoType'] = videoType;
-    data['visibility'] = visibility;
-    data['contentCategory'] = contentCategory;
-    return data;
-  }
-}

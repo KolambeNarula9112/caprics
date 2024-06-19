@@ -1,9 +1,8 @@
-import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/models/mediaModels/playlist_models.dart';
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
-import 'package:caprics/widgets/bottomSheets/media/playlist/playlist_items.dart';
+import 'package:caprics/widgets/bottomSheets/media/playlist/playlist_bottom_sheet_item_player.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -73,11 +72,11 @@ class _PlaylistDetailsState extends State<PlaylistDetails> {
                                 flex: 5,
                                 child: AspectRatio(
                                   aspectRatio: 16/9,
-                                  child: item?.thumbnail != null?
+                                  child: item.thumbnail != null?
                                   ClipRRect(
                                       borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), bottomLeft: Radius.circular(10)),
                                       child: Image.network(
-                                        item!.thumbnail!.fileName!.contains('s3')?
+                                        item.thumbnail!.fileName!.contains('s3')?
                                         item.thumbnail!.fileName! :
                                         Constants.capricsUploadsAPI + item.thumbnail!.fileName!, fit: BoxFit.cover,)
                                   ):
@@ -94,7 +93,7 @@ class _PlaylistDetailsState extends State<PlaylistDetails> {
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(item!.title!, style: setTextStyle(15, FontWeight.w500),),
+                                    Text(item.title!, style: setTextStyle(15, FontWeight.w500),),
                                     Text(item.description!, style: setTextStyle(13, FontWeight.w400),)
                                   ],
                                 ),
