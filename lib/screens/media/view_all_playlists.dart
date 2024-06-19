@@ -51,8 +51,8 @@ class _ViewAllPlaylistsState extends State<ViewAllPlaylists> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            SizedBox(
-                              height: 120,
+                            AspectRatio(
+                              aspectRatio: 1.7,
                               child: Stack(
                                 clipBehavior: Clip.none,
                                 fit: StackFit.expand,
@@ -125,11 +125,6 @@ class _ViewAllPlaylistsState extends State<ViewAllPlaylists> {
                         ),
                       ),
                     );
-                    if(playListItem.contents!.isNotEmpty) {
-
-                    } else {
-                      return SizedBox.shrink();
-                    }
                   }
                   else{
                     return Center(
