@@ -31,12 +31,13 @@ class _ViewAllPlaylistsState extends State<ViewAllPlaylists> {
                 itemCount: widget.playlist.length,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
-                    childAspectRatio: 1.25
+                    childAspectRatio: 1.15,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10
                 ),
                 itemBuilder: (context, index) {
-                  // return ;
                   final playListItem = widget.playlist[index];
-                  if(playListItem!.contents != null){
+                  if(playListItem.contents != null){
                     return Padding(
                       padding: const EdgeInsets.only(left: 5, right: 5, top: 10, bottom: 0),
                       child: GestureDetector(
@@ -50,62 +51,58 @@ class _ViewAllPlaylistsState extends State<ViewAllPlaylists> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Stack(
-                              alignment: Alignment.center,
-                              clipBehavior: Clip.none,
-                              children: [
-                                Positioned(
-                                  top: -3,
-                                  child: Container(
-                                    height: 100,
-                                    // width: 130,
-                                    // clipBehavior: Clip.antiAlias,
-                                    decoration: BoxDecoration(
-                                      color: appColorYellow.withOpacity(.80),
-                                      borderRadius:
-                                      const BorderRadius.all(Radius.circular(12)),
+                            SizedBox(
+                              height: 120,
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                fit: StackFit.expand,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                          color: Colors.yellow,
+                                          borderRadius: BorderRadius.circular(20)
+                                      ),
                                     ),
                                   ),
-                                ),
-                                Container(
-                                    // width: 150,
-                                    height: 100,
-                                    clipBehavior: Clip.antiAlias,
-                                    decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(12)),),
-                                    child: (playListItem.contents!.isNotEmpty) ?
-                                    (playListItem.contents?[0].thumbnail?.fileName != null ?
-                                    Image.network(
-                                        (playListItem.contents![0].thumbnail!.fileName!).contains('s3')?
-                                        (playListItem.contents![0].thumbnail!.fileName!):
-                                        Constants.capricsUploadsAPI + (playListItem.contents![0].thumbnail!.fileName!),
-                                        fit: BoxFit.cover
-                                    ) :
-                                    Image.asset('assets/images/media1.png',fit: BoxFit.cover)) :
-                                    Image.asset('assets/images/media1.png',fit: BoxFit.cover)
-                                ),
-                                Positioned(
-                                  top: 0,
-                                  bottom: 0,
-                                  child: Container(
-                                    // width: 140,
-                                    // height: 70,
-                                    clipBehavior: Clip.antiAlias,
-                                    decoration: BoxDecoration(
-                                        borderRadius: const BorderRadius.all(Radius.circular(12)),
-                                        color: appColorBlack.withOpacity(.70)),
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Image.asset('assets/icons/clock.png', height: 20,),
-                                        const SizedBox(height: 5,),
-                                        Text('${playListItem.contents?.length} ${playListItem.contents!.length > 1?'Videos': 'Video'}',
-                                          style: setTextStyle(10, FontWeight.w400, Colors.white),
-                                        )
-                                      ],
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 5),
+                                    child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(15),
+                                        child: (playListItem.contents!.isNotEmpty) ?
+                                        (playListItem.contents?[0].thumbnail?.fileName != null ?
+                                        Image.network(
+                                            (playListItem.contents![0].thumbnail!.fileName!).contains('s3')?
+                                            (playListItem.contents![0].thumbnail!.fileName!):
+                                            Constants.capricsUploadsAPI + (playListItem.contents![0].thumbnail!.fileName!),
+                                            fit: BoxFit.cover
+                                        ) :
+                                        Image.asset('assets/images/media1.png',fit: BoxFit.cover)) :
+                                        Image.asset('assets/images/media1.png',fit: BoxFit.cover)
                                     ),
                                   ),
-                                )
-                              ],
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 5),
+                                    child: Container(
+                                      clipBehavior: Clip.antiAlias,
+                                      decoration: BoxDecoration(
+                                          borderRadius: const BorderRadius.all(Radius.circular(12)),
+                                          color: appColorBlack.withOpacity(.70)),
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Image.asset('assets/icons/clock.png', height: 20,),
+                                          const SizedBox(height: 5,),
+                                          Text('${playListItem.contents?.length} ${playListItem.contents!.length > 1?'Videos': 'Video'}',
+                                            style: setTextStyle(10, FontWeight.w400, Colors.white),
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
@@ -128,6 +125,11 @@ class _ViewAllPlaylistsState extends State<ViewAllPlaylists> {
                         ),
                       ),
                     );
+                    if(playListItem.contents!.isNotEmpty) {
+
+                    } else {
+                      return SizedBox.shrink();
+                    }
                   }
                   else{
                     return Center(

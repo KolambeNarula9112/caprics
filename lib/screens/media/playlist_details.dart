@@ -1,8 +1,11 @@
+import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/mediaModels/playlist_models.dart';
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/media/playlist/playlist_bottom_sheet_item_player.dart';
+import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -35,14 +38,27 @@ class _PlaylistDetailsState extends State<PlaylistDetails> {
           body: CustomScrollView(
             slivers: [
               getBackButtonSliverAppBar(context, playlist.playlistName),
-              // SliverToBoxAdapter(
-              //   child: Padding(
-              //     padding: EdgeInsets.only(left: MediaQuery.of(context).size.width*0.7, right: 20),
-              //     child: yellowRoundedButton(() {
-              //
-              //     }, 'Play'),
-              //   ),
-              // ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.only(left: MediaQuery.of(context).size.width*0.7, right: 20),
+                  child: ElevatedButton(
+                    onPressed: () {
+                      nextScreen(context, PlaylistBottomSheetItemPlayer(item: playlist.contents![0], contents: playlist.contents ?? []));
+                    },
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: appColorYellow,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      child: Text(
+                        'Play',
+                        style: setTextStyle(15.0, FontWeight.w600),
+                      )
+                    ),
+                  ),
+                ),
+              ),
               SliverList(
                 delegate: SliverChildBuilderDelegate(
                       (context, index) {
@@ -51,17 +67,7 @@ class _PlaylistDetailsState extends State<PlaylistDetails> {
                       padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 20),
                       child: GestureDetector(
                         onTap: () {
-
-
-                          showModalBottomSheet(
-                            isScrollControlled: true,
-                            useSafeArea: true,
-                            shape: const RoundedRectangleBorder(),
-                            backgroundColor: Colors.white,
-                            barrierColor: Colors.white,
-                            context: context,
-                            builder: (context) => PlaylistBottomSheetItemPlayer(item: item, contents: playlist.contents ?? [])
-                          );
+                          nextScreen(context, PlaylistBottomSheetItemPlayer(item: item, contents: playlist.contents ?? []));
                         },
                         child: Card(
                           surfaceTintColor: Colors.white,
