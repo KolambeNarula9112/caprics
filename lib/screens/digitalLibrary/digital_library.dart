@@ -3,6 +3,7 @@ import 'package:caprics/models/digitalLibraryModels/folder_list_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/digitalLibrary/documents.dart';
 import 'package:caprics/screens/digitalLibrary/digital_library_folder_content.dart';
+import 'package:caprics/screens/flashcards/flashcard_categories.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/services/digitalLibrary/documents_service_library.dart';
 import 'package:caprics/services/digitalLibrary/get_digital_library_folders.dart';
@@ -31,6 +32,14 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
     },
     {
       'title': "Media",
+      'image': "assets/icons/media_icon.png"
+    },
+    {
+      'title': "E-Book",
+      'image': "assets/icons/pdf_icon.png"
+    },
+    {
+      'title': "Flashcard",
       'image': "assets/icons/media_icon.png"
     },
   ];
@@ -122,6 +131,12 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                                 break;
                               case 1:
                                 nextScreen(context, const LandingScreen(landingIndex: 2));
+                                break;
+                              case 2:
+                                nextScreen(context, const LandingScreen(landingIndex: 2));
+                                break;
+                              case 3:
+                                nextScreen(context, const FlashcardCategoriesScreen());
                                 break;
                             }
                           },

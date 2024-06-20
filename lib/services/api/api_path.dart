@@ -82,11 +82,18 @@ class APIPath {
   static String createPlayList = 'school-admin/playlist/create';
   static String updatePlayList = 'school-admin/playlist/updateContent';
 
+  /// FLASHCARDS
+  static const String getFlashcardCategory = 'flashCardCategory/read';
+
+  static const String getFlashcardSets = 'flashCardSet/get';
+  static const String createFlashcardSets = 'flashCardSet/create';
+  static const String deleteFlashcardSets = 'flashCardSet/delete/'; //add id of flashcard to be deleted
+  static const String updateFlashcardSets = 'flashCardSet/update/';  //add id of flashcard to be updated
+
   /// DIGITAL LIBRARY
   static String getFolderList = 'school-admin/folders/read';
   static String getDocument = 'content/readByContentType?contentType[0]=Document';
   static String getDigitalLibraryContentByFolderId = 'school-admin/planner/readByFolderId?folderId=';
-
 
   /// QUESTION MANAGEMENT
   static String getTopics = 'question-topic/read';

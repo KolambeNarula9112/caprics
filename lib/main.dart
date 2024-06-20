@@ -61,8 +61,8 @@ class _MyAppState extends State<MyApp> {
           ),
           sliderTheme: SliderThemeData(
               overlayShape: SliderComponentShape.noThumb,
-            trackShape: RoundedRectSliderTrackShape(),
-            thumbShape: RoundSliderThumbShape(
+            trackShape: const RoundedRectSliderTrackShape(),
+            thumbShape: const RoundSliderThumbShape(
               enabledThumbRadius: 7,
               disabledThumbRadius: 6
             )
