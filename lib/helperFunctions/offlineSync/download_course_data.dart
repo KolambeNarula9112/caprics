@@ -267,8 +267,19 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
                 break;
 
               case 'video':
-                if(page['content'] != null) {
-
+                if(page['contentId'] == null) {
+                  if(page['content']['file'].contains('s3')) {
+                    await getFile(page['content']['file']).then((value) async {
+                      page['content']['file'] = value;
+                      try {
+                        courseStorage += await File(value.replaceAll('%20', ' ')).length();
+                      } catch (e) {
+                        Exception(PathNotFoundException);
+                      }
+                    });
+                  }
+                } else {
+                  DashboardContentModel con = await getContent(page['contentId']);
                 }
                 break;
             }

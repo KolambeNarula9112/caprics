@@ -11,16 +11,16 @@ import 'package:pod_player/pod_player.dart';
 import 'package:vimeo_player_flutter/vimeo_player_flutter.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
-class PlaylistBottomSheetItemPlayer extends StatefulWidget {
+class PlaylistPlayer extends StatefulWidget {
   final Contents item;
   final List<Contents> contents;
-  const PlaylistBottomSheetItemPlayer({super.key, required this.item, required this.contents});
+  const PlaylistPlayer({super.key, required this.item, required this.contents});
 
   @override
-  State<PlaylistBottomSheetItemPlayer> createState() => _PlaylistBottomSheetItemPlayerState();
+  State<PlaylistPlayer> createState() => _PlaylistPlayerState();
 }
 
-class _PlaylistBottomSheetItemPlayerState extends State<PlaylistBottomSheetItemPlayer> {
+class _PlaylistPlayerState extends State<PlaylistPlayer> {
 
   late Contents item;
 
@@ -131,7 +131,7 @@ class _PlaylistBottomSheetItemPlayerState extends State<PlaylistBottomSheetItemP
                     itemBuilder: (context, innerIndex) {
                       return GestureDetector(
                         onTap: () {
-                          nextScreenPushWithoutAnimation(context, PlaylistBottomSheetItemPlayer(item: widget.contents[innerIndex], contents: widget.contents));
+                          nextScreenPushWithoutAnimation(context, PlaylistPlayer(item: widget.contents[innerIndex], contents: widget.contents));
                         },
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

@@ -3,7 +3,7 @@ import 'package:caprics/models/mediaModels/playlist_models.dart';
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
-import 'package:caprics/widgets/bottomSheets/media/playlist/playlist_bottom_sheet_item_player.dart';
+import 'package:caprics/screens/media/playlist_player.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -43,7 +43,7 @@ class _PlaylistDetailsState extends State<PlaylistDetails> {
                   padding: EdgeInsets.only(left: MediaQuery.of(context).size.width*0.7, right: 20),
                   child: ElevatedButton(
                     onPressed: () {
-                      nextScreen(context, PlaylistBottomSheetItemPlayer(item: playlist.contents![0], contents: playlist.contents ?? []));
+                      nextScreen(context, PlaylistPlayer(item: playlist.contents![0], contents: playlist.contents ?? []));
                     },
                     style: ElevatedButton.styleFrom(
                         backgroundColor: appColorYellow,
@@ -67,7 +67,7 @@ class _PlaylistDetailsState extends State<PlaylistDetails> {
                       padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 20),
                       child: GestureDetector(
                         onTap: () {
-                          nextScreen(context, PlaylistBottomSheetItemPlayer(item: item, contents: playlist.contents ?? []));
+                          nextScreen(context, PlaylistPlayer(item: item, contents: playlist.contents ?? []));
                         },
                         child: Card(
                           surfaceTintColor: Colors.white,

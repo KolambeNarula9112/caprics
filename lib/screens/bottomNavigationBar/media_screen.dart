@@ -678,7 +678,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                     onTap: () {
                                       initializeData();
                                     },
-                                    child: const Text('View more label')
+                                    child: const Text('View More')
                                 ),
                               )
                           ],

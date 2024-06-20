@@ -58,16 +58,16 @@ class _ViewAllPlaylistsState extends State<ViewAllPlaylists> {
                                 fit: StackFit.expand,
                                 children: [
                                   Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 5.0),
+                                    padding: const EdgeInsets.symmetric(horizontal: 3.0),
                                     child: Container(
                                       decoration: BoxDecoration(
-                                          color: Colors.yellow,
-                                          borderRadius: BorderRadius.circular(20)
+                                          color: appColorYellow,
+                                          borderRadius: BorderRadius.circular(15)
                                       ),
                                     ),
                                   ),
                                   Padding(
-                                    padding: const EdgeInsets.only(top: 5),
+                                    padding: const EdgeInsets.only(top: 3),
                                     child: ClipRRect(
                                         borderRadius: BorderRadius.circular(15),
                                         child: (playListItem.contents!.isNotEmpty) ?
@@ -83,7 +83,7 @@ class _ViewAllPlaylistsState extends State<ViewAllPlaylists> {
                                     ),
                                   ),
                                   Padding(
-                                    padding: const EdgeInsets.only(top: 5),
+                                    padding: const EdgeInsets.only(top: 3),
                                     child: Container(
                                       clipBehavior: Clip.antiAlias,
                                       decoration: BoxDecoration(
