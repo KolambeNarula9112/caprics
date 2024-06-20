@@ -32,6 +32,7 @@ class APICalls {
         response = await http.get(Uri.parse(Constants.capricsBaseAPI + path),
             headers: {'Content-Type': 'application/json'});
       }
+      print(response!.body);
       return convert.jsonDecode((response!.body));
     } catch (e) {
       debugPrint(
@@ -228,7 +229,6 @@ class APICalls {
             body: convert.jsonEncode(body),
             headers: {'Content-Type': 'application/json'});
       }
-
       debugPrint('response status: ${response!.statusCode} ${response!.body}');
       return convert.jsonDecode((response?.body)!);
     } catch (e) {
