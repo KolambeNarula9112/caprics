@@ -11,12 +11,14 @@ import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_highlighter/flutter_highlighter.dart';
 import 'package:flutter_highlighter/themes/github.dart';
 import 'package:html/parser.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:video_player/video_player.dart';
 
 class DownloadedLessonPlan extends StatefulWidget {
   final List<DownloadPageModel> page;
@@ -200,7 +202,8 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
                           File(page.content!.images[i].replaceAll('%20', ' '))
                       ),
                     ),
-                    Text(page.content!.captions[i], style: setTextStyle(15, FontWeight.w500), textAlign: TextAlign.center)
+                    if((page.content?.captions ?? []).isNotEmpty)
+                      Text(page.content!.captions[i], style: setTextStyle(15, FontWeight.w500), textAlign: TextAlign.center)
                   ],
                 )
             ],
@@ -241,8 +244,30 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
         );
         break;
       case 'mindmap':
+        break;
       case 'audio':
+        break;
       case 'video':
+        if(page.content != null) {
+          if(page.content?.file != 'false') {
+            contentWidget = Chewie(
+              controller: ChewieController(
+                  showControlsOnInitialize: false,
+                  showControls: false,
+                  autoPlay: true,
+                  autoInitialize: true,
+                  allowedScreenSleep: false,
+                  zoomAndPan: false,
+                  customControls: const CupertinoControls(
+                    backgroundColor: Colors.transparent,
+                    iconColor: Colors.white,
+                  ),
+                  videoPlayerController: VideoPlayerController.file(File(page.content!.file!.replaceAll('%20', ' '))),
+                  aspectRatio: Constants.width / (Constants.height - 38)),
+            );
+          }
+        }
+        break;
       case 'link':
         contentWidget = GestureDetector(
           onTap: () {},
@@ -321,7 +346,9 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
       case 'document':
         break;
       case 'ask a question':
+        break;
       case 'tip':
+        break;
       case 'todo':
         contentWidget = Row(
           crossAxisAlignment: CrossAxisAlignment.start,

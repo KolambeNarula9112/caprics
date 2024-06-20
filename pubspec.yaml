@@ -33,7 +33,7 @@ dependencies:
   just_audio: 
   url_launcher:
   chewie:
-  video_player:
+  video_player: ^2.8.7
   wakelock_plus:
   marquee: ^2.2.3
   flutter_svg_provider: 1.0.4

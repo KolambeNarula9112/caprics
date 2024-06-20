@@ -21,6 +21,7 @@ import 'package:flutter_highlighter/themes/github.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html/parser.dart' as html_parser;
+import 'package:pod_player/pod_player.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:caprics/models/course_details_model.dart';
@@ -33,6 +34,7 @@ import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/creat
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
+import 'package:video_player/video_player.dart';
 import 'package:vimeo_player_flutter/vimeo_player_flutter.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
@@ -494,11 +496,16 @@ class _LessonPlanState extends State<LessonPlan> {
                     controller: controller,
                     aspectRatio: 16 / 9,
                   );
-                } else {
-                  contentWidget = PodVideoPlayerWidget(podPlayerController: initializePodPlayer(source, jsonDecode(page.content)['file'].toString().contains('s3')?
-                  jsonDecode(page.content)['file']:
-                  (Constants.capricsUploadsAPI + jsonDecode(page.content)['file']), false));
                 }
+              }
+              else {
+                PodPlayerController podPlayerController = initializePodPlayer(
+                    PodPlayerVideoSource.network,
+                    jsonDecode(page.content)['file'],
+                    false
+                );
+                contentWidget = PodVideoPlayerWidget(
+                    podPlayerController: podPlayerController);
               }
             }
           }

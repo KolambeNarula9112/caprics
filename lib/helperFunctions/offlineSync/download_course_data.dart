@@ -277,9 +277,24 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
                         Exception(PathNotFoundException);
                       }
                     });
+                  } else {
+                    page['content']['file'] = 'false';
                   }
                 } else {
                   DashboardContentModel con = await getContent(page['contentId']);
+                  if((con.contentUrl ?? '').contains('s3')) {
+                    await getFile((con.contentUrl ?? '')).then((value) async {
+                      page['contentId'] = value;
+                      try {
+                        courseStorage += await File(value.replaceAll('%20', ' ')).length();
+                      } catch (e) {
+                        Exception(PathNotFoundException);
+                      }
+                    });
+                  }
+                  else {
+                    page['contentId'] = 'false';
+                  }
                 }
                 break;
             }
