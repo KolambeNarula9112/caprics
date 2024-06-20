@@ -4,6 +4,8 @@ import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/models/subjectModels/school_admin_subject_model.dart';
 import 'package:caprics/screens/media/playlist_details.dart';
+import 'package:caprics/screens/media/view_all_playlists.dart';
+import 'package:caprics/screens/media/view_all_recent_viewed_media.dart';
 import 'package:caprics/services/media/recentContent/create_content_viewlog.dart';
 import 'package:caprics/stateManagementProviders/media/recent_viewed_content_provider.dart';
 import 'package:caprics/widgets/bottomSheets/media/cast_media.dart';
@@ -176,7 +178,7 @@ class _MediaScreenState extends State<MediaScreen>  {
             toolbarHeight: 0,
           ):
           getBackButtonAppBar(
-              context, '',
+              context, 'Media',
               filter: true,
               filterFunction: filterBottomSheet,
               cast: floatingPlayer.getBottomPlayerVisibilityStatus,
@@ -252,13 +254,18 @@ class _MediaScreenState extends State<MediaScreen>  {
                                         'Continue for ${Constants.userName}',
                                         style: setTextStyle(15, FontWeight.w600),
                                       ),
-                                      // InkWell(
-                                      //   onTap: () {},
-                                      //   child: Text(
-                                      //     'View all',
-                                      //     style: setTextStyle(13, FontWeight.w500),
-                                      //   ),
-                                      // ),
+                                      InkWell(
+                                        onTap: () {
+                                            nextScreen(
+                                                context,
+                                                ViewAllRecentViewedMedia(recentViewedContent: recentViewedContent)
+                                            );
+                                          },
+                                        child: Text(
+                                          'View all',
+                                          style: setTextStyle(13, FontWeight.w500),
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -267,24 +274,17 @@ class _MediaScreenState extends State<MediaScreen>  {
                                   child: Wrap(
                                     children: recentViewedContent.map((e) {
                                       final contentItem = e;
-                                      return contentItem.contentId!=null?
+                                      return (contentItem.contentId!=null )?
                                       Padding(
                                         padding: const EdgeInsets.only(left: 10, right: 5, top: 10, bottom: 10),
                                         child: GestureDetector(
                                           onTap: () {
-                                            DashboardContentModel? currentContentItem2;
-                                            for(var item in filteredContent) {
-                                              if(item.id == contentItem.contentId?.id) {
-                                                currentContentItem2 = item;
-                                                break;
-                                              }
-                                            }
-                                            if(currentContentItem2 != null) {
+                                            if(contentItem.contentId != null) {
                                               floatingPlayer.setBottomPlayerVisibilityStatus(true);
                                               floatingPlayer.flushQueue(true);
-                                              floatingPlayer.addContentInQueue(currentContentItem2);
+                                              floatingPlayer.addContentInQueue(contentItem.contentId!);
                                               floatingPlayer.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
-                                              createContentViewLog(context, currentContentItem2.id!, DateTime.now());
+                                              createContentViewLog(context, contentItem.contentId!.id!, DateTime.now());
                                             } else {
                                               showSnackbar(context, 'Could not fetch details.');
                                             }
@@ -348,6 +348,16 @@ class _MediaScreenState extends State<MediaScreen>  {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text('Playlists', style: setTextStyle(15, FontWeight.w600),),
+                            if(allPlaylists.playListGetter!.playlist!.isNotEmpty)
+                              InkWell(
+                                onTap: () {
+                                  nextScreen(context, ViewAllPlaylists(playlist: allPlaylists.playListGetter?.playlist ?? []));
+                                },
+                                child: Text(
+                                  'View all',
+                                  style: setTextStyle(13, FontWeight.w500),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -358,8 +368,16 @@ class _MediaScreenState extends State<MediaScreen>  {
                             Flexible(
                               child: Column(
                                 children: [
-                                  if(allPlaylists.playListGetter == null)
-                                    const SizedBox()
+                                  if (allPlaylists.playListGetter!.playlist!.isEmpty)
+                                    SizedBox(
+                                      height: 100,
+                                      child: Center(
+                                        child: Text(
+                                          'Create a new playlist!',
+                                          style: setTextStyle(15, FontWeight.w600),
+                                        ),
+                                      ),
+                                    )
                                   else if(allPlaylists.playListGetter!.playlist!.isNotEmpty)
                                     SizedBox(
                                       height: 160,
@@ -455,10 +473,6 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                                 overflow: TextOverflow.ellipsis,
                                                               ),
                                                             ),
-                                                            // InkWell(
-                                                            //     onTap: () {},
-                                                            //     child: const Icon(Icons.more_vert_rounded, size: 15,)
-                                                            // ),
                                                           ],
                                                         ),
                                                       ),
@@ -477,20 +491,12 @@ class _MediaScreenState extends State<MediaScreen>  {
                                             }
                                           }),
                                     )
-                                  else if(allPlaylists.playListGetter!.playlist!.isEmpty)
-                                      SizedBox(
-                                        height: 100,
-                                        child: Center(
-                                            child: Text(
-                                              'Create a new playlist!',
-                                              style: setTextStyle(15, FontWeight.w600),
-                                            ),
-                                        ),
-                                      ),
+                                  else
+                                    const SizedBox(),
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 10,),
+                            const SizedBox(width: 10),
                             InkWell(
                               onTap: (){
                                 showModalBottomSheet(
@@ -672,7 +678,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                     onTap: () {
                                       initializeData();
                                     },
-                                    child: const Text('View more')
+                                    child: const Text('View More')
                                 ),
                               )
                           ],

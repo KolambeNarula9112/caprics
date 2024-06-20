@@ -1,6 +1,7 @@
 import 'package:caprics/stateManagementProviders/profile/floating_player_widget_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/bottomSheets/media/content_player_widgets/fullscreen_video_player.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -106,11 +107,14 @@ class DraggableBottomSheetState extends State<DraggableBottomSheet> {
                   ),
                 ),
               ):
-              SizedBox()
+              const SizedBox()
               )
             ),
             onWillPop: () async {
               value.setTooltipStatus(true);
+              if(value.getHeightOfBottomSheet != MediaQuery.of(context).size.height){
+                showSnackbar(context, 'Please close the player first!');
+              }
               await Future.delayed(const Duration(seconds: 2));
               value.setTooltipStatus(false);
               return (!value.bottomPlayerVisibilityStatus);

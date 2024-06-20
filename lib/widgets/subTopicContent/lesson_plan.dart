@@ -331,7 +331,8 @@ class _LessonPlanState extends State<LessonPlan> {
                         Constants.capricsUploadsAPI + jsonDecode(page.content)['image'][i],
                       ),
                     ),
-                    Text(jsonDecode(page.content)['caption'][i], style: setTextStyle(15, FontWeight.w500), textAlign: TextAlign.center)
+                    if(jsonDecode(page.content)['caption'] != null)
+                      Text(jsonDecode(page.content)['caption'][i], style: setTextStyle(15, FontWeight.w500), textAlign: TextAlign.center)
                   ],
                 )
             ],
@@ -497,26 +498,12 @@ class _LessonPlanState extends State<LessonPlan> {
                   contentWidget = PodVideoPlayerWidget(podPlayerController: initializePodPlayer(source, jsonDecode(page.content)['file'].toString().contains('s3')?
                   jsonDecode(page.content)['file']:
                   (Constants.capricsUploadsAPI + jsonDecode(page.content)['file']), false));
-                  // contentWidget = PodVideoPlayerWidget(
-                  //     podPlayerController: PodPlayerController(
-                  //         playVideoFrom: PlayVideoFrom.network(
-                  //           jsonDecode(page.content)['file'].toString().contains('s3')?
-                  //           jsonDecode(page.content)['file']:
-                  //           (Constants.capricsUploadsAPI + jsonDecode(page.content)['file']),
-                  //           // videoPlayerOptions: VideoPlayerOptions()
-                  //         ),
-                  //         podPlayerConfig: PodPlayerConfig(
-                  //           autoPlay: false,
-                  //           // videoQualityPriority: [1080, 720, 360]
-                  //         )
-                  //     )..initialise()
-                  // );
                 }
               }
             }
           }
           else {
-            if(gotContents[page.contentId]?.videoType == 'vimeo') {
+            if(gotContents[page.contentId]?.videoType == 'Vimeo') {
               contentWidget = AspectRatio(
                   aspectRatio: 16/9,
                   child: VimeoPlayer(videoId: (gotContents[page.contentId]?.contentUrl ?? '').split('/').toList().last));

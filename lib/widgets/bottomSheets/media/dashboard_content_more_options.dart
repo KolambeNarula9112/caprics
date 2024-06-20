@@ -86,30 +86,31 @@ class _DashboardContentMoreOptionsState extends State<DashboardContentMoreOption
                       ),
                     ),
                   ),
-                  InkWell(
-                    onTap: () async {
-                      await FileDownloader.downloadFile(
-                          url: (contentItem.contentUrl ?? '').contains('vimeo')? '${contentItem.contentUrl}': '${contentItem.contentUrl}' ,
-                          name: "${contentItem.title}",
-                          notificationType: NotificationType.all,
-                          onProgress: (String? fileName, double progress) {
-                            debugPrint('FILE ${contentItem.title} HAS PROGRESS $progress');
-                          },
-                          onDownloadCompleted: (String path) {
-                            debugPrint('FILE ${contentItem.title} DOWNLOADED TO PATH: $path');
-                          },
-                          onDownloadError: (String error) {
-                            debugPrint('DOWNLOAD ERROR: $error');
-                          }).then((value) => popScreen(context));
-                    },
-                    child: Row(
-                      children: [
-                        Image.asset('assets/icons/download.png',height: 25),
-                        const SizedBox(width: 15,),
-                        Text('Download ${contentItem.contentType == 'Audio'? 'Audio': 'Video'}',style: setTextStyle(16, FontWeight.w500),)
-                      ],
+                  if(contentItem.visibility == 'Public' && (contentItem.contentUrl ?? '').contains('s3'))
+                    InkWell(
+                      onTap: () async {
+                        await FileDownloader.downloadFile(
+                            url: (contentItem.contentUrl ?? '').contains('vimeo')? '${contentItem.contentUrl}': '${contentItem.contentUrl}' ,
+                            name: "${contentItem.title}",
+                            notificationType: NotificationType.all,
+                            onProgress: (String? fileName, double progress) {
+                              debugPrint('FILE ${contentItem.title} HAS PROGRESS $progress');
+                            },
+                            onDownloadCompleted: (String path) {
+                              debugPrint('FILE ${contentItem.title} DOWNLOADED TO PATH: $path');
+                            },
+                            onDownloadError: (String error) {
+                              debugPrint('DOWNLOAD ERROR: $error');
+                            }).then((value) => popScreen(context));
+                      },
+                      child: Row(
+                        children: [
+                          Image.asset('assets/icons/download.png',height: 25),
+                          const SizedBox(width: 15,),
+                          Text('Download ${contentItem.contentType == 'Audio'? 'Audio': 'Video'}',style: setTextStyle(16, FontWeight.w500),)
+                        ],
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
