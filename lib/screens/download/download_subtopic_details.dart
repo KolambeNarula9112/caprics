@@ -85,35 +85,37 @@ class _DownloadSubtopicDetailsState extends State<DownloadSubtopicDetails> with 
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  decoration: BoxDecoration(
-                      color: appColorYellow.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(100)),
+                child: IntrinsicWidth(
+                  child: Container(
+                    decoration: BoxDecoration(
+                        color: appColorYellow.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(100)),
 
-                  child: TabBar(
-                    // tabAlignment: TabAlignment.center,
-                      controller: tabController,
-                      isScrollable: true,
-                      splashFactory: NoSplash.splashFactory,
-                      dividerColor: Colors.transparent,
-                      indicatorColor: Colors.transparent,
-                      indicatorWeight: 0.1,
-                      padding: const EdgeInsets.all(5),
-                      labelPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 0),
-                      labelColor: Colors.black,
-                      labelStyle: setTextStyle(12, FontWeight.w600),
-                      unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
-                      indicator: BoxDecoration(
-                          color: appColorYellow,
-                          borderRadius: BorderRadius.circular(100)),
-                      onTap: (index) {
-                        setState(() {});
-                      },
-                      tabs: [
-                        for (int i = 0; i < widget.subtopic.tabs.length; i++)
-                          tabBarText(widget.subtopic.tabs[i].name, i,
-                              tabController.index),
-                      ]),
+                    child: TabBar(
+                      tabAlignment: TabAlignment.center,
+                        controller: tabController,
+                        isScrollable: true,
+                        splashFactory: NoSplash.splashFactory,
+                        dividerColor: Colors.transparent,
+                        indicatorColor: Colors.transparent,
+                        indicatorWeight: 0.1,
+                        padding: const EdgeInsets.all(5),
+                        labelPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 0),
+                        labelColor: Colors.black,
+                        labelStyle: setTextStyle(12, FontWeight.w600),
+                        unselectedLabelStyle: setTextStyle(12, FontWeight.w400),
+                        indicator: BoxDecoration(
+                            color: appColorYellow,
+                            borderRadius: BorderRadius.circular(100)),
+                        onTap: (index) {
+                          setState(() {});
+                        },
+                        tabs: [
+                          for (int i = 0; i < widget.subtopic.tabs.length; i++)
+                            tabBarText(widget.subtopic.tabs[i].name, i,
+                                tabController.index),
+                        ]),
+                  ),
                 ),
               ),
               Flexible(

@@ -1,6 +1,5 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/download/downloads.dart';
-import 'package:caprics/screens/ebook/ebook_screen.dart';
 import 'package:caprics/screens/questionManagement/question_management.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -36,7 +35,6 @@ class _HomeScreenState extends State<HomeScreen> {
               Center(
                 child: InkWell(
                   onTap: (){
-                    nextScreen(context, const EbookScreens());
                   },
                   child: RichText(
                     text: TextSpan(

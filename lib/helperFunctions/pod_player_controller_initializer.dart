@@ -8,7 +8,7 @@ PodPlayerController initializePodPlayer(source, videoPath, autoPlay) {
   switch(source) {
     case PodPlayerVideoSource.youtube:
       debugPrint('@@@ entered youtube $videoPath');
-      controller = PodPlayerController(
+      return PodPlayerController(
           playVideoFrom: PlayVideoFrom.youtube(
               videoPath, live: false),
           podPlayerConfig: PodPlayerConfig(
@@ -20,7 +20,7 @@ PodPlayerController initializePodPlayer(source, videoPath, autoPlay) {
     case PodPlayerVideoSource.vimeo:
       String id = videoPath.toString().split('/').toList().last;
       debugPrint('@@@ entered vimeo $id');
-      controller = PodPlayerController(
+      return PodPlayerController(
           playVideoFrom: PlayVideoFrom.vimeo(
               id),
           podPlayerConfig: PodPlayerConfig(
@@ -33,14 +33,14 @@ PodPlayerController initializePodPlayer(source, videoPath, autoPlay) {
 
       String uri = videoPath.contains('s3')? videoPath: (Constants.capricsUploadsAPI + videoPath);
       debugPrint('@@@ entered network $uri');
-      controller = PodPlayerController(
+      return PodPlayerController(
           playVideoFrom: PlayVideoFrom.network(
               uri,
-              // videoPlayerOptions: VideoPlayerOptions()
+              videoPlayerOptions: VideoPlayerOptions()
           ),
           podPlayerConfig: PodPlayerConfig(
               autoPlay: autoPlay,
-              // videoQualityPriority: [1080, 720, 360]
+              videoQualityPriority: [1080, 720, 360]
           )
       )..initialise();
 

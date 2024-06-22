@@ -73,6 +73,9 @@ class APIPath {
   static String updateAwards = 'staff/updateAwardsByUserId';
   static String updatePassword = 'staff/updatePassword';
 
+  ///EBOOK
+  static String getAssignedEbook = 'school-admin/bundle/assigned/ebooks';
+
 
   /// MEDIA
   static String getMediaDashboardContent = 'content/readByContentType?contentType[0]=Audio&contentType[1]=Video';
@@ -84,7 +87,6 @@ class APIPath {
 
   /// FLASHCARDS
   static const String getFlashcardCategory = 'flashCardCategory/read';
-
   static const String getFlashcardSets = 'flashCardSet/get';
   static const String createFlashcardSets = 'flashCardSet/create';
   static const String deleteFlashcardSets = 'flashCardSet/delete/'; //add id of flashcard to be deleted

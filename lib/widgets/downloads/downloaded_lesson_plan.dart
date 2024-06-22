@@ -6,17 +6,23 @@ import 'package:caprics/helperFunctions/get_file_icon.dart';
 import 'package:caprics/models/downloads/downloaded_course.dart';
 import 'package:caprics/models/lessonPlanModel/domain_model.dart';
 import 'package:caprics/models/lessonPlanModel/taxanomy_model.dart';
+import 'package:caprics/screens/digitalLibrary/view_content.dart';
 import 'package:caprics/screens/view_image_in_fullscreen.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:chewie/chewie.dart';
+import 'package:easy_docs_viewer/easy_docs_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_highlighter/flutter_highlighter.dart';
 import 'package:flutter_highlighter/themes/github.dart';
 import 'package:html/parser.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
+import 'package:video_player/video_player.dart';
+import 'package:vocsy_epub_viewer/epub_viewer.dart';
 
 class DownloadedLessonPlan extends StatefulWidget {
   final List<DownloadPageModel> page;
@@ -200,7 +206,8 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
                           File(page.content!.images[i].replaceAll('%20', ' '))
                       ),
                     ),
-                    Text(page.content!.captions[i], style: setTextStyle(15, FontWeight.w500), textAlign: TextAlign.center)
+                    if((page.content?.captions ?? []).isNotEmpty)
+                      Text(page.content!.captions[i], style: setTextStyle(15, FontWeight.w500), textAlign: TextAlign.center)
                   ],
                 )
             ],
@@ -241,8 +248,52 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
         );
         break;
       case 'mindmap':
+        break;
       case 'audio':
+        break;
       case 'video':
+        if(page.content != null) {
+          if(page.content?.file != 'false') {
+            contentWidget = SizedBox(
+              height: 200,
+              // width: 200,
+              child: Chewie(
+                controller: ChewieController(
+                    autoInitialize: true,
+                    allowedScreenSleep: false,
+                    zoomAndPan: false,
+                    customControls: const CupertinoControls(
+                      backgroundColor: Colors.transparent,
+                      iconColor: Colors.white,
+                    ),
+                    videoPlayerController: VideoPlayerController.file(File(page.content!.file!.replaceAll('%20', ' '))),
+                    aspectRatio: 16/9
+                ),
+              ),
+            );
+          }
+        } else if (page.contentId != null) {
+          if(page.contentId != 'false'){
+            contentWidget = SizedBox(
+              height: 200,
+              // width: 200,
+              child: Chewie(
+                controller: ChewieController(
+                  autoInitialize: true,
+                  allowedScreenSleep: false,
+                  zoomAndPan: false,
+                  aspectRatio: 16/9,
+                  customControls: const CupertinoControls(
+                    backgroundColor: Colors.transparent,
+                    iconColor: Colors.white,
+                  ),
+                  videoPlayerController: VideoPlayerController.file(File(page.contentId!.replaceAll('%20', ' '))),
+                ),
+              ),
+            );
+          }
+        }
+        break;
       case 'link':
         contentWidget = GestureDetector(
           onTap: () {},
@@ -299,29 +350,65 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
         break;
       case 'file':
         String fileName = page.content!.file!;
-        contentWidget = InkWell(
-          onTap: () {
+        if(fileName != 'false') {
+          contentWidget = InkWell(
+            onTap: () {
+              if(fileName.contains('.epub')) {
+                VocsyEpub.setConfig(
+                  themeColor: Theme.of(context).primaryColor,
+                  identifier: "book",
+                  scrollDirection: EpubScrollDirection.ALLDIRECTIONS,
+                  allowSharing: true,
+                  enableTts: true,
+                  nightMode: false,
+                );
+                // get current locator
+                VocsyEpub.locatorStream.listen((locator) {
+                  print('LOCATOR: $locator');
+                });
+                VocsyEpub.open(
+                  fileName.replaceAll('%20', ' '),
+                );
+              }
+              else if (fileName.contains('.pdf')) {
+                showModalBottomSheet(
+                    context: context,
+                    useSafeArea: true,
+                    isScrollControlled: true,
+                    builder: (context) => SizedBox(
+                  width: double.maxFinite,
+                    child: SfPdfViewer.file(File(fileName))
 
-          },
-          child: Row(
-            children: [
-              getFileIcon(fileName.split('.').last),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  fileName.split('/').last.replaceAll('%20', ' '),
-                  // jsonDecode(page.content)['file'],
-                  style: const TextStyle(decoration: TextDecoration.underline),
+                )
+                );
+              }
+              else if(fileName.contains('.ppt')) {
+                // EasyDocsViewer()
+              }
+
+            },
+            child: Row(
+              children: [
+                getFileIcon(fileName.split('.').last),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    fileName.split('/').last.replaceAll('%20', ' '),
+                    // jsonDecode(page.content)['file'],
+                    style: const TextStyle(decoration: TextDecoration.underline),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        );
+              ],
+            ),
+          );
+        }
         break;
       case 'document':
         break;
       case 'ask a question':
+        break;
       case 'tip':
+        break;
       case 'todo':
         contentWidget = Row(
           crossAxisAlignment: CrossAxisAlignment.start,
