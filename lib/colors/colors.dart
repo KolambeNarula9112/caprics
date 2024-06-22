@@ -34,4 +34,7 @@ Color category4Light = const Color.fromRGBO(255, 222, 222, 1);
 Color category4Dark = const Color.fromRGBO(254, 79, 79, 1);
 
 
+const Color appColorwhite = Color(0xFFF8F8F8);
+const Color shadowColor = Color(0x26000000);
+
 

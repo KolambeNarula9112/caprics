@@ -1,3 +1,7 @@
+import 'dart:ffi' as ffi;
+
+import 'package:carousel_slider/carousel_slider.dart';
+import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:caprics/colors/colors.dart';
@@ -14,6 +18,29 @@ class FlashcardSetContentScreen extends StatefulWidget {
 }
 
 class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> {
+
+  // 6673ca5c2d19db13ad29c5bd;
+  final PageController _controller = PageController();
+  CarouselController carouselController = CarouselController();
+
+  ValueNotifier<int> flashcardIndex = ValueNotifier<int>(0);
+
+  bool isFrontSide = true;
+
+  // void _animateSlider() {
+  //   Future.delayed(Duration(seconds: 2)).then((_) {
+  //     int nextPage = _controller.page.round() + 1;
+  //
+  //     if (nextPage == _list.length) {
+  //       nextPage = 0;
+  //     }
+  //
+  //     _controller
+  //         .animateToPage(nextPage, duration: Duration(seconds: 1), curve: Curves.linear)
+  //         .then((_) => _animateSlider());
+  //   });
+  // }
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
@@ -33,11 +60,15 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> {
       }
       if (provider.flashcardSets!.any((flashcardSet) => flashcardSet.id == widget.flashcardSetId)){
         return provider.flashcardSets!.firstWhere((flashcardSet) {
-          return flashcardSet.id == widget.flashcardSetId;
+          if (flashcardSet.id == widget.flashcardSetId){
+            return true;
+          }
+          return false;
         });
       }
       return null;
     });
+
     if(flashcardSetProvider == null){
       return const Scaffold(
         body: Center(
@@ -49,14 +80,163 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> {
       appBar: getBackButtonAppBar(context, flashcardSetProvider.title),
       body: flashcardSetProvider.flashcards.isEmpty
           ?
-          const Center(
-            child: Text('No FlashCards Available!!!'),
+          Center(
+            child: SelectableText('No FlashCards Available!!! \n${flashcardSetProvider.id}'),
           )
           :
       Column(
         children: [
-          Text('${flashcardSetProvider.flashcards.length} Flashcards')
+          Container(
+            height: MediaQuery.of(context).size.height - 175 - kToolbarHeight,
+            width: double.infinity,
+            color: appColorBabyPinkDark,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  onPressed: (){
+                    carouselController.previousPage();
+                  },
+                  style: IconButton.styleFrom(
+                    shape: CircleBorder(),
+                    backgroundColor: Colors.black
+                  ),
+                  icon: Icon(Icons.chevron_left, color: Colors.white,),
+                ),
 
+                SizedBox(
+                  height: MediaQuery.sizeOf(context).height * 0.8,
+                  width: MediaQuery.sizeOf(context).width * 0.75,
+                  child: CarouselSlider(
+                    options: CarouselOptions(
+                      height: MediaQuery.sizeOf(context).height * 0.65,
+                      enlargeCenterPage: true,
+                      viewportFraction: 1,
+                      onPageChanged: (i, reason){
+                        flashcardIndex.value = i;
+                      }
+                    ),
+                    carouselController: carouselController,
+                    items: flashcardSetProvider.flashcards.map((flashcard) {
+                      return Builder(
+                        builder: (BuildContext context) {
+                          return Container(
+                              width: MediaQuery.of(context).size.width,
+                              margin: const EdgeInsets.symmetric(horizontal: 5.0),
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: Colors.amber,
+                                border: Border.all(color: Colors.brown, width: 10),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  const Text('THUNDERSTORMS', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20),),
+                                  Image.network(
+                                      flashcard.front.imageURL
+                                  ),
+                                ],
+                              )
+                          );
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ),
+
+                IconButton(
+                  onPressed: (){
+                    carouselController.nextPage();
+                  },
+                  icon: Icon(Icons.chevron_right, color: Colors.white,),
+                  style: IconButton.styleFrom(
+                      shape: CircleBorder(),
+                      backgroundColor: Colors.black
+                  ),
+                )
+              ],
+            ),
+          ),
+          SizedBox(
+            height: 150,
+            width: double.infinity,
+            child: Column(
+              children: [
+                ValueListenableBuilder(
+                  valueListenable: flashcardIndex,
+                  builder: (context, val, _) {
+                    return DotsIndicator(
+                      dotsCount: flashcardSetProvider.flashcards.length,
+                      position: val,
+                      decorator: DotsDecorator(
+                        size: const Size.square(9.0),
+                        activeColor: appColorBlack,
+                        activeSize: const Size(18.0, 9.0),
+                        activeShape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(5.0)),
+                      ),
+                    );
+                  }
+                  ),
+
+                Container(
+                  height: 75,
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+                  margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
+                  decoration: BoxDecoration(
+                    color: appColorwhite,
+                    borderRadius: BorderRadius.circular(35),
+                    boxShadow: const [
+                      BoxShadow(color: shadowColor, blurRadius: 10, offset: Offset(0,4)),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      TextButton(
+                        onPressed: (){},
+                        child: const Column(
+                          children: [
+                            Icon(Icons.play_circle, color: shadowColor,),
+                            Text('Video', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400,))
+                          ],
+                        )
+                      ),
+                      TextButton(
+                        onPressed: (){},
+                        child: const Column(
+                          children: [
+                            Icon(Icons.audiotrack_outlined, color: shadowColor,),
+                            Text('Audio', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400))
+                          ],
+                        )
+                      ),
+                      TextButton(
+                        onPressed: (){},
+                        child: const Column(
+                          children: [
+                            Icon(Icons.ac_unit, color: shadowColor,),
+                            Text('3D Model', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400))
+                          ],
+                        )
+                      ),
+                      TextButton(
+                        onPressed: (){},
+                        child: const Column(
+                          children: [
+                            Icon(Icons.image, color: shadowColor,),
+                            Text('Image', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400))
+                          ],
+                        )
+                      ),
+
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

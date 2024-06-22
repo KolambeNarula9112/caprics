@@ -177,9 +177,9 @@ class CategoryModel{
   final Color color1;
   final Color color2;
   final String addedBy;
-  final DateTime createdAt;
-  final DateTime updatedAt;
   final String updatedBy;
+  final DateTime updatedAt;
+  final DateTime createdAt;
 
   CategoryModel({
     required this.id,
@@ -190,34 +190,33 @@ class CategoryModel{
     required this.color1,
     required this.color2,
     required this.addedBy,
-    required this.createdAt,
-    required this.updatedAt,
     required this.updatedBy,
+    required this.updatedAt,
+    required this.createdAt,
   });
 
   factory CategoryModel.fromJSON(Map<String,dynamic> json){
     return CategoryModel(
-      id : json.containsKey('_id') && json['_id'] != null ? json['_id'] : 'NA',
-      boardId : json.containsKey('boardId') && json['boardId'] != null ? json['boardId'] : 'NA',
-      classId : json.containsKey('classId') && json['classId'] != null ? json['classId'] : 'NA',
-      subjectId : json.containsKey('subjectId') && json['subjectId'] != null ? json['subjectId'] : 'NA',
-      name : json.containsKey('name') && json['name'] != null ? json['name'] : 'NA',
+      id: json.containsKey('_id') && json['_id'] != null ? json['_id'] : 'NA',
+      boardId: json.containsKey('boardId') && json['boardId'] != null ? json['boardId'] : 'NA',
+      classId: json.containsKey('classId') && json['classId'] != null ? json['classId'] : 'NA',
+      subjectId: json.containsKey('subjectId') && json['subjectId'] != null ? json['subjectId'] : 'NA',
+      name: json.containsKey('name') && json['name'] != null ? json['name'] : 'NA',
       color1: json.containsKey('color1') && json['color1'] != null ? getColor(json['color1']) : category1Light,
       color2: json.containsKey('color2') && json['color2'] != null ? getColor(json['color2']) : category1Light,
-      addedBy : json.containsKey('addedBy') && json['addedBy'] != null ? json['addedBy'] : 'NA',
+      addedBy: json.containsKey('addedBy') && json['addedBy'] != null ? json['addedBy'] : 'NA',
+      updatedBy: json.containsKey('updatedBy') && json['updatedBy'] != null ? json['updatedBy'] : 'NA',
       createdAt: json.containsKey('createdAt') && json['createdAt'] != null ? DateTime.tryParse(json['createdAt'])??DateTime(2024) : DateTime(2024),
       updatedAt: json.containsKey('updatedAt') && json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'])??DateTime(2024) : DateTime(2024),
-      updatedBy : json.containsKey('updatedBy') && json['updatedBy'] != null ? json['updatedBy'] : 'NA',
     );
   }
-
 }
 
 class FlashcardSetModel{
   final String id;
   final BoardModel boardId;
   final ClassModel classId;
-  // final SubjectModel subjectId;
+  final SubjectModel subjectId;
   final CategoryModel categoryId;
   final String title;
   final String thumbnail;
@@ -235,7 +234,7 @@ class FlashcardSetModel{
     required this.id,
     required this.boardId,
     required this.classId,
-    // required this.subjectId,
+    required this.subjectId,
     required this.categoryId,
     required this.title,
     required this.thumbnail,
@@ -259,9 +258,9 @@ class FlashcardSetModel{
       classId: json.containsKey('classId') && json['classId'] != null
           ? ClassModel.fromJSON(json['classId'])
           : ClassModel.fromJSON({}),
-      // subjectId: json.containsKey('subjectId') && json['subjectId'] != null
-      //     ? SubjectModel.fromJSON(json['subjectId'])
-      //     : SubjectModel.fromJSON({}),
+      subjectId: json.containsKey('subjectId') && json['subjectId'] != null
+          ? SubjectModel.fromJSON(json['subjectId'])
+          : SubjectModel.fromJSON({}),
       categoryId : json.containsKey('categoryId') && json['categoryId'] != null
           ? CategoryModel.fromJSON(json['categoryId'])
           : CategoryModel.fromJSON({}),
@@ -346,5 +345,5 @@ class FlashcardSideModel{
 }
 
 Color getColor(String c){
-  return Color(0xFF000000 + int.parse(c.substring(1), radix: 16));
+  return Color(0xFF000000 + (int.tryParse(c.substring(1), radix: 16)??0xFFFFFF) );
 }
