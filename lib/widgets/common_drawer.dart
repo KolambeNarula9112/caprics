@@ -30,11 +30,9 @@ class _CommonDrawerState extends State<CommonDrawer> {
 
   @override
   Widget build(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
-    double screenHeight = MediaQuery.of(context).size.height;
     return Drawer(
       backgroundColor: Colors.white,
-      surfaceTintColor: appColorBlack,
+      surfaceTintColor: Colors.white,
       shape: Border.all(
           color: Colors.white,
           strokeAlign: BorderSide.strokeAlignOutside

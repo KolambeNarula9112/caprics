@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/get_file_icon.dart';
+import 'package:caprics/helperFunctions/offlineSync/download_course_data.dart';
 import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/screens/digitalLibrary/view_content.dart';
@@ -36,6 +38,7 @@ import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_s
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:video_player/video_player.dart';
 import 'package:vimeo_player_flutter/vimeo_player_flutter.dart';
+import 'package:vocsy_epub_viewer/epub_viewer.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
@@ -605,9 +608,41 @@ class _LessonPlanState extends State<LessonPlan> {
           var fileName = jsonDecode(page.content)['file'].toString();
           // var fileName = parts.sublist(1).join();
           contentWidget = InkWell(
-            onTap: () {
-              launchUrl(Uri.parse(fileName),
-                  mode: LaunchMode.externalApplication);
+            onTap: () async {
+              switch(fileName.split('.').last.toLowerCase()) {
+                case 'epub':
+                  await getFile(fileName).then((value) async {
+                    String downloadEpubPath = value;
+                    try {
+                      VocsyEpub.setConfig(
+                        themeColor: Theme.of(context).primaryColor,
+                        identifier: "book",
+                        scrollDirection: EpubScrollDirection.ALLDIRECTIONS,
+                        allowSharing: true,
+                        enableTts: true,
+                        nightMode: false,
+                      );
+                      // get current locator
+                      VocsyEpub.locatorStream.listen((locator) {
+                        print('LOCATOR: $locator');
+                      });
+                      VocsyEpub.open(
+                        downloadEpubPath,
+                      );
+                    } catch (e) {
+                      Exception(PathNotFoundException);
+                    }
+                  });
+
+                  break;
+                case 'pdf':
+                case 'ppt':
+                  nextScreen(context, ViewContent(download: true, fileName: fileName));
+                  break;
+                default:
+                  launchUrl(Uri.parse(fileName),
+                      mode: LaunchMode.externalApplication);
+              }
             },
             child: Row(
               children: [
@@ -638,12 +673,10 @@ class _LessonPlanState extends State<LessonPlan> {
                 if(contentLink.isNotEmpty) {
                   if(gotContents[page.contentId]?.visibility == 'Public') {
                     nextScreen(context, ViewContent(content: gotContents[page.contentId]!, download: true));
-                    // openPdfViewBottomSheet(contentLink, download: true);
                   } else {
                     nextScreen(context, ViewContent(content: gotContents[page.contentId]!, download: false));
                   }
                 }
-                // print(gotContents[page.contentId]!.contentUrl);
               },
               child: Align(
                 alignment: Alignment.center,

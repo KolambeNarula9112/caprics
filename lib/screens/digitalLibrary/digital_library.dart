@@ -3,6 +3,7 @@ import 'package:caprics/models/digitalLibraryModels/folder_list_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/digitalLibrary/documents.dart';
 import 'package:caprics/screens/digitalLibrary/digital_library_folder_content.dart';
+import 'package:caprics/screens/ebook/ebook_screen.dart';
 import 'package:caprics/screens/flashcards/flashcard_categories.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/services/digitalLibrary/documents_service_library.dart';
@@ -133,7 +134,7 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                                 nextScreen(context, const LandingScreen(landingIndex: 2));
                                 break;
                               case 2:
-                                nextScreen(context, const LandingScreen(landingIndex: 2));
+                                nextScreen(context, const EbookScreens());
                                 break;
                               case 3:
                                 nextScreen(context, const FlashcardCategoriesScreen());

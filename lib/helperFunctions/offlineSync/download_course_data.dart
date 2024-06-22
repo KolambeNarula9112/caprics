@@ -280,9 +280,60 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
                   } else {
                     page['content']['file'] = 'false';
                   }
-                } else {
+                }
+                else {
                   DashboardContentModel con = await getContent(page['contentId']);
                   if((con.contentUrl ?? '').contains('s3')) {
+                    await getFile((con.contentUrl ?? '')).then((value) async {
+                      page['contentId'] = value;
+                      try {
+                        courseStorage += await File(value.replaceAll('%20', ' ')).length();
+                      } catch (e) {
+                        Exception(PathNotFoundException);
+                      }
+                    });
+                  }
+                  else {
+                    page['contentId'] = 'false';
+                  }
+                }
+                break;
+              case 'file':
+                if(page['content']['file'] != null) {
+                  await getFile(page['content']['file']).then((value) async {
+                    page['content']['file'] = value;
+                    int len = 0;
+                    try {
+                      len = await File(value.replaceAll('%20', ' ')).length();
+                      courseStorage += len;
+                    } catch (e) {
+                      Exception(PathNotFoundException);
+                    }
+                  });
+                }
+                else {
+                  page['content']['file'] = 'false';
+                }
+
+                break;
+              case 'document':
+                if(page['contentId'] == null) {
+                  if(page['content']['file'] != null) {
+                    await getFile(page['content']['file']).then((value) async {
+                      page['content']['file'] = value;
+                      try {
+                        courseStorage += await File(value.replaceAll('%20', ' ')).length();
+                      } catch (e) {
+                        Exception(PathNotFoundException);
+                      }
+                    });
+                  }
+                  else {
+                    page['content']['file'] = 'false';
+                  }
+                } else {
+                  DashboardContentModel con = await getContent(page['contentId']);
+                  if((con.contentUrl ?? '').isNotEmpty) {
                     await getFile((con.contentUrl ?? '')).then((value) async {
                       page['contentId'] = value;
                       try {

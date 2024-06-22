@@ -1,6 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/screens/ebook/ebook_details.dart';
+import 'package:caprics/services/digitalLibrary/eBooks/get_ebook.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/common_drawer.dart';
 import 'package:caprics/widgets/painter.dart';
@@ -55,7 +56,6 @@ class _EbookScreensState extends State<EbookScreens> {
   ];
   List<bool> contentCategorySelected = [];
   bool  atLeastOneSelected = false;
-
   List continueReading = [
     {
       'tittle': "Lorem ipsum dolor sit ",
@@ -74,6 +74,12 @@ class _EbookScreensState extends State<EbookScreens> {
     },
 
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    getAssignedEbooks();
+  }
 
 
   @override

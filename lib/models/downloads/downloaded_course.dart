@@ -228,14 +228,15 @@ class Tab {
 }
 
 class DownloadPageModel {
-  String? type;
+  String? type, contentId;
   late int priorityOrder;
   Content? content;
 
-  DownloadPageModel({this.type, required this.priorityOrder, this.content});
+  DownloadPageModel({this.type, this.contentId, required this.priorityOrder, this.content});
 
   DownloadPageModel.fromJson(Map<String, dynamic> json) {
     type = json['type'];
+    contentId = json['contentId'];
     priorityOrder = json['priorityOrder'];
     if (json['content'] != null) {
       content = Content.fromJson(json['content']);
@@ -245,6 +246,7 @@ class DownloadPageModel {
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
     data['type'] = type;
+    data['contentId'] = contentId;
     data['priorityOrder'] = priorityOrder;
     if (content != null) {
       data['content'] = content!.toJson();

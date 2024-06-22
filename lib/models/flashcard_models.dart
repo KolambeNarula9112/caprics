@@ -1,6 +1,6 @@
 import 'dart:ui';
-
-import '../colors/colors.dart';
+import 'package:caprics/models/flashcard_and_ebook_category_model.dart';
+import 'package:caprics/colors/colors.dart';
 
 enum TransitionType {
   slideFront('SlideFront'),
@@ -168,57 +168,14 @@ class SubjectModel{
   }
 }
 
-class CategoryModel{
-  final String id;
-  final String boardId;
-  final String classId;
-  final String subjectId;
-  final String name;
-  final Color color1;
-  final Color color2;
-  final String addedBy;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-  final String updatedBy;
 
-  CategoryModel({
-    required this.id,
-    required this.boardId,
-    required this.classId,
-    required this.subjectId,
-    required this.name,
-    required this.color1,
-    required this.color2,
-    required this.addedBy,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.updatedBy,
-  });
-
-  factory CategoryModel.fromJSON(Map<String,dynamic> json){
-    return CategoryModel(
-      id : json.containsKey('_id') && json['_id'] != null ? json['_id'] : 'NA',
-      boardId : json.containsKey('boardId') && json['boardId'] != null ? json['boardId'] : 'NA',
-      classId : json.containsKey('classId') && json['classId'] != null ? json['classId'] : 'NA',
-      subjectId : json.containsKey('subjectId') && json['subjectId'] != null ? json['subjectId'] : 'NA',
-      name : json.containsKey('name') && json['name'] != null ? json['name'] : 'NA',
-      color1: json.containsKey('color1') && json['color1'] != null ? getColor(json['color1']) : category1Light,
-      color2: json.containsKey('color2') && json['color2'] != null ? getColor(json['color2']) : category1Light,
-      addedBy : json.containsKey('addedBy') && json['addedBy'] != null ? json['addedBy'] : 'NA',
-      createdAt: json.containsKey('createdAt') && json['createdAt'] != null ? DateTime.tryParse(json['createdAt'])??DateTime(2024) : DateTime(2024),
-      updatedAt: json.containsKey('updatedAt') && json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'])??DateTime(2024) : DateTime(2024),
-      updatedBy : json.containsKey('updatedBy') && json['updatedBy'] != null ? json['updatedBy'] : 'NA',
-    );
-  }
-
-}
 
 class FlashcardSetModel{
   final String id;
   final BoardModel boardId;
   final ClassModel classId;
   // final SubjectModel subjectId;
-  final CategoryModel categoryId;
+  final FlashcardAndEbookCategoryModel categoryId;
   final String title;
   final String thumbnail;
   final String description;
@@ -263,8 +220,8 @@ class FlashcardSetModel{
       //     ? SubjectModel.fromJSON(json['subjectId'])
       //     : SubjectModel.fromJSON({}),
       categoryId : json.containsKey('categoryId') && json['categoryId'] != null
-          ? CategoryModel.fromJSON(json['categoryId'])
-          : CategoryModel.fromJSON({}),
+          ? FlashcardAndEbookCategoryModel.fromJSON(json['categoryId'])
+          : FlashcardAndEbookCategoryModel.fromJSON({}),
       title : json.containsKey('title') && json['title'] != null ? json['title'] : 'NA',
       thumbnail : json.containsKey('thumbnail') && json['thumbnail'] != null ? json['thumbnail'] : 'NA',
       description : json.containsKey('description') && json['description'] != null ? json['description'] : '',
