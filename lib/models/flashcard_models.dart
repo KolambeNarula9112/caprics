@@ -168,13 +168,11 @@ class SubjectModel{
   }
 }
 
-
-
 class FlashcardSetModel{
   final String id;
   final BoardModel boardId;
   final ClassModel classId;
-  // final SubjectModel subjectId;
+  final SubjectModel subjectId;
   final FlashcardAndEbookCategoryModel categoryId;
   final String title;
   final String thumbnail;
@@ -192,7 +190,7 @@ class FlashcardSetModel{
     required this.id,
     required this.boardId,
     required this.classId,
-    // required this.subjectId,
+    required this.subjectId,
     required this.categoryId,
     required this.title,
     required this.thumbnail,
@@ -216,9 +214,9 @@ class FlashcardSetModel{
       classId: json.containsKey('classId') && json['classId'] != null
           ? ClassModel.fromJSON(json['classId'])
           : ClassModel.fromJSON({}),
-      // subjectId: json.containsKey('subjectId') && json['subjectId'] != null
-      //     ? SubjectModel.fromJSON(json['subjectId'])
-      //     : SubjectModel.fromJSON({}),
+      subjectId: json.containsKey('subjectId') && json['subjectId'] != null
+          ? SubjectModel.fromJSON(json['subjectId'])
+          : SubjectModel.fromJSON({}),
       categoryId : json.containsKey('categoryId') && json['categoryId'] != null
           ? FlashcardAndEbookCategoryModel.fromJSON(json['categoryId'])
           : FlashcardAndEbookCategoryModel.fromJSON({}),
@@ -303,5 +301,5 @@ class FlashcardSideModel{
 }
 
 Color getColor(String c){
-  return Color(0xFF000000 + int.parse(c.substring(1), radix: 16));
+  return Color(0xFF000000 + (int.tryParse(c.substring(1), radix: 16)??0xFFFFFF) );
 }

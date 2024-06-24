@@ -19,7 +19,10 @@ class _FlashcardCategoriesScreenState extends State<FlashcardCategoriesScreen> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+
       final flashcardProvider = context.read<FlashcardProvider>();
+      // flashcardProvider.setFlashcardCategory(null);
+      // flashcardProvider.setFlashcardSets(null);
       if (flashcardProvider.flashcardCategories == null || flashcardProvider.flashcardCategories!.isEmpty){
         flashcardProvider.fetchFlashcardCategories();
       }

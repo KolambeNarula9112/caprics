@@ -2,6 +2,7 @@ import 'package:caprics/models/flashcard_models.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
 import 'package:flutter/material.dart';
+import 'dart:developer';
 
 class FlashcardProvider extends ChangeNotifier{
 
@@ -46,7 +47,7 @@ class FlashcardProvider extends ChangeNotifier{
     APICalls apiCalls = APICalls(path: APIPath.getFlashcardCategory);
     setFlashcardCategoryError(null);
     await apiCalls.getData(withHeader: true).then((res) {
-      debugPrint('>>>>>>>>>>>>> ${res.runtimeType} ${res['status']} ${res['message']}');
+      // debugPrint('>>>>>>>>>>>>> ${res.runtimeType} ${res['status']} ${res['message']}');
       // debugPrint(res.toString());
       if (res != null && res is Map<String,dynamic>){
         if (res.containsKey('status') && res['status'] == 'success' && res.containsKey('flash') && res['flash'].isNotEmpty){
@@ -80,16 +81,29 @@ class FlashcardProvider extends ChangeNotifier{
     APICalls apiCalls = APICalls(path: APIPath.getFlashcardSets);
     setFlashcardSetError(null);
     await apiCalls.getData(withHeader: true).then((res) {
-      debugPrint('>>>>>>>>>>>>> ${res.runtimeType} ${res['status']} ${res['message']}');
+      // debugPrint('>>>>>>>>>>>>> ${res.runtimeType} ${res['status']} ${res['message']}');
       // debugPrint(res.toString());
       if (res != null && res is Map<String,dynamic>){
         if (res.containsKey('status') && res['status'] == 'success' && res.containsKey('flashCardSet') && res['flashCardSet'].isNotEmpty){
           List<FlashcardSetModel> fsmList = <FlashcardSetModel>[];
           for (Map<String,dynamic> fs in res['flashCardSet']){
+            // log('> CREATING MODEL FOR ${fs['_id']}');
+            // log(fs.toString(), name: 'Flashcardset response');
+            if(fs['_id'] == '6673ca5c2d19db13ad29c5bd'){
+              log(fs['flashcards'].length.toString(), name: 'FlashCard set with flashcard');
+            } else {
+              log(fs['_id'], name: 'Flashcard set id not matching');
+            }
             FlashcardSetModel fsm = FlashcardSetModel.fromJSON(fs);
             fsmList.add(fsm);
+            if(fs['_id'] == '6673ca5c2d19db13ad29c5bd') {
+              log('Flashcards length: ${fsm.flashcards.length}', name: fsm.id);
+            }
           }
           setFlashcardSets(fsmList);
+          for(FlashcardSetModel f in flashcardSets!){
+            log('${f.title} ${f.flashcards.length}', name: f.id);
+          }
         } else{
           if (res.containsKey('message')){
             setFlashcardSetError(res['message']);
@@ -97,6 +111,7 @@ class FlashcardProvider extends ChangeNotifier{
         }
       }
     }).onError((error, stackTrace) {
+      // log(stackTrace.toString(), name : 'FLASHCARD SET ERROR STACKTRACE');
       setFlashcardSetError(error.toString());
     }).timeout(const Duration(seconds: 10), onTimeout: (){
       setFlashcardCategoryError('Connection Timed Out!!!');
@@ -104,10 +119,12 @@ class FlashcardProvider extends ChangeNotifier{
   }
 
   List<FlashcardSetModel> fsetForCat(String categoryId){
-    if(flashcardCategories != null && flashcardCategories!.isEmpty && flashcardSets != null && flashcardSets!.isEmpty){
+    if(flashcardSets == null){
       return <FlashcardSetModel>[];
     }
-    return flashcardSets!.where((fs) => fs.categoryId.id == categoryId).toList();
+    return flashcardSets!.where((fs) {
+      return fs.categoryId.id == categoryId;
+    }).toList();
   }
 
 }

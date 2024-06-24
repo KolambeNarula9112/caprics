@@ -32,7 +32,23 @@ class _FlashcardCategoryContentState extends State<FlashcardCategoryContent> {
   Widget build(BuildContext context) {
     final provider = context.watch<FlashcardProvider>();
     String catName = provider.flashcardCategories!.firstWhere((element) => element.id == widget.flashcardCategoryId).name;
-    List<FlashcardSetModel> fsets = provider.fsetForCat(widget.flashcardCategoryId);
+    List<FlashcardSetModel> fsets = <FlashcardSetModel>[];
+
+    if (provider.flashcardSets != null) {
+      fsets = provider.fsetForCat(widget.flashcardCategoryId);
+    }
+
+    if (fsets.isEmpty){
+      return Scaffold(
+        appBar: getBackButtonAppBar(context, catName),
+        body: const Center(
+          child: Text(
+            'No Flashcard Sets Found for the Category!!!'
+          ),
+        )
+      );
+    }
+
     return Scaffold(
       appBar: getBackButtonAppBar(context, catName),
       body: GridView.builder(
