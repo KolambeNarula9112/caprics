@@ -7,7 +7,7 @@ class FlashcardAndEbookCategoryModel{
   final String boardId;
   final String classId;
   final String subjectId;
-  final String name;
+  final String name, categoryName;
   final Color color1;
   final Color color2;
   final String addedBy;
@@ -21,6 +21,7 @@ class FlashcardAndEbookCategoryModel{
     required this.classId,
     required this.subjectId,
     required this.name,
+    required this.categoryName,
     required this.color1,
     required this.color2,
     required this.addedBy,
@@ -36,6 +37,7 @@ class FlashcardAndEbookCategoryModel{
       classId : json.containsKey('classId') && json['classId'] != null ? json['classId'] : 'NA',
       subjectId : json.containsKey('subjectId') && json['subjectId'] != null ? json['subjectId'] : 'NA',
       name : json.containsKey('name') && json['name'] != null ? json['name'] : 'NA',
+      categoryName : json.containsKey('categoryName') && json['categoryName'] != null ? json['categoryName'] : 'NA',
       color1: json.containsKey('color1') && json['color1'] != null ? getColor(json['color1']) : category1Light,
       color2: json.containsKey('color2') && json['color2'] != null ? getColor(json['color2']) : category1Light,
       addedBy : json.containsKey('addedBy') && json['addedBy'] != null ? json['addedBy'] : 'NA',
