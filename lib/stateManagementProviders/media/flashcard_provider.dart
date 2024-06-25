@@ -6,6 +6,8 @@ import 'dart:developer';
 
 class FlashcardProvider extends ChangeNotifier{
 
+  void nl() => notifyListeners();
+
   List<FlashcardCategoryModel>? _flashcardCategories;
   List<FlashcardCategoryModel>? get flashcardCategories => _flashcardCategories;
   void setFlashcardCategory(List<FlashcardCategoryModel>? fcm){
@@ -126,5 +128,7 @@ class FlashcardProvider extends ChangeNotifier{
       return fs.categoryId.id == categoryId;
     }).toList();
   }
+
+
 
 }
