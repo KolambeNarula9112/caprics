@@ -1,6 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/digitalLibraryModels/folder_list_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
+import 'package:caprics/screens/bottomNavigationBar/media_screen.dart';
 import 'package:caprics/screens/digitalLibrary/documents.dart';
 import 'package:caprics/screens/digitalLibrary/digital_library_folder_content.dart';
 import 'package:caprics/screens/ebook/ebook_screen.dart';
@@ -112,7 +113,7 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                 GridView.builder(
                   physics: const NeverScrollableScrollPhysics(),
                     shrinkWrap: true,
-                    itemCount: digitalLibList.length,
+                    itemCount: Constants.prod? 2 : digitalLibList.length,
                     // The length Of the array
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
@@ -131,6 +132,15 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                                 nextScreen(context, const Document());
                                 break;
                               case 1:
+                                Constants.prod ?
+                                nextScreen(
+                                    context,
+                                    const Scaffold(
+                                      backgroundColor: Colors.white,
+                                      body: SafeArea(
+                                          child:
+                                          Center(child: MediaScreen())),
+                                    )) :
                                 nextScreen(context, const LandingScreen(landingIndex: 2));
                                 break;
                               case 2:
@@ -153,7 +163,7 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                                   children: [
                                     Image.asset(libItem['image'],height: 30,),
                                     Text(libItem['title'], style: setTextStyle(14, FontWeight.w600),textAlign: TextAlign.center,),
-                                    Text('${index==0? documentContentLength: mediaContentLength} document', style: setTextStyle(10, FontWeight.w400,appColorBlack.withOpacity(.50)),),
+                                    Text(index==0? '$documentContentLength document' : '$mediaContentLength media', style: setTextStyle(10, FontWeight.w400,appColorBlack.withOpacity(.50)),),
                                   ],
                                 ),
                               )
@@ -162,106 +172,103 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                       );
                     },
                 ),
-                FutureBuilder<FolderListModels>(
-                    future: folderListFuture,
-                    builder: (context,snapshot){
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return SizedBox(
-                          height: 200,
-                          child: Center(
-                            child: CircularProgressIndicator(color: appColorYellow,),),
-                        );
-                      }
-                      else if (snapshot.hasError) {
-                        return Center(
-                          child: Text(
-                            "Something Went Wrong ${snapshot.error.toString()}",
-                            style: setTextStyle(15, FontWeight.w600),
-                          ),
-                        );
-                      }
-                      else if (!snapshot.hasData) {
-                        return Container(
-                          width: 100,
-                          height: 100,
-                          color: Colors.red,
-                        ); // Replace with an appropriate loading state
-                      }
-                      else if(snapshot.hasData){
-                        final folderListDetails = snapshot.data;
-                        return Column(
-                          children: [
-                            if(folderListDetails!.data!.isNotEmpty)
-                              Padding(
-                                padding:const EdgeInsets.symmetric(vertical: 10),
-                                child: GridView.builder(
-                                    shrinkWrap: true,
-                                    physics: const NeverScrollableScrollPhysics(),
-                                    itemCount: folderListDetails.data!.length,
-                                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: 2,
-                                      crossAxisSpacing: 15,
-                                      childAspectRatio: 11/8,
-                                      mainAxisSpacing: 10,
-                                    ),
-                                    itemBuilder: (context, index) {
-                                      final folderListItem = folderListDetails.data![index];
-                                      return Padding(
-                                        padding: const EdgeInsets.only(left: 5, right: 5, top: 5, bottom: 5),
-                                        child: InkWell(
-                                          onTap: (){
-                                            nextScreen(context, DigitalLibraryFolderContent(
-                                              id: folderListItem.sId.toString(),
-                                              title: folderListItem.name ?? 'Digital Library',
-                                            ));
-                                          },
-                                          child: Container(
-                                              decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(10),
-                                                  color: appColorYellow.withOpacity(.10)
-                                              ),
-                                              child: Padding(
-                                                padding: const EdgeInsets.only(left: 8,right: 8,top: 10,bottom: 10),
-                                                child: Column(
-                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                  children: [
-                                                    SvgPicture.network(
-                                                      (folderListItem.icon ?? '').contains('s3')?
-                                                      (folderListItem.icon ?? ''):
-                                                      Constants.capricsUploadsAPI + (folderListItem.icon ?? ''),
-                                                      height: 30,
-                                                      colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
-                                                    ),
-                                                    Text('${folderListItem.name}', style: setTextStyle(14, FontWeight.w600),textAlign: TextAlign.center,),
-                                                    Text('${folderListItem.noOfPlanners} document', style: setTextStyle(10, FontWeight.w400,appColorBlack.withOpacity(.50)),),
-                                                  ],
+                if(!Constants.prod)
+                  FutureBuilder<FolderListModels>(
+                      future: folderListFuture,
+                      builder: (context,snapshot){
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return SizedBox(
+                            height: 200,
+                            child: Center(
+                              child: CircularProgressIndicator(color: appColorYellow,),),
+                          );
+                        }
+                        else if (snapshot.hasError) {
+                          return Center(
+                            child: Text(
+                              "Something Went Wrong ${snapshot.error.toString()}",
+                              style: setTextStyle(15, FontWeight.w600),
+                            ),
+                          );
+                        }
+                        else if (!snapshot.hasData) {
+                          return Container(
+                            width: 100,
+                            height: 100,
+                            color: Colors.red,
+                          ); // Replace with an appropriate loading state
+                        }
+                        else if(snapshot.hasData){
+                          final folderListDetails = snapshot.data;
+                          return Column(
+                            children: [
+                              if(folderListDetails!.data!.isNotEmpty)
+                                Padding(
+                                  padding:const EdgeInsets.symmetric(vertical: 10),
+                                  child: GridView.builder(
+                                      shrinkWrap: true,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      itemCount: folderListDetails.data!.length,
+                                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 2,
+                                        crossAxisSpacing: 15,
+                                        childAspectRatio: 11/8,
+                                        mainAxisSpacing: 10,
+                                      ),
+                                      itemBuilder: (context, index) {
+                                        final folderListItem = folderListDetails.data![index];
+                                        return Padding(
+                                          padding: const EdgeInsets.only(left: 5, right: 5, top: 5, bottom: 5),
+                                          child: InkWell(
+                                            onTap: (){
+                                              nextScreen(context, DigitalLibraryFolderContent(
+                                                id: folderListItem.sId.toString(),
+                                                title: folderListItem.name ?? 'Digital Library',
+                                              ));
+                                            },
+                                            child: Container(
+                                                decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(10),
+                                                    color: appColorYellow.withOpacity(.10)
                                                 ),
-                                              )
+                                                child: Padding(
+                                                  padding: const EdgeInsets.only(left: 8,right: 8,top: 10,bottom: 10),
+                                                  child: Column(
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    children: [
+                                                      SvgPicture.network(
+                                                        (folderListItem.icon ?? '').contains('s3')?
+                                                        (folderListItem.icon ?? ''):
+                                                        Constants.capricsUploadsAPI + (folderListItem.icon ?? ''),
+                                                        height: 30,
+                                                        colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+                                                      ),
+                                                      Text('${folderListItem.name}', style: setTextStyle(14, FontWeight.w600),textAlign: TextAlign.center,),
+                                                      Text('${folderListItem.noOfPlanners} document', style: setTextStyle(10, FontWeight.w400,appColorBlack.withOpacity(.50)),),
+                                                    ],
+                                                  ),
+                                                )
+                                            ),
                                           ),
-                                        ),
-                                      );
-                                    }),
-                              ),
+                                        );
+                                      }),
+                                ),
 
-                            if (folderListDetails.data!.isEmpty)
-                              SizedBox(
-                                height: 100,
-                                child: Center(
-                                    child: Text('Folder List is Empty',
-                                      style: setTextStyle(15, FontWeight.w600),
-                                    )),
-                              ),
-                          ],
-                        );
-                      }
-                      else{
-                        return Container();
-                      }
-                    }),
-
-
-
-
+                              if (folderListDetails.data!.isEmpty)
+                                SizedBox(
+                                  height: 100,
+                                  child: Center(
+                                      child: Text('Folder List is Empty',
+                                        style: setTextStyle(15, FontWeight.w600),
+                                      )),
+                                ),
+                            ],
+                          );
+                        }
+                        else{
+                          return Container();
+                        }
+                      }),
               ],
             ),
           ),

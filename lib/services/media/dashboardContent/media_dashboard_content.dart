@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 Future getMediaDashboardContent(List<GradeModel> allGrades,
     {int page = 0}) async {
   String apiPath =
-      'content/readByContentType?contentType=Video&contentType=Audio&includeInDigitalLibrary=1&page=$page&limit=10';
+      'content/readByContentType?contentType=Video&contentType=Audio&includeInDigitalLibrary=1&page=$page&limit=50';
 
   for (var grade in allGrades) {
     if (!apiPath.contains(grade.gradeId)) {

@@ -17,7 +17,7 @@ class APICalls {
   APICalls({required this.path, this.body, this.file,this.listFile});
 
   Future<dynamic> getData({bool withHeader = false}) async {
-    debugPrint('TOKEN: ${Constants.accessTokenValue}');
+    // debugPrint('TOKEN: ${Constants.accessTokenValue}');
     try {
       if (withHeader) {
         response = await http.get(

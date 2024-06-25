@@ -78,7 +78,6 @@ class APIPath {
 
 
   /// MEDIA
-  static String getMediaDashboardContent = 'content/readByContentType?contentType[0]=Audio&contentType[1]=Video';
   static String recentViewedContent = 'school-admin/contentViewLog/read';
   static String createContentViewLog = 'school-admin/contentViewLog/create';
   static String getPlayList = 'school-admin/playlist/read';

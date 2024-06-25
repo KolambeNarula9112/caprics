@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
@@ -118,8 +120,6 @@ class _MediaScreenState extends State<MediaScreen>  {
           }
         }
         filterContent();
-        // debugPrint('###1 $gradesInFetchedContent');
-        // debugPrint('###2 $contentCategories');
         dataFetched = true;
         if(mounted) {
           setState(() {});
@@ -671,14 +671,21 @@ class _MediaScreenState extends State<MediaScreen>  {
                                 );
                               },
                             ),
-                            if(dashboardContentPaginationData!.pages > page)
+                            if(dashboardContentPaginationData!.pages > page && filteredContent.isNotEmpty)
                               Padding(
                                 padding: const EdgeInsets.all(8.0),
                                 child: GestureDetector(
                                     onTap: () {
                                       initializeData();
                                     },
-                                    child: const Text('View More')
+                                    child: Container(
+                                        decoration: BoxDecoration(
+                                          color: Colors.black,
+                                          borderRadius: BorderRadius.circular(4)
+                                        ),
+                                        padding: const EdgeInsets.all(4),
+                                        child: Text('View More', style: setTextStyle(12, FontWeight.w600, Colors.white),)
+                                    )
                                 ),
                               )
                           ],

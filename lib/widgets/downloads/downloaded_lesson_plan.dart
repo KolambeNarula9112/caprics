@@ -376,10 +376,9 @@ class _DownloadedLessonPlanState extends State<DownloadedLessonPlan> {
                     useSafeArea: true,
                     isScrollControlled: true,
                     builder: (context) => SizedBox(
-                  width: double.maxFinite,
-                    child: SfPdfViewer.file(File(fileName))
-
-                )
+                        width: double.maxFinite,
+                        child: SfPdfViewer.file(File(fileName))
+                    )
                 );
               }
               else if(fileName.contains('.ppt')) {

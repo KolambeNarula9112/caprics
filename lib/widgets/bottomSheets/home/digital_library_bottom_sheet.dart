@@ -36,8 +36,6 @@ digitalLibraryBottomSheet(context) async {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      if (Constants.prod) const SizedBox(height: 20),
-                      // if (!Constants.prod)
                         Padding(
                           padding: const EdgeInsets.all(20),
                           child: InkWell(
