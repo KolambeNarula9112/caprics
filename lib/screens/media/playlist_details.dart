@@ -4,7 +4,6 @@ import 'package:caprics/stateManagementProviders/profile/floating_player_widget_
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/screens/media/playlist_player.dart';
-import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -76,20 +75,34 @@ class _PlaylistDetailsState extends State<PlaylistDetails> {
                             children: [
                               Expanded(
                                 flex: 5,
-                                child: AspectRatio(
-                                  aspectRatio: 16/9,
-                                  child: item.thumbnail != null?
-                                  ClipRRect(
-                                      borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), bottomLeft: Radius.circular(10)),
-                                      child: Image.network(
-                                        item.thumbnail!.fileName!.contains('s3')?
-                                        item.thumbnail!.fileName! :
-                                        Constants.capricsUploadsAPI + item.thumbnail!.fileName!, fit: BoxFit.cover,)
-                                  ):
-                                  ClipRRect(
-                                      borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), bottomLeft: Radius.circular(10)),
-                                      child: Image.asset('assets/images/media1.png', fit: BoxFit.cover,)
-                                  ),
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    AspectRatio(
+                                      aspectRatio: 16/9,
+                                      child: item.thumbnail != null?
+                                      ClipRRect(
+                                          borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), bottomLeft: Radius.circular(10)),
+                                          child: Image.network(
+                                            item.thumbnail!.fileName!.contains('s3')?
+                                            item.thumbnail!.fileName! :
+                                            Constants.capricsUploadsAPI + item.thumbnail!.fileName!, fit: BoxFit.cover,)
+                                      ):
+                                      ClipRRect(
+                                          borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), bottomLeft: Radius.circular(10)),
+                                          child: Image.asset('assets/images/media1.png', fit: BoxFit.cover,)
+                                      ),
+                                    ),
+                                    item.contentType.toString().toLowerCase() == 'video'?
+                                    Image.asset(
+                                      'assets/icons/playVideo.png',
+                                      scale: 1.9,
+                                    ):
+                                    Image.asset(
+                                      'assets/icons/playMusic.png',
+                                      scale: 1.9,
+                                    )
+                                  ],
                                 ),
                               ),
                               const SizedBox(width: 4),

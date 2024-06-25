@@ -1,5 +1,3 @@
-import 'dart:html';
-
 import 'package:caprics/models/flashcard_and_ebook_category_model.dart';
 
 class AssignedEbooks {
@@ -22,12 +20,14 @@ class AssignedEbooks {
 class Bundle {
   final String id, name, description;
   final List<Ebook> ebooks;
+  final List<EbookSeries> ebookSeries;
 
   Bundle({
     required this.id,
     required this.name,
     required this.description,
-    required this.ebooks
+    required this.ebooks,
+    required this.ebookSeries,
   });
 
   factory Bundle.fromJson(Map<String, dynamic> json) {
@@ -36,8 +36,11 @@ class Bundle {
         name: json['name'] ?? '',
         description: json['description'] ?? '',
         ebooks: json.containsKey('eBook') && json['eBook'] != null
-            ? List.from(json['ebook']).map((e) => Ebook.fromJson(e)).toList()
-            : []
+            ? List.from(json['eBook']).map((e) => Ebook.fromJson(e)).toList()
+            : [],
+        ebookSeries: json.containsKey('eBookSeries') && json['eBookSeries'] != null
+        ? List.from(json['eBookSeries']).map((e) => EbookSeries.fromJson(e)).toList()
+        : [],
     );
   }
 }
@@ -130,6 +133,31 @@ class Ebook {
     );
   }
 
+}
+
+class EbookSeries {
+  final String id, name, description, thumbnailUrl;
+  final List books;
+  
+  EbookSeries({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.thumbnailUrl,
+    required this.books
+  });
+  
+  factory EbookSeries.fromJson(Map<String, dynamic> json) {
+    return EbookSeries(
+        id: json['_id'],
+        name: json['name'],
+        description: json['description'],
+        thumbnailUrl: 'thumbnailUrl',
+        books: json.containsKey('books') && json['books'] != null
+            ? json['books']
+            : [],
+    );
+  }
 }
 
 class Badge {
