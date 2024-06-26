@@ -1,6 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/digitalLibraryModels/ebookModels/assigned_ebooks_and_ebook_series.dart';
 import 'package:caprics/screens/ebook/bookmarks/ebook_bookmark.dart';
+import 'package:caprics/screens/ebook/ebookSeries/explore_ebook_series.dart';
 import 'package:caprics/screens/ebook/ebook_details.dart';
 import 'package:caprics/screens/ebook/ebook_preview/ebook_preview.dart';
 import 'package:caprics/screens/ebook/highlights/ebook_high_light.dart';
@@ -99,19 +100,24 @@ class _EbookSeriesDetailsState extends State<EbookSeriesDetails> {
                                   ),
                                 ),
                                 hGap(15),
-                                Container(
-                                  padding: const EdgeInsets.only(left:8,right: 8,top: 7,bottom: 7),
-                                  decoration: BoxDecoration(
-                                      borderRadius: const BorderRadius.all(Radius.circular(15)),
-                                      color:appColorYellow.withOpacity(.80)
-                                  ),
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Explore the Series'
-                                        ,style: setTextStyle(10, FontWeight.w500),)
-                                    ],
+                                GestureDetector(
+                                  onTap: () {
+                                    nextScreen(context, ExploreEbookSeries(ebookSeries: ebookSeries, ebooks: ebooks));
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.only(left:8,right: 8,top: 7,bottom: 7),
+                                    decoration: BoxDecoration(
+                                        borderRadius: const BorderRadius.all(Radius.circular(15)),
+                                        color:appColorYellow.withOpacity(.80)
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Explore the Series'
+                                          ,style: setTextStyle(10, FontWeight.w500),)
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ],
