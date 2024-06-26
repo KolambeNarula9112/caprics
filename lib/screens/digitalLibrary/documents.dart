@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
@@ -16,6 +18,7 @@ import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_file_downloader/flutter_file_downloader.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class Document extends StatefulWidget {
   const Document({super.key});
@@ -402,13 +405,17 @@ class _DocumentState extends State<Document> {
                                                   onProgress: (String? fileName, double progress) {
                                                     debugPrint('FILE fileName HAS PROGRESS $progress');
                                                   },
-                                                  onDownloadCompleted: (String path) {
+                                                  onDownloadCompleted: (String path) async {
+                                                    Constants.downloadedContent.add(currentContent.id!);
+                                                    SharedPreferences sf = await SharedPreferences.getInstance();
+                                                    sf.setString(Constants.downloadedContentKey, jsonEncode(Constants.downloadedContent));
                                                     debugPrint('FILE DOWNLOADED TO PATH: $path');
                                                   },
                                                   onDownloadError: (String error) {
                                                     debugPrint('DOWNLOAD ERROR: $error');
                                                   });
                                               currentDownloadingContent = '';
+
                                               setState(() {});
                                               debugPrint('on tap ##### 2');
                                             },
@@ -419,7 +426,9 @@ class _DocumentState extends State<Document> {
                                               maxHeight: 18
                                             ),
                                             icon: currentDownloadingContent != currentContent.id
-                                                ? Image.asset('assets/icons/download.png',height: 20,)
+                                                ? (Constants.downloadedContent.contains(currentContent.id!)
+                                                ? const Icon(Icons.check, color: Colors.white, size: 18)
+                                                :Image.asset('assets/icons/download.png', height: 20))
                                                 :getCircularProgressIndicator(width: 2)
                                         ):
                                         const SizedBox()

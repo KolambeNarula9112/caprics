@@ -89,22 +89,28 @@ class _MediaScreenState extends State<MediaScreen>  {
     });
   }
 
-  initializeData() {
-    getMediaDashboardContent(grades, page: page).then((value) {
+  initializeData({List<Map<String, bool>> selectedGrades = const []}) {
+    getMediaDashboardContent(grades, page: page, selectedGrades: selectedGrades).then((value) {
       if(value != 'failed') {
         page++;
         dashboardContentPaginationData = value[1];
         content = [...content, ...value[0]];
         filteredContent = [...filteredContent, ...value[0]];
-        for(DashboardContentModel item in value[0]) {
-          if(item.classId.isNotEmpty) {
-            for(var grade in item.classId) {
-              if(!uniqueGrades.contains(grade.id)) {
-                uniqueGrades.add(grade.id!);
-                gradesInFetchedContent.add({grade.id!: false});
-              }
-            }
+        for(var grade in grades) {
+          if(!uniqueGrades.contains(grade.gradeId)) {
+            uniqueGrades.add(grade.gradeId);
+            gradesInFetchedContent.add({grade.gradeId: false});
           }
+        }
+        for(DashboardContentModel item in value[0]) {
+          // if(item.classId.isNotEmpty) {
+          //   for(var grade in item.classId) {
+          //     if(!uniqueGrades.contains(grade.id)) {
+          //       uniqueGrades.add(grade.id!);
+          //       gradesInFetchedContent.add({grade.id!: false});
+          //     }
+          //   }
+          // }
           if(item.contentCategory != null) {
             if(!uniqueContentCategory.contains(item.contentCategory?.id)) {
               uniqueContentCategory.add(item.contentCategory!.id!);
@@ -759,12 +765,6 @@ class _MediaScreenState extends State<MediaScreen>  {
                 break;
               }
             }
-            // for(var grade in gradesInFetchedContent) {
-            //   if(grade.keys.first == item.classId?.id && grade.values.first) {
-            //     gradeFilter = true;
-            //     break;
-            //   }
-            // }
           } else {
             gradeFilter = true;
           }
@@ -888,24 +888,6 @@ class _MediaScreenState extends State<MediaScreen>  {
                               ),
                             ],
                           ),
-                          // InkWell(
-                          //   onTap: () {
-                          //     for(var grade in gradesInFetchedContent) {
-                          //       grade[grade.keys.first] = false;
-                          //     }
-                          //     for(var contentCategory in contentCategories) {
-                          //       contentCategory[2] = false;
-                          //     }
-                          //     setState(() {});
-                          //   },
-                          //   child: Padding(
-                          //     padding: const EdgeInsets.all(2.0),
-                          //     child: Text(
-                          //       'Reset',
-                          //       style: setTextStyle(18, FontWeight.w400),
-                          //     ),
-                          //   ),
-                          // ),
                         ],
                       ),
                     ),
@@ -996,6 +978,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                           break;
                         }
                       }
+                      await initializeData(selectedGrades: gradesInFetchedContent);
                       await filterContent();
                       popScreen(context);
                     }),

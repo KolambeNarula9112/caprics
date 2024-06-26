@@ -5,13 +5,21 @@ import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:flutter/material.dart';
 
 Future getMediaDashboardContent(List<GradeModel> allGrades,
-    {int page = 0}) async {
+    {int page = 0, List<Map<String, bool>> selectedGrades = const []}) async {
   String apiPath =
-      'content/readByContentType?contentType=Video&contentType=Audio&includeInDigitalLibrary=1&page=$page&limit=50';
+      'content/readByContentType?contentType=Video&contentType=Audio&includeInDigitalLibrary=1&page=$page&limit=10';
 
-  for (var grade in allGrades) {
-    if (!apiPath.contains(grade.gradeId)) {
-      apiPath += '&classId=${grade.gradeId}';
+  if(selectedGrades.isEmpty) {
+    for (var grade in allGrades) {
+      if (!apiPath.contains(grade.gradeId)) {
+        apiPath += '&classId=${grade.gradeId}';
+      }
+    }
+  } else {
+    for(var grade in selectedGrades) {
+      if(grade.values.first) {
+        apiPath += '&classId=${grade.keys.first}';
+      }
     }
   }
   for (var grade in allGrades) {
@@ -21,7 +29,7 @@ Future getMediaDashboardContent(List<GradeModel> allGrades,
       }
     }
   }
-  debugPrint('!@#!@#!@# $apiPath');
+  // debugPrint('!@#!@#!@# $apiPath');
 
   APICalls apiCalls = APICalls(path: apiPath);
   dynamic response = await apiCalls.getData(withHeader: true);

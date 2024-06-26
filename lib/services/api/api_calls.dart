@@ -32,7 +32,7 @@ class APICalls {
         response = await http.get(Uri.parse(Constants.capricsBaseAPI + path),
             headers: {'Content-Type': 'application/json'});
       }
-      print(response!.body);
+      // print(response!.body);
       return convert.jsonDecode((response!.body));
     } catch (e) {
       debugPrint(
