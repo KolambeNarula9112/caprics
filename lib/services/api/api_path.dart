@@ -93,7 +93,8 @@ class APIPath {
 
   /// DIGITAL LIBRARY
   static String getFolderList = 'school-admin/folders/read';
-  static String getDocument = 'content/readByContentType?contentType[0]=Document';
+  static String getMediaDashboardContent = 'content/readByContentType?contentType=Video&contentType=Audio&includeInDigitalLibrary=1';
+  static String getDocument = 'content/readByContentType?contentType=Document&includeInDigitalLibrary=1';
   static String getDigitalLibraryContentByFolderId = 'school-admin/planner/readByFolderId?folderId=';
 
   /// QUESTION MANAGEMENT

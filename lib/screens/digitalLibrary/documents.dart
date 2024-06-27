@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
@@ -14,6 +12,7 @@ import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/painter.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
@@ -45,6 +44,8 @@ class _DocumentState extends State<Document> {
   double animationsHeight = 0;
   List<String>? selectedGrade;
   List<String> uniqueGradeIds = [];
+  DashboardContentPaginationDataModel? dashboardContentPaginationData;
+  int page = 1;
 
 
   @override
@@ -54,10 +55,44 @@ class _DocumentState extends State<Document> {
   }
 
   initializeValues() async{
-    await getDocuments().then((value) {
+    await getGrades().then((value) async {
+      grades = value;
+      gradesFetched = true;
+      for(var grade in grades) {
+        if(!uniqueGradeIds.contains(grade.gradeId)) {
+          gradeList.add([grade.gradeName, grade.gradeId]);
+          selectedGrade = gradeList[0];
+          uniqueGradeIds.add(grade.gradeId);
+        }
+      }
+      // await initializeData();
+      if(mounted) {
+        setState(() {});
+      }
+    });
+
+
+
+    await getMasterSubjects().then((value) {
+      subjects = value;
+      subjectsFetched = true;
+      if(mounted) {
+        setState(() {});
+      }
+    });
+    await initializeData();
+    filterCont();
+  }
+
+  initializeData() async {
+    await getDocuments(gradeId: selectedGrade![1], page: page).then((value) {
       if(value != 'failed') {
-        apiResponse = value[0];
-        filteredContent = value[0];
+        page++;
+        dashboardContentPaginationData = value[1];
+        apiResponse = [...apiResponse, ...value[0]];
+        apiResponse.removeWhere((element) => (element.contentUrl ?? '').isEmpty);
+        filteredContent = [...filteredContent, ...value[0]];
+        filteredContent.removeWhere((element) => (element.contentUrl ?? '').isEmpty);
         for(DashboardContentModel item in value[0]) {
           if(item.contentCategory != null) {
             if(!uniqueContentCategoryIds.contains(item.contentCategory?.id)) {
@@ -68,36 +103,8 @@ class _DocumentState extends State<Document> {
           }
         }
         setState(() {loading = true;});
-        // filterCont(init: true);
       }
     });
-
-    await getGrades().then((value) {
-      grades = value;
-      gradesFetched = true;
-      for(var grade in grades) {
-        if(!uniqueGradeIds.contains(grade.gradeId)) {
-          gradeList.add([grade.gradeName, grade.gradeId]);
-          selectedGrade = gradeList[0];
-          uniqueGradeIds.add(grade.gradeId);
-        }
-
-      }
-      if(mounted) {
-        setState(() {});
-      }
-      // debugPrint('in grade@@: ${uniqueGradeIds.length} // $value');
-    });
-
-    await getMasterSubjects().then((value) {
-      subjects = value;
-      subjectsFetched = true;
-      if(mounted) {
-        setState(() {});
-      }
-      // debugPrint('in subject: $subjects');
-    });
-    filterCont();
   }
 
   getGradeName(gradeID) {
@@ -118,7 +125,7 @@ class _DocumentState extends State<Document> {
     return 'Subject-Name';
   }
 
-  filterCont({search = ''}) {
+  filterCont({search = ''}) async {
     if(search == '') {
       searchController.clear();
     }
@@ -235,12 +242,15 @@ class _DocumentState extends State<Document> {
                           style: setTextStyle(14.0, FontWeight.w400),
                         ));
                   }).toList(),
-                  onChanged: (changedGrade) {
+                  onChanged: (changedGrade) async {
                     selectedGrade = changedGrade as List<String>;
-                    // setState(() {
-                    //   print('idd@@${ selectedGrade?[1]}');
-                    //
-                    // });
+                    uniqueContentCategoryIds = [];
+                    contentCategorySelected = [];
+                    uniqueContentCategory = [];
+                    apiResponse = [];
+                    filteredContent = [];
+                    page = 1;
+                    await initializeData();
                     filterCont();
                   },
                 ),
@@ -392,7 +402,7 @@ class _DocumentState extends State<Document> {
                                         ),
                                         currentContent.visibility == 'Public' ?
                                         IconButton(
-                                            onPressed: () async {
+                                            onPressed: (Constants.downloadedContent.contains(currentContent.id!))? null: () async {
                                               debugPrint('on tap ##### 1');
                                               currentDownloadingContent = currentContent.id!;
                                               setState(() {});
@@ -408,10 +418,11 @@ class _DocumentState extends State<Document> {
                                                   onDownloadCompleted: (String path) async {
                                                     Constants.downloadedContent.add(currentContent.id!);
                                                     SharedPreferences sf = await SharedPreferences.getInstance();
-                                                    sf.setString(Constants.downloadedContentKey, jsonEncode(Constants.downloadedContent));
+                                                    sf.setStringList(Constants.downloadedContentKey, Constants.downloadedContent);
                                                     debugPrint('FILE DOWNLOADED TO PATH: $path');
                                                   },
                                                   onDownloadError: (String error) {
+                                                    showSnackbar(context, 'Could not find a valid link to download data!');
                                                     debugPrint('DOWNLOAD ERROR: $error');
                                                   });
                                               currentDownloadingContent = '';
@@ -427,7 +438,10 @@ class _DocumentState extends State<Document> {
                                             ),
                                             icon: currentDownloadingContent != currentContent.id
                                                 ? (Constants.downloadedContent.contains(currentContent.id!)
-                                                ? const Icon(Icons.check, color: Colors.white, size: 18)
+                                                ? Container(
+                                                    decoration: BoxDecoration(shape: BoxShape.circle, color: appColorYellow),
+                                                    child: const Icon(Icons.check, color: Colors.white, size: 18)
+                                                  )
                                                 :Image.asset('assets/icons/download.png', height: 20))
                                                 :getCircularProgressIndicator(width: 2)
                                         ):
@@ -459,7 +473,26 @@ class _DocumentState extends State<Document> {
                   child: Text('No Content Found!', style: setTextStyle(15, FontWeight.w500),),
                 ),)
                 ) :
-                const SizedBox.shrink()
+                const SizedBox.shrink(),
+                if(dashboardContentPaginationData!.pages >= page && filteredContent.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: GestureDetector(
+                        onTap: () async {
+                          await initializeData();
+                          filterCont();
+                          // initializeData();
+                        },
+                        child: Container(
+                            decoration: BoxDecoration(
+                                color: Colors.black,
+                                borderRadius: BorderRadius.circular(4)
+                            ),
+                            padding: const EdgeInsets.all(4),
+                            child: Text('View More', style: setTextStyle(12, FontWeight.w600, Colors.white),)
+                        )
+                    ),
+                  )
               ],
             ),
           ),

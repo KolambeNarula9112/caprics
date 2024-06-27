@@ -697,7 +697,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                 );
                               },
                             ),
-                            if(dashboardContentPaginationData!.pages > page && filteredContent.isNotEmpty)
+                            if(dashboardContentPaginationData!.pages >= page && filteredContent.isNotEmpty)
                               Padding(
                                 padding: const EdgeInsets.all(8.0),
                                 child: GestureDetector(

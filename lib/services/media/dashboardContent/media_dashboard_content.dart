@@ -1,13 +1,14 @@
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/services/api/api_calls.dart';
+import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:flutter/material.dart';
 
 Future getMediaDashboardContent(List<GradeModel> allGrades,
     {int page = 0, List<Map<String, bool>> selectedGrades = const []}) async {
   String apiPath =
-      'content/readByContentType?contentType=Video&contentType=Audio&includeInDigitalLibrary=1&page=$page&limit=10';
+      '${APIPath.getMediaDashboardContent}&page=$page&limit=50';
 
   if(selectedGrades.isEmpty) {
     for (var grade in allGrades) {
