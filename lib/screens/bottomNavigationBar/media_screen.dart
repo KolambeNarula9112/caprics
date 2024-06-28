@@ -125,6 +125,7 @@ class _MediaScreenState extends State<MediaScreen>  {
             }
           }
         }
+        debugPrint('!!!!!! $contentCategories');
         filterContent();
         dataFetched = true;
         if(mounted) {
@@ -784,10 +785,12 @@ class _MediaScreenState extends State<MediaScreen>  {
 
           return (addOrNot && gradeFilter && categoryFilter);
         }).toList();
-      } else {
+      }
+      else {
         filteredContent = content.where((item) {
           bool gradeFilter = false, categoryFilter = false;
           if(atLeastOneGradeSelected) {
+            debugPrint('atleast one grade selected if');
             for(var gradeIdGrade in item.classId) {
               for(var grade in gradesInFetchedContent) {
                 if(grade.keys.first == gradeIdGrade.id && grade.values.first) {
@@ -799,19 +802,16 @@ class _MediaScreenState extends State<MediaScreen>  {
                 break;
               }
             }
-            // for(var grade in gradesInFetchedContent) {
-            //   if(grade.keys.first == item.classId?.id && grade.values.first) {
-            //     gradeFilter = true;
-            //     break;
-            //   }
-            // }
-          } else {
+          }
+          else {
             gradeFilter = true;
           }
           if(atLeastOneContentCategorySelected) {
+            debugPrint('atleast one category selected if');
             for(var content in contentCategories) {
               if(item.contentCategory != null) {
                 if(content[2] && content[0] == item.contentCategory?.id) {
+                  debugPrint('atleast one category selected if 2');
                   categoryFilter = true;
                   break;
                 }
@@ -979,8 +979,10 @@ class _MediaScreenState extends State<MediaScreen>  {
                         }
                       }
                       page = 1;
+                      content = [];
+                      filteredContent = [];
                       await initializeData(selectedGrades: gradesInFetchedContent);
-                      await filterContent();
+                      // await filterContent();
                       popScreen(context);
                     }),
                   ],
