@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../widgets/app_bar_widgets.dart';
-import 'flashcard_sets.dart';
+import 'flashcard_category_content.dart';
 import 'flashcard_set_card.dart';
 
 class FlashcardCategoriesScreen extends StatefulWidget {

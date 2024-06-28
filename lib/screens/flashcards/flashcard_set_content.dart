@@ -1,6 +1,5 @@
-import 'dart:ffi' as ffi;
 
-import 'package:carousel_slider/carousel_slider.dart';
+import 'package:animations/animations.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
@@ -8,13 +7,13 @@ import 'package:provider/provider.dart';
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/stateManagementProviders/media/flashcard_provider.dart';
 import 'package:caprics/models/flashcard_models.dart';
-import '../../widgets/app_bar_widgets.dart';
-import 'dart:math' as math;
 
 import '../../widgets/text_style_widgets.dart';
+import 'flashcard_widget.dart';
 
 class FlashcardSetContentScreen extends StatefulWidget {
   const FlashcardSetContentScreen({Key? key, required this.flashcardSetId}) : super(key: key);
+
   final String flashcardSetId;
 
   @override
@@ -23,33 +22,15 @@ class FlashcardSetContentScreen extends StatefulWidget {
 
 class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> with SingleTickerProviderStateMixin{
 
-  // 6673ca5c2d19db13ad29c5bd;
   final PageController _controller = PageController();
-  CarouselController carouselController = CarouselController();
 
   ValueNotifier<int> flashcardIndex = ValueNotifier<int>(0);
 
   final AudioPlayer _audioPlayer = AudioPlayer();
 
-  late AnimationController _animationController;
-  late Animation<double> _animation;
+  // String isFrontSide = '';
 
-  // List<bool> isFrontSide = <bool>[];
-  String isFrontSide = '';
-
-  // void _animateSlider() {
-  //   Future.delayed(Duration(seconds: 2)).then((_) {
-  //     int nextPage = _controller.page.round() + 1;
-  //
-  //     if (nextPage == _list.length) {
-  //       nextPage = 0;
-  //     }
-  //
-  //     _controller
-  //         .animateToPage(nextPage, duration: Duration(seconds: 1), curve: Curves.linear)
-  //         .then((_) => _animateSlider());
-  //   });
-  // }
+  int length = 0;
 
   @override
   void initState() {
@@ -58,58 +39,43 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
       if (flashcardProvider.flashcardSets == null || flashcardProvider.flashcardSets!.isEmpty){
         flashcardProvider.fetchFlashcardSets();
       }
-      _animation.addListener(() {
-        // flashcardProvider.nl();
-        setState((){});
-      });
     });
-    _animationController = AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 500)
-    );
-    _animation = Tween<double>(
-        begin: 0, end: 1
-    ).animate(_animationController);
     super.initState();
   }
 
   @override
   void dispose() {
-    _animationController.dispose();
     _controller.dispose();
+    context.read<FlashcardProvider>().setFlashcardIndex(null);
+    context.read<FlashcardProvider>().initFlipped(0);
     super.dispose();
   }
 
-  _flip(){
-
-    // if(isFrontSide.value[flashcardIndex.value] == '1'){
-    //   _animationController.reverse();
-    // } else{
-    //   _animationController.forward();
-    // }
-
-
-
-    if (_animationController.status != AnimationStatus.forward) {
-      if (isFrontSide[flashcardIndex.value] == '1') {
-        _animationController.forward();
-      } else {
-        _animationController.reverse();
-      }
-      String s = '';
-      for( int i = 0; i < isFrontSide.length ; i++){
-        if (i == flashcardIndex.value){
-          if(isFrontSide[i] == '1'){
-            s += '0';
-          } else {
-            s += '1';
-          }
-        }else{
-          s += isFrontSide[i];
-        }
-      }
-      isFrontSide = s;
+  void _nextPage() {
+    if (flashcardIndex.value < length - 1) {
+        flashcardIndex.value = flashcardIndex.value + 1;
+    } else {
+        flashcardIndex.value = 0;
     }
+    _controller.animateToPage(
+      flashcardIndex.value,
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _previousPage() {
+    if (flashcardIndex.value > 0) {
+        flashcardIndex.value = flashcardIndex.value-1;
+    }
+    else{
+        flashcardIndex.value = length - 1;
+    }
+    _controller.animateToPage(
+      flashcardIndex.value,
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeInOut,
+    );
   }
 
   @override
@@ -121,11 +87,8 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
       if (provider.flashcardSets!.any((flashcardSet) => flashcardSet.id == widget.flashcardSetId)){
         return provider.flashcardSets!.firstWhere((flashcardSet) {
           if (flashcardSet.id == widget.flashcardSetId){
-            if (isFrontSide.isEmpty){
-              for (FlashcardModel _ in flashcardSet.flashcards){
-                isFrontSide += '1';
-              }
-            }
+            length = flashcardSet.flashcards.length;
+            provider.initFlipped(length);
             return true;
           }
           return false;
@@ -148,7 +111,7 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
         actions: [
           IconButton(
             onPressed: (){
-              _flip();
+              // Navigator.push(context, MaterialPageRoute(builder: (context) => Slideshow()));
             },
             icon: const Icon(Icons.flip)
           ),
@@ -171,7 +134,7 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
               children: [
                 IconButton(
                   onPressed: (){
-                    carouselController.previousPage();
+                    _previousPage();
                   },
                   style: IconButton.styleFrom(
                     shape: const CircleBorder(),
@@ -179,62 +142,32 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                   ),
                   icon: const Icon(Icons.chevron_left, color: Colors.white,),
                 ),
+
                 SizedBox(
                   height: MediaQuery.sizeOf(context).height * 0.8,
                   width: MediaQuery.sizeOf(context).width * 0.75,
-                  child: CarouselSlider(
-                    options: CarouselOptions(
-                      height: MediaQuery.sizeOf(context).height * 0.65,
-                      enlargeCenterPage: true,
-                      viewportFraction: 1,
-                      onPageChanged: (i, reason){
-                        flashcardIndex.value = i;
-                      }
-                    ),
-                    carouselController: carouselController,
-                    items: flashcardSetProvider.flashcards.map((flashcard) {
-                      bool flipped = isFrontSide[flashcardIndex.value] == '0';
-                      Container card = Container(
-                        width: MediaQuery.of(context).size.width,
-                        margin: const EdgeInsets.symmetric(horizontal: 5.0),
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: Colors.amber,
-                          border: Border.all(color: Colors.brown, width: 10),
-                          borderRadius: BorderRadius.circular(10),
+                  child: PageView.builder(
+                    controller: _controller,
+                    itemCount: flashcardSetProvider.flashcards.length,
+                    onPageChanged: (int page) {
+                        flashcardIndex.value = page;
+                    },
+                    itemBuilder: (context, index) {
+                      // return _buildAnimatedSlide(_buildSlides[index]);
+                      return _buildAnimatedSlide(
+                        FlashcardSlide(
+                            flashcardId: index,
+                            frontImg: flashcardSetProvider.flashcards[index].front.imageURL,
+                            backImg: flashcardSetProvider.flashcards[index].back.imageURL,
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            Text( flipped ? 'BACK' : 'FRONT', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20),),
-                            Image.network(
-                                flipped
-                                    ? flashcard.back.imageURL
-                                    : flashcard.front.imageURL
-                            ),
-                          ],
-                        ),
+                        SlideAnimationType.values[index],
                       );
-                      return Transform(
-                          transform: Matrix4.rotationY(_animation.value * math.pi),
-                          alignment: Alignment.center,
-                          child: flipped
-                              ?
-                          Transform(
-                              alignment: Alignment.center,
-                              transform: Matrix4.rotationY(math.pi),
-                              child: card,
-                          )
-                              :
-                          card
-                      );
-                    }).toList(),
+                    },
                   ),
                 ),
-
                 IconButton(
                   onPressed: (){
-                    carouselController.nextPage();
+                    _nextPage();
                   },
                   icon: const Icon(Icons.chevron_right, color: Colors.white,),
                   style: IconButton.styleFrom(
@@ -266,7 +199,6 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                     );
                   }
                   ),
-
                 Container(
                   height: 75,
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
@@ -292,8 +224,9 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                       ),
                       TextButton(
                         onPressed: ()async{
-                          if (isFrontSide[flashcardIndex.value] == '1'){
-                            await _audioPlayer.setUrl(flashcardSetProvider.flashcards[flashcardIndex.value].front.audioURL).then((value) {
+                          final fc = context.read<FlashcardProvider>();
+                          if (fc.isCurrentFlashcardFlipped){
+                            await _audioPlayer.setUrl(flashcardSetProvider.flashcards[flashcardIndex.value].back.audioURL).then((value) {
                               _audioPlayer.play();
                             });
                           } else{
@@ -337,4 +270,60 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
       ),
     );
   }
+
+  Widget _buildAnimatedSlide(FlashcardSlide slide, SlideAnimationType animationType) {
+    switch (animationType) {
+      case SlideAnimationType.fade:
+        return AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            double value = 1.0;
+            if (_controller.position.haveDimensions) {
+              value = _controller.page! - flashcardIndex.value;
+              value = (1 - (value.abs() * 0.3)).clamp(0.0, 1.0);
+            }
+            return Opacity(
+              opacity: value,
+              child: slide,
+            );
+          },
+          child: slide,
+        );
+      case SlideAnimationType.scale:
+        return AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            double value = 1.0;
+            if (_controller.position.haveDimensions) {
+              value = _controller.page! - flashcardIndex.value;
+              value = (1 - (value.abs() * 0.3)).clamp(0.0, 1.0);
+            }
+            return Transform.scale(
+              scale: value,
+              child: slide,
+            );
+          },
+          child: slide,
+        );
+      case SlideAnimationType.rotate:
+        return AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            double value = 0.0;
+            if (_controller.position.haveDimensions) {
+              value = _controller.page! - flashcardIndex.value;
+            }
+            return Transform.rotate(
+              angle: value * 3.14 / 2,
+              child: slide,
+            );
+          },
+          child: slide,
+        );
+      default:
+        return slide;
+    }
+  }
 }
+
+enum SlideAnimationType { fade, scale, rotate }
