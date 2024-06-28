@@ -78,7 +78,6 @@ class APIPath {
 
 
   /// MEDIA
-  static String getMediaDashboardContent = 'content/readByContentType?contentType[0]=Audio&contentType[1]=Video';
   static String recentViewedContent = 'school-admin/contentViewLog/read';
   static String createContentViewLog = 'school-admin/contentViewLog/create';
   static String getPlayList = 'school-admin/playlist/read';
@@ -94,7 +93,8 @@ class APIPath {
 
   /// DIGITAL LIBRARY
   static String getFolderList = 'school-admin/folders/read';
-  static String getDocument = 'content/readByContentType?contentType[0]=Document';
+  static String getMediaDashboardContent = 'content/readByContentType?contentType=Video&contentType=Audio&includeInDigitalLibrary=1';
+  static String getDocument = 'content/readByContentType?contentType=Document&includeInDigitalLibrary=1';
   static String getDigitalLibraryContentByFolderId = 'school-admin/planner/readByFolderId?folderId=';
 
   /// QUESTION MANAGEMENT

@@ -3,7 +3,7 @@ import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/digitalLibraryModels/ebookModels/assigned_ebooks_and_ebook_series.dart';
 import 'package:caprics/models/flashcard_and_ebook_category_model.dart';
 import 'package:caprics/screens/ebook/ebook_details.dart';
-import 'package:caprics/screens/ebook/ebook_series_details.dart';
+import 'package:caprics/screens/ebook/ebookSeries/ebook_series_details.dart';
 import 'package:caprics/services/digitalLibrary/eBooks/get_ebook.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';

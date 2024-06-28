@@ -1,17 +1,26 @@
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/services/api/api_calls.dart';
+import 'package:caprics/services/api/api_path.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
 import 'package:flutter/material.dart';
 
 Future getMediaDashboardContent(List<GradeModel> allGrades,
-    {int page = 0}) async {
+    {int page = 0, List<Map<String, bool>> selectedGrades = const []}) async {
   String apiPath =
-      'content/readByContentType?contentType=Video&contentType=Audio&includeInDigitalLibrary=1&page=$page&limit=10';
+      '${APIPath.getMediaDashboardContent}&page=$page&limit=50';
 
-  for (var grade in allGrades) {
-    if (!apiPath.contains(grade.gradeId)) {
-      apiPath += '&classId=${grade.gradeId}';
+  if(selectedGrades.isEmpty) {
+    for (var grade in allGrades) {
+      if (!apiPath.contains(grade.gradeId)) {
+        apiPath += '&classId=${grade.gradeId}';
+      }
+    }
+  } else {
+    for(var grade in selectedGrades) {
+      if(grade.values.first) {
+        apiPath += '&classId=${grade.keys.first}';
+      }
     }
   }
   for (var grade in allGrades) {
@@ -33,6 +42,7 @@ Future getMediaDashboardContent(List<GradeModel> allGrades,
     List<DashboardContentModel> dashboardContent =
         List<DashboardContentModel>.from(response['content']
             .map((e) => DashboardContentModel.fromJson(e))).toList();
+    debugPrint('length of fetched data ${dashboardContent.length}');
     List<DashboardContentModel> returnResponse = [];
     bool gradeFound = false, subjectFound = false;
     await getGrades().then((value) {

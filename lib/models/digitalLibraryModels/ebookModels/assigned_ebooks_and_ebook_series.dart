@@ -82,7 +82,7 @@ class Ebook {
   final List<String> author;
   final FlashcardAndEbookCategoryModel? categoryId;
   final bool addToSeries;
-  final String ageRangeId;
+  final AgeRangeId ageRangeId;
   final List<String> accessibility;
   final bool includeInAcademic;
   final String boardId;
@@ -111,7 +111,7 @@ class Ebook {
       author: json["author"] == null ? [] : List<String>.from(json["author"]!.map((x) => x)),
       categoryId: json["categoryId"] == null ? null : FlashcardAndEbookCategoryModel.fromJSON(json["categoryId"]),
       addToSeries: json["addToSeries"] ?? false,
-      ageRangeId: json["ageRangeId"] ?? "",
+      ageRangeId: json.containsKey('ageRangeId') && json['ageRangeId'] != null? AgeRangeId.fromJson(json['ageRangeId']): AgeRangeId.fromJson({}),
       accessibility: json["accessibility"] == null ? [] : List<String>.from(json["accessibility"]!.map((x) => x)),
       includeInAcademic: json["includeInAcademic"] ?? false,
       boardId: json["boardId"] ?? "",
@@ -134,6 +134,49 @@ class Ebook {
   }
 
 }
+
+class AgeRangeId {
+  AgeRangeId({
+    required this.id,
+    required this.title,
+    required this.gt,
+    required this.lt,
+    required this.status,
+    required this.addedBy,
+    required this.updatedBy,
+    required this.addedAt,
+    required this.updatedAt,
+    required this.v,
+  });
+
+  final String id;
+  final String title;
+  final int gt;
+  final int lt;
+  final String status;
+  final String addedBy;
+  final String updatedBy;
+  final DateTime? addedAt;
+  final DateTime? updatedAt;
+  final int v;
+
+  factory AgeRangeId.fromJson(Map<String, dynamic> json){
+    return AgeRangeId(
+      id: json["_id"] ?? "",
+      title: json["title"] ?? "",
+      gt: json["gt"] ?? 0,
+      lt: json["lt"] ?? 0,
+      status: json["status"] ?? "",
+      addedBy: json["addedBy"] ?? "",
+      updatedBy: json["updatedBy"] ?? "",
+      addedAt: DateTime.tryParse(json["addedAt"] ?? ""),
+      updatedAt: DateTime.tryParse(json["updatedAt"] ?? ""),
+      v: json["__v"] ?? 0,
+    );
+  }
+
+}
+
 
 class EbookSeries {
   final String id, name, description, thumbnailUrl;

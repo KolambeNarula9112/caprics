@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/firebase_options.dart';
@@ -101,6 +102,7 @@ class _CapricsState extends State<Caprics> {
       Constants.userIdValue = sharedPreferences.getString(Constants.userId)!;
       Constants.userName = sharedPreferences.getString(Constants.userNameKey)!;
       Constants.totalStorage = sharedPreferences.getInt(Constants.totalStorageKey) ?? 0;
+      Constants.downloadedContent = sharedPreferences.getStringList(Constants.downloadedContentKey) ?? [];
       Constants.previousCoursesStorage = sharedPreferences.getInt(Constants.previousCoursesStorageKey) ?? 0;
     }
     return sharedPreferences.getBool(Constants.userLoggedInKey)?? false;
