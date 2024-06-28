@@ -30,7 +30,7 @@ Future getMediaDashboardContent(List<GradeModel> allGrades,
       }
     }
   }
-  // debugPrint('!@#!@#!@# $apiPath');
+  debugPrint('!@#!@#!@# $apiPath');
 
   APICalls apiCalls = APICalls(path: apiPath);
   dynamic response = await apiCalls.getData(withHeader: true);
@@ -42,6 +42,7 @@ Future getMediaDashboardContent(List<GradeModel> allGrades,
     List<DashboardContentModel> dashboardContent =
         List<DashboardContentModel>.from(response['content']
             .map((e) => DashboardContentModel.fromJson(e))).toList();
+    debugPrint('length of fetched data ${dashboardContent.length}');
     List<DashboardContentModel> returnResponse = [];
     bool gradeFound = false, subjectFound = false;
     await getGrades().then((value) {

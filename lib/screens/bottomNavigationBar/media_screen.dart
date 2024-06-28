@@ -978,6 +978,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                           break;
                         }
                       }
+                      page = 1;
                       await initializeData(selectedGrades: gradesInFetchedContent);
                       await filterContent();
                       popScreen(context);
