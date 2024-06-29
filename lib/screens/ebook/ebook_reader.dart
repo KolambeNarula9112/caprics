@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:vocsy_epub_viewer/epub_viewer.dart';
 
@@ -37,7 +39,7 @@ class _EbookReaderState extends State<EbookReader> {
             );
             // get current locator
             VocsyEpub.locatorStream.listen((locator) {
-              print('LOCATOR: $locator');
+              print('LOCATOR!!!: ${EpubLocator.fromJson(jsonDecode(locator))}');
             });
             await VocsyEpub.openAsset(
               'assets/Benny-the-Hero-17.epub',

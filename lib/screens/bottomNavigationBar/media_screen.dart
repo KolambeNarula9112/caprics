@@ -553,186 +553,183 @@ class _MediaScreenState extends State<MediaScreen>  {
                       failedToGetData?
                       Center(child: Text('Failed to fetch content!', style: setTextStyle(14, FontWeight.w500),),):
                       (subjectsFetched && gradesFetched)?
-                      (fetchingContent? Center(child: Padding(
-                        padding: const EdgeInsets.only(top: 20),
-                        child: getCircularProgressIndicator(),
-                      )):
-                      filteredContent.isEmpty?
-                      Center(child: Padding(
-                        padding: const EdgeInsets.only(top: 20),
-                        child: Text('No Content Found!', style: setTextStyle(20, FontWeight.w500)),
-                      )):
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Column(
-                          children: [
-                            ListView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: filteredContent.length,
-                              itemExtent: 220,
-                              itemBuilder: (context, index) {
-                                DashboardContentModel currentContentItem = filteredContent[index];
-                                return GestureDetector(
-                                  onTap: () {
-                                    floatingPlayer.setBottomPlayerVisibilityStatus(true);
-                                    floatingPlayer.flushQueue(true);
-                                    floatingPlayer.addContentInQueue(currentContentItem);
-                                    floatingPlayer.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
-                                    createContentViewLog(context, currentContentItem.id!, DateTime.now());
+                      (
+                          filteredContent.isEmpty?
+                          Center(child: Padding(
+                            padding: const EdgeInsets.only(top: 20),
+                            child: Text('No Content Found!', style: setTextStyle(20, FontWeight.w500)),
+                          )):
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: Column(
+                              children: [
+                                ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: filteredContent.length,
+                                  itemExtent: 220,
+                                  itemBuilder: (context, index) {
+                                    DashboardContentModel currentContentItem = filteredContent[index];
+                                    return GestureDetector(
+                                      onTap: () {
+                                        floatingPlayer.setBottomPlayerVisibilityStatus(true);
+                                        floatingPlayer.flushQueue(true);
+                                        floatingPlayer.addContentInQueue(currentContentItem);
+                                        floatingPlayer.setHeightOfBottomSheet(MediaQuery.of(context).size.height);
+                                        createContentViewLog(context, currentContentItem.id!, DateTime.now());
 
-                                  },
-                                  child: Card(
-                                    surfaceTintColor: Colors.white,
-                                    color: Colors.white,
-                                    elevation: 4,
-                                    child: Column(
-                                      children: [
-                                        Flexible(
-                                          child: Stack(
-                                            alignment: Alignment.center,
-                                            fit: StackFit.expand,
-                                            children: [
-                                              Padding(
-                                                padding:
-                                                const EdgeInsets.all(0),
-                                                child: ClipRRect(
-                                                  borderRadius: BorderRadius.circular(10),
-                                                  child: (currentContentItem.thumbnail != null && currentContentItem.thumbnail?.fileName != null) ?
-                                                  Image.network(
-                                                    currentContentItem.thumbnail!.fileName!.contains('s3')?
-                                                    currentContentItem.thumbnail!.fileName!:
-                                                    Constants.capricsUploadsAPI + currentContentItem.thumbnail!.fileName!,
-                                                    fit: BoxFit.cover,
-                                                  ) :
-                                                  Image.asset(
-                                                    'assets/images/media1.png',
-                                                    fit: BoxFit.cover,
-                                                  ),
-                                                ),
-                                              ),
-                                              currentContentItem.contentType == 'Audio' ?
-                                              Image.asset(
-                                                'assets/icons/playMusic.png',
-                                                scale: 1.5,
-                                              ) :
-                                              Image.asset(
-                                                'assets/icons/playVideo.png',
-                                                scale: 1.5,
-                                              ),
-                                              Positioned(
-                                                top: 10,
-                                                left: 10,
-                                                child: Wrap(
-                                                    children: currentContentItem.classId.map((e) =>
-                                                        Container(
-                                                          decoration: BoxDecoration(
-                                                              borderRadius: BorderRadius.circular(40),
-                                                              color: appColorYellow
-                                                          ),
-                                                          child: Padding(
-                                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                                            child: Text(
-                                                              getGradeName(e.id),
-                                                              style: setTextStyle(10, FontWeight.w500),
-                                                            ),
-                                                          ),
-                                                        )
-                                                    ).toList()
-                                                ),
-                                              ),
-                                              Positioned(
-                                                  bottom: 10,
-                                                  left: 10,
-                                                  child: Wrap(
-                                                      children: currentContentItem.subjectId.map((e) =>
-                                                          Container(
-                                                            decoration: BoxDecoration(
-                                                                borderRadius: BorderRadius.circular(40),
-                                                                color: getColorFromHexString(getSubjectColorCode(e.id))
-                                                            ),
-                                                            child: Padding(
-                                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                                              child: Text(
-                                                                getSubjectName(e.id),
-                                                                style: setTextStyle(10, FontWeight.w500),
-                                                              ),
-                                                            ),
-                                                          )
-                                                      ).toList()
-
-                                                  )
-
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(left: 12, top: 5, bottom: 5),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      },
+                                      child: Card(
+                                        surfaceTintColor: Colors.white,
+                                        color: Colors.white,
+                                        elevation: 4,
+                                        child: Column(
+                                          children: [
+                                            Flexible(
+                                              child: Stack(
+                                                alignment: Alignment.center,
+                                                fit: StackFit.expand,
                                                 children: [
-                                                  Flexible(
-                                                    child: Text(
-                                                      currentContentItem.title!,
-                                                      maxLines: 2,
-                                                      overflow: TextOverflow.ellipsis,
-                                                      style: setTextStyle(12, FontWeight.w500, appColorBlack.withOpacity(.80)),
+                                                  Padding(
+                                                    padding:
+                                                    const EdgeInsets.all(0),
+                                                    child: ClipRRect(
+                                                      borderRadius: BorderRadius.circular(10),
+                                                      child: (currentContentItem.thumbnail != null && currentContentItem.thumbnail?.fileName != null) ?
+                                                      Image.network(
+                                                        currentContentItem.thumbnail!.fileName!.contains('s3')?
+                                                        currentContentItem.thumbnail!.fileName!:
+                                                        Constants.capricsUploadsAPI + currentContentItem.thumbnail!.fileName!,
+                                                        fit: BoxFit.cover,
+                                                      ) :
+                                                      Image.asset(
+                                                        'assets/images/media1.png',
+                                                        fit: BoxFit.cover,
+                                                      ),
                                                     ),
                                                   ),
-                                                  const SizedBox(width: 10),
-                                                  IconButton(
-                                                      visualDensity: const VisualDensity(horizontal: -4),
-                                                      onPressed: () {
-                                                        showModalBottomSheet(
-                                                            isScrollControlled: true,
-                                                            backgroundColor: Colors.white,
-                                                            context: context,
-                                                            builder: (context) => DashboardContentMoreOptions(contentItem: currentContentItem));
-                                                      },
-                                                      icon: const Icon(Icons.more_vert_rounded))
+                                                  currentContentItem.contentType == 'Audio' ?
+                                                  Image.asset(
+                                                    'assets/icons/playMusic.png',
+                                                    scale: 1.5,
+                                                  ) :
+                                                  Image.asset(
+                                                    'assets/icons/playVideo.png',
+                                                    scale: 1.5,
+                                                  ),
+                                                  Positioned(
+                                                    top: 10,
+                                                    left: 10,
+                                                    child: Wrap(
+                                                        children: currentContentItem.classId.map((e) =>
+                                                            Container(
+                                                              decoration: BoxDecoration(
+                                                                  borderRadius: BorderRadius.circular(40),
+                                                                  color: appColorYellow
+                                                              ),
+                                                              child: Padding(
+                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                                child: Text(
+                                                                  getGradeName(e.id),
+                                                                  style: setTextStyle(10, FontWeight.w500),
+                                                                ),
+                                                              ),
+                                                            )
+                                                        ).toList()
+                                                    ),
+                                                  ),
+                                                  Positioned(
+                                                      bottom: 10,
+                                                      left: 10,
+                                                      child: Wrap(
+                                                          children: currentContentItem.subjectId.map((e) =>
+                                                              Container(
+                                                                decoration: BoxDecoration(
+                                                                    borderRadius: BorderRadius.circular(40),
+                                                                    color: getColorFromHexString(getSubjectColorCode(e.id))
+                                                                ),
+                                                                child: Padding(
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                                  child: Text(
+                                                                    getSubjectName(e.id),
+                                                                    style: setTextStyle(10, FontWeight.w500),
+                                                                  ),
+                                                                ),
+                                                              )
+                                                          ).toList()
+
+                                                      )
+
+                                                  ),
                                                 ],
                                               ),
-                                              const SizedBox(height: 5),
-                                              Flexible(
-                                                child: Text(
-                                                  currentContentItem.description!,
-                                                  style: setTextStyle(12, FontWeight.w400),
-                                                ),
+                                            ),
+                                            Padding(
+                                              padding: const EdgeInsets.only(left: 12, top: 5, bottom: 5),
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      Flexible(
+                                                        child: Text(
+                                                          currentContentItem.title!,
+                                                          maxLines: 2,
+                                                          overflow: TextOverflow.ellipsis,
+                                                          style: setTextStyle(12, FontWeight.w500, appColorBlack.withOpacity(.80)),
+                                                        ),
+                                                      ),
+                                                      const SizedBox(width: 10),
+                                                      IconButton(
+                                                          visualDensity: const VisualDensity(horizontal: -4),
+                                                          onPressed: () {
+                                                            showModalBottomSheet(
+                                                                isScrollControlled: true,
+                                                                backgroundColor: Colors.white,
+                                                                context: context,
+                                                                builder: (context) => DashboardContentMoreOptions(contentItem: currentContentItem));
+                                                          },
+                                                          icon: const Icon(Icons.more_vert_rounded))
+                                                    ],
+                                                  ),
+                                                  const SizedBox(height: 5),
+                                                  Flexible(
+                                                    child: Text(
+                                                      currentContentItem.description!,
+                                                      style: setTextStyle(12, FontWeight.w400),
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                            ],
-                                          ),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                            if(dashboardContentPaginationData!.pages >= page && filteredContent.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: GestureDetector(
-                                    onTap: () {
-                                      initializeData();
-                                    },
-                                    child: Container(
-                                        decoration: BoxDecoration(
-                                            color: Colors.black,
-                                            borderRadius: BorderRadius.circular(4)
-                                        ),
-                                        padding: const EdgeInsets.all(4),
-                                        child: Text('View More', style: setTextStyle(12, FontWeight.w600, Colors.white),)
-                                    )
+                                      ),
+                                    );
+                                  },
                                 ),
-                              )
-                          ],
-                        ),
-                      )
+                                if(dashboardContentPaginationData!.pages >= page && filteredContent.isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: GestureDetector(
+                                        onTap: () {
+                                          initializeData();
+                                        },
+                                        child: Container(
+                                            decoration: BoxDecoration(
+                                                color: Colors.black,
+                                                borderRadius: BorderRadius.circular(4)
+                                            ),
+                                            padding: const EdgeInsets.all(4),
+                                            child: Text('View More', style: setTextStyle(12, FontWeight.w600, Colors.white),)
+                                        )
+                                    ),
+                                  )
+                              ],
+                            ),
+                          )
                       ):
                       const SizedBox.shrink(),
                     ],

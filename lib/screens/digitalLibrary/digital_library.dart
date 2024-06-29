@@ -163,7 +163,7 @@ class _DigitalLibraryState extends State<DigitalLibrary> {
                                   children: [
                                     Image.asset(libItem['image'],height: 30,),
                                     Text(libItem['title'], style: setTextStyle(14, FontWeight.w600),textAlign: TextAlign.center,),
-                                    Text(index==0? '$documentContentLength document' : '$mediaContentLength media', style: setTextStyle(10, FontWeight.w400,appColorBlack.withOpacity(.50)),),
+                                    Text(index==0? '$documentContentLength document': index == 1? '$mediaContentLength media': index == 2? 'ebook': 'flashcard', style: setTextStyle(10, FontWeight.w400,appColorBlack.withOpacity(.50)),),
                                   ],
                                 ),
                               )
