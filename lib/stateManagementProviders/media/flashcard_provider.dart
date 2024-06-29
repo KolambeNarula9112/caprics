@@ -78,23 +78,23 @@ class FlashcardProvider extends ChangeNotifier{
     setFlashcardSetError(null);
     await apiCalls.getData(withHeader: true).then((res) {
       // debugPrint('>>>>>>>>>>>>> ${res.runtimeType} ${res['status']} ${res['message']}');
-      // debugPrint(res.toString());
+      // log(res.toString(), name: 'fetchFlashcardSets() RESPONSE');
       if (res != null && res is Map<String,dynamic>){
         if (res.containsKey('status') && res['status'] == 'success' && res.containsKey('flashCardSet') && res['flashCardSet'].isNotEmpty){
           List<FlashcardSetModel> fsmList = <FlashcardSetModel>[];
           for (Map<String,dynamic> fs in res['flashCardSet']){
             // log('> CREATING MODEL FOR ${fs['_id']}');
             // log(fs.toString(), name: 'Flashcardset response');
-            if(fs['_id'] == '6673ca5c2d19db13ad29c5bd'){
-              log(fs['flashcards'].length.toString(), name: 'FlashCard set with flashcard');
-            } else {
-              log(fs['_id'], name: 'Flashcard set id not matching');
-            }
+            // if(fs['_id'] == '6673ca5c2d19db13ad29c5bd'){
+            //   log(fs['flashcards'].length.toString(), name: 'FlashCard set with flashcard');
+            // } else {
+            //   log(fs['_id'], name: 'Flashcard set id not matching');
+            // }
             FlashcardSetModel fsm = FlashcardSetModel.fromJSON(fs);
             fsmList.add(fsm);
-            if(fs['_id'] == '6673ca5c2d19db13ad29c5bd') {
-              log('Flashcards length: ${fsm.flashcards.length}', name: fsm.id);
-            }
+            // if(fs['_id'] == '6673ca5c2d19db13ad29c5bd') {
+            //   log('Flashcards length: ${fsm.flashcards.length}', name: fsm.id);
+            // }
           }
           setFlashcardSets(fsmList);
           for(FlashcardSetModel f in flashcardSets!){
@@ -115,12 +115,12 @@ class FlashcardProvider extends ChangeNotifier{
   }
 
   List<FlashcardSetModel> fsetForCat(String categoryId){
-    if(flashcardSets == null){
-      return <FlashcardSetModel>[];
+    if(flashcardSets != null && flashcardSets!.any((element) => element.categoryId.id == categoryId)){
+      return flashcardSets!.where((fs) {
+        return fs.categoryId.id == categoryId;
+      }).toList();
     }
-    return flashcardSets!.where((fs) {
-      return fs.categoryId.id == categoryId;
-    }).toList();
+    return <FlashcardSetModel>[];
   }
 
   //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -141,7 +141,7 @@ class FlashcardProvider extends ChangeNotifier{
         notifyListeners();
       }
     }
-    log(isFlipped.toString(), name: 'isFlipped()');
+    log(isFlipped.toString(), name: 'isFlipped($i) flashcardIndex:$flashcardIndex');
   }
   initFlipped(int i){
     _isFlipped = List.generate(i, (index) => false);
@@ -152,14 +152,13 @@ class FlashcardProvider extends ChangeNotifier{
   int? get flashcardIndex => _flashcardIndex;
   setFlashcardIndex (int? i){
     _flashcardIndex = i;
+    notifyListeners();
   }
-  bool get isCurrentFlashcardFlipped {
-    if (flashcardIndex != null && flashcardIndex! < isFlipped.length){
+  bool? get isCurrentFlashcardFlipped {
+    if (flashcardIndex != null && flashcardIndex != null && flashcardIndex! < isFlipped.length){
       return isFlipped[flashcardIndex!];
     }
-    return false;
+    return null;
   }
-
-
 
 }

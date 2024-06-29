@@ -2,16 +2,6 @@ import 'dart:ui';
 import 'package:caprics/models/flashcard_and_ebook_category_model.dart';
 import 'package:caprics/colors/colors.dart';
 
-enum TransitionType {
-  slideFront('SlideFront'),
-  slideFrontRight('SlideFrontRight'),
-  topBack('TopBack'),
-  bottomTop('BottomTop');
-
-  final String name;
-  const TransitionType(this.name);
-}
-
 class FlashcardCategoryModel{
   final String id;
   final BoardModel boardId;
@@ -240,7 +230,7 @@ class FlashcardSetModel{
 class FlashcardModel{
   final FlashcardSideModel front;
   final FlashcardSideModel back;
-  final TransitionType transition;
+  final SlideAnimationType transition;
 
   FlashcardModel({
     required this.front,
@@ -249,12 +239,19 @@ class FlashcardModel{
   });
   
   factory FlashcardModel.fromJSON(Map<String,dynamic> json){
+
+    SlideAnimationType animation = SlideAnimationType.fade;
+    if(json.containsKey('nextAnimation')
+        && json['nextAnimation'] != null
+        && SlideAnimationType.values.any((element) => element.name == json['nextAnimation'])
+    ){
+      animation = SlideAnimationType.values.firstWhere((element) => element.name == json['nextAnimation']);
+    }
+
     return FlashcardModel(
       front: json.containsKey('front') && json['front'] != null ? FlashcardSideModel.fromJSON(json['front']) : FlashcardSideModel.fromJSON({}),
       back: json.containsKey('back') && json['back'] != null ? FlashcardSideModel.fromJSON(json['back']) : FlashcardSideModel.fromJSON({}),
-      transition: json.containsKey('nextAnimation') && json['nextAnimation'] != null
-          ? TransitionType.values.firstWhere((element) => element.name == json['nextAnimation'])
-          : TransitionType.slideFront
+      transition: animation
     );
   }
 }
@@ -302,4 +299,13 @@ class FlashcardSideModel{
 
 Color getColor(String c){
   return Color(0xFF000000 + (int.tryParse(c.substring(1), radix: 16)??0xFFFFFF) );
+}
+
+enum SlideAnimationType {
+  fade('fade'),
+  scale('scale'),
+  rotate('rotate');
+
+  final String name;
+  const SlideAnimationType(this.name);
 }

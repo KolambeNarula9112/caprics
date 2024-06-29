@@ -46,10 +46,15 @@ class _FlashcardSetCardState extends State<FlashcardSetCard> {
 
     return GestureDetector(
       onTap: (){
+        final provider = context.read<FlashcardProvider>();
+        provider.initFlipped(flashcardSetProvider.flashcards.length);
+        if (provider.isFlipped.isNotEmpty){
+          context.read<FlashcardProvider>().setFlashcardIndex(0);
+        }
         Navigator.push(
           context,
           MaterialPageRoute(builder: (context) => FlashcardSetContentScreen(
-              flashcardSetId: widget.flashcardSetId,
+            flashcardSetId: widget.flashcardSetId,
           ))
         );
       },
