@@ -1,7 +1,7 @@
 
-import 'package:animations/animations.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:provider/provider.dart';
 import 'package:caprics/colors/colors.dart';
@@ -9,7 +9,9 @@ import 'package:caprics/stateManagementProviders/media/flashcard_provider.dart';
 import 'package:caprics/models/flashcard_models.dart';
 
 import '../../widgets/text_style_widgets.dart';
+import 'flashcard_image.dart';
 import 'flashcard_slide.dart';
+import 'flashcard_video.dart';
 
 class FlashcardSetContentScreen extends StatefulWidget {
   const FlashcardSetContentScreen({Key? key, required this.flashcardSetId}) : super(key: key);
@@ -30,6 +32,8 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
 
   int length = 0;
 
+  bool? isPortraitMode;
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
@@ -38,22 +42,21 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
         flashcardProvider.fetchFlashcardSets();
       }
     });
+
     super.initState();
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    if (!isPortraitMode!){
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp,]);
+    }
     // context.read<FlashcardProvider>().setFlashcardIndex(null);
     // context.read<FlashcardProvider>().initFlipped(0);
     super.dispose();
   }
 
-  // @override
-  // void didChangeDependencies() {
-  //   print('CALLED didChangeDependencies()');
-  //   super.didChangeDependencies();
-  // }
 
   void _nextPage() {
     if (flashcardIndex.value < length - 1) {
@@ -82,6 +85,17 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
     );
   }
 
+  void setOrientation(){
+    if (!isPortraitMode!){
+      SystemChrome.setPreferredOrientations(
+          [
+            DeviceOrientation.landscapeLeft,
+            DeviceOrientation.landscapeRight
+          ]
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final flashcardSetProvider = context.select<FlashcardProvider, FlashcardSetModel?>((provider) {
@@ -92,6 +106,12 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
         return provider.flashcardSets!.firstWhere((flashcardSet) {
           if (flashcardSet.id == widget.flashcardSetId){
             length = flashcardSet.flashcards.length;
+            if (isPortraitMode == null){
+              isPortraitMode = flashcardSet.isPortrait;
+              if (isPortraitMode!){
+                setOrientation();
+              }
+            }
             return true;
           }
           return false;
@@ -228,7 +248,28 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       TextButton(
-                        onPressed: (){},
+                        onPressed: (){
+                          final provider = context.read<FlashcardProvider>();
+                          if (provider.flashcardIndex != null){
+                            if (provider.isCurrentFlashcardFlipped != null){
+                              Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                      builder: (context) => FlashcardVideo(
+                                        videoUrl: provider.isCurrentFlashcardFlipped!
+                                            ?
+                                        flashcardSetProvider.
+                                        flashcards[provider.flashcardIndex!].
+                                        back.videoURL
+                                        :
+                                        flashcardSetProvider.
+                                        flashcards[provider.flashcardIndex!].
+                                        front.videoURL,
+                                      )
+                                  )
+                              );
+                            }
+                          }
+                        },
                         child: const Column(
                           children: [
                             Icon(Icons.play_circle, color: shadowColor,),
@@ -266,7 +307,28 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                         )
                       ),
                       TextButton(
-                        onPressed: (){},
+                        onPressed: (){
+                          final provider = context.read<FlashcardProvider>();
+                          if (provider.flashcardIndex != null){
+                            if (provider.isCurrentFlashcardFlipped != null){
+                              Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                      builder: (context) => FlashcardImage(
+                                        imageUrl: provider.isCurrentFlashcardFlipped!
+                                            ?
+                                        flashcardSetProvider.
+                                        flashcards[provider.flashcardIndex!].
+                                        back.imageURL
+                                            :
+                                        flashcardSetProvider.
+                                        flashcards[provider.flashcardIndex!].
+                                        front.imageURL,
+                                      )
+                                  )
+                              );
+                            }
+                          }
+                        },
                         child: const Column(
                           children: [
                             Icon(Icons.image, color: shadowColor,),
