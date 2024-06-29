@@ -9,7 +9,7 @@ import 'package:caprics/stateManagementProviders/media/flashcard_provider.dart';
 import 'package:caprics/models/flashcard_models.dart';
 
 import '../../widgets/text_style_widgets.dart';
-import 'flashcard_widget.dart';
+import 'flashcard_slide.dart';
 
 class FlashcardSetContentScreen extends StatefulWidget {
   const FlashcardSetContentScreen({Key? key, required this.flashcardSetId}) : super(key: key);
@@ -28,8 +28,6 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
 
   final AudioPlayer _audioPlayer = AudioPlayer();
 
-  // String isFrontSide = '';
-
   int length = 0;
 
   @override
@@ -46,10 +44,16 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
   @override
   void dispose() {
     _controller.dispose();
-    context.read<FlashcardProvider>().setFlashcardIndex(null);
-    context.read<FlashcardProvider>().initFlipped(0);
+    // context.read<FlashcardProvider>().setFlashcardIndex(null);
+    // context.read<FlashcardProvider>().initFlipped(0);
     super.dispose();
   }
+
+  // @override
+  // void didChangeDependencies() {
+  //   print('CALLED didChangeDependencies()');
+  //   super.didChangeDependencies();
+  // }
 
   void _nextPage() {
     if (flashcardIndex.value < length - 1) {
@@ -88,7 +92,6 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
         return provider.flashcardSets!.firstWhere((flashcardSet) {
           if (flashcardSet.id == widget.flashcardSetId){
             length = flashcardSet.flashcards.length;
-            provider.initFlipped(length);
             return true;
           }
           return false;
@@ -128,81 +131,92 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
           Container(
             height: MediaQuery.of(context).size.height - 175 - kToolbarHeight,
             width: double.infinity,
-            color: appColorBabyPinkDark,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  onPressed: (){
-                    _previousPage();
-                  },
-                  style: IconButton.styleFrom(
-                    shape: const CircleBorder(),
-                    backgroundColor: Colors.black
-                  ),
-                  icon: const Icon(Icons.chevron_left, color: Colors.white,),
-                ),
-
-                SizedBox(
-                  height: MediaQuery.sizeOf(context).height * 0.8,
-                  width: MediaQuery.sizeOf(context).width * 0.75,
-                  child: PageView.builder(
-                    controller: _controller,
-                    itemCount: flashcardSetProvider.flashcards.length,
-                    onPageChanged: (int page) {
-                        flashcardIndex.value = page;
-                    },
-                    itemBuilder: (context, index) {
-                      // return _buildAnimatedSlide(_buildSlides[index]);
-                      return _buildAnimatedSlide(
-                        FlashcardSlide(
-                            flashcardId: index,
-                            frontImg: flashcardSetProvider.flashcards[index].front.imageURL,
-                            backImg: flashcardSetProvider.flashcards[index].back.imageURL,
-                        ),
-                        SlideAnimationType.values[index],
-                      );
-                    },
-                  ),
-                ),
-                IconButton(
-                  onPressed: (){
-                    _nextPage();
-                  },
-                  icon: const Icon(Icons.chevron_right, color: Colors.white,),
-                  style: IconButton.styleFrom(
-                      shape: const CircleBorder(),
-                      backgroundColor: Colors.black
-                  ),
-                )
-              ],
+            decoration: BoxDecoration(
+              // color:  flashcardSetProvider.categoryId.color2,
+              image: DecorationImage(
+                image: NetworkImage(flashcardSetProvider.theme)
+              )
             ),
+
+            child: SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.8,
+              width: MediaQuery.sizeOf(context).width * 0.75,
+              child: PageView.builder(
+                controller: _controller,
+                itemCount: flashcardSetProvider.flashcards.length,
+                onPageChanged: (int page) {
+                  flashcardIndex.value = page;
+                  context.read<FlashcardProvider>().setFlashcardIndex(flashcardIndex.value);
+                  print(context.read<FlashcardProvider>().isFlipped);
+                },
+                itemBuilder: (context, index) {
+                  return _buildAnimatedSlide(
+                    FlashcardSlide(
+                        flashcardId: index,
+                        frontImg: flashcardSetProvider.flashcards[index].front.imageMain,
+                        backImg: flashcardSetProvider.flashcards[index].back.imageMain,
+                        isFlipped: context.read<FlashcardProvider>().isFlipped[index]
+                    ),
+                    flashcardSetProvider.flashcards[index].transition,
+                    // SlideAnimationType.values[index],
+                  );
+                },
+              ),
+            ),
+
           ),
           SizedBox(
             height: 150,
             width: double.infinity,
             child: Column(
               children: [
-                ValueListenableBuilder(
-                  valueListenable: flashcardIndex,
-                  builder: (context, val, _) {
-                    return DotsIndicator(
-                      dotsCount: flashcardSetProvider.flashcards.length,
-                      position: val,
-                      decorator: DotsDecorator(
-                        size: const Size.square(9.0),
-                        activeColor: appColorBlack,
-                        activeSize: const Size(18.0, 9.0),
-                        activeShape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(5.0)),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    IconButton(
+                      onPressed: (){
+                        _previousPage();
+                      },
+                      style: IconButton.styleFrom(
+                        shape: const CircleBorder(),
+                        backgroundColor: Colors.black,
+                        padding: EdgeInsets.zero,
                       ),
-                    );
-                  }
-                  ),
+                      icon: const Icon(Icons.chevron_left, color: Colors.white,),
+                    ),
+                    ValueListenableBuilder(
+                        valueListenable: flashcardIndex,
+                        builder: (context, val, _) {
+                          return DotsIndicator(
+                            dotsCount: flashcardSetProvider.flashcards.length,
+                            position: val,
+                            decorator: DotsDecorator(
+                              size: const Size.square(9.0),
+                              activeColor: appColorBlack,
+                              activeSize: const Size(18.0, 9.0),
+                              activeShape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(5.0)),
+                            ),
+                          );
+                        }
+                    ),
+                    IconButton(
+                      onPressed: (){
+                        _nextPage();
+                      },
+                      icon: const Icon(Icons.chevron_right, color: Colors.white,),
+                      style: IconButton.styleFrom(
+                          shape: const CircleBorder(),
+                          backgroundColor: Colors.black
+                      ),
+                    ),
+                  ],
+                ),
                 Container(
                   height: 75,
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-                  margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
+                  margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   decoration: BoxDecoration(
                     color: appColorwhite,
                     borderRadius: BorderRadius.circular(35),
@@ -225,7 +239,7 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                       TextButton(
                         onPressed: ()async{
                           final fc = context.read<FlashcardProvider>();
-                          if (fc.isCurrentFlashcardFlipped){
+                          if (fc.isCurrentFlashcardFlipped  != null && fc.isCurrentFlashcardFlipped!){
                             await _audioPlayer.setUrl(flashcardSetProvider.flashcards[flashcardIndex.value].back.audioURL).then((value) {
                               _audioPlayer.play();
                             });
@@ -326,4 +340,3 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
   }
 }
 
-enum SlideAnimationType { fade, scale, rotate }
