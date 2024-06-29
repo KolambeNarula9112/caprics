@@ -1,4 +1,4 @@
-import 'package:caprics/screens/flashcards/flashcard_screen.dart';
+import 'package:caprics/screens/flashcards/flashcard_set_content.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:caprics/stateManagementProviders/media/flashcard_provider.dart';
@@ -48,7 +48,9 @@ class _FlashcardSetCardState extends State<FlashcardSetCard> {
       onTap: (){
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => FlashcardSetContentScreen(flashcardSetId: widget.flashcardSetId))
+          MaterialPageRoute(builder: (context) => FlashcardSetContentScreen(
+              flashcardSetId: widget.flashcardSetId,
+          ))
         );
       },
       child: Container(

@@ -53,8 +53,13 @@ android {
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
         minSdkVersion 21
         targetSdkVersion flutter.targetSdkVersion
+<<<<<<< HEAD
         versionCode 13
         versionName "1.1.3"
+=======
+        versionCode 15
+        versionName "1.1.4"
+>>>>>>> efd6d4bb46d73088fe3cba3fa134e71d1b9bc003
         multiDexEnabled true
     }
 

@@ -30,7 +30,7 @@ Future getMediaDashboardContent(List<GradeModel> allGrades,
       }
     }
   }
-  // debugPrint('!@#!@#!@# $apiPath');
+  debugPrint('!@#!@#!@# $apiPath');
 
   APICalls apiCalls = APICalls(path: apiPath);
   dynamic response = await apiCalls.getData(withHeader: true);

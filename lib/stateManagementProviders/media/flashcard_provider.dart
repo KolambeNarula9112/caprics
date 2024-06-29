@@ -15,12 +15,6 @@ class FlashcardProvider extends ChangeNotifier{
     notifyListeners();
   }
 
-  bool _isCurrentFlashcardFlipped = false;  //true for front, false for back
-  bool get isCurrentFlashcardFlipped => _isCurrentFlashcardFlipped;
-  void flipCurrentFlashcard(bool? b){
-    _isCurrentFlashcardFlipped = b ?? !_isCurrentFlashcardFlipped;
-    notifyListeners();
-  }
 
   FlashcardModel? _flashcard; //current flashcard on screen
   FlashcardModel? get flashcard => _flashcard;
@@ -127,6 +121,43 @@ class FlashcardProvider extends ChangeNotifier{
     return flashcardSets!.where((fs) {
       return fs.categoryId.id == categoryId;
     }).toList();
+  }
+
+  //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+  //  INDIVIDUAL FLASHCARD CONTROLS WHILE PLAYING FLASHCARDS
+  //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+
+  List<bool> _isFlipped = <bool>[];
+  List<bool> get isFlipped => _isFlipped;
+  toggleFlip([int? i]){
+    if (i != null){
+      if (i < isFlipped.length){
+        _isFlipped[i] = !isFlipped[i];
+        notifyListeners();
+      }
+    } else {
+      if (flashcardIndex != null && flashcardIndex! < isFlipped.length){
+        _isFlipped[flashcardIndex!] = !isFlipped[flashcardIndex!];
+        notifyListeners();
+      }
+    }
+    log(isFlipped.toString(), name: 'isFlipped()');
+  }
+  initFlipped(int i){
+    _isFlipped = List.generate(i, (index) => false);
+    notifyListeners();
+  }
+
+  int? _flashcardIndex;
+  int? get flashcardIndex => _flashcardIndex;
+  setFlashcardIndex (int? i){
+    _flashcardIndex = i;
+  }
+  bool get isCurrentFlashcardFlipped {
+    if (flashcardIndex != null && flashcardIndex! < isFlipped.length){
+      return isFlipped[flashcardIndex!];
+    }
+    return false;
   }
 
 
