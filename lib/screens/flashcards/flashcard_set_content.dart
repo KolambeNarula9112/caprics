@@ -151,32 +151,34 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
   }
 
   //recursive
-  _autoplay2()async{
-    if (!_autoPlaying.value!){
+  _autoplay2({bool autoplaystart = true})async{
+    if (autoplaystart){
       _autoPlaying.value = true;
     }
     final provider = context.read<FlashcardProvider>();
     try{
-      Future.delayed(
-        const Duration(seconds: 3),
-        (){
-          if(!provider.isCurrentFlashcardFlipped!){
-            context.read<FlashcardProvider>().toggleFlip();
-            setState((){});
-          } else {
-            if(provider.flashcardIndex! == length - 1){
-              _autoPlaying.value = false;
-            } else {
-              _nextPage();
+      if(_autoPlaying.value!){
+        Future.delayed(
+            const Duration(seconds: 3),
+                (){
+              if(!provider.isCurrentFlashcardFlipped!){
+                context.read<FlashcardProvider>().toggleFlip();
+                setState((){});
+              } else {
+                if(provider.flashcardIndex! == length - 1){
+                  _autoPlaying.value = false;
+                } else {
+                  _nextPage();
+                }
+              }
+              if (!(provider.flashcardIndex == length && provider.isCurrentFlashcardFlipped!)){
+                _autoplay2(autoplaystart: false);
+              } else{
+                _autoPlaying.value = false;
+              }
             }
-          }
-          if (!(provider.flashcardIndex == length && provider.isCurrentFlashcardFlipped!)){
-            _autoplay2();
-          } else{
-            _autoPlaying.value = false;
-          }
-        }
-      );
+        );
+      }
     } catch(e){
       print('Exception in Recursive AutoPlay: $e');
     }
