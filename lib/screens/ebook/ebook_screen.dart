@@ -2,6 +2,7 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/digitalLibraryModels/ebookModels/assigned_ebooks_and_ebook_series.dart';
 import 'package:caprics/models/flashcard_and_ebook_category_model.dart';
+import 'package:caprics/screens/ebook/category_wise_ebooks.dart';
 import 'package:caprics/screens/ebook/ebook_details.dart';
 import 'package:caprics/screens/ebook/ebookSeries/ebook_series_details.dart';
 import 'package:caprics/services/digitalLibrary/eBooks/get_ebook.dart';
@@ -93,9 +94,18 @@ class _EbookScreensState extends State<EbookScreens> {
                     itemBuilder: (context, index) {
                       final currentCategory = categories[index];
                       return Padding(
-                        padding: const EdgeInsets.only(left: 5, right: 5, top: 10, bottom: 0),
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
                         child: GestureDetector(
-                            onTap: () { },
+                            onTap: () {
+                              List<Ebook> categoryBooks = [];
+                              for(var e in ebooks) {
+                                if(e.categoryId?.id == currentCategory.id) {
+                                  categoryBooks.add(e);
+                                }
+                              }
+                              debugPrint('length of ${categoryBooks.length}');
+                              nextScreen(context, CategoryWiseEbooks(category: currentCategory, ebooks: categoryBooks));
+                            },
                             child: CustomPaint(
                               painter: CategorySelectorPainter(color: appColorYellow),
                               child: Padding(

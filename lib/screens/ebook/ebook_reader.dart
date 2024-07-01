@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:caprics/utility/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:vocsy_epub_viewer/epub_viewer.dart';
 
@@ -11,12 +12,6 @@ class EbookReader extends StatefulWidget {
 }
 
 class _EbookReaderState extends State<EbookReader> {
-  void _openEpub(BuildContext context) {
-    VocsyEpub.openAsset(
-      'assets/Alpha (Ure Regan) (Z-Library).epub',
-      // Other parameters can be specified here if needed
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,16 +34,14 @@ class _EbookReaderState extends State<EbookReader> {
             );
             // get current locator
             VocsyEpub.locatorStream.listen((locator) {
-              print('LOCATOR!!!: ${EpubLocator.fromJson(jsonDecode(locator))}');
+              print('LOCATOR!!!: ${(jsonDecode(locator))}');
+              Constants.locator = jsonDecode(locator);
             });
             await VocsyEpub.openAsset(
               'assets/Benny-the-Hero-17.epub',
-              // lastLocation: EpubLocator.fromJson({
-              //   "bookId": "2239",
-              //   "href": "/OEBPS/ch06.xhtml",
-              //   "created": 1539934158390,
-              //   "locations": {"cfi": "epubcfi(/0!/4/4[simple_book]/2/2/6)"}
-              // }),
+              lastLocation: EpubLocator.fromJson(
+                Constants.locator
+              )
             );
           },
           child: Text('Open EPUB'),
