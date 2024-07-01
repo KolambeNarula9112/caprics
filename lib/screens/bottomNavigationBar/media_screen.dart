@@ -715,7 +715,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                     padding: const EdgeInsets.all(8.0),
                                     child: GestureDetector(
                                         onTap: () {
-                                          initializeData();
+                                          initializeData(selectedGrades: gradesInFetchedContent);
                                         },
                                         child: Container(
                                             decoration: BoxDecoration(
