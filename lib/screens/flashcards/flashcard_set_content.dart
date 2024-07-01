@@ -1,4 +1,8 @@
 
+import 'dart:async';
+import 'dart:io';
+import 'dart:isolate';
+
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -30,9 +34,21 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
 
   final AudioPlayer _audioPlayer = AudioPlayer();
 
+  List<FlashcardModel> flashcards = <FlashcardModel>[];
+
   int length = 0;
 
   bool? isPortraitMode;
+
+  final ValueNotifier<bool?> _autoPlaying = ValueNotifier<bool?>(null);
+
+  // _toggleAutoPlay([bool? k]){
+  //   if (k!= null){
+  //     _autoPlaying.value = k;
+  //   } else{
+  //     _autoPlaying.value = !_autoPlaying.value!;
+  //   }
+  // }
 
   @override
   void initState() {
@@ -57,13 +73,13 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
     super.dispose();
   }
 
-
   void _nextPage() {
     if (flashcardIndex.value < length - 1) {
         flashcardIndex.value = flashcardIndex.value + 1;
     } else {
         flashcardIndex.value = 0;
     }
+    context.read<FlashcardProvider>().setFlashcardIndex(flashcardIndex.value);
     _controller.animateToPage(
       flashcardIndex.value,
       duration: const Duration(milliseconds: 500),
@@ -78,12 +94,102 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
     else{
         flashcardIndex.value = length - 1;
     }
+    context.read<FlashcardProvider>().setFlashcardIndex(flashcardIndex.value);
     _controller.animateToPage(
       flashcardIndex.value,
       duration: const Duration(milliseconds: 500),
       curve: Curves.easeInOut,
     );
   }
+
+  Timer? timer;
+
+  _startAutoPlay()async {
+    _autoPlaying.value = true;
+    final provider = context.read<FlashcardProvider>();
+    print('(_autoPlaying.value!) : ${(_autoPlaying.value)}');
+    try{
+        while(_autoPlaying.value!){
+          print('provider.isCurrentFlashcardFlipped! : ${provider.isCurrentFlashcardFlipped!}');
+          if(!provider.isCurrentFlashcardFlipped!){
+            print('provider.flashcardIndex! : ${provider.flashcardIndex!}');
+            print('SLEEPING FOR : ${flashcards[provider.flashcardIndex!].front.duration}');
+
+            sleep(Duration(seconds: 3,)); /*flashcards[provider.flashcardIndex!].front.duration*//*));*/
+            context.read<FlashcardProvider>().toggleFlip();
+            setState((){});
+
+            // timer = Timer(Duration(seconds: flashcards[provider.flashcardIndex!].front.duration), (){
+            //   context.read<FlashcardProvider>().toggleFlip();
+            //   setState((){});
+            // });
+          } else {
+            print('BACK provider.flashcardIndex! : ${provider.flashcardIndex!}');
+            print('SLEEPING FOR : ${flashcards[provider.flashcardIndex!].back.duration}');
+
+
+
+          sleep(Duration(seconds: 3,));/*flashcards[provider.flashcardIndex!].back.duration*//*));*/
+          if(provider.flashcardIndex! == length - 1){
+            _autoPlaying.value = false;
+          } else {
+            _nextPage();
+          }
+
+            // timer = Timer(Duration(seconds: flashcards[provider.flashcardIndex!].back.duration), (){
+            //   if(provider.flashcardIndex! == length - 1){
+            //     _autoPlaying.value = false;
+            //   } else {
+            //     _nextPage();
+            //   }
+            // });
+          }
+        }
+    } catch(e){
+      print('Exception in AutoPlay: $e');
+    }
+  }
+
+  //recursive
+  _autoplay2()async{
+    if (!_autoPlaying.value!){
+      _autoPlaying.value = true;
+    }
+    final provider = context.read<FlashcardProvider>();
+    try{
+      Future.delayed(
+        const Duration(seconds: 3),
+        (){
+          if(!provider.isCurrentFlashcardFlipped!){
+            context.read<FlashcardProvider>().toggleFlip();
+            setState((){});
+          } else {
+            if(provider.flashcardIndex! == length - 1){
+              _autoPlaying.value = false;
+            } else {
+              _nextPage();
+            }
+          }
+          if (!(provider.flashcardIndex == length && provider.isCurrentFlashcardFlipped!)){
+            _autoplay2();
+          } else{
+            _autoPlaying.value = false;
+          }
+        }
+      );
+    } catch(e){
+      print('Exception in Recursive AutoPlay: $e');
+    }
+  }
+
+  _stopAutoPlay(){
+    _autoPlaying.value = false;
+    if(timer!.isActive){
+      timer!.cancel();
+    }
+  }
+
+  // late final List<GlobalKey<FlashcardSlideState>> _cardKeys;
 
   void setOrientation(){
     if (!isPortraitMode!){
@@ -96,6 +202,10 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
     }
   }
 
+  // flipcard(int i){
+  //   _cardKeys[i].currentState?.flip();
+  // }
+
   @override
   Widget build(BuildContext context) {
     final flashcardSetProvider = context.select<FlashcardProvider, FlashcardSetModel?>((provider) {
@@ -105,12 +215,19 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
       if (provider.flashcardSets!.any((flashcardSet) => flashcardSet.id == widget.flashcardSetId)){
         return provider.flashcardSets!.firstWhere((flashcardSet) {
           if (flashcardSet.id == widget.flashcardSetId){
+
             length = flashcardSet.flashcards.length;
+            // _cardKeys = List.generate(length, (index) => GlobalKey<FlashcardSlideState>());
+
             if (isPortraitMode == null){
               isPortraitMode = flashcardSet.isPortrait;
               if (isPortraitMode!){
                 setOrientation();
               }
+            }
+            if (flashcardSet.flashcards.isNotEmpty){
+              _autoPlaying.value = false;
+              flashcards = flashcardSet.flashcards;
             }
             return true;
           }
@@ -134,10 +251,35 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
         actions: [
           IconButton(
             onPressed: (){
-              // Navigator.push(context, MaterialPageRoute(builder: (context) => Slideshow()));
+              // flipcard(context.read<FlashcardProvider>().flashcardIndex!);
+              context.read<FlashcardProvider>().toggleFlip();
+              setState((){});
+              // context.read<FlashcardProvider>().nl();
             },
-            icon: const Icon(Icons.flip)
+            icon: Icon(Icons.flip)
           ),
+          ValueListenableBuilder<bool?>(
+            valueListenable: _autoPlaying,
+            builder: (context, autoPlayValue, _){
+              if (autoPlayValue == null){
+                return const SizedBox.shrink();
+              }
+              return TextButton(
+                onPressed: (){
+                  autoPlayValue
+                      ? _stopAutoPlay()
+                      : _autoplay2() //_startAutoPlay()
+                      ;
+                  // _toggleAutoPlay();
+                },
+                child: Text(
+                autoPlayValue
+                    ? 'AutoPlay Off'
+                    : 'AutoPlay'
+                ),
+              );
+            }
+            ),
         ],
       ),
       body: flashcardSetProvider.flashcards.isEmpty
@@ -172,10 +314,12 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                 itemBuilder: (context, index) {
                   return _buildAnimatedSlide(
                     FlashcardSlide(
-                        flashcardId: index,
-                        frontImg: flashcardSetProvider.flashcards[index].front.imageMain,
-                        backImg: flashcardSetProvider.flashcards[index].back.imageMain,
-                        isFlipped: context.read<FlashcardProvider>().isFlipped[index]
+                      // key: _cardKeys[index],
+                      flashcardId: index,
+                      frontImg: flashcardSetProvider.flashcards[index].front.imageMain,
+                      backImg: flashcardSetProvider.flashcards[index].back.imageMain,
+                      isFlipped: context.read<FlashcardProvider>().isFlipped[index],
+                      // flipFlashcard: (){},
                     ),
                     flashcardSetProvider.flashcards[index].transition,
                     // SlideAnimationType.values[index],
@@ -400,5 +544,6 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
         return slide;
     }
   }
-}
 
+
+}

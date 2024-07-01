@@ -3,17 +3,25 @@ import 'package:provider/provider.dart';
 import 'package:caprics/stateManagementProviders/media/flashcard_provider.dart';
 
 class FlashcardSlide extends StatefulWidget {
-  const FlashcardSlide({Key? key,required this.flashcardId, required this.frontImg, required this.backImg, required this.isFlipped}) : super(key: key);
+  FlashcardSlide({
+    Key? key,
+    required this.flashcardId,
+    required this.frontImg,
+    required this.backImg,
+    required this.isFlipped,
+    // required this.flipFlashcard
+  }) : super(key: key);
   final int flashcardId;
   final String frontImg;
   final String backImg;
-  final bool isFlipped;
+  bool isFlipped;
+  // final VoidCallback flipFlashcard;
 
   @override
-  State<FlashcardSlide> createState() => _FlashcardSlideState();
+  State<FlashcardSlide> createState() => FlashcardSlideState();
 }
 
-class _FlashcardSlideState extends State<FlashcardSlide> with SingleTickerProviderStateMixin {
+class FlashcardSlideState extends State<FlashcardSlide> with SingleTickerProviderStateMixin {
 
   late AnimationController _controller;
   late Animation<double> _animation;
@@ -26,9 +34,12 @@ class _FlashcardSlideState extends State<FlashcardSlide> with SingleTickerProvid
         duration: const Duration(milliseconds: 500)
     );
     _animation = Tween<double>(
-      begin: widget.isFlipped ? 1 : 0,
-      end: widget.isFlipped ? 0 : 1,
+      begin: 0,
+      end: 1,
     ).animate(_controller);
+    if (widget.isFlipped){
+      _controller.value = 1;
+    }
   }
 
   @override
@@ -37,7 +48,19 @@ class _FlashcardSlideState extends State<FlashcardSlide> with SingleTickerProvid
     super.dispose();
   }
 
-  void _flip(){
+  @override
+  void didUpdateWidget(covariant FlashcardSlide oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isFlipped != oldWidget.isFlipped) {
+      if (widget.isFlipped) {
+        _controller.forward();
+      } else {
+        _controller.reverse();
+      }
+    }
+  }
+
+  void flip(){
     final provider = context.read<FlashcardProvider>();
     if (provider.isCurrentFlashcardFlipped??false){
       _controller.reverse();
@@ -45,13 +68,14 @@ class _FlashcardSlideState extends State<FlashcardSlide> with SingleTickerProvid
       _controller.forward();
     }
     provider.toggleFlip();
+    widget.isFlipped = provider.isFlipped[provider.flashcardIndex!];
   }
 
   @override
   Widget build(BuildContext context) {
     context.watch<FlashcardProvider>();
     return GestureDetector(
-      onTap: _flip,
+      onTap: flip,
       child: AnimatedBuilder(
         animation: _animation,
         builder: (context, child) {
