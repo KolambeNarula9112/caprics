@@ -90,9 +90,9 @@ class _MediaScreenState extends State<MediaScreen>  {
   }
 
   initializeData({List<Map<String, bool>> selectedGrades = const []}) {
-    setState(() {
-      fetchingContent = true;
-    });
+    // setState(() {
+    //   fetchingContent = true;
+    // });
     getMediaDashboardContent(grades, page: page, selectedGrades: selectedGrades).then((value) {
       if(value != 'failed') {
         page++;
@@ -141,9 +141,9 @@ class _MediaScreenState extends State<MediaScreen>  {
           setState(() {});
         }
       }
-      setState(() {
-        fetchingContent = false;
-      });
+      // setState(() {
+      //   fetchingContent = false;
+      // });
     });
   }
 
@@ -715,7 +715,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                     padding: const EdgeInsets.all(8.0),
                                     child: GestureDetector(
                                         onTap: () {
-                                          initializeData();
+                                          initializeData(selectedGrades: gradesInFetchedContent);
                                         },
                                         child: Container(
                                             decoration: BoxDecoration(
@@ -803,7 +803,7 @@ class _MediaScreenState extends State<MediaScreen>  {
         filteredContent = content.where((item) {
           bool gradeFilter = false, categoryFilter = false;
           if(atLeastOneGradeSelected) {
-            debugPrint('atleast one grade selected if');
+            // debugPrint('atleast one grade selected if');
             for(var gradeIdGrade in item.classId) {
               for(var grade in gradesInFetchedContent) {
                 if(grade.keys.first == gradeIdGrade.id && grade.values.first) {

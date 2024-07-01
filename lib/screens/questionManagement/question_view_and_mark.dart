@@ -1,6 +1,5 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/questionManagementModels/question_model.dart';
-import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/yellow_rounded_button.dart';
 import 'package:caprics/widgets/snackbar.dart';
@@ -51,7 +50,6 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
     for(int z=0; z< question.responses.length; z++){
       fillControllers.add(TextEditingController());
     }
-    // tabController = TabController(length: 16, vsync: this);
   }
 
   @override

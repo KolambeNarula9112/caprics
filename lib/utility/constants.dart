@@ -34,6 +34,7 @@ class Constants {
   static bool isCapricsOffered = false;
   static List<Map<String, SectionAccessModel>> sections = [];
   static List<String> downloadedContent = [];
+  static Map<String, dynamic> locator = {};
 
   static singOut(context) async {
     SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
