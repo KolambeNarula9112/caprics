@@ -678,7 +678,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                           currentContentItem.title!,
                                                           maxLines: 2,
                                                           overflow: TextOverflow.ellipsis,
-                                                          style: setTextStyle(12, FontWeight.w500, appColorBlack.withOpacity(.80)),
+                                                          style: setTextStyle(15, FontWeight.w600),
                                                         ),
                                                       ),
                                                       const SizedBox(width: 10),
