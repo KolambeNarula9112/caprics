@@ -2,6 +2,8 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/widgets/snackbar.dart';
 import 'package:easy_docs_viewer/easy_docs_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
@@ -31,14 +33,15 @@ class _ViewContentState extends State<ViewContent> {
   void initState() {
     super.initState();
     if(widget.content != null) {
-      if((widget.content!.contentUrl ?? '').isNotEmpty) {
-        contentLink = widget.content!.contentUrl!;
+      if(widget.content?.document != null) {
+        if((widget.content!.document!.fileName ?? '').isNotEmpty) {
+          contentLink =  widget.content!.document?.fileName ?? '';
+        }
       } else {
-        contentLink =  widget.content!.document?.fileName ?? '';
+        contentLink = widget.content!.contentUrl!;
       }
       debugPrint('inside init of view content $contentLink');
     }
-
   }
 
   @override

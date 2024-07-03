@@ -90,9 +90,9 @@ class _DocumentState extends State<Document> {
         page++;
         dashboardContentPaginationData = value[1];
         apiResponse = [...apiResponse, ...value[0]];
-        apiResponse.removeWhere((element) => (element.contentUrl ?? '').isEmpty);
+        apiResponse.removeWhere((element) => ((element.contentUrl ?? '').isEmpty && element.document == null));
         filteredContent = [...filteredContent, ...value[0]];
-        filteredContent.removeWhere((element) => (element.contentUrl ?? '').isEmpty);
+        filteredContent.removeWhere((element) => ((element.contentUrl ?? '').isEmpty && element.document == null));
         for(DashboardContentModel item in value[0]) {
           if(item.contentCategory != null) {
             if(!uniqueContentCategoryIds.contains(item.contentCategory?.id)) {
