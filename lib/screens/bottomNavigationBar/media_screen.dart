@@ -678,7 +678,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                           currentContentItem.title!,
                                                           maxLines: 2,
                                                           overflow: TextOverflow.ellipsis,
-                                                          style: setTextStyle(12, FontWeight.w500, appColorBlack.withOpacity(.80)),
+                                                          style: setTextStyle(15, FontWeight.w600),
                                                         ),
                                                       ),
                                                       const SizedBox(width: 10),
@@ -711,12 +711,12 @@ class _MediaScreenState extends State<MediaScreen>  {
                                   },
                                 ),
                                 if(dashboardContentPaginationData!.pages >= page && filteredContent.isNotEmpty)
-                                  Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: GestureDetector(
-                                        onTap: () {
-                                          initializeData(selectedGrades: gradesInFetchedContent);
-                                        },
+                                  GestureDetector(
+                                      onTap: () {
+                                        initializeData(selectedGrades: gradesInFetchedContent);
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(8.0),
                                         child: Container(
                                             decoration: BoxDecoration(
                                                 color: Colors.black,
@@ -724,8 +724,8 @@ class _MediaScreenState extends State<MediaScreen>  {
                                             ),
                                             padding: const EdgeInsets.all(4),
                                             child: Text('View More', style: setTextStyle(12, FontWeight.w600, Colors.white),)
-                                        )
-                                    ),
+                                        ),
+                                      )
                                   )
                               ],
                             ),
@@ -995,6 +995,8 @@ class _MediaScreenState extends State<MediaScreen>  {
                       filteredContent = [];
                       if(atLeastOneGradeSelected) {
                         await initializeData(selectedGrades: gradesInFetchedContent);
+                      } else {
+                        await initializeData();
                       }
                       await filterContent();
                       popScreen(context);
