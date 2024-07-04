@@ -40,7 +40,7 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
 
   bool? isPortraitMode;
 
-  final ValueNotifier<bool?> _autoPlaying = ValueNotifier<bool?>(null);
+  final ValueNotifier<bool?> _autoPlaying = ValueNotifier<bool?>(false);
 
   // _toggleAutoPlay([bool? k]){
   //   if (k!= null){
@@ -102,60 +102,13 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
     );
   }
 
-  Timer? timer;
-
-  _startAutoPlay()async {
-    _autoPlaying.value = true;
-    final provider = context.read<FlashcardProvider>();
-    print('(_autoPlaying.value!) : ${(_autoPlaying.value)}');
-    try{
-        while(_autoPlaying.value!){
-          print('provider.isCurrentFlashcardFlipped! : ${provider.isCurrentFlashcardFlipped!}');
-          if(!provider.isCurrentFlashcardFlipped!){
-            print('provider.flashcardIndex! : ${provider.flashcardIndex!}');
-            print('SLEEPING FOR : ${flashcards[provider.flashcardIndex!].front.duration}');
-
-            sleep(Duration(seconds: 3,)); /*flashcards[provider.flashcardIndex!].front.duration*//*));*/
-            context.read<FlashcardProvider>().toggleFlip();
-            setState((){});
-
-            // timer = Timer(Duration(seconds: flashcards[provider.flashcardIndex!].front.duration), (){
-            //   context.read<FlashcardProvider>().toggleFlip();
-            //   setState((){});
-            // });
-          } else {
-            print('BACK provider.flashcardIndex! : ${provider.flashcardIndex!}');
-            print('SLEEPING FOR : ${flashcards[provider.flashcardIndex!].back.duration}');
-
-
-
-          sleep(Duration(seconds: 3,));/*flashcards[provider.flashcardIndex!].back.duration*//*));*/
-          if(provider.flashcardIndex! == length - 1){
-            _autoPlaying.value = false;
-          } else {
-            _nextPage();
-          }
-
-            // timer = Timer(Duration(seconds: flashcards[provider.flashcardIndex!].back.duration), (){
-            //   if(provider.flashcardIndex! == length - 1){
-            //     _autoPlaying.value = false;
-            //   } else {
-            //     _nextPage();
-            //   }
-            // });
-          }
-        }
-    } catch(e){
-      print('Exception in AutoPlay: $e');
-    }
-  }
-
   //recursive
-  _autoplay2({bool autoplaystart = true})async{
+  _startAutoplay({bool autoplaystart = true})async{
     if (autoplaystart){
       _autoPlaying.value = true;
     }
     final provider = context.read<FlashcardProvider>();
+    // print('Index: ${provider.flashcardIndex!} _autoplay2($autoplaystart) _autoPlaying.value ${_autoPlaying.value} isFlipped: ${provider.isCurrentFlashcardFlipped!}');
     try{
       if(_autoPlaying.value!){
         Future.delayed(
@@ -164,17 +117,15 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
               if(!provider.isCurrentFlashcardFlipped!){
                 context.read<FlashcardProvider>().toggleFlip();
                 setState((){});
+                _startAutoplay(autoplaystart: false);
               } else {
                 if(provider.flashcardIndex! == length - 1){
+                  // print('turning autoplay off, ${provider.flashcardIndex!} ${length}');
                   _autoPlaying.value = false;
                 } else {
                   _nextPage();
+                  _startAutoplay(autoplaystart: false);
                 }
-              }
-              if (!(provider.flashcardIndex == length && provider.isCurrentFlashcardFlipped!)){
-                _autoplay2(autoplaystart: false);
-              } else{
-                _autoPlaying.value = false;
               }
             }
         );
@@ -186,12 +137,10 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
 
   _stopAutoPlay(){
     _autoPlaying.value = false;
-    if(timer!.isActive){
-      timer!.cancel();
-    }
+    // if(timer!.isActive){
+    //   timer!.cancel();
+    // }
   }
-
-  // late final List<GlobalKey<FlashcardSlideState>> _cardKeys;
 
   void setOrientation(){
     if (!isPortraitMode!){
@@ -204,10 +153,6 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
     }
   }
 
-  // flipcard(int i){
-  //   _cardKeys[i].currentState?.flip();
-  // }
-
   @override
   Widget build(BuildContext context) {
     final flashcardSetProvider = context.select<FlashcardProvider, FlashcardSetModel?>((provider) {
@@ -219,7 +164,6 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
           if (flashcardSet.id == widget.flashcardSetId){
 
             length = flashcardSet.flashcards.length;
-            // _cardKeys = List.generate(length, (index) => GlobalKey<FlashcardSlideState>());
 
             if (isPortraitMode == null){
               isPortraitMode = flashcardSet.isPortrait;
@@ -227,10 +171,12 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                 setOrientation();
               }
             }
+
             if (flashcardSet.flashcards.isNotEmpty){
-              _autoPlaying.value = false;
+              // _autoPlaying.value = false;
               flashcards = flashcardSet.flashcards;
             }
+
             return true;
           }
           return false;
@@ -253,10 +199,8 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
         actions: [
           IconButton(
             onPressed: (){
-              // flipcard(context.read<FlashcardProvider>().flashcardIndex!);
               context.read<FlashcardProvider>().toggleFlip();
               setState((){});
-              // context.read<FlashcardProvider>().nl();
             },
             icon: Icon(Icons.flip)
           ),
@@ -270,7 +214,7 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                 onPressed: (){
                   autoPlayValue
                       ? _stopAutoPlay()
-                      : _autoplay2() //_startAutoPlay()
+                      : _startAutoplay() //_startAutoPlay()
                       ;
                   // _toggleAutoPlay();
                 },
