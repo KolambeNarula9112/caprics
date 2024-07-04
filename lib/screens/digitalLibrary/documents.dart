@@ -263,7 +263,7 @@ class _DocumentState extends State<Document> {
                       itemCount: uniqueContentCategory.length,
                       itemExtent: 75,
                       itemBuilder: (context, index) {
-                        final playListItem = uniqueContentCategory[index];
+                        final categoryItem = uniqueContentCategory[index];
                         return Padding(
                           padding: const EdgeInsets.only(left: 5, right: 5, top: 10, bottom: 0),
                           child: GestureDetector(
@@ -279,12 +279,12 @@ class _DocumentState extends State<Document> {
                                 filterCont();
                               },
                               child: CustomPaint(
-                                painter: CategorySelectorPainter(color: contentCategorySelected[index]? getColorFromHexString(playListItem.colorCode): appColorYellow),
+                                painter: CategorySelectorPainter(color: contentCategorySelected[index]? getColorFromHexString(categoryItem.colorCode): appColorYellow),
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 4),
                                   child: Center(
                                       child: Text(
-                                          playListItem.name ?? '',
+                                          categoryItem.name ?? '',
                                           style: setTextStyle(11, FontWeight.w400, contentCategorySelected[index]? Colors.white: Colors.black),
                                           textAlign: TextAlign.center
                                       )
@@ -406,10 +406,19 @@ class _DocumentState extends State<Document> {
                                               debugPrint('on tap ##### 1');
                                               currentDownloadingContent = currentContent.id!;
                                               setState(() {});
+                                              String contentLink = '';
+                                              if(currentContent.document != null) {
+                                                if((currentContent.document!.fileName ?? '').isNotEmpty) {
+                                                  contentLink =  currentContent.document?.fileName ?? '';
+                                                }
+                                              } else {
+                                                contentLink = currentContent.contentUrl!;
+                                              }
+                                              debugPrint('inside init of view content $contentLink');
                                               await FileDownloader.downloadFile(
-                                                  url: (currentContent.contentUrl ?? '').contains('s3')
-                                                      ? (currentContent.contentUrl ?? '').replaceAll('%20', " ")
-                                                      : '${Constants.capricsUploadsAPI}${(currentContent.contentUrl ?? '').replaceAll('%20', " ")}',
+                                                  url: contentLink.contains('s3')
+                                                      ? contentLink.replaceAll('%20', " ")
+                                                      : '${Constants.capricsUploadsAPI}${contentLink.replaceAll('%20', " ")}',
                                                   name: "${currentContent.title}",
                                                   notificationType: NotificationType.all,
                                                   onProgress: (String? fileName, double progress) {
