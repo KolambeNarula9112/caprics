@@ -168,6 +168,12 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
 
   Widget getFillInBlankWidget() {
     List<String> words = [];
+    List<Response?> draggedItems = [];
+    for(var item in question.responses) {
+      Response? response;
+      draggedItems.add(response);
+    }
+
     String tempString = '';
     question.questionText  = removeAllHtmlTags(question.questionText!);
     for(int i=0; i< (question.questionText ?? '').length; i++) {
@@ -195,20 +201,24 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
               Text('${words[i]} '),
               for(int j=0; j<question.responses.length; j++)
                 if(question.responses[j].responseText == (i+1).toString())
-                  Padding(
-                    padding: const EdgeInsets.only(right: 5),
-                    child: TextFormField(
-                      enabled: !saveClicked,
-                      controller: fillControllers[j],
-                      decoration: textInputDecoration.copyWith(
-                          hintText: '',
-                          filled: true,
-                          fillColor: saveClicked? ((removeAllHtmlTags(question.responses[j].answerText ?? '').toLowerCase() == fillControllers[j].text.toLowerCase())?Colors.green : Colors.red) :Colors.transparent,
-                          constraints: const BoxConstraints(
-                              maxWidth: 120
-                          )
-                      ),
-                    ),
+                  DragTarget<Response>(
+                    builder: (context, candidateData, rejectedData) {
+                      return Container(
+                        height: 60,
+                        width: 100,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.grey.withOpacity(0.2))
+                        ),
+                        child: Text(j.toString()),
+                      );
+                    },
+                    onWillAccept: (data) => true,
+                    onAccept: (data) {
+                      question.responses.removeWhere((element) => element.id == data.id);
+                      // draggedResponses.add(data);
+                    },
                   ),
             ],
           )
