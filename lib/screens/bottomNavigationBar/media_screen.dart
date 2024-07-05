@@ -837,7 +837,9 @@ class _MediaScreenState extends State<MediaScreen>  {
           return (gradeFilter && categoryFilter);
         }).toList();
       }
-      setState(() {});
+      if(mounted) {
+        setState(() {});
+      }
     }
   }
 
