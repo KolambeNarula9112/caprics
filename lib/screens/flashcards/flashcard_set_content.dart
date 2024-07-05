@@ -1,13 +1,13 @@
 
 import 'dart:async';
-import 'dart:io';
-import 'dart:isolate';
 
+import 'package:caprics/screens/flashcards/slideshow_sample.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:provider/provider.dart';
+
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/stateManagementProviders/media/flashcard_provider.dart';
 import 'package:caprics/models/flashcard_models.dart';
@@ -40,7 +40,7 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
 
   bool? isPortraitMode;
 
-  final ValueNotifier<bool?> _autoPlaying = ValueNotifier<bool?>(false);
+  final ValueNotifier<bool?> _autoPlaying = ValueNotifier<bool?>(null);
 
   // _toggleAutoPlay([bool? k]){
   //   if (k!= null){
@@ -173,8 +173,10 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
             }
 
             if (flashcardSet.flashcards.isNotEmpty){
-              // _autoPlaying.value = false;
               flashcards = flashcardSet.flashcards;
+              if(_autoPlaying.value == null){
+                _autoPlaying.value = false;
+              }
             }
 
             return true;
@@ -199,8 +201,9 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
         actions: [
           IconButton(
             onPressed: (){
-              context.read<FlashcardProvider>().toggleFlip();
-              setState((){});
+              Navigator.push(context, MaterialPageRoute(builder: (context) =>  SlideShowSample()));
+              // context.read<FlashcardProvider>().toggleFlip();
+              // setState((){});
             },
             icon: Icon(Icons.flip)
           ),
@@ -260,12 +263,9 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                 itemBuilder: (context, index) {
                   return _buildAnimatedSlide(
                     FlashcardSlide(
-                      // key: _cardKeys[index],
-                      flashcardId: index,
                       frontImg: flashcardSetProvider.flashcards[index].front.imageMain,
                       backImg: flashcardSetProvider.flashcards[index].back.imageMain,
                       isFlipped: context.read<FlashcardProvider>().isFlipped[index],
-                      // flipFlashcard: (){},
                     ),
                     flashcardSetProvider.flashcards[index].transition,
                     // SlideAnimationType.values[index],
@@ -446,7 +446,7 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
             double value = 1.0;
             if (_controller.position.haveDimensions) {
               value = _controller.page! - flashcardIndex.value;
-              value = (1 - (value.abs() * 0.3)).clamp(0.0, 1.0);
+              value = (1 - (value.abs() )).clamp(0.0, 1.0);
             }
             return Opacity(
               opacity: value,
@@ -462,7 +462,7 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
             double value = 1.0;
             if (_controller.position.haveDimensions) {
               value = _controller.page! - flashcardIndex.value;
-              value = (1 - (value.abs() * 0.3)).clamp(0.0, 1.0);
+              value = (1 - (value.abs())).clamp(0.0, 1.0);
             }
             return Transform.scale(
               scale: value,

@@ -76,6 +76,7 @@ dependencies:
   vocsy_epub_viewer: ^2.0.0
   youtube_player_iframe: ^4.0.4
   animations: ^2.0.11
+  flutter_carousel_slider: ^1.1.0
 
 dev_dependencies:
   flutter_test:
