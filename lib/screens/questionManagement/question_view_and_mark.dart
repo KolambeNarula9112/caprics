@@ -33,23 +33,22 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
   bool leftSelected = false, rightSelected = false;
   TapUpDetails? leftTapUpDetails, rightTapUpDetails;
   int leftIndex = -1, rightIndex = -1;
-  List<TextEditingController> fillControllers = [];
+  // List<TextEditingController> fillControllers = [];
   List<Response> rightShuffledResponses = [];
+  List<Response?> draggedItems = [];
+
 
 
   @override
   void initState() {
     super.initState();
     question = widget.question;
+    draggedItems = List.filled(widget.question.responses.length, null);
     multiSelectedAnswer = List.filled(question.responses.length, false);
     for(int i=0; i<question.responses.length; i++) {
       rightShuffledResponses.add(question.responses[i]);
     }
     rightShuffledResponses.shuffle();
-    fillControllers = [];
-    for(int z=0; z< question.responses.length; z++){
-      fillControllers.add(TextEditingController());
-    }
   }
 
   @override
@@ -168,12 +167,6 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
 
   Widget getFillInBlankWidget() {
     List<String> words = [];
-    List<Response?> draggedItems = [];
-    for(var item in question.responses) {
-      Response? response;
-      draggedItems.add(response);
-    }
-
     String tempString = '';
     question.questionText  = removeAllHtmlTags(question.questionText!);
     for(int i=0; i< (question.questionText ?? '').length; i++) {
@@ -199,30 +192,43 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text('${words[i]} '),
-              for(int j=0; j<question.responses.length; j++)
-                if(question.responses[j].responseText == (i+1).toString())
-                  DragTarget<Response>(
-                    builder: (context, candidateData, rejectedData) {
-                      return Container(
-                        height: 60,
-                        width: 100,
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Colors.grey.withOpacity(0.2))
-                        ),
-                        child: Text(j.toString()),
-                      );
-                    },
-                    onWillAccept: (data) => true,
-                    onAccept: (data) {
-                      question.responses.removeWhere((element) => element.id == data.id);
-                      // draggedResponses.add(data);
-                    },
+              for(int j=0; j<rightShuffledResponses.length; j++)
+                if(rightShuffledResponses[j].responseText == (i+1).toString())
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: DragTarget<Response>(
+                      builder: (context, candidateData, rejectedData) {
+                        return Container(
+                          height: 50,
+                          width: 100,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          decoration: BoxDecoration(
+                            color: saveClicked? (draggedItems[j]?.answerText == rightShuffledResponses[j].answerText? Colors.green: Colors.red):Colors.transparent,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Colors.grey.withOpacity(0.2))
+                          ),
+                          alignment: Alignment.center,
+                          child: draggedItems[j] != null?
+                          HtmlWidget(
+                              html_parser.parse(draggedItems[j]?.answerText ?? '').outerHtml,
+                              textStyle: setTextStyle(15, FontWeight.w500)
+                          ) :
+                          const Text(''),
+                        );
+                      },
+                      onWillAccept: (data) => true,
+                      onAccept: (data) {
+                        // rightShuffledResponses.removeWhere((element) => element.id == data.id);
+                        draggedItems[j] = data;
+                        setState(() {
+                          debugPrint('draggedItems $draggedItems');
+                        });
+                        // draggedResponses.add(data);
+                      },
+                    ),
                   ),
             ],
           )
-
       ],
     );
     return content;
@@ -585,7 +591,9 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
         );
         break;
       case 'Fill':
-        content = Wrap(
+        content = saveClicked?
+            const SizedBox.shrink():
+            Wrap(
           spacing: 12,
           runSpacing: 10,
           children: [
@@ -593,7 +601,8 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Draggable(
+                  Draggable<Response>(
+                      data: rightShuffledResponses[i],
                       feedback: Container(
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(25),
@@ -687,10 +696,10 @@ class _QuestionViewAndMarkState extends State<QuestionViewAndMark>
         break;
       case 'Fill':
         bool empty = false;
-        for(var controller in fillControllers) {
-          if(controller.text.isEmpty) {
+        for(var draggedItem in draggedItems) {
+          if(draggedItem == null) {
             empty = true;
-            showSnackbar(context, 'Please enter empty fields');
+            showSnackbar(context, 'Please drag to empty fields');
             break;
           }
         }
