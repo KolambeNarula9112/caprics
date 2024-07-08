@@ -5,13 +5,11 @@ import 'package:caprics/stateManagementProviders/media/flashcard_provider.dart';
 class FlashcardSlide extends StatefulWidget {
   FlashcardSlide({
     Key? key,
-    required this.flashcardId,
     required this.frontImg,
     required this.backImg,
     required this.isFlipped,
     // required this.flipFlashcard
   }) : super(key: key);
-  final int flashcardId;
   final String frontImg;
   final String backImg;
   bool isFlipped;
