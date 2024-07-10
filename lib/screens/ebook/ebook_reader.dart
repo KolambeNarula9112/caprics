@@ -32,11 +32,20 @@ class _EbookReaderState extends State<EbookReader> {
               enableTts: true,
               nightMode: false,
             );
-            // get current locator
             VocsyEpub.locatorStream.listen((locator) {
-              print('LOCATOR!!!: ${(jsonDecode(locator))}');
+              print('###!@#!@#LOCATOR!!!: ${(jsonDecode(locator))}');
               Constants.locator = jsonDecode(locator);
             });
+
+            VocsyEpub.highlightStream.listen((event) {
+              print('###!@#!@#HIGHLIGHT!!!: ${(event)}');
+            });
+
+            // get current locator
+
+
+
+
             await VocsyEpub.openAsset(
               'assets/Benny-the-Hero-17.epub',
               lastLocation: EpubLocator.fromJson(
