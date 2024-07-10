@@ -20,7 +20,6 @@ class _FlashcardVideoState extends State<FlashcardVideo> {
     _controller.initialize().then((value) {
       setState(() {});
     });
-
     super.initState();
   }
 
@@ -72,8 +71,7 @@ class _FlashcardVideoState extends State<FlashcardVideo> {
               ),
             );
           }
-        )
-
+        ),
       ],
     );
   }

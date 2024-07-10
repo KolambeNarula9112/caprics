@@ -6,12 +6,12 @@ class FlashcardSlide extends StatefulWidget {
   FlashcardSlide({
     Key? key,
     required this.frontImg,
-    required this.backImg,
+    this.backImg,
     required this.isFlipped,
     // required this.flipFlashcard
   }) : super(key: key);
   final String frontImg;
-  final String backImg;
+  final String? backImg;
   bool isFlipped;
   // final VoidCallback flipFlashcard;
 
@@ -78,6 +78,14 @@ class FlashcardSlideState extends State<FlashcardSlide> with SingleTickerProvide
         animation: _animation,
         builder: (context, child) {
           final showFront = _animation.value < 0.5;
+          if(widget.backImg == null){
+            return SizedBox(
+              width: 300,
+              height: 200,
+              child: Center(child: Image.network(widget.frontImg),
+              ),
+            );
+          }
           return Transform(
             alignment: Alignment.center,
             transform: Matrix4.identity()
@@ -99,7 +107,7 @@ class FlashcardSlideState extends State<FlashcardSlide> with SingleTickerProvide
               child: SizedBox(
                 width: 300,
                 height: 200,
-                child: Center(child: Image.network(widget.backImg),
+                child: Center(child: Image.network(widget.backImg!),
                 ),
               ),
             ),

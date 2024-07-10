@@ -15,6 +15,8 @@ class FlashcardAndEbookCategoryModel{
   final DateTime updatedAt;
   final String updatedBy;
 
+  String get catName => name == 'NA' ? categoryName : name;
+
   FlashcardAndEbookCategoryModel({
     required this.id,
     required this.boardId,

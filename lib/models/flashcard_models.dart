@@ -1,57 +1,58 @@
 import 'dart:ui';
 import 'package:caprics/models/flashcard_and_ebook_category_model.dart';
 import 'package:caprics/colors/colors.dart';
+import 'package:flutter/cupertino.dart';
 
-class FlashcardCategoryModel{
-  final String id;
-  final BoardModel boardId;
-  final ClassModel classId;
-  final SubjectModel subjectId;
-  final String name;
-  final Color color1;
-  final Color color2;
-  final String addedBy;
-  final String updatedBy;
-  final DateTime updatedAt;
-  final DateTime createdAt;
-
-
-  FlashcardCategoryModel({
-    required this.id,
-    required this.boardId,
-    required this.classId,
-    required this.subjectId,
-    required this.name,
-    required this.color1,
-    required this.color2,
-    required this.addedBy,
-    required this.updatedBy,
-    required this.updatedAt,
-    required this.createdAt,
-  });
-
-  factory FlashcardCategoryModel.fromJSON(Map<String,dynamic> json){
-    return FlashcardCategoryModel(
-      id: json.containsKey('_id') && json['_id'] != null ? json['_id'] : 'NA',
-      boardId: json.containsKey('boardId') && json['boardId'] != null
-          ? BoardModel.fromJSON(json['boardId'])
-          : BoardModel.fromJSON({}) ,
-      classId: json.containsKey('classId') && json['classId'] != null
-          ? ClassModel.fromJSON(json['classId'])
-          : ClassModel.fromJSON({}),
-      subjectId: json.containsKey('subjectId') && json['subjectId'] != null
-          ? SubjectModel.fromJSON(json['subjectId'])
-          : SubjectModel.fromJSON({}),
-      name: json.containsKey('name') && json['name'] != null ? json['name'] : 'NA',
-      color1: json.containsKey('color1') && json['color1'] != null ? getColor(json['color1']) : category1Light,
-      color2: json.containsKey('color2') && json['color2'] != null ? getColor(json['color2']) : category1Light,
-      addedBy: json.containsKey('addedBy') && json['addedBy'] != null ? json['addedBy'] : 'NA',
-      updatedBy: json.containsKey('updatedBy') && json['updatedBy'] != null ? json['updatedBy'] : 'NA',
-      createdAt: json.containsKey('createdAt') && json['createdAt'] != null ? DateTime.tryParse(json['createdAt'])??DateTime(2024) : DateTime(2024),
-      updatedAt: json.containsKey('updatedAt') && json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'])??DateTime(2024) : DateTime(2024),
-    );
-  }
-}
+// class FlashcardCategoryModel{
+//   final String id;
+//   final BoardModel boardId;
+//   final ClassModel classId;
+//   final SubjectModel subjectId;
+//   final String name;
+//   final Color color1;
+//   final Color color2;
+//   final String addedBy;
+//   final String updatedBy;
+//   final DateTime updatedAt;
+//   final DateTime createdAt;
+//
+//
+//   FlashcardCategoryModel({
+//     required this.id,
+//     required this.boardId,
+//     required this.classId,
+//     required this.subjectId,
+//     required this.name,
+//     required this.color1,
+//     required this.color2,
+//     required this.addedBy,
+//     required this.updatedBy,
+//     required this.updatedAt,
+//     required this.createdAt,
+//   });
+//
+//   factory FlashcardCategoryModel.fromJSON(Map<String,dynamic> json){
+//     return FlashcardCategoryModel(
+//       id: json.containsKey('_id') && json['_id'] != null ? json['_id'] : 'NA',
+//       boardId: json.containsKey('boardId') && json['boardId'] != null
+//           ? BoardModel.fromJSON(json['boardId'])
+//           : BoardModel.fromJSON({}) ,
+//       classId: json.containsKey('classId') && json['classId'] != null
+//           ? ClassModel.fromJSON(json['classId'])
+//           : ClassModel.fromJSON({}),
+//       subjectId: json.containsKey('subjectId') && json['subjectId'] != null
+//           ? SubjectModel.fromJSON(json['subjectId'])
+//           : SubjectModel.fromJSON({}),
+//       name: json.containsKey('name') && json['name'] != null ? json['name'] : 'NA',
+//       color1: json.containsKey('color1') && json['color1'] != null ? getColor(json['color1']) : category1Light,
+//       color2: json.containsKey('color2') && json['color2'] != null ? getColor(json['color2']) : category1Light,
+//       addedBy: json.containsKey('addedBy') && json['addedBy'] != null ? json['addedBy'] : 'NA',
+//       updatedBy: json.containsKey('updatedBy') && json['updatedBy'] != null ? json['updatedBy'] : 'NA',
+//       createdAt: json.containsKey('createdAt') && json['createdAt'] != null ? DateTime.tryParse(json['createdAt'])??DateTime(2024) : DateTime(2024),
+//       updatedAt: json.containsKey('updatedAt') && json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'])??DateTime(2024) : DateTime(2024),
+//     );
+//   }
+// }
 
 class BoardModel{
   final String id;
@@ -160,7 +161,8 @@ class SubjectModel{
 
 class FlashcardSetModel{
   final String id;
-  final BoardModel boardId;
+  // final BoardModel boardId;
+  final String boardId;
   final ClassModel classId;
   final SubjectModel subjectId;
   final FlashcardAndEbookCategoryModel categoryId;
@@ -198,9 +200,10 @@ class FlashcardSetModel{
   factory FlashcardSetModel.fromJSON(Map<String,dynamic> json){
     return FlashcardSetModel(
       id: json.containsKey('_id') && json['_id'] != null ? json['_id'] : 'NA',
-      boardId: json.containsKey('boardId') && json['boardId'] != null
-          ? BoardModel.fromJSON(json['boardId'])
-          : BoardModel.fromJSON({}) ,
+      boardId: json.containsKey('boardId') && json['boardId'] != null ? json['boardId'] : 'NA',
+      // boardId: json.containsKey('boardId') && json['boardId'] != null
+      //     ? BoardModel.fromJSON(json['boardId'])
+      //     : BoardModel.fromJSON({}) ,
       classId: json.containsKey('classId') && json['classId'] != null
           ? ClassModel.fromJSON(json['classId'])
           : ClassModel.fromJSON({}),
@@ -229,7 +232,7 @@ class FlashcardSetModel{
 
 class FlashcardModel{
   final FlashcardSideModel front;
-  final FlashcardSideModel back;
+  final FlashcardSideModel? back;
   final SlideAnimationType transition;
 
   FlashcardModel({
@@ -250,7 +253,7 @@ class FlashcardModel{
 
     return FlashcardModel(
       front: json.containsKey('front') && json['front'] != null ? FlashcardSideModel.fromJSON(json['front']) : FlashcardSideModel.fromJSON({}),
-      back: json.containsKey('back') && json['back'] != null ? FlashcardSideModel.fromJSON(json['back']) : FlashcardSideModel.fromJSON({}),
+      back: json.containsKey('back') ? FlashcardSideModel.fromJSON(json['back']) : null,
       transition: animation
     );
   }
@@ -292,7 +295,7 @@ class FlashcardSideModel{
       audioId : json.containsKey('audioContentId') && json['audioContentId'] != null ? json['audioContentId'] : 'NA',
       threeDURL : json.containsKey('3dUrl') && json['3dUrl'] != null ? json['3dUrl'] : 'NA',
       threeDId : json.containsKey('3dContentId') && json['3dContentId'] != null ? json['3dContentId'] : 'NA',
-      duration : json.containsKey('durationInSec') && json['durationInSec'] != null ? json['durationInSec'] : 3,
+      duration : json.containsKey('durationInSec') && json['durationInSec'] != null ? int.tryParse((json['durationInSec'] * 1000).toString())??3000 : 3000,
     );
   }
 }
@@ -308,4 +311,152 @@ enum SlideAnimationType {
 
   final String name;
   const SlideAnimationType(this.name);
+}
+
+class AssignedFlashcardModel{
+  final String id;
+  final String branch;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int totalTeacherLicense;
+  final List<AssignedSectionModel> sections;
+  final AssignedFlashcardBundle bundle;
+
+  AssignedFlashcardModel({
+    required this.id,
+    required this.branch,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.totalTeacherLicense,
+    required this.sections,
+    required this.bundle,
+  });
+
+  factory AssignedFlashcardModel.fromJSON(Map<String,dynamic> json){
+    return AssignedFlashcardModel(
+      id: json.containsKey('_id') && json['_id'] != null ? json['_id'] : 'NA',
+      branch: json.containsKey('branch') && json['branch'] != null ? json['branch'] : 'NA',
+      createdAt: json.containsKey('createdAt') && json['createdAt'] != null ? DateTime.tryParse(json['createdAt'])??DateTime(2024) : DateTime(2024),
+      updatedAt: json.containsKey('updatedAt') && json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'])??DateTime(2024) : DateTime(2024),
+      totalTeacherLicense: json.containsKey('totalTeacherLicense') && json['totalTeacherLicense'] != null ? int.tryParse(json['totalTeacherLicense'].toString())??-1 : -1,
+      sections: json.containsKey('sections') && json['sections'] != null 
+          ? json['sections'].map((e) => AssignedSectionModel.fromJSON(e)).toList().cast<AssignedSectionModel>()
+          : <AssignedSectionModel>[],
+      bundle: json.containsKey('bundle') && json['bundle'] != null
+          ? AssignedFlashcardBundle.fromJSON(json['bundle'])
+          : AssignedFlashcardBundle.fromJSON({}),
+    );
+  }
+
+}
+
+class AssignedFlashcardBundle{
+  final String id;
+  final String name;
+  final String description;
+  final String boardId;
+  final String classId;
+  final List<String> courseCategoryIds;
+  final String subjectId;
+  final List<String> accessibility;
+  final List<String> courses;
+  final List<String> modules;
+  final String status;
+  final String createdBy;
+  final String updatedBy;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String thumbnail;
+  final String versionId;
+  final List<String> ebook;
+  final List<String> ebookSeries;
+  final List<FlashcardSetModel> flashcardSets;
+
+  AssignedFlashcardBundle({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.boardId,
+    required this.classId,
+    required this.courseCategoryIds,
+    required this.subjectId,
+    required this.accessibility,
+    required this.courses,
+    required this.modules,
+    required this.status,
+    required this.createdBy,
+    required this.updatedBy,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.thumbnail,
+    required this.versionId,
+    required this.ebook,
+    required this.ebookSeries,
+    required this.flashcardSets,
+  });
+
+  factory AssignedFlashcardBundle.fromJSON(Map<String,dynamic> json){
+    return AssignedFlashcardBundle(
+        id : json.containsKey('_id') && json['_id'] != null ? json['_id'] : 'NA',
+        name : json.containsKey('name') && json['name'] != null ? json['name'] : 'NA',
+        description : json.containsKey('description') && json['description'] != null ? json['description'] : 'NA',
+        boardId : json.containsKey('boardId') && json['boardId'] != null ? json['boardId'] : 'NA',
+        classId : json.containsKey('classId') && json['classId'] != null ? json['classId'] : 'NA',
+        courseCategoryIds : json.containsKey('courseCategoryId') && json['courseCategoryId'] != null ? json['courseCategoryId'].cast<String>() : <String>[],
+        subjectId : json.containsKey('subjectId') && json['subjectId'] != null ? json['subjectId'] : 'NA',
+        accessibility : json.containsKey('accessibility') && json['accessibility'] != null ? json['accessibility'].cast<String>() : <String>[],
+        courses : json.containsKey('courses') && json['courses'] != null ? json['courses'].cast<String>() : <String>[],
+        modules : json.containsKey('modules') && json['modules'] != null ? json['modules'].cast<String>() : <String>[],
+        status : json.containsKey('status') && json['status'] != null ? json['status'] : 'NA',
+        createdBy : json.containsKey('createdBy') && json['createdBy'] != null ? json['createdBy'] : 'NA',
+        updatedBy : json.containsKey('updatedBy') && json['updatedBy'] != null ? json['updatedBy'] : 'NA',
+        createdAt: json.containsKey('createdAt') && json['createdAt'] != null ? DateTime.tryParse(json['createdAt'])??DateTime(2024) : DateTime(2024),
+        updatedAt: json.containsKey('updatedAt') && json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'])??DateTime(2024) : DateTime(2024),
+        thumbnail : json.containsKey('thumbnail') && json['thumbnail'] != null ? json['thumbnail'] : 'NA',
+        versionId : json.containsKey('versionId') && json['versionId'] != null ? json['versionId'] : 'NA',
+        ebook : json.containsKey('ebook') && json['ebook'] != null ? json['ebook'].cast<String>() : <String>[],
+        ebookSeries : json.containsKey('ebookSeries') && json['ebookSeries'] != null ? json['ebookSeries'].cast<String>() : <String>[],
+        flashcardSets : json.containsKey('flashCardSet') && json['flashCardSet'] != null
+            ? json['flashCardSet'].map((e) => FlashcardSetModel.fromJSON(e)).toList().cast<FlashcardSetModel>()
+            : <FlashcardSetModel>[],
+    );
+  }
+
+}
+
+class AssignedSectionModel{
+  final String teacherId;
+  final String id;
+  final String name;
+  final bool viewCourse;
+  final bool assignCourse;
+  final bool updateCourse;
+
+  AssignedSectionModel({
+    required this.teacherId,
+    required this.id,
+    required this.name,
+    required this.viewCourse,
+    required this.assignCourse,
+    required this.updateCourse,
+  });
+  
+  factory AssignedSectionModel.fromJSON(Map<String,dynamic> json){
+    String id = '';
+    String name = '';
+    if (json.containsKey('sectionId') && json['sectionId'] != null && json['sectionId'] is Map){
+      id = json['sectionId'].containsKey('_id') && json['sectionId']['_id'] != null ? json['sectionId']['_id'] : 'NA';
+      name = json['sectionId'].containsKey('sectionName') && json['sectionId']['sectionName'] != null ? json['sectionId']['sectionName'] : 'NA';
+    }
+    
+    return AssignedSectionModel(
+      teacherId : json.containsKey('teacherId') && json['teacherId'] != null ? json['teacherId'] : 'NA',
+      id : id,
+      name : name,
+      viewCourse : json.containsKey('viewCourse') && json['viewCourse'] != null ? json['viewCourse'] : true,
+      assignCourse : json.containsKey('assignCourse') && json['assignCourse'] != null ? json['assignCourse'] : true,
+      updateCourse : json.containsKey('updateCourse') && json['updateCourse'] != null ? json['updateCourse'] : true,
+    );
+  }
+  
 }

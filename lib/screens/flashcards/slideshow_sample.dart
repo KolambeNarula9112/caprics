@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ffi';
 
 import 'package:carousel_slider/carousel_slider.dart';
@@ -70,11 +71,21 @@ class _SlideShowSampleState extends State<SlideShowSample> {
     fcs.DefaultTransform(),
   ];
 
+  Timer? _timer;
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Slide Show Sample"),
+        actions: [
+          IconButton(
+              onPressed: (){
+
+              },
+              icon: Icon(Icons.play_circle))
+        ],
       ),
       body: ListView(
         children: <Widget>[

@@ -54,9 +54,9 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       final flashcardProvider = context.read<FlashcardProvider>();
-      if (flashcardProvider.flashcardSets == null || flashcardProvider.flashcardSets!.isEmpty){
-        flashcardProvider.fetchFlashcardSets();
-      }
+      // if (flashcardProvider.flashcardSets == null || flashcardProvider.flashcardSets!.isEmpty){
+      //   flashcardProvider.fetchFlashcardSets();
+      // }
     });
 
     super.initState();
@@ -131,7 +131,7 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
         );
       }
     } catch(e){
-      print('Exception in Recursive AutoPlay: $e');
+      debugPrint('Exception in Recursive AutoPlay: $e');
     }
   }
 
@@ -174,9 +174,7 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
 
             if (flashcardSet.flashcards.isNotEmpty){
               flashcards = flashcardSet.flashcards;
-              if(_autoPlaying.value == null){
-                _autoPlaying.value = false;
-              }
+              _autoPlaying.value ??= false;
             }
 
             return true;
@@ -201,11 +199,11 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
         actions: [
           IconButton(
             onPressed: (){
-              Navigator.push(context, MaterialPageRoute(builder: (context) =>  SlideShowSample()));
+              Navigator.push(context, MaterialPageRoute(builder: (context) =>  const SlideShowSample()));
               // context.read<FlashcardProvider>().toggleFlip();
               // setState((){});
             },
-            icon: Icon(Icons.flip)
+            icon: const Icon(Icons.flip)
           ),
           ValueListenableBuilder<bool?>(
             valueListenable: _autoPlaying,
@@ -258,13 +256,13 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                 onPageChanged: (int page) {
                   flashcardIndex.value = page;
                   context.read<FlashcardProvider>().setFlashcardIndex(flashcardIndex.value);
-                  print(context.read<FlashcardProvider>().isFlipped);
+                  debugPrint(context.read<FlashcardProvider>().isFlipped.toString());
                 },
                 itemBuilder: (context, index) {
                   return _buildAnimatedSlide(
                     FlashcardSlide(
                       frontImg: flashcardSetProvider.flashcards[index].front.imageMain,
-                      backImg: flashcardSetProvider.flashcards[index].back.imageMain,
+                      backImg: flashcardSetProvider.flashcards[index].back?.imageMain,
                       isFlipped: context.read<FlashcardProvider>().isFlipped[index],
                     ),
                     flashcardSetProvider.flashcards[index].transition,
@@ -349,7 +347,7 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                                             ?
                                         flashcardSetProvider.
                                         flashcards[provider.flashcardIndex!].
-                                        back.videoURL
+                                        back?.videoURL??flashcardSetProvider.flashcards[provider.flashcardIndex!].front.videoURL
                                         :
                                         flashcardSetProvider.
                                         flashcards[provider.flashcardIndex!].
@@ -371,11 +369,14 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                         onPressed: ()async{
                           final fc = context.read<FlashcardProvider>();
                           if (fc.isCurrentFlashcardFlipped  != null && fc.isCurrentFlashcardFlipped!){
-                            await _audioPlayer.setUrl(flashcardSetProvider.flashcards[flashcardIndex.value].back.audioURL).then((value) {
+                            await _audioPlayer.setUrl(
+                                flashcardSetProvider.flashcards[flashcardIndex.value].back?.audioURL??
+                                    flashcardSetProvider.flashcards[flashcardIndex.value].front.audioURL
+                            ).then((value) {
                               _audioPlayer.play();
                             });
                           } else{
-                            await _audioPlayer.setUrl(flashcardSetProvider.flashcards[flashcardIndex.value].back.audioURL).then((value) {
+                            await _audioPlayer.setUrl(flashcardSetProvider.flashcards[flashcardIndex.value].front.audioURL).then((value) {
                               _audioPlayer.play();
                             });
                           }
@@ -408,7 +409,7 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                                             ?
                                         flashcardSetProvider.
                                         flashcards[provider.flashcardIndex!].
-                                        back.imageURL
+                                        back?.imageURL??flashcards[provider.flashcardIndex!].front.imageURL
                                             :
                                         flashcardSetProvider.
                                         flashcards[provider.flashcardIndex!].

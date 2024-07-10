@@ -16,17 +16,18 @@ class FlashcardCategoryContent extends StatefulWidget {
 
 class _FlashcardCategoryContentState extends State<FlashcardCategoryContent> {
 
+
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       final flashcardProvider = context.read<FlashcardProvider>();
-      if (flashcardProvider.flashcardSets == null || flashcardProvider.flashcardSets!.isEmpty){
-        flashcardProvider.fetchFlashcardSets();
-      }
+      // if (flashcardProvider.flashcardSets == null || flashcardProvider.flashcardSets!.isEmpty){
+      //   flashcardProvider.fetchFlashcardSets();
+      // }
     });
     super.initState();
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +36,7 @@ class _FlashcardCategoryContentState extends State<FlashcardCategoryContent> {
     List<FlashcardSetModel> fsets = <FlashcardSetModel>[];
 
     if (provider.flashcardSets != null) {
+      //todo remove
       fsets = provider.fsetForCat(widget.flashcardCategoryId);
     }
 

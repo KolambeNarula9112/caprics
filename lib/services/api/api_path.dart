@@ -87,6 +87,7 @@ class APIPath {
   /// FLASHCARDS
   static const String getFlashcardCategory = 'flashCardCategory/read';
   static const String getFlashcardSets = 'flashCardSet/get';
+  static const String getAssignedFlashcards = 'school-admin/bundle/assigned/flashCardSets/';
   static const String createFlashcardSets = 'flashCardSet/create';
   static const String deleteFlashcardSets = 'flashCardSet/delete/'; //add id of flashcard to be deleted
   static const String updateFlashcardSets = 'flashCardSet/update/';  //add id of flashcard to be updated
