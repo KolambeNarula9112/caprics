@@ -43,33 +43,6 @@ class _FlashcardSetCardState extends State<FlashcardSetCard> {
   @override
   Widget build(BuildContext context) {
 
-    // final flashcardSetProvider = context.select<FlashcardProvider, FlashcardSetModel?>((provider) {
-    //   if (provider.flashcardCategories == null || provider.flashcardCategories!.isEmpty){
-    //     return null;
-    //   }
-    //   if (provider.flashcardSets!.any((flashcardSet) => flashcardSet.id == widget.flashcardSetId)){
-    //     return provider.flashcardSets!.firstWhere((flashcardSet) {
-    //       return flashcardSet.id == widget.flashcardSetId;
-    //     });
-    //   }
-    //   return null;
-    // });
-    //
-    // if (flashcardSetProvider == null){
-    //   return Container(
-    //     height: 120,
-    //     width: 100,
-    //     margin: const EdgeInsets.only(right: 10),
-    //     padding: const EdgeInsets.all(10),
-    //     decoration: BoxDecoration(
-    //       borderRadius: const BorderRadius.all(Radius.circular(12)),
-    //       color: appColorOrange
-    //     ),
-    //     alignment: Alignment.center,
-    //     child: const Text('Flashcard Set not found!'),
-    //   );
-    // }
-
     if(error != null){
       return Container(height: 120,
         width: 100,

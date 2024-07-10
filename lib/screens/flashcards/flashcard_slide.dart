@@ -79,12 +79,20 @@ class FlashcardSlideState extends State<FlashcardSlide> with SingleTickerProvide
         builder: (context, child) {
           final showFront = _animation.value < 0.5;
           if(widget.backImg == null){
-            return SizedBox(
-              width: 300,
-              height: 200,
-              child: Center(child: Image.network(widget.frontImg),
-              ),
-            );
+            return
+              // SizedBox(
+              // width: 300,
+              // height: 200,
+              // child: Center(child:
+              Image.network(
+                widget.frontImg,
+                errorBuilder: (context, obj, stacktrace){
+                    return const FlutterLogo(size: 100);
+                },
+              )
+              // ),
+            // )
+              ;
           }
           return Transform(
             alignment: Alignment.center,
@@ -94,22 +102,35 @@ class FlashcardSlideState extends State<FlashcardSlide> with SingleTickerProvide
             child:
             showFront
                 ?
-            SizedBox(
-                width: 300,
-                height: 200,
-                child: Center(child: Image.network(widget.frontImg),
-              ),
-            )
+            // SizedBox(
+            //     width: 300,
+            //     height: 200,
+            //     child: Center(child:
+                Image.network(
+                  widget.frontImg,
+                  errorBuilder: (context, obj, stacktrace){
+                    return const FlutterLogo();
+                  },
+                )
+            //   ),
+            // )
                 :
             Transform(
               alignment: Alignment.center,
               transform: Matrix4.identity()..rotateY(3.14),
-              child: SizedBox(
-                width: 300,
-                height: 200,
-                child: Center(child: Image.network(widget.backImg!),
+              child:
+              // SizedBox(
+              //   width: 300,
+              //   height: 200,
+              //   child: Center(child:
+                Image.network(
+                  widget.backImg!,
+                  errorBuilder: (context, obj, stacktrace){
+                    return const FlutterLogo(size: 500);
+                  },
                 ),
-              ),
+              //   ),
+              // ),
             ),
           );
         },

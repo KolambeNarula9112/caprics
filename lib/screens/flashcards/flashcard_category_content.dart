@@ -1,4 +1,5 @@
 import 'package:caprics/models/flashcard_models.dart';
+import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -16,45 +17,30 @@ class FlashcardCategoryContent extends StatefulWidget {
 
 class _FlashcardCategoryContentState extends State<FlashcardCategoryContent> {
 
-
-
-  @override
-  void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      final flashcardProvider = context.read<FlashcardProvider>();
-      // if (flashcardProvider.flashcardSets == null || flashcardProvider.flashcardSets!.isEmpty){
-      //   flashcardProvider.fetchFlashcardSets();
-      // }
-    });
-    super.initState();
-  }
-
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<FlashcardProvider>();
-    String catName = provider.flashcardCategories!.firstWhere((element) => element.id == widget.flashcardCategoryId).name;
-    List<FlashcardSetModel> fsets = <FlashcardSetModel>[];
+    String catName = provider.getCat(widget.flashcardCategoryId)?.catName??'Category Name';
 
-    if (provider.flashcardSets != null) {
-      //todo remove
-      fsets = provider.fsetForCat(widget.flashcardCategoryId);
-    }
-
-    if (fsets.isEmpty){
+    if (!provider.catSets.containsKey(widget.flashcardCategoryId)
+        || provider.catSets[widget.flashcardCategoryId] == null
+        || provider.catSets[widget.flashcardCategoryId]!.isEmpty)
+    {
       return Scaffold(
-        appBar: getBackButtonAppBar(context, catName),
-        body: const Center(
-          child: Text(
-            'No Flashcard Sets Found for the Category!!!'
-          ),
-        )
+          appBar: getBackButtonAppBar(context, catName),
+          body: const Center(
+            child: Text(
+                'No Flashcard Sets Found for the Category!!!'
+            ),
+          )
       );
     }
+
 
     return Scaffold(
       appBar: getBackButtonAppBar(context, catName),
       body: GridView.builder(
-          itemCount: fsets.length,
+          itemCount: provider.catSets[widget.flashcardCategoryId]!.length,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
@@ -62,7 +48,7 @@ class _FlashcardCategoryContentState extends State<FlashcardCategoryContent> {
               mainAxisSpacing: 10,
           ),
           itemBuilder: (context, index){
-            return FlashcardSetCard(flashcardSetId: fsets[index].id,);
+            return FlashcardSetCard(flashcardSetId: provider.catSets[widget.flashcardCategoryId]![index],);
           }
       )
     );

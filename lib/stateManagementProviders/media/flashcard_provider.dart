@@ -12,8 +12,8 @@ class FlashcardProvider extends ChangeNotifier{
   void nl() => notifyListeners();
 
   List<FlashcardAndEbookCategoryModel>? _flashcardCategories;
-  List<FlashcardAndEbookCategoryModel>? get flashcardCategories => _flashcardCategories;
-  void setFlashcardCategory(List<FlashcardAndEbookCategoryModel>? fcm){
+  // List<FlashcardAndEbookCategoryModel>? get flashcardCategories => _flashcardCategories;
+  void _setFlashcardCategory(List<FlashcardAndEbookCategoryModel>? fcm){
     _flashcardCategories = fcm;
     // notifyListeners();
   }
@@ -43,8 +43,7 @@ class FlashcardProvider extends ChangeNotifier{
   }
 
   List<FlashcardSetModel>? _flashcardSets;
-  List<FlashcardSetModel>? get flashcardSets => _flashcardSets;
-  void setFlashcardSets(List<FlashcardSetModel>? fsm){
+  void _setFlashcardSets(List<FlashcardSetModel>? fsm){
     _flashcardSets = fsm;
     // notifyListeners();
   }
@@ -157,9 +156,9 @@ class FlashcardProvider extends ChangeNotifier{
     // log('cats : [${cats.length}]' ,name: 'setAssignedFlashcardData() before');
     // log('sets : [${sets.length}]' ,name: 'setAssignedFlashcardData() before');
 
-    setFlashcardCategory(cats);
-    setFlashcardSets(sets);
-    setCatSets(catsetmap);
+    _setFlashcardCategory(cats);
+    _setFlashcardSets(sets);
+    _setCatSets(catsetmap);
 
     // log(catSets.toString() ,name: 'setAssignedFlashcardData()');
     // log('cats : [${flashcardCategories?.length}]' ,name: 'setAssignedFlashcardData()');
@@ -168,12 +167,24 @@ class FlashcardProvider extends ChangeNotifier{
     notifyListeners();
   }
 
-  FlashcardSetModel getSet(String id){
-    return flashcardSets!.firstWhere((flashcardSet) => flashcardSet.id == id);
+  FlashcardSetModel? getSet(String id){
+    if(_flashcardSets == null ||
+        _flashcardSets!.isEmpty ||
+        !_flashcardSets!.any((fset) => fset.id == id)
+    ){
+      return null;
+    }
+    return _flashcardSets!.firstWhere((flashcardSet) => flashcardSet.id == id);
   }
 
-  FlashcardAndEbookCategoryModel getCat(String id){
-    return flashcardCategories!.firstWhere((flashcardCat) => flashcardCat.id == id);
+  FlashcardAndEbookCategoryModel? getCat(String id){
+    if(_flashcardCategories == null ||
+        _flashcardCategories!.isEmpty ||
+    !_flashcardCategories!.any((fcat) => fcat.id == id)
+    ){
+      return null;
+    }
+    return _flashcardCategories!.firstWhere((flashcardCat) => flashcardCat.id == id);
   }
 
   fetchAssignedFlashcardData() async {
@@ -215,8 +226,8 @@ class FlashcardProvider extends ChangeNotifier{
   }
 
   List<FlashcardSetModel> fsetForCat(String categoryId){
-    if(flashcardSets != null && flashcardSets!.any((element) => element.categoryId.id == categoryId)){
-      return flashcardSets!.where((fs) {
+    if(_flashcardSets != null && _flashcardSets!.any((element) => element.categoryId.id == categoryId)){
+      return _flashcardSets!.where((fs) {
         return fs.categoryId.id == categoryId;
       }).toList();
     }
@@ -225,7 +236,7 @@ class FlashcardProvider extends ChangeNotifier{
 
   Map<String, List<String>> _assignedFlashcardCatSets = <String, List<String>>{};
   Map<String, List<String>> get catSets => _assignedFlashcardCatSets;
-  void setCatSets (Map<String, List<String>> cs){
+  void _setCatSets (Map<String, List<String>> cs){
     _assignedFlashcardCatSets = cs;
   }
 

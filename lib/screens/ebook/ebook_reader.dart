@@ -37,9 +37,9 @@ class _EbookReaderState extends State<EbookReader> {
               Constants.locator = jsonDecode(locator);
             });
 
-            VocsyEpub.highlightStream.listen((event) {
-              print('###!@#!@#HIGHLIGHT!!!: ${(event)}');
-            });
+            // VocsyEpub.highlightStream.listen((event) {
+            //   print('###!@#!@#HIGHLIGHT!!!: ${(event)}');
+            // });
 
             // get current locator
 

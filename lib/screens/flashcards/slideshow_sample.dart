@@ -84,7 +84,7 @@ class _SlideShowSampleState extends State<SlideShowSample> {
               onPressed: (){
 
               },
-              icon: Icon(Icons.play_circle))
+              icon: const Icon(Icons.play_circle))
         ],
       ),
       body: ListView(

@@ -10,7 +10,7 @@ class FlashcardImage extends StatelessWidget {
       child: Image.network(
         imageUrl,
         errorBuilder: (context, object, stackTrace ){
-          return Text('Image not Found!!!', style: TextStyle(color: Colors.white));
+          return const Text('Image not Found!!!', style: TextStyle(color: Colors.white));
         },
       ),
     );

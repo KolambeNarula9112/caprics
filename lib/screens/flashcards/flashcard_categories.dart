@@ -1,4 +1,4 @@
-import 'package:caprics/models/flashcard_models.dart';
+import 'package:caprics/models/flashcard_and_ebook_category_model.dart';
 import 'package:caprics/stateManagementProviders/media/flashcard_provider.dart';
 import 'package:caprics/widgets/painter.dart';
 import 'package:flutter/material.dart';
@@ -16,25 +16,14 @@ class FlashcardCategoriesScreen extends StatefulWidget {
 }
 
 class _FlashcardCategoriesScreenState extends State<FlashcardCategoriesScreen> {
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-
       final flashcardProvider = context.read<FlashcardProvider>();
-      // flashcardProvider.setFlashcardCategory(null);
-      // flashcardProvider.setFlashcardSets(null);
-
-      // if (flashcardProvider.flashcardCategories == null || flashcardProvider.flashcardCategories!.isEmpty){
-      //   flashcardProvider.fetchFlashcardCategories();
-      // }
-      // if (flashcardProvider.flashcardSets == null || flashcardProvider.flashcardSets!.isEmpty){
-      //   flashcardProvider.fetchFlashcardSets();
-      // }
-
       if (flashcardProvider.data == null || flashcardProvider.data!.isEmpty){
         flashcardProvider.fetchAssignedFlashcardData();
       }
-
     });
     super.initState();
   }
@@ -61,15 +50,6 @@ class _FlashcardCategoriesScreenState extends State<FlashcardCategoriesScreen> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Center(child: Text('${provider.data!.length} Data fetched')),
-          // ElevatedButton(
-          //   onPressed: (){
-          //     print(provider.catSets);
-          //     print(provider.flashcardCategories?.length);
-          //     print(provider.flashcardSets?.length);
-          //   },
-          //   child: Text('print'),
-          // ),
           SizedBox(
             height: 70,
             child:
@@ -77,17 +57,19 @@ class _FlashcardCategoriesScreenState extends State<FlashcardCategoriesScreen> {
                 shrinkWrap: true,
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
                 scrollDirection: Axis.horizontal,
-                itemCount: provider.flashcardCategories!.length,
+                itemCount: provider.catSets.length,
                 itemBuilder:(context, index){
-                  return Padding(
+                  FlashcardAndEbookCategoryModel? flashcardCat = provider.getCat(provider.catSets.keys.toList()[index]);
+                  if(flashcardCat != null){
+                    return Padding(
                     padding: const EdgeInsets.only(right: 10),
                     child: GestureDetector(
                       onTap: (){
-                        debugPrint(provider.flashcardCategories![index].id);
+                        debugPrint(flashcardCat.id);
                         Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => FlashcardCategoryContent(flashcardCategoryId: provider.flashcardCategories![index].id,)
+                                builder: (context) => FlashcardCategoryContent(flashcardCategoryId: flashcardCat.id,)
                             )
                         );
                       },
@@ -101,15 +83,15 @@ class _FlashcardCategoriesScreenState extends State<FlashcardCategoriesScreen> {
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                               colors: [
-                                provider.flashcardCategories![index].color1,
-                                provider.flashcardCategories![index].color2,
+                                flashcardCat.color1,
+                                flashcardCat.color2,
                               ],
                             ),
                           ),
                           clipBehavior: Clip.hardEdge,
                           alignment: Alignment.center,
                           child: Text(
-                            provider.flashcardCategories![index].name,
+                            flashcardCat.catName,
                             style: const TextStyle(
                               fontSize : 10,
                               color: Colors.black,
@@ -119,6 +101,10 @@ class _FlashcardCategoriesScreenState extends State<FlashcardCategoriesScreen> {
                       ),
                     ),
                   );
+                  } else {
+                    return const Text('Flashcard Category Data not Found!');
+                  }
+
                 }
             ),
           ),
@@ -128,7 +114,6 @@ class _FlashcardCategoriesScreenState extends State<FlashcardCategoriesScreen> {
                 padding: const EdgeInsets.only(left:20, right: 20, bottom: 30),
                 itemCount: provider.catSets.length,
                 itemBuilder: (context, categoryIndex){
-                  // List<FlashcardSetModel> fsets = provider.fsetForCat(provider.flashcardCategories![categoryIndex].id);
                   String catId = provider.catSets.keys.toList()[categoryIndex];
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,21 +122,20 @@ class _FlashcardCategoriesScreenState extends State<FlashcardCategoriesScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            provider.flashcardCategories![categoryIndex].catName,
+                            provider.getCat(catId)?.catName??'Category Name',
                             style: const TextStyle(
                                 fontSize:14,
-                                fontWeight: FontWeight.w600
+                                fontWeight: FontWeight.w600,
                             ),
                           ),
                           TextButton(
                             onPressed: (){
-                              debugPrint('View All FlashcardSets for Category : ${provider.flashcardCategories![categoryIndex].name}');
-                              // Navigator.push(
-                              //     context,
-                              //     MaterialPageRoute(
-                              //         builder: (context) => FlashcardCategoryContent(flashcardCategoryId: provider.flashcardCategories![categoryIndex].id,)
-                              //     )
-                              // );
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) => FlashcardCategoryContent(flashcardCategoryId: catId,)
+                                  )
+                              );
                             },
                             child: const Text('View All'),
                           ),
@@ -180,151 +164,6 @@ class _FlashcardCategoriesScreenState extends State<FlashcardCategoriesScreen> {
           ),
         ],
       ),
-
-      /*
-
-      provider.hasFlashcardCategoryError
-          ?
-      Center(child: Text(provider.flashcardCategoryError!),)
-          :
-      provider.flashcardCategories == null
-          ?
-      const Center(child: CircularProgressIndicator())
-          :
-      provider.flashcardCategories!.isEmpty
-          ?
-      const Center(
-        child: Text('No Flashcard Categories found'),
-      )
-          :
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            height: 70,
-            child:
-            ListView.builder(
-              shrinkWrap: true,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-              scrollDirection: Axis.horizontal,
-              itemCount: provider.flashcardCategories!.length,
-              itemBuilder:(context, index){
-                return Padding(
-                  padding: const EdgeInsets.only(right: 10),
-                  child: GestureDetector(
-                    onTap: (){
-                      debugPrint(provider.flashcardCategories![index].name);
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => FlashcardCategoryContent(flashcardCategoryId: provider.flashcardCategories![index].id,)
-                          )
-                      );
-                    },
-                    child: ClipPath(
-                      clipper: FlashcardCategoryShapeClipper(),
-                      child: Container(
-                        height: 60,
-                        width: 60,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              provider.flashcardCategories![index].color1,
-                              provider.flashcardCategories![index].color2,
-                            ],
-                          ),
-                        ),
-                        clipBehavior: Clip.hardEdge,
-                        alignment: Alignment.center,
-                        child: Text(
-                          provider.flashcardCategories![index].name,
-                          style: const TextStyle(
-                            fontSize : 10,
-                            color: Colors.black,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }
-            ),
-          ),
-          provider.hasFlashcardSetError
-              ?
-          Center(child: Text(provider.flashcardSetError!),)
-              :
-          provider.flashcardSets == null
-              ?
-          const Center(child: CircularProgressIndicator())
-              :
-          provider.flashcardSets!.isEmpty
-              ?
-          const Center(
-            child: Text('No Flashcard Sets found'),
-          )
-              :
-          Expanded(
-            child: ListView.builder(
-              shrinkWrap: true,
-              padding: const EdgeInsets.only(left:20, right: 20, bottom: 30),
-              itemCount: provider.flashcardCategories!.length,
-              itemBuilder: (context, categoryIndex){
-                List<FlashcardSetModel> fsets = provider.fsetForCat(provider.flashcardCategories![categoryIndex].id);
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          provider.flashcardCategories![categoryIndex].name,
-                          style: const TextStyle(
-                            fontSize:14,
-                            fontWeight: FontWeight.w600
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: (){
-                            debugPrint('View All FlashcardSets for Category : ${provider.flashcardCategories![categoryIndex].name}');
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => FlashcardCategoryContent(flashcardCategoryId: provider.flashcardCategories![categoryIndex].id,)
-                                )
-                            );
-                          },
-                          child: const Text('View All'),
-                        ),
-                      ],
-                    ),
-                    if (fsets.isEmpty)
-                      const Text('No Flashcard Sets Available for this Category!')
-                    else
-                      SizedBox(
-                        height: 120,
-                        child: ListView.builder(
-                          shrinkWrap: true,
-                          itemCount: fsets.length,
-                          scrollDirection: Axis.horizontal,
-                          itemBuilder: (context, setIndex){
-                            return FlashcardSetCard(flashcardSetId: fsets[setIndex].id,);
-                          }
-                        ),
-                      ),
-                  ],
-                );
-              }
-            ),
-          ),
-        ],
-      ),
-
-      */
-
-
     );
   }
 }
