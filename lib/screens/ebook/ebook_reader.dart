@@ -25,7 +25,8 @@ class _EbookReaderState extends State<EbookReader> {
         child: ElevatedButton(
           // onPressed: () => _openEpub(context),
           onPressed: ()  async {
-            VocsyEpub.setConfig(
+            //TODO
+            /*VocsyEpub.setConfig(
               themeColor: Theme.of(context).primaryColor,
               identifier: "iosBook",
               scrollDirection: EpubScrollDirection.ALLDIRECTIONS,
@@ -62,7 +63,7 @@ class _EbookReaderState extends State<EbookReader> {
                     "rangy": "631\$636\$1\$highlight_blue\$",
                     "uuid": "519941a0-f54a-47a2-85dd-a5eb8ead3042"
                   })
-                ]);
+                ]);*/
           },
           child: Text('Open EPUB'),
         ),
