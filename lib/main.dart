@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vocsy_epub_viewer/epub_viewer.dart';
 
 
 class MyHttpOverrides extends HttpOverrides{
@@ -35,6 +36,7 @@ void main() async {
 }
 
 class MyApp extends StatefulWidget {
+  static List<Highlight> highlightList = [];
   const MyApp({super.key});
 
   @override

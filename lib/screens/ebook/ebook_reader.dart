@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:caprics/main.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:vocsy_epub_viewer/epub_viewer.dart';
@@ -41,24 +42,25 @@ class _EbookReaderState extends State<EbookReader> {
               print('###!@#!@# 1 ${event}');
 
               Highlight highlight = Highlight.fromJson(jsonDecode(event));
-              print('###!@#!@#HIGHLIGHT!!!: ${(event)}');
+              MyApp.highlightList.add(highlight);
+              print('###!@#!@#HIGHLIGHT!!!: ${(highlight)}');
             });
+            print("HIGHLIGHT LIST : ${MyApp.highlightList}");
             await VocsyEpub.openAsset(
               'assets/Benny-the-Hero-17.epub',
               lastLocation: EpubLocator.fromJson(
                 Constants.locator
               ),
-                highLights: [
-                  Highlight.fromJson({
-                    "id": "34",
+                highLights: [Highlight.fromJson({
+                    "id": "7",
                     "bookId": "69d75f08-1b4e-4ab3-8eb8-78060e90f78f",
-                    "content": "Written",
-                    "date": "Thu Jul 11 14:19:22 GMT+05:30 2024",
-                    "type": "highlight_pink",
-                    "pageNumber": 0,
-                    "pageId": 0,
-                    "rangy": "20\$27\$222\$highlight_blue\$",
-                    "uuid": "fe1baaee-7dcc-404f-9427-cc8660db8236"
+                    "content": "gains",
+                    "date": "Sat Jul 13 12:29:04 GMT+05:30 2024",
+                    "type": "highlight_blue",
+                    "pageNumber": 1,
+                    "pageId": 1,
+                    "rangy": "631\$636\$1\$highlight_blue\$",
+                    "uuid": "519941a0-f54a-47a2-85dd-a5eb8ead3042"
                   })
                 ]);
           },
