@@ -71,9 +71,6 @@ class _SlideShowSampleState extends State<SlideShowSample> {
     fcs.DefaultTransform(),
   ];
 
-  Timer? _timer;
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

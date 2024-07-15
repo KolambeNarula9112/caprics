@@ -32,6 +32,10 @@ profileCircleItem({image}){
       child:Image.asset(image,height: 20)
   );
 }
+
+SizedBox vGap(double k) => SizedBox(height: k);
+SizedBox hGap(double k) => SizedBox(width: k);
+
 indicatorTabs(){
   return Container(
     width: 3,
