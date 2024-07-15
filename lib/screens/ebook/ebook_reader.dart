@@ -1,7 +1,7 @@
 import 'dart:convert';
-
-import 'package:caprics/main.dart';
+import 'package:caprics/screens/ebook/ebook_view.dart';
 import 'package:caprics/utility/constants.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:vocsy_epub_viewer/epub_viewer.dart';
 
@@ -24,7 +24,10 @@ class _EbookReaderState extends State<EbookReader> {
       body: Center(
         child: ElevatedButton(
           // onPressed: () => _openEpub(context),
-          onPressed: ()  async {
+          onPressed: false? () {
+            nextScreen(context, EbookView());
+          }
+          : ()  async {
             VocsyEpub.setConfig(
               themeColor: Theme.of(context).primaryColor,
               identifier: "iosBook",
@@ -42,10 +45,8 @@ class _EbookReaderState extends State<EbookReader> {
               print('###!@#!@# 1 ${event}');
 
               Highlight highlight = Highlight.fromJson(jsonDecode(event));
-              MyApp.highlightList.add(highlight);
               print('###!@#!@#HIGHLIGHT!!!: ${(highlight)}');
             });
-            print("HIGHLIGHT LIST : ${MyApp.highlightList}");
             await VocsyEpub.openAsset(
               'assets/Benny-the-Hero-17.epub',
               lastLocation: EpubLocator.fromJson(

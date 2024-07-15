@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/assignment/assignment.dart';
 import 'package:caprics/screens/download/downloads.dart';
 import 'package:caprics/screens/questionManagement/question_management.dart';
 import 'package:caprics/utility/constants.dart';
@@ -71,7 +72,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     nextScreen(context, const QuestionManagement());
                   },
                   child: const Text('Question Management')
-              )
+              ),
+              ElevatedButton(
+                  onPressed: () {
+                    nextScreen(context, const Assignment());
+                  },
+                  child: const Text('Assignment')
+              ),
             ],
           ),
         ),
