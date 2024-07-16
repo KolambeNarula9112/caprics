@@ -1,0 +1,195 @@
+import 'package:caprics/main.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+
+import '../../widgets/containerStyleBorder/containerDecorations.dart';
+
+Container commonAppBar(String appBarTitleText){
+  return Container(
+    height: 90,
+    // width: MediaQuery.of(context).size.width,
+    decoration: const BoxDecoration(
+      image: DecorationImage(
+          image: AssetImage(
+            'assets/images/appbgimg.png',
+          ),
+          fit: BoxFit.fill
+      ),
+    ),
+    alignment: Alignment.bottomLeft,
+    child: Row(
+      children: [
+        IconButton(
+          icon: const Icon(Icons.chevron_left, color: Colors.black,),
+          onPressed: (){
+            Navigator.pop(navKey.currentState!.context);
+          },
+        ),
+        Text(
+            appBarTitleText,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            )
+        )
+      ],
+    ),
+  );
+}
+
+Widget branchCard({
+  required String branchId,
+  required String branchName,
+  required double progress,
+  required bool isSelected,
+  required Color color,
+}){
+  return StatefulBuilder(
+    builder: (context, setBranchCardState) {
+      return GestureDetector(
+        onTap: (){
+          setBranchCardState((){
+            isSelected = !isSelected;
+          });
+        },
+        child: Container(
+          height: 120,
+          width: 90,
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            color: Colors.white,
+            boxShadow: const [
+              BoxShadow(
+                  offset: Offset(0,3),
+                  blurRadius: 6,
+                  color: Color(0x40000029)
+              ),
+            ],
+            border: isSelected ? Border.all(color: Colors.black) : null,
+          ),
+          child: Column(
+            children: [
+              Stack(
+                children: [
+                  SizedBox(
+                    height: 80,
+                    width: 80,
+                    child: SvgPicture.asset(
+                      'assets/icons/waterInCircle.svg',
+                      fit: BoxFit.fitWidth,
+                      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 80,
+                    width: 80,
+                    child: CircularProgressIndicator(
+                      backgroundColor: color.withOpacity(0.3),
+                      color: color, //Colors.red[700],
+                      value: progress,
+                      strokeWidth: 5,
+                      strokeAlign: -1,
+                    ),
+                  ),
+                  Positioned(
+                    top: 20,
+                    child:SizedBox(
+                      width: 80,
+                      height: 20,
+                      child: Center(
+                        child: Text(
+                          '${(progress*100).toStringAsFixed(1)}%',
+                          style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              vGap(10),
+              Text(
+                branchName,
+                style: const TextStyle(
+                    fontSize:10,
+                    fontWeight: FontWeight.w700
+                ),
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+  );
+}
+
+Widget classCard({
+  required String classId,
+  required String className,
+  required double progress,
+  required Color color,
+  required bool isSelected,
+}){
+  return StatefulBuilder(
+    builder: (context, setClassCardState) {
+      return GestureDetector(
+        onTap: (){
+          setClassCardState((){
+            isSelected = !isSelected;
+          });
+        },
+        child: Container(
+          width: 110,
+          height: 100,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              boxShadow : const [
+                BoxShadow(
+                    offset: Offset(0,3),
+                    blurRadius: 6,
+                    color: Color(0x40000029)
+                ),
+              ],
+            border: isSelected ? Border.all(color: Colors.black) : null,
+          ),
+          child: Column(
+            children: [
+              Container(
+                height: 50,
+                width: 90,
+                padding: const EdgeInsets.all(10),
+                decoration:BoxDecoration(
+                  color: color.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      '${(progress*100).toStringAsFixed(1)}%',
+                      style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800),
+                    ),
+                    LinearProgressIndicator(
+                      value: progress,
+                      color: color,
+                      backgroundColor: Colors.grey[400],
+                      minHeight: 10,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ],
+                ),
+              ),
+              vGap(10),
+              Text(className, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w300),)
+            ],
+          ),
+        ),
+      );
+    }
+  );
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="79" height="79" viewBox="0 0 79 79">
+  <defs>
+    <clipPath id="clip-path">
+      <path id="Subtraction_66" data-name="Subtraction 66" d="M39.5,79A39.51,39.51,0,0,1,24.125,3.1,39.5,39.5,0,0,1,67.431,67.431,39.366,39.366,0,0,1,39.5,79Zm0-74.406A34.906,34.906,0,1,0,74.406,39.5,34.946,34.946,0,0,0,39.5,4.594Z" transform="translate(-0.085 0.172)" fill="#42b8b0"/>
+    </clipPath>
+  </defs>
+  <g id="Group_41990" data-name="Group 41990" transform="translate(-285 -183)">
+    <g id="Mask_Group_72" data-name="Mask Group 72" transform="translate(285.085 182.828)" clip-path="url(#clip-path)">
+    </g>
+    <path id="Path_107715" data-name="Path 107715" d="M-5247.431-11068.331s11.192-7.513,27.549-1.831,24.966,11.881,32.715,9.471,10.331-6.2,10.331-6.2-4.477,26.172-33.748,26.172S-5247.431-11068.331-5247.431-11068.331Z" transform="translate(5536.431 11300.686)" fill="red" opacity="0.6"/>
+    <path id="Path_107716" data-name="Path 107716" d="M-5177.123-11066.3s-15.668-2.131-30.993,5.146-25.483-10.493-30.476-10.493-6.974,2.413-9.3,3.217c-.493.171-.39,1.478.436,3.7,2.591,7.011,13.868,23.277,35.034,23.543C-5185.559-11040.844-5177.123-11066.3-5177.123-11066.3Z" transform="translate(5536.187 11300.978)" fill="red" opacity="0.4"/>
+  </g>
+</svg>

@@ -24,13 +24,7 @@ class _EbookReaderState extends State<EbookReader> {
       body: Center(
         child: ElevatedButton(
           // onPressed: () => _openEpub(context),
-<<<<<<< HEAD
-          onPressed: false? () {
-            nextScreen(context, EbookView());
-          }
-          : ()  async {
-            VocsyEpub.setConfig(
-=======
+
           onPressed: ()  async {
             //TODO
             /*VocsyEpub.setConfig(
