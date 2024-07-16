@@ -1,4 +1,11 @@
+import 'package:caprics/colors/colors.dart';
+import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
+import 'package:carousel_slider/carousel_slider.dart';
+import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import 'common_widgets.dart';
 
 class PrePrimaryProgress extends StatefulWidget {
   const PrePrimaryProgress({Key? key}) : super(key: key);
@@ -8,41 +15,296 @@ class PrePrimaryProgress extends StatefulWidget {
 }
 
 class _PrePrimaryProgressState extends State<PrePrimaryProgress> {
+
+  String? dropdownValue;
+
+  List<String> branchID = <String>['Branch 1','Branch 2','Branch 3','Branch 4','Branch 5','Branch 6','Branch 7','Branch 8','Branch 9','Branch 0',];
+  List<String> branchName = <String>['Branch 1','Branch 2','Branch 3','Branch 4','Branch 5','Branch 6','Branch 7','Branch 8','Branch 9','Branch 0',];
+  List<double> branchProgress = <double>[0.235, 0.593, 0.294, 0.78, 0.566, 0.3467, 0.732, 0.378, 0.475, 0.677 ];
+  List<bool> selected = <bool>[false, false, false, false, false, false, false, false, false, false ];
+  List<Color> color = <Color>[Color(0xFF123456),Color(0xFF963A89),Color(0xFFAB346D),Color(0xFF12BA56),Color(0xFFAC45D1),Color(0xFF4AB8D1),Color(0xFFAA34B8),Color(0xFF12ABDC),Color(0xFF98BCDA),Color(0xFF98BCDA)];
+
+  final CarouselController _branchCarouselController = CarouselController();
+  final CarouselController _classCarouselController = CarouselController();
+
+  ValueNotifier<int> branchCarouselPage = ValueNotifier<int>(0);
+  ValueNotifier<int> classCarouselPage = ValueNotifier<int>(0);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFFBFBFB),
       body: Column(
         children: [
+          commonAppBar('Pre - Primary Progress'),
           Container(
-            height: 90,
-            width: MediaQuery.of(context).size.width,
-            decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage(
-                  'assets/images/appbgimg.png',
-                ),
-                fit: BoxFit.fill
-              ),
-            ),
-            alignment: Alignment.bottomLeft,
+            margin: const EdgeInsets.all(20),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                IconButton(
-                  icon: Icon(Icons.chevron_left, color: Colors.black,),
-                  onPressed: (){
-                    Navigator.pop(context);
-                  },
+                Expanded(
+                  child: Container(
+                    height: 40,
+                    padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFC7C7C7))
+                    ),
+                    child: DropdownButton<String>(
+                      isExpanded: true,
+                      value: dropdownValue,
+                      underline: const SizedBox.shrink(),
+                      items: <String>['A', 'B', 'C', 'D'].map((String value) {
+                        return DropdownMenuItem<String>(
+                          value: value,
+                          child: Text(value),
+                        );
+                      }).toList(),
+                      onChanged: (val) {
+                        setState(() {
+                          dropdownValue = val;
+                        });
+                      },
+                    ),
+                  ),
                 ),
-                const Text(
-                  'Pre - Primary Progress',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16,
-                  )
+                hGap(20),
+                ElevatedButton.icon(
+                    onPressed: (){},
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: appColorYellow,
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      elevation: 5,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      )
+                    ),
+                    icon: const Icon(Icons.compare_arrows, color: Colors.black,),
+                    label: const Text('Switch', style: TextStyle(color: Colors.black),)
                 )
               ],
             ),
-          )
+          ),
+          CarouselSlider(
+            carouselController: _branchCarouselController,
+            items: List.generate((branchID.length / 3 ).ceil(), (int i){
+              return Container(
+                width: MediaQuery.of(context).size.width,
+                alignment: Alignment.center,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: 20),
+                      child: branchCard(
+                        branchId: branchID[i*3],
+                        branchName: branchName[i*3],
+                        progress: branchProgress[i*3],
+                        isSelected: selected[i*3],
+                        color: color[i*3]
+                      ),
+                    ),
+                    if (i*3 + 1 < branchID.length)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 20),
+                        child: branchCard(
+                          branchId: branchID[i*3+1],
+                          branchName: branchName[i*3+1],
+                          progress: branchProgress[i*3+1],
+                          isSelected: selected[i*3+1],
+                          color: color[i*3+1]
+                        ),
+                      ),
+                    if (i*3 + 2 < branchID.length)
+                      branchCard(
+                        branchId: branchID[i*3+2],
+                        branchName: branchName[i*3+2],
+                        progress: branchProgress[i*3+2],
+                        isSelected: selected[i*3+2],
+                        color: color[i*3+2]
+                      ),
+                  ],
+                ),
+              );
+            }),
+            options: CarouselOptions(
+              height: 130,
+              viewportFraction: 1,
+              autoPlay: true,
+              onPageChanged: (i, _){
+                branchCarouselPage.value = i;
+              }
+            ),
+          ),
+          ValueListenableBuilder<int>(
+            valueListenable: branchCarouselPage,
+            builder: (context, val, _){
+              return DotsIndicator(
+                dotsCount: (branchID.length / 3 ).ceil(),
+                position: val,
+                decorator: const DotsDecorator(
+                  color: Color(0x40000000),
+                  activeColor: Color(0xFF000000),
+                  size: Size(5,5),
+                  activeSize: Size(7,7),
+                ),
+                onTap: (i){
+                  _branchCarouselController.jumpToPage(i);
+                },
+              );
+            }
+          ),
+          Padding(
+            padding: EdgeInsets.all(20),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                  'Selected Branch Name',
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                  ),
+              ),
+            ),
+
+          ),
+
+          CarouselSlider(
+            carouselController: _classCarouselController,
+            items: List.generate((branchID.length / 3 ).ceil(), (int i){
+              return Container(
+                width: MediaQuery.of(context).size.width,
+                alignment: Alignment.center,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: 20),
+                      child: classCard(
+                          classId: branchID[i*3],
+                          className: branchName[i*3],
+                          progress: branchProgress[i*3],
+                          isSelected: selected[i*3],
+                          color: color[i*3]
+                      ),
+                    ),
+                    if (i*3 + 1 < branchID.length)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 20),
+                        child: classCard(
+                            classId: branchID[i*3+1],
+                            className: branchName[i*3+1],
+                            progress: branchProgress[i*3+1],
+                            isSelected: selected[i*3+1],
+                            color: color[i*3+1]
+                        ),
+                      ),
+                    if (i*3 + 2 < branchID.length)
+                      classCard(
+                          classId: branchID[i*3+2],
+                          className: branchName[i*3+2],
+                          progress: branchProgress[i*3+2],
+                          isSelected: selected[i*3+2],
+                          color: color[i*3+2]
+                      ),
+                  ],
+                ),
+              );
+            }),
+            options: CarouselOptions(
+                height: 130,
+                viewportFraction: 1,
+                autoPlay: true,
+                onPageChanged: (i, _){
+                  classCarouselPage.value = i;
+                }
+            ),
+          ),
+          ValueListenableBuilder<int>(
+              valueListenable: classCarouselPage,
+              builder: (context, val, _){
+                return DotsIndicator(
+                  dotsCount: (branchID.length / 3 ).ceil(),
+                  position: val,
+                  decorator: const DotsDecorator(
+                    color: Color(0x40000000),
+                    activeColor: Color(0xFF000000),
+                    size: Size(5,5),
+                    activeSize: Size(7,7),
+                  ),
+                  onTap: (i){
+                    _classCarouselController.jumpToPage(i);
+                  },
+                );
+              }
+          ),
+
+          Padding(
+            padding: EdgeInsets.all(20),
+            child: Row(
+              children: [
+                Text(
+                  'Selected Class Name',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Spacer(),
+                Icon(Icons.chevron_left, color: Colors.black,),
+                Text('Lesson Plan', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),),
+                Icon(Icons.chevron_right, color: Colors.black,),
+              ],
+            ),
+          ),
+
+          Expanded(
+            child: ListView.builder(
+              itemCount: branchID.length,
+              shrinkWrap: true,
+              padding: EdgeInsets.all(20),
+              itemBuilder: (context, index){
+                return Container(
+                  padding: const EdgeInsets.all(20),
+                  margin: const EdgeInsets.only(bottom: 20),
+                  decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow : const [
+                        BoxShadow(
+                            offset: Offset(0,3),
+                            blurRadius: 6,
+                            color: Color(0x40000029)
+                        ),
+                      ]
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Section $index', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                      vGap(20),
+                      Stack(
+                        children: [
+                          LinearProgressIndicator(
+                            value: branchProgress[index],
+                            color: color[index],//Colors.red,
+                            backgroundColor: Colors.grey[400],
+                            minHeight: 20,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          Positioned(
+                            left: 20,
+                            child: Text('${(branchProgress[index]*100).toStringAsFixed(1)}%', style: TextStyle(fontSize: 14),),
+                          ),
+                        ],
+                      )
+                    ],
+                  ),
+                );
+              }
+            ),
+          ),
+
         ],
       ),
     );
