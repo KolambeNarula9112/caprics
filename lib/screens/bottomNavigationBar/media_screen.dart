@@ -395,6 +395,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                     SingleChildScrollView(
                                       scrollDirection: Axis.horizontal,
                                       child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         mainAxisSize: MainAxisSize.min,
                                         children: allPlaylists
                                             .playListGetter!.playlist!
@@ -502,28 +503,6 @@ class _MediaScreenState extends State<MediaScreen>  {
                                             .toList(),
                                       ),
                                     )
-                                  // SizedBox(
-                                    //   height: 160,
-                                    //   child: ListView.builder(
-                                    //       shrinkWrap: true,
-                                    //       scrollDirection: Axis.horizontal,
-                                    //       itemCount: allPlaylists.playListGetter!.playlist?.length,
-                                    //       itemExtent: 150,
-                                    //       itemBuilder: (context, index) {
-                                    //         final playListItem = allPlaylists.playListGetter!.playlist?[index];
-                                    //         if(playListItem!.contents != null){
-                                    //           return
-                                    //         }
-                                    //         else{
-                                    //           return Center(
-                                    //               child: Text(
-                                    //                 'PlayList is Empty',
-                                    //                 style: setTextStyle(15, FontWeight.w600),
-                                    //               )
-                                    //           );
-                                    //         }
-                                    //       }),
-                                    // )
                                   else
                                     const SizedBox(),
                                 ],

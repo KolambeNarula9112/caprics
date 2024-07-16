@@ -90,7 +90,7 @@ class _DashboardContentMoreOptionsState extends State<DashboardContentMoreOption
                     InkWell(
                       onTap: () async {
                         await FileDownloader.downloadFile(
-                            url: (contentItem.contentUrl ?? '').contains('vimeo')? '${contentItem.contentUrl}': '${contentItem.contentUrl}' ,
+                            url: '${contentItem.contentUrl}' ,
                             name: "${contentItem.title}",
                             notificationType: NotificationType.all,
                             onProgress: (String? fileName, double progress) {
