@@ -36,7 +36,7 @@ class Constants {
   static List<String> downloadedContent = [];
   static Map<String, dynamic> locator = {};
 
-  static singOut(context) async {
+  static signOut(context) async {
     SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
     sharedPreferences.setBool(Constants.userLoggedInKey, false);
     sharedPreferences.setString(Constants.accessToken, '');

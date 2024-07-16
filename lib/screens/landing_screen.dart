@@ -214,7 +214,7 @@ class _LandingScreenState extends State<LandingScreen> {
                   const SizedBox(height: 40),
                   ElevatedButton(
                       onPressed: () {
-                        Constants.singOut(context);
+                        Constants.signOut(context);
                       },
                       child: Text(
                         'Sign Out',

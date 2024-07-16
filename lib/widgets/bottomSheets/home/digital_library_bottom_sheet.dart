@@ -68,7 +68,7 @@ digitalLibraryBottomSheet(context) async {
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: InkWell(
                           onTap: () {
-                            Constants.singOut(context);
+                            Constants.signOut(context);
                           },
                           child: Row(
                             children: [
@@ -100,7 +100,7 @@ digitalLibraryBottomSheet(context) async {
                         ),
                         child: InkWell(
                           onTap: () {
-                            Constants.singOut(context);
+                            Constants.signOut(context);
                           },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,

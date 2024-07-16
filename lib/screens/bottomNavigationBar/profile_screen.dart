@@ -549,7 +549,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     ),
                                     InkWell(
                                       onTap: () {
-                                        Constants.singOut(context);
+                                        Constants.signOut(context);
                                       },
                                       child: detailsItems('assets/profileIcons/logout.png', 'Logout',
                                       ),
