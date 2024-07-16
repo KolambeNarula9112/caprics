@@ -62,7 +62,6 @@ dependencies:
   flutter_file_downloader: ^1.2.1
   document_viewer: ^0.0.1
   easy_docs_viewer: ^0.0.2-unstable-release
-#  flutter_native_splash: ^2.3.7
   webview_flutter: ^4.8.0
   package_info_plus:
   path_provider:

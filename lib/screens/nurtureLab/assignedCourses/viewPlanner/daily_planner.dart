@@ -68,9 +68,9 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
     filterCourse();
   }
 
-  filterCourse() {
+  filterCourse() async {
     getAccessibleSections();
-    getCourseDetails(course.id).then((value) {
+    await getCourseDetails(course.id).then((value) {
       courseDetails = value;
     });
     getPlannerByCourseId(course.id).then((value) {
@@ -256,9 +256,19 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
     for(Details detail in (currentPlanner?.details ?? [])) {
       if(detail.day == isSelected) {
         if(detail.topic != null) {
-          details.add(detail);
-          subtopicIds.add(detail.id);
-          expandableControllerList.add(ExpandableController(initialExpanded: true));
+          for(var topic in courseDetails.topics) {
+            if(topic.id == detail.topic?.id) {
+              for(var subtopic in (topic.subTopics)) {
+                if(subtopic.id == detail.id) {
+                  details.add(detail);
+                  subtopicIds.add(detail.id);
+                  expandableControllerList.add(ExpandableController(initialExpanded: true));
+                  break;
+                }
+              }
+            }
+          }
+
         }
       }
     }

@@ -200,7 +200,6 @@ class _DownloadsState extends State<Downloads> {
                     const SizedBox.shrink();
                   }
                 ),
-                // if(downloadedCourse.isNotEmpty)
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

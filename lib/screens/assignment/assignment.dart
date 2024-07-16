@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/bottomSheets/nurtureLab/assign_to_class.dart';
 import 'package:caprics/widgets/tag.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
@@ -122,6 +123,60 @@ class _AssignmentState extends State<Assignment> {
                 Text(
                   'Lorem ipsum dolor sit amet consectetur. Sed amet eget tortor gravida massa fringilla at donec amet.',
                   style: setTextStyle(12, FontWeight.w400),
+                ),
+                vGap(15),
+                Text('Badges', style: setTextStyle(17, FontWeight.w600)),
+                vGap(5),
+                Wrap(
+                  spacing: 5,
+                  runSpacing: 10,
+                  children: [
+                    for(int i=0; i<8; i++)
+                      CircleAvatar(
+                        radius: 30,
+                        foregroundImage: AssetImage('assets/images/media1.png'),
+                      ),
+                  ],
+                ),
+                vGap(60),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      flex: 11,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all()
+                        ),
+                        padding: const EdgeInsets.all(10),
+                        alignment: Alignment.center,
+                        child: Text('View Contents', style: setTextStyle(17, FontWeight.w500)),
+                      ),
+                    ),
+                    const Expanded(
+                        flex: 1,
+                        child: SizedBox()
+                    ),
+                    Expanded(
+                      flex: 11,
+                      child: GestureDetector(
+                        onTap: () {
+                          showAssignToClassBottomSheet(context, "gradeId", "courseId", "courseName", "bundleId");
+                        },
+                        child: Container(
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(),
+                              color: appColorYellow
+                          ),
+                          padding: const EdgeInsets.all(10),
+                          alignment: Alignment.center,
+                          child: Text('Assign', style: setTextStyle(17, FontWeight.w600)),
+                        ),
+                      ),
+                    ),
+                  ],
                 )
               ],
             ),
