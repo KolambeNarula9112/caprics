@@ -193,3 +193,55 @@ Widget classCard({
     }
   );
 }
+
+Widget progressStatusCard({
+  required int type, // 1 for completed, 0 for In-Progress, -1 for Not-started
+  required int count,
+  bool selected = false,
+}){
+  return StatefulBuilder(
+    builder: (context, progressStatusSetState) {
+      return InkWell(
+        onTap: (){
+          progressStatusSetState((){selected = !selected;});
+        },
+        child: Container(
+          height: 60,
+          // width: MediaQuery.of(context).size.width/3 - 40,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: !selected
+                ? Colors.white
+                : type == 1 ? Colors.green[100] : type == 0 ? Colors.orange[100] : Colors.red[100],
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: type == 1 ? Colors.green : type == 0 ? Colors.orange : Colors.red,),
+            boxShadow : const [
+              BoxShadow(
+                offset: Offset(0,3),
+                blurRadius: 6,
+                color: Color(0x40000029),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Text(
+                  count.toString(),
+                  style: TextStyle(
+                      color: type == 1 ? Colors.green : type == 0 ? Colors.orange : Colors.red,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                  ),
+              ),
+              Text(
+                type == 1 ? 'Completed': type == 0 ? 'In-Progress' : 'Not-Started',
+                style: const TextStyle(fontSize: 12,),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+  );
+}

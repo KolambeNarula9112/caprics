@@ -300,8 +300,9 @@ class FlashcardSideModel{
   }
 }
 
-Color getColor(String c){
-  return Color(0xFF000000 + (int.tryParse(c.substring(1), radix: 16)??0xFFFFFF) );
+Color getColor(String c, {int opacity = 100}){
+  opacity = (( opacity / 100 ) * 0xFF000000).ceil();
+  return Color(opacity + (int.tryParse(c.substring(1), radix: 16)??0xFFFFFF) );
 }
 
 enum SlideAnimationType {

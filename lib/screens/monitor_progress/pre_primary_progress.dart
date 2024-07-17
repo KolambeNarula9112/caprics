@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/monitor_progress/subjectprogress.dart';
 import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dots_indicator/dots_indicator.dart';
@@ -22,7 +23,18 @@ class _PrePrimaryProgressState extends State<PrePrimaryProgress> {
   List<String> branchName = <String>['Branch 1','Branch 2','Branch 3','Branch 4','Branch 5','Branch 6','Branch 7','Branch 8','Branch 9','Branch 0',];
   List<double> branchProgress = <double>[0.235, 0.593, 0.294, 0.78, 0.566, 0.3467, 0.732, 0.378, 0.475, 0.677 ];
   List<bool> selected = <bool>[false, false, false, false, false, false, false, false, false, false ];
-  List<Color> color = <Color>[Color(0xFF123456),Color(0xFF963A89),Color(0xFFAB346D),Color(0xFF12BA56),Color(0xFFAC45D1),Color(0xFF4AB8D1),Color(0xFFAA34B8),Color(0xFF12ABDC),Color(0xFF98BCDA),Color(0xFF98BCDA)];
+  List<Color> color = <Color>[
+    const Color(0xFF123456),
+    const Color(0xFF963A89),
+    const Color(0xFFAB346D),
+    const Color(0xFF12BA56),
+    const Color(0xFFAC45D1),
+    const Color(0xFF4AB8D1),
+    const Color(0xFFAA34B8),
+    const Color(0xFF12ABDC),
+    const Color(0xFF98BCDA),
+    const Color(0xFF98BCDA),
+  ];
 
   final CarouselController _branchCarouselController = CarouselController();
   final CarouselController _classCarouselController = CarouselController();
@@ -264,41 +276,46 @@ class _PrePrimaryProgressState extends State<PrePrimaryProgress> {
               shrinkWrap: true,
               padding: EdgeInsets.all(20),
               itemBuilder: (context, index){
-                return Container(
-                  padding: const EdgeInsets.all(20),
-                  margin: const EdgeInsets.only(bottom: 20),
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow : const [
-                        BoxShadow(
-                            offset: Offset(0,3),
-                            blurRadius: 6,
-                            color: Color(0x40000029)
-                        ),
-                      ]
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Section $index', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                      vGap(20),
-                      Stack(
-                        children: [
-                          LinearProgressIndicator(
-                            value: branchProgress[index],
-                            color: color[index],//Colors.red,
-                            backgroundColor: Colors.grey[400],
-                            minHeight: 20,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          Positioned(
-                            left: 20,
-                            child: Text('${(branchProgress[index]*100).toStringAsFixed(1)}%', style: TextStyle(fontSize: 14),),
+                return GestureDetector(
+                  onTap: (){
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => SubjectProgress()));
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    margin: const EdgeInsets.only(bottom: 20),
+                    decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow : const [
+                          BoxShadow(
+                              offset: Offset(0,3),
+                              blurRadius: 6,
+                              color: Color(0x40000029)
                           ),
                         ],
-                      )
-                    ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Section $index', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                        vGap(20),
+                        Stack(
+                          children: [
+                            LinearProgressIndicator(
+                              value: branchProgress[index],
+                              color: color[index],//Colors.red,
+                              backgroundColor: Colors.grey[400],
+                              minHeight: 20,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            Positioned(
+                              left: 20,
+                              child: Text('${(branchProgress[index]*100).toStringAsFixed(1)}%', style: TextStyle(fontSize: 14),),
+                            ),
+                          ],
+                        )
+                      ],
+                    ),
                   ),
                 );
               }
