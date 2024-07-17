@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
+import 'package:caprics/helperFunctions/offlineSync/download_document_data.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/models/subjectModels/master_subject_model.dart';
@@ -70,9 +71,6 @@ class _DocumentState extends State<Document> {
         setState(() {});
       }
     });
-
-
-
     await getMasterSubjects().then((value) {
       subjects = value;
       subjectsFetched = true;
@@ -402,7 +400,12 @@ class _DocumentState extends State<Document> {
                                         ),
                                         currentContent.visibility == 'Public' ?
                                         IconButton(
-                                            onPressed: (Constants.downloadedContent.contains(currentContent.id!))? null: () async {
+                                            onPressed:
+                                            true?
+                                            () {
+                                              downloadDocumentData(context, currentContent);
+                                            } :
+                                            (Constants.downloadedContent.contains(currentContent.id!))? null: () async {
                                               debugPrint('on tap ##### 1');
                                               currentDownloadingContent = currentContent.id!;
                                               setState(() {});

@@ -25,6 +25,7 @@ class Constants {
       domainKey = 'DOMAIN',
       taxanomyKey = 'TAXANOMY',
       downloadedCoursesKey = 'DOWNLOADED_COURSES',
+      downloadedDocumentsKey = 'DOWNLOADED_DOCUMENTS',
       skillsKey = 'SKILLS',
       methodologiesKey = 'METHODOLOGIES',
       totalStorageKey = 'TOTAL_STORAGE',

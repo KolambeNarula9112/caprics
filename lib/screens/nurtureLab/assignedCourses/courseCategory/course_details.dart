@@ -77,6 +77,9 @@ class _CourseDetailsState extends State<CourseDetails> {
     getSchoolAdminSubjectsByBranchId().then((value) => schoolAdminSubjects = value);
     getCourseDetails(widget.course.id).then((course) {
       courseDetails = course;
+      for(var topic in courseDetails.topics) {
+        topic.subTopics.removeWhere((subtopic) => subtopic.visibility == false);
+      }
       for (int i = 0; i < course.topics.length; i++) {
         // debugPrint('topic length: ${course.topics.length} // current $i');
         expandableControllerList.add(ExpandableController());

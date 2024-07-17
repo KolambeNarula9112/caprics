@@ -4,6 +4,8 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/offlineSync/delete_course_data.dart';
 import 'package:caprics/models/downloads/downloaded_course.dart';
+import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
+import 'package:caprics/screens/digitalLibrary/view_content.dart';
 import 'package:caprics/screens/download/downloaded_course_details.dart';
 import 'package:caprics/stateManagementProviders/downloads/downloaded_courses_provider.dart';
 import 'package:caprics/utility/constants.dart';
@@ -24,19 +26,26 @@ class Downloads extends StatefulWidget {
 class _DownloadsState extends State<Downloads> {
 
   List<DownloadedCourse> downloadedCourses = [];
+  List<DashboardContentModel> downloadedDocuments = [];
 
   @override
   void initState() {
     super.initState();
-    // getDownloadedCourses();
+    getDownloadedCourses();
     Provider.of<DownloadedCoursesProvider>(context, listen: false).getDownloadedCourses();
   }
 
   getDownloadedCourses() async {
     SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
-    if(sharedPreferences.get(Constants.downloadedCoursesKey) != null) {
-      var courses = sharedPreferences.get(Constants.downloadedCoursesKey);
-      downloadedCourses = List.from(jsonDecode(courses as String)).map((e) => DownloadedCourse.fromJson(e)).toList();
+    // if(sharedPreferences.get(Constants.downloadedCoursesKey) != null) {
+    //   String courses = sharedPreferences.getString(Constants.downloadedCoursesKey)!;
+    //   downloadedCourses = List.from(jsonDecode(courses)).map((e) => DownloadedCourse.fromJson(e)).toList();
+    // }
+    if(sharedPreferences.get(Constants.downloadedDocumentsKey) != null) {
+      debugPrint('in here ##### 1');
+      String documents = sharedPreferences.getString(Constants.downloadedDocumentsKey)! ;
+      downloadedDocuments = List.from(jsonDecode(documents)).map((e) => DashboardContentModel.fromJson(e)).toList();
+      debugPrint('in here ##### 2 ${downloadedDocuments.length}');
     }
     setState(() {});
   }
@@ -188,10 +197,6 @@ class _DownloadsState extends State<Downloads> {
                                   ),
                                 ],
                               )).toList()
-                            // [
-                            //   for(int i=0; i<10; i++)
-                            //     ,
-                            // ],
                           ),
                         ),
                         const SizedBox(height: 15),
@@ -200,7 +205,126 @@ class _DownloadsState extends State<Downloads> {
                     const SizedBox.shrink();
                   }
                 ),
+                if(downloadedDocuments.isNotEmpty)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Wrap(
+                      spacing: 10,
+                      children: downloadedDocuments.map((currentDocument) {
+                        return SizedBox(
+                          width: MediaQuery.of(context).size.width*0.48,
+                          height: 240,
+                          child: GestureDetector(
+                            onTap: (){
+                              (currentDocument.document != null || (currentDocument.contentUrl ?? '').isNotEmpty)?
+                              nextScreen(context, ViewContent(content: currentDocument, downloaded: true)
+                              ): null;
+                            },
+                            child: Card(
+                              surfaceTintColor: Colors.white,
+                              color: Colors.white,
+                              elevation: 4,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.all(5.0),
+                                          child: ClipRRect(
+                                              borderRadius: BorderRadius.circular(8),
+                                              child: currentDocument.thumbnail != null ?
+                                              Image.file(File(currentDocument.thumbnail?.fileName ?? ''), fit: BoxFit.cover):
+                                              Image.asset('assets/images/media1.png',fit: BoxFit.cover)
+                                          ),
+                                        ),
+                                        Positioned(
+                                            top: 10,
+                                            left: 10,
+                                            child: Wrap(
+                                              children: currentDocument.classId.map((e) => Container(
+                                                decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(40), color: appColorYellow),
+                                                child: Padding(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                                  child: Text(
+                                                    e.name ?? '',
+                                                    style: setTextStyle(10, FontWeight.w500),
+                                                  ),
+                                                ),
+                                              ),
+                                              ).toList(),
+                                            )
 
+                                        ),
+                                        Positioned(
+                                            bottom: 10,
+                                            left: 10,
+                                            child: Wrap(
+                                              children: currentDocument.subjectId.map((e) =>
+                                                  Container(
+                                                    decoration: BoxDecoration(
+                                                        borderRadius: BorderRadius.circular(40), color: appColorSkyBlue),
+                                                    child: Padding(
+                                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                                      child: Text(
+                                                        e.name ?? '',
+                                                        style: setTextStyle(10, FontWeight.w500),
+                                                      ),
+                                                    ),
+                                                  ),
+                                              ).toList(),
+                                            )
+
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                currentDocument.title ?? 'TITLE',
+                                                maxLines: 2,
+                                                overflow:
+                                                TextOverflow.ellipsis,
+                                                style: setTextStyle(10, FontWeight.w600),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        if(currentDocument.visibility != 'Public')
+                                          const SizedBox(height: 5),
+                                        Flexible(
+                                          child: Text(
+                                            currentDocument.description ?? 'DESCRIPTION',
+                                            maxLines: 3,
+                                            overflow:
+                                            TextOverflow.ellipsis,
+                                            style: setTextStyle(7, FontWeight.w400,appColorBlack.withOpacity(.50)),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 5),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

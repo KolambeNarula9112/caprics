@@ -396,5 +396,5 @@ Future<String> getFile(url) async {
     }
   });
 
-  return filePath;
+  return filePath.replaceAll('%20', ' ');
 }
