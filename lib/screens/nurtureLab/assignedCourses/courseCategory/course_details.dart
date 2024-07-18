@@ -858,7 +858,9 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                               child: Wrap(
                                                                 spacing: 0,
                                                                 children: (courseDetails.topics[i].skills).map((skill) {
-                                                                  return Tooltip(
+                                                                  return skill.status != 'Active'?
+                                                                  const SizedBox.shrink():
+                                                                  Tooltip(
                                                                     message: skill.name,
                                                                     triggerMode: TooltipTriggerMode.tap,
                                                                     child: Container(
@@ -896,7 +898,9 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                                   Axis.horizontal,
                                                                   child: Wrap(
                                                                     children: (courseDetails.topics[i].methodologies).map((method) {
-                                                                      return Tooltip(
+                                                                      return method.status != 'Active'?
+                                                                      const SizedBox.shrink():
+                                                                      Tooltip(
                                                                         message: method.name,
                                                                         triggerMode: TooltipTriggerMode.tap,
                                                                         child: Container(

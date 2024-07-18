@@ -51,7 +51,7 @@ class _ViewContentState extends State<ViewContent> {
       appBar: getBackButtonAppBar(context, widget.content?.title ?? '' , back: true),
       body: SafeArea(
           child: widget.downloaded?
-          ((widget.content?.contentUrl != null || (widget.content?.contentUrl ?? '').isNotEmpty)?
+          ((widget.content?.contentUrl != null && (widget.content?.contentUrl ?? '').isNotEmpty)?
           DocumentViewer(filePath: widget.content!.contentUrl!):
           DocumentViewer(filePath: widget.content!.document!.fileName!))    :
           Stack(

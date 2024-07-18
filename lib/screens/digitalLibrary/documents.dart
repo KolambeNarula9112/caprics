@@ -1,6 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
-import 'package:caprics/helperFunctions/offlineSync/download_document_data.dart';
+import 'package:caprics/helperFunctions/offlineSync/document/download_document_data.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/models/subjectModels/master_subject_model.dart';
