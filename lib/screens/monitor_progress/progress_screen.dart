@@ -1,21 +1,23 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/monitor_progress/subjectprogress.dart';
+import 'package:caprics/stateManagementProviders/media/monitor_progress_provider.dart';
 import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
 
 import 'common_widgets.dart';
 
-class PrePrimaryProgress extends StatefulWidget {
-  const PrePrimaryProgress({Key? key}) : super(key: key);
+class ProgressScreen extends StatefulWidget {
+  const ProgressScreen({Key? key}) : super(key: key);
 
   @override
-  State<PrePrimaryProgress> createState() => _PrePrimaryProgressState();
+  State<ProgressScreen> createState() => _ProgressScreenState();
 }
 
-class _PrePrimaryProgressState extends State<PrePrimaryProgress> {
+class _ProgressScreenState extends State<ProgressScreen> {
 
   String? dropdownValue;
 
@@ -44,11 +46,12 @@ class _PrePrimaryProgressState extends State<PrePrimaryProgress> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<MonitorProgressProvider>();
     return Scaffold(
       backgroundColor: const Color(0xFFFBFBFB),
       body: Column(
         children: [
-          commonAppBar('Pre - Primary Progress'),
+          commonAppBar(provider.isPrimary ? 'Primary Progress':'Pre - Primary Progress'),
           Container(
             margin: const EdgeInsets.all(20),
             child: Row(
@@ -252,7 +255,7 @@ class _PrePrimaryProgressState extends State<PrePrimaryProgress> {
           ),
 
           Padding(
-            padding: EdgeInsets.all(20),
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             child: Row(
               children: [
                 Text(
@@ -269,6 +272,34 @@ class _PrePrimaryProgressState extends State<PrePrimaryProgress> {
               ],
             ),
           ),
+
+          if(provider.isPrimary)
+            Container(
+              height: 40,
+              margin: EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFC7C7C7))
+              ),
+              child: DropdownButton<String>(
+                isExpanded: true,
+                value: provider.currentSubject,
+                underline: const SizedBox.shrink(),
+                items: <String>['A', 'B', 'C', 'D'].map((String value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  );
+                }).toList(),
+                onChanged: (val) {
+                  provider.setCurrentSubject(val);
+                  // setState(() {
+                  //   dropdownValue = val;
+                  // });
+                },
+              ),
+            ),
 
           Expanded(
             child: ListView.builder(

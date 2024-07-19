@@ -66,7 +66,7 @@ Widget branchCard({
                   color: Color(0x40000029)
               ),
             ],
-            border: isSelected ? Border.all(color: Colors.black) : null,
+            border: isSelected ? Border.all(color: color) : null,
           ),
           child: Column(
             children: [
@@ -142,52 +142,73 @@ Widget classCard({
             isSelected = !isSelected;
           });
         },
-        child: Container(
-          width: 110,
-          height: 100,
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
-              boxShadow : const [
-                BoxShadow(
-                    offset: Offset(0,3),
-                    blurRadius: 6,
-                    color: Color(0x40000029)
-                ),
-              ],
-            border: isSelected ? Border.all(color: Colors.black) : null,
-          ),
-          child: Column(
-            children: [
-              Container(
-                height: 50,
-                width: 90,
-                padding: const EdgeInsets.all(10),
-                decoration:BoxDecoration(
-                  color: color.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      '${(progress*100).toStringAsFixed(1)}%',
-                      style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800),
-                    ),
-                    LinearProgressIndicator(
-                      value: progress,
-                      color: color,
-                      backgroundColor: Colors.grey[400],
-                      minHeight: 10,
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ],
-                ),
+        child: Stack(
+          children: [
+            Container(
+              width: 110,
+              height: 100,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                boxShadow : const [
+                  BoxShadow(
+                      offset: Offset(0,3),
+                      blurRadius: 6,
+                      color: Color(0x40000029)
+                  ),
+                ],
+                color: Colors.white,
               ),
-              vGap(10),
-              Text(className, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w300),)
-            ],
-          ),
+            ),
+            Container(
+              width: 110,
+              height: 100,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                gradient: isSelected
+                    ?
+                LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.white, color.withOpacity(0.1)]
+                )
+                    :
+                null,
+                color: isSelected ? null : Colors.white,
+                border: isSelected ? Border.all(color: color) : null,
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    height: 50,
+                    width: 90,
+                    padding: const EdgeInsets.all(10),
+                    decoration:BoxDecoration(
+                      color: isSelected ? Colors.white : color.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          '${(progress*100).toStringAsFixed(1)}%',
+                          style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800),
+                        ),
+                        LinearProgressIndicator(
+                          value: progress,
+                          color: color,
+                          backgroundColor: Colors.grey[400],
+                          minHeight: 10,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                      ],
+                    ),
+                  ),
+                  vGap(10),
+                  Text(className, style: TextStyle(fontSize: 12, fontWeight: isSelected ? FontWeight.w700 : FontWeight.w300),)
+                ],
+              ),
+            ),
+          ],
         ),
       );
     }

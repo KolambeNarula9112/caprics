@@ -24,7 +24,10 @@ class MonitorProgressProvider extends ChangeNotifier{
 
   String? _currentSubject;
   String? get currentSubject => _currentSubject;
-  void setCurrentSubject(String? cs) => _currentBranch = cs;
+  void setCurrentSubject(String? cs) {
+    _currentSubject = cs;
+    notifyListeners();
+  }
 
   //TODO : init with branch_id as key and true as value for all branches
   Map<String, bool> _toViewBranch = <String,bool>{};
@@ -35,6 +38,13 @@ class MonitorProgressProvider extends ChangeNotifier{
     } else {
       log('Branch Id $branchId not found', name: 'toggleBranchSelection() Error');
     }
+  }
+
+  bool _isPrimary = true;
+  bool get isPrimary => _isPrimary;
+  void setIsPrimary(bool b){
+    _isPrimary = b;
+    notifyListeners();
   }
 
   List<String> get selectedBranches {

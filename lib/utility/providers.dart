@@ -15,6 +15,8 @@ import 'package:caprics/stateManagementProviders/profile/new_video_playlist_prov
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
+import '../stateManagementProviders/media/monitor_progress_provider.dart';
+
 List<SingleChildWidget> providers = [
   ChangeNotifierProvider(create: (_) => StudentProgressDetailsProvider()),
   ChangeNotifierProvider(create: (_) => CourseProgressDetailsProvider()),
@@ -30,4 +32,6 @@ List<SingleChildWidget> providers = [
   ChangeNotifierProvider(create: (_) => CreatedCourseProvider()),
   ChangeNotifierProvider(create: (_) => UpdateProvider()),
   ChangeNotifierProvider(create: (_) => FlashcardProvider()),
+  ChangeNotifierProvider(create: (_) => MonitorProgressProvider()),
+
 ];

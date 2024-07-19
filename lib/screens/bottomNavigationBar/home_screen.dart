@@ -2,14 +2,16 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/assignment/assignment.dart';
 import 'package:caprics/screens/download/downloads.dart';
 import 'package:caprics/screens/questionManagement/question_management.dart';
+import 'package:caprics/stateManagementProviders/media/monitor_progress_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
 import '../../widgets/containerStyleBorder/containerDecorations.dart';
-import '../monitor_progress/pre_primary_progress.dart';
+import '../monitor_progress/progress_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -39,8 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 206,),
               Center(
                 child: InkWell(
-                  onTap: (){
-                  },
+                  onTap: (){},
                   child: RichText(
                     text: TextSpan(
                         text: 'Welcome to\n',
@@ -49,8 +50,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           TextSpan(
                             text: 'Caprics',
                             style: setTextStyle(50, FontWeight.w600, appColorBlack.withOpacity(0.5)),
-                          )
-                        ]
+                          ),
+                        ],
                     ),
                   ),
                 ),
@@ -67,27 +68,15 @@ class _HomeScreenState extends State<HomeScreen> {
               ElevatedButton(
                   onPressed: () async {
                     await showMonitorProgressDialog().then((k) {
-                      // if (k != null){
-                      Navigator.of(context).push(
+                      if (k != null){
+                        context.read<MonitorProgressProvider>().setIsPrimary(k);
+                        Navigator.of(context).push(
                           MaterialPageRoute(
-                              builder: (context) => PrePrimaryProgress()
+                              builder: (context) => ProgressScreen()
                           )
-                      );
+                        );
+                      }
                     });
-                      //   if (k){
-                      //     print('>> TO Pre-Primary-Progress');
-                      //     Navigator.of(context).push(
-                      //         MaterialPageRoute(builder: (context) => PrePrimaryProgress()
-                      //         )
-                      //     );
-                      //   } else {
-                      //     print('>> TO Primary-Progress');
-                      //   }
-                      // } else {
-                      //   print('>> close dialog');
-                      // }
-                    // }
-                    //   );
                   },
                   child: const Text('Monitor Progress')
               ),

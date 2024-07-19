@@ -1,6 +1,8 @@
 import 'package:caprics/screens/monitor_progress/chapter_progress.dart';
 import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../stateManagementProviders/media/monitor_progress_provider.dart';
 import 'common_widgets.dart';
 
 class SubjectProgress extends StatefulWidget {
@@ -30,12 +32,13 @@ class _SubjectProgressState extends State<SubjectProgress> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<MonitorProgressProvider>();
     return Scaffold(
         backgroundColor: const Color(0xFFFBFBFB),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            commonAppBar('Pre - Primary Progress'),
+            commonAppBar(provider.isPrimary ? 'Primary Progress' :'Pre - Primary Progress'),
             Container(
               padding: const EdgeInsets.all(20),
               margin: const EdgeInsets.all(20),
@@ -62,12 +65,12 @@ class _SubjectProgressState extends State<SubjectProgress> {
                     ),
                     child: Column(
                       children: [
-                        Text(
+                        const Text(
                           'Class Section - Subject',
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                         ),
                         vGap(10),
-                        Text(
+                        const Text(
                           'Lesson Plan',
                           style: TextStyle(fontSize: 12,),
                         ),
@@ -121,7 +124,7 @@ class _SubjectProgressState extends State<SubjectProgress> {
                           height: 80,
                           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
                           decoration: BoxDecoration(
-                            color: Color(0xFFFFFFFF),
+                            color: const Color(0xFFFFFFFF),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: Colors.green),
                             boxShadow : const [
