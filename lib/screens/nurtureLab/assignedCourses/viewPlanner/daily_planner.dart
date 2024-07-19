@@ -679,7 +679,9 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                                 child: Wrap(
                                                                     spacing: 8,
                                                                     children: (currentDetail.skills).map((skill) {
-                                                                      return Tooltip(
+                                                                      return skill.status != 'Active'?
+                                                                      const SizedBox.shrink():
+                                                                      Tooltip(
                                                                         message: skill.name,
                                                                         triggerMode: TooltipTriggerMode.tap,
                                                                         child: Container(
@@ -717,7 +719,9 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                                 child: Wrap(
                                                                     spacing: 8,
                                                                     children: (currentDetail.methodologies).map((methodology) {
-                                                                      return Tooltip(
+                                                                      return methodology.status != 'Active'?
+                                                                      const SizedBox.shrink():
+                                                                      Tooltip(
                                                                         message: methodology.name,
                                                                         triggerMode: TooltipTriggerMode.tap,
                                                                         child: Container(

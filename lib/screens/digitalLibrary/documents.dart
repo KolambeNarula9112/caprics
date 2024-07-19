@@ -402,8 +402,16 @@ class _DocumentState extends State<Document> {
                                         IconButton(
                                             onPressed:
                                             true?
-                                            () {
-                                              downloadDocumentData(context, currentContent);
+                                            (Constants.downloadedContent.contains(currentContent.id!))? null:
+                                            () async {
+                                              currentDownloadingContent = currentContent.id!;
+                                              setState(() {});
+                                              await downloadDocumentData(context, currentContent);
+                                              Constants.downloadedContent.add(currentContent.id!);
+                                              SharedPreferences sf = await SharedPreferences.getInstance();
+                                              sf.setStringList(Constants.downloadedContentKey, Constants.downloadedContent);
+                                              currentDownloadingContent = '';
+                                              setState(() {});
                                             } :
                                             (Constants.downloadedContent.contains(currentContent.id!))? null: () async {
                                               debugPrint('on tap ##### 1');
