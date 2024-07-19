@@ -4,7 +4,7 @@ import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Constants {
-  static bool prod = false, downloadingCourse = false;
+  static bool prod = true, downloadingCourse = false;
   static String capricsBaseAPI = prod ? 'https://api.caprics.app/api/' : 'https://apiuat.caprics.app/api/';
   static String capricsUploadsAPI = prod ? 'https://api.caprics.app/' : 'https://apiuat.caprics.app/';
   static double height = 0, width = 0;
@@ -25,6 +25,7 @@ class Constants {
       domainKey = 'DOMAIN',
       taxanomyKey = 'TAXANOMY',
       downloadedCoursesKey = 'DOWNLOADED_COURSES',
+      downloadedDocumentsKey = 'DOWNLOADED_DOCUMENTS',
       skillsKey = 'SKILLS',
       methodologiesKey = 'METHODOLOGIES',
       totalStorageKey = 'TOTAL_STORAGE',
@@ -36,7 +37,7 @@ class Constants {
   static List<String> downloadedContent = [];
   static Map<String, dynamic> locator = {};
 
-  static singOut(context) async {
+  static signOut(context) async {
     SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
     sharedPreferences.setBool(Constants.userLoggedInKey, false);
     sharedPreferences.setString(Constants.accessToken, '');

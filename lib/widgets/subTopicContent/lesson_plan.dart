@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/get_file_icon.dart';
-import 'package:caprics/helperFunctions/offlineSync/download_course_data.dart';
+import 'package:caprics/helperFunctions/offlineSync/course/download_course_data.dart';
 import 'package:caprics/helperFunctions/pod_player_controller_initializer.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/screens/digitalLibrary/view_content.dart';
@@ -637,7 +637,7 @@ class _LessonPlanState extends State<LessonPlan> {
                   break;
                 case 'pdf':
                 case 'ppt':
-                  nextScreen(context, ViewContent(download: true, fileName: fileName));
+                  nextScreen(context, ViewContent(allowDownload: true, fileName: fileName));
                   break;
                 default:
                   launchUrl(Uri.parse(fileName),
@@ -672,9 +672,9 @@ class _LessonPlanState extends State<LessonPlan> {
                 }
                 if(contentLink.isNotEmpty) {
                   if(gotContents[page.contentId]?.visibility == 'Public') {
-                    nextScreen(context, ViewContent(content: gotContents[page.contentId]!, download: true));
+                    nextScreen(context, ViewContent(content: gotContents[page.contentId]!, allowDownload: true));
                   } else {
-                    nextScreen(context, ViewContent(content: gotContents[page.contentId]!, download: false));
+                    nextScreen(context, ViewContent(content: gotContents[page.contentId]!, allowDownload: false));
                   }
                 }
               },
@@ -712,7 +712,7 @@ class _LessonPlanState extends State<LessonPlan> {
             contentWidget = InkWell(
               onTap: () {
                 // debugPrint('inApp view $fileName');
-                nextScreen(context, ViewContent(download: true, fileName: fileName));
+                nextScreen(context, ViewContent(allowDownload: true, fileName: fileName));
 
                 // openPdfViewBottomSheet(fileName, download: true);
 

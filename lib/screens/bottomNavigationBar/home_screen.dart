@@ -83,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 20),
               ElevatedButton(
                   onPressed: () {
-                    Constants.singOut(context);
+                    Constants.signOut(context);
                     // print(Constants.userIdValue);
                   },
                   child: const Text('Sign Out')

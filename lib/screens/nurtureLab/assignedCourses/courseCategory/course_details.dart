@@ -7,7 +7,6 @@ import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/subjectModels/school_admin_subject_model.dart';
 import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/all_subtopic_%20slider_view.dart';
-import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/course_overview_related_courses.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/lessonPlanOverview/lesson_plan_overview.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
@@ -77,6 +76,9 @@ class _CourseDetailsState extends State<CourseDetails> {
     getSchoolAdminSubjectsByBranchId().then((value) => schoolAdminSubjects = value);
     getCourseDetails(widget.course.id).then((course) {
       courseDetails = course;
+      for(var topic in courseDetails.topics) {
+        topic.subTopics.removeWhere((subtopic) => subtopic.visibility == false);
+      }
       for (int i = 0; i < course.topics.length; i++) {
         // debugPrint('topic length: ${course.topics.length} // current $i');
         expandableControllerList.add(ExpandableController());
@@ -855,7 +857,9 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                               child: Wrap(
                                                                 spacing: 0,
                                                                 children: (courseDetails.topics[i].skills).map((skill) {
-                                                                  return Tooltip(
+                                                                  return skill.status != 'Active'?
+                                                                  const SizedBox.shrink():
+                                                                  Tooltip(
                                                                     message: skill.name,
                                                                     triggerMode: TooltipTriggerMode.tap,
                                                                     child: Container(
@@ -893,7 +897,9 @@ class _CourseDetailsState extends State<CourseDetails> {
                                                                   Axis.horizontal,
                                                                   child: Wrap(
                                                                     children: (courseDetails.topics[i].methodologies).map((method) {
-                                                                      return Tooltip(
+                                                                      return method.status != 'Active'?
+                                                                      const SizedBox.shrink():
+                                                                      Tooltip(
                                                                         message: method.name,
                                                                         triggerMode: TooltipTriggerMode.tap,
                                                                         child: Container(

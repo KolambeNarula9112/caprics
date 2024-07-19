@@ -56,7 +56,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         for(var domain in allDomains) {
           if(domain.id == item.id) {
             try{
-              len = await File(domain.fileName.replaceAll('%20', ' ')).length();
+              len = await File(domain.fileName).length();
               domainStorage += len;
             } catch(e) {
               Exception(PathNotFoundException);
@@ -68,7 +68,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         if(!itemFound) {
           item.fileName = await getFile(item.fileName);
           try{
-            len = await File(item.fileName.replaceAll('%20', ' ')).length();
+            len = await File(item.fileName).length();
             domainStorage += len;
           } catch (e) {
             Exception(PathNotFoundException);
@@ -91,7 +91,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         for(var taxanomy in allTaxanomy) {
           if(taxanomy.id == item.id) {
             try{
-              len = await File(taxanomy.fileName.replaceAll('%20', ' ')).length();
+              len = await File(taxanomy.fileName).length();
               taxanomyStorage += len;
             } catch(e) {
               Exception(PathNotFoundException);
@@ -103,7 +103,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         if(!itemFound) {
           item.fileName = await getFile(item.fileName);
           try{
-            len = await File(item.fileName.replaceAll('%20', ' ')).length();
+            len = await File(item.fileName).length();
             taxanomyStorage += len;
           } catch (e) {
             Exception(PathNotFoundException);
@@ -126,7 +126,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         for(var skill in allSkills) {
           if(skill.id == item.id) {
             try{
-              len = await File((skill.fileName ?? '').replaceAll('%20', ' ')).length();
+              len = await File((skill.fileName ?? '')).length();
               skillsStorage += len;
             } catch(e) {
               Exception(PathNotFoundException);
@@ -138,7 +138,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         if(!itemFound) {
           item.fileName = await getFile(item.fileName);
           try{
-            len = await File((item.fileName ?? '').replaceAll('%20', ' ')).length();
+            len = await File((item.fileName ?? '')).length();
             skillsStorage += len;} catch (e) {
             Exception(PathNotFoundException);
           }
@@ -160,7 +160,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         for(var methodology in allMethodologies) {
           if(methodology.id == item.id) {
             try{
-              len = await File(methodology.fileName.replaceAll('%20', ' ')).length();
+              len = await File(methodology.fileName).length();
               methodologiesStorage += len;
             } catch(e) {
               Exception(PathNotFoundException);
@@ -172,7 +172,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
         if(!itemFound) {
           item.fileName = await getFile(item.fileName);
           try{
-            len = await File(item.fileName.replaceAll('%20', ' ')).length();
+            len = await File(item.fileName).length();
             methodologiesStorage += len;
           } catch (e) {
             Exception(PathNotFoundException);
@@ -196,7 +196,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
       courseCategory['iconPath'] = value;
       int len =0;
       try{
-        len = await File(value.replaceAll('%20', ' ')).length();
+        len = await File(value).length();
         courseStorage += len;
       } catch (e) {
         Exception(PathNotFoundException);
@@ -208,7 +208,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
       response['fileName'] = value;
       int len =0;
       try{
-        len = await File(value.replaceAll('%20', ' ')).length();
+        len = await File(value).length();
         courseStorage += len;
       } catch (e) {
         Exception(PathNotFoundException);
@@ -228,7 +228,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
                     page['content']['image'] = value;
                     int len = 0;
                     try {
-                      len = await File(value.replaceAll('%20', ' ')).length();
+                      len = await File(value).length();
                       courseStorage += len;
                     } catch (e) {
                       Exception(PathNotFoundException);
@@ -241,7 +241,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
                     page['contentId'] = value;
                     int len = 0;
                     try {
-                      len = await File(value.replaceAll('%20', ' ')).length();
+                      len = await File(value).length();
                       courseStorage += len;
                     } catch (e) {
                       Exception(PathNotFoundException);
@@ -256,7 +256,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
                       page['content']['image'][i] = value;
                       int len = 0;
                       try {
-                        len = await File(value.replaceAll('%20', ' ')).length();
+                        len = await File(value).length();
                         courseStorage += len;
                       } catch (e) {
                         Exception(PathNotFoundException);
@@ -272,7 +272,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
                     await getFile(page['content']['file']).then((value) async {
                       page['content']['file'] = value;
                       try {
-                        courseStorage += await File(value.replaceAll('%20', ' ')).length();
+                        courseStorage += await File(value).length();
                       } catch (e) {
                         Exception(PathNotFoundException);
                       }
@@ -287,7 +287,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
                     await getFile((con.contentUrl ?? '')).then((value) async {
                       page['contentId'] = value;
                       try {
-                        courseStorage += await File(value.replaceAll('%20', ' ')).length();
+                        courseStorage += await File(value).length();
                       } catch (e) {
                         Exception(PathNotFoundException);
                       }
@@ -304,7 +304,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
                     page['content']['file'] = value;
                     int len = 0;
                     try {
-                      len = await File(value.replaceAll('%20', ' ')).length();
+                      len = await File(value).length();
                       courseStorage += len;
                     } catch (e) {
                       Exception(PathNotFoundException);
@@ -322,7 +322,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
                     await getFile(page['content']['file']).then((value) async {
                       page['content']['file'] = value;
                       try {
-                        courseStorage += await File(value.replaceAll('%20', ' ')).length();
+                        courseStorage += await File(value).length();
                       } catch (e) {
                         Exception(PathNotFoundException);
                       }
@@ -337,7 +337,7 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
                     await getFile((con.contentUrl ?? '')).then((value) async {
                       page['contentId'] = value;
                       try {
-                        courseStorage += await File(value.replaceAll('%20', ' ')).length();
+                        courseStorage += await File(value).length();
                       } catch (e) {
                         Exception(PathNotFoundException);
                       }
@@ -368,8 +368,6 @@ downloadCourseData(context, {courseId, gradeName, subjectName, subjectColorCode,
     Constants.downloadingCourse = false;
   }
   return false;
-
-
 }
 
 Future<String> getFile(url) async {
@@ -396,5 +394,5 @@ Future<String> getFile(url) async {
     }
   });
 
-  return filePath;
+  return filePath.replaceAll('%20', ' ');
 }

@@ -19,7 +19,7 @@ Future<List<Branch>> getBranches(context) async {
     }
   } catch (e) {
     if(response['message'] == 'Access Token Expired'){
-      Constants.singOut(context);
+      Constants.signOut(context);
       showSnackbar(context, 'Please login again');
     }
 

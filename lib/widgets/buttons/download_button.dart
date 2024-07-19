@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/helperFunctions/offlineSync/download_course_data.dart';
+import 'package:caprics/helperFunctions/offlineSync/course/download_course_data.dart';
 import 'package:caprics/stateManagementProviders/downloads/downloaded_courses_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';

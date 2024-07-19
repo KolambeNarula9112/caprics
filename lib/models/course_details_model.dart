@@ -148,15 +148,18 @@ class SubTopicModel {
     required this.name,
     required this.description,
     required this.id,
+    required this.visibility,
   });
   late final String name;
   late final String description;
+  late final bool visibility;
   List<TabModel> tabs = [];
   late final String id;
 
   SubTopicModel.fromJson(Map<String, dynamic> json) {
     name = json['name'];
     description = json['description'] ?? "";
+    visibility = json['visibility'] ?? true;
     if(json['tabs'] != null || json['tabs'].isNotEmpty) {
       tabs = List.from(json['tabs']).map((e) => TabModel.fromJson(e)).toList();
     }
@@ -167,6 +170,7 @@ class SubTopicModel {
     final data = <String, dynamic>{};
     data['name'] = name;
     data['_id'] = id;
+    data['visibility'] = visibility;
     data['description'] = description;
     if(tabs.isNotEmpty) {
       data['tabs'] = tabs.map((e) => e.toJson()).toList();
