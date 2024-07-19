@@ -1,4 +1,5 @@
 import 'package:caprics/models/categoryModels/course_category.dart';
+import 'package:flutter/material.dart';
 
 class TopicLevelModel {
   TopicId? topicId;
@@ -77,16 +78,20 @@ class Categories {
   Categories({this.categoryId, this.courses, this.id});
 
   Categories.fromJson(Map<String, dynamic> json) {
+    debugPrint('enter 2.1');
     categoryId = json['categoryId'] != null
         ? CourseCategoryModel.fromJson(json['categoryId'])
         : null;
+    debugPrint('enter 2.2');
     if (json['courses'] != null) {
       courses = <Courses>[];
       json['courses'].forEach((v) {
         courses!.add(Courses.fromJson(v));
       });
     }
+    debugPrint('enter 2.2');
     id = json['_id'];
+    debugPrint('enter 2.3');
   }
 
   Map<String, dynamic> toJson() {
