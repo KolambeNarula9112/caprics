@@ -729,6 +729,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                               if (courseOverview?.courseId?.id == courseDetails.id)
                                 GestureDetector(
                                   onTap: (){
+                                    (courseOverview?.courseLevelCategories ?? []).removeWhere((element) => element.categoryId == null);
                                     nextScreen(context, CourseOverviewRelatedCourses(courseOverview?.courseLevelCategories ?? [], widget.course, 0));
                                   },
                                   child: const Padding(

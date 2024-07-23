@@ -99,6 +99,7 @@ class _MediaScreenState extends State<MediaScreen>  {
         dashboardContentPaginationData = value[1];
         content = [...content, ...value[0]];
         filteredContent = [...filteredContent, ...value[0]];
+        debugPrint('@@@ filteredcontent $filteredContent');
         for(var grade in grades) {
           if(!uniqueGrades.contains(grade.gradeId)) {
             uniqueGrades.add(grade.gradeId);
@@ -133,6 +134,7 @@ class _MediaScreenState extends State<MediaScreen>  {
         dataFetched = true;
         if(mounted) {
           setState(() {});
+          debugPrint('!!!!!! $contentCategories');
         }
       } else {
         failedToGetData = true;
@@ -533,11 +535,14 @@ class _MediaScreenState extends State<MediaScreen>  {
                       Center(child: Text('Failed to fetch content!', style: setTextStyle(14, FontWeight.w500),),):
                       (subjectsFetched && gradesFetched)?
                       (
-                          filteredContent.isEmpty?
-                          Center(child: Padding(
-                            padding: const EdgeInsets.only(top: 20),
-                            child: Text('No Content Found!', style: setTextStyle(20, FontWeight.w500)),
-                          )):
+                          filteredContent.isEmpty ?
+                          Center(
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 20),
+                                child: Text('No Content Found!',
+                                    style: setTextStyle(20, FontWeight.w500)),
+                              )
+                          ) :
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             child: Column(
@@ -802,7 +807,6 @@ class _MediaScreenState extends State<MediaScreen>  {
             for(var content in contentCategories) {
               if(item.contentCategory != null) {
                 if(content[2] && content[0] == item.contentCategory?.id) {
-                  debugPrint('atleast one category selected if 2');
                   categoryFilter = true;
                   break;
                 }

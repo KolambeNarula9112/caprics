@@ -21,6 +21,7 @@ import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
+import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
 import 'package:caprics/widgets/not_found_alert_dialog.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/snackbar.dart';
@@ -93,7 +94,9 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
           uniqueDays.sort();
           if(uniqueDays.isNotEmpty){
             isSelected = uniqueDays[0];
-            tabController = TabController(length: uniqueDays.length, vsync: this);
+            if(mounted) {
+              tabController = TabController(length: uniqueDays.length, vsync: this);
+            }
             tabController.addListener(() {
               // debugPrint('swiped ${tabController.index}');
               isSelected = uniqueDays[tabController.index];
@@ -432,383 +435,405 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                       ),
                     ),
                     Flexible(
-                      child: TabBarView(
-                        controller: tabController,
-                          children: uniqueDays.map((e) {
-                            int i, j;
-                            for (i = 0; i < details.length; i++) {
-                              for (j = i+1; j < details.length; j++) {
-                                if (details[j].dayOrder!.compareTo(details[i].dayOrder!) < 1) {
-                                  var temp = details[j];
-                                  details[j] = details[i];
-                                  details[i] = temp;
-
-                                }
+                      child: FutureBuilder(
+                          future: lessonPlanOverview(context, course.id),
+                          builder: (context, snapshot) {
+                            if (snapshot.hasError || snapshot.data.toString() == 'error') {
+                              return const Text('Failed to load related tags!');
+                            } else if (!snapshot.hasData) {
+                              return Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  child: getCircularProgressIndicator(),
+                                ),
+                              );
+                            } else {
+                              CourseOverviewModel? courseOverview;
+                              if (snapshot.data.toString() != 'empty') {
+                                courseOverview = snapshot.data;
                               }
-                            }
-                            return details.isEmpty?
-                            Text('No subtopics found!', style: setTextStyle(16, FontWeight.w500)):
-                            ListView.builder(
-                              itemCount: details.length,
-                              shrinkWrap: true,
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
-                              // physics: const NeverScrollableScrollPhysics(),
-                              itemBuilder: (context, index) {
-                                Details currentDetail = details[index];
-                                int stat = getButtonColor(index);
-                                // debugPrint('button color stat: $stat');
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 20),
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(10),
-                                        color: Colors.white,
-                                        boxShadow: [
-                                          BoxShadow(
-                                              color: Colors.grey.withOpacity(0.5),
-                                              offset: const Offset(0, 1),
-                                              blurRadius: 4,
-                                              spreadRadius: 0.5)
-                                        ]
-                                    ),
-                                    child: ExpandablePanel(
-                                        controller: expandableControllerList[index]..addListener(() {
-                                          setState(() {});
-                                        }),
-                                        theme: const ExpandableThemeData(
-                                            hasIcon: false,
-                                            useInkWell: false,
-                                            animationDuration: Duration(milliseconds: 200)),
-                                        header: Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius: expandableControllerList[index].expanded
-                                                ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
-                                                : BorderRadius.circular(10),
-                                            color: appColorSeaBlueLight,
-                                          ),
-                                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                          child: Row(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Flexible(
-                                                child: Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                  children: [
-                                                    Flexible(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          Text(
-                                                            (currentDetail.topic?.topicName ?? ''),
-                                                            style: setTextStyle(16, FontWeight.w600),
-                                                          ),
-                                                        ],
+                              return TabBarView(
+                                  controller: tabController,
+                                  children: uniqueDays.map((e) {
+                                    int i, j;
+                                    for (i = 0; i < details.length; i++) {
+                                      for (j = i+1; j < details.length; j++) {
+                                        if (details[j].dayOrder!.compareTo(details[i].dayOrder!) < 1) {
+                                          var temp = details[j];
+                                          details[j] = details[i];
+                                          details[i] = temp;
+
+                                        }
+                                      }
+                                    }
+                                    return SingleChildScrollView(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: [
+                                          if (courseOverview?.courseId?.id == courseDetails.id)
+                                            GestureDetector(
+                                              onTap: (){
+                                                (courseOverview?.courseLevelCategories ?? []).removeWhere((element) => element.categoryId == null);
+                                                nextScreen(context, CourseOverviewRelatedCourses(courseOverview?.courseLevelCategories ?? [], widget.course, 0));
+                                              },
+                                              child: const Padding(
+                                                padding: EdgeInsets.only(left: 30, right: 10, top: 0),
+                                                child: ImageIcon(
+                                                  AssetImage('assets/icons/link.png'),
+                                                  size: 15,
+                                                ),
+                                              ),
+                                            ),
+                                          vGap(10),
+                                          details.isEmpty?
+                                          Text('No subtopics found!', style: setTextStyle(16, FontWeight.w500)):
+                                          ListView.builder(
+                                            itemCount: details.length,
+                                            shrinkWrap: true,
+                                            physics: const NeverScrollableScrollPhysics(),
+                                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                                            // physics: const NeverScrollableScrollPhysics(),
+                                            itemBuilder: (context, index) {
+                                              Details currentDetail = details[index];
+                                              int stat = getButtonColor(index);
+                                              // debugPrint('button color stat: $stat');
+                                              return Padding(
+                                                padding: const EdgeInsets.only(bottom: 20),
+                                                child: Container(
+                                                  decoration: BoxDecoration(
+                                                      borderRadius: BorderRadius.circular(10),
+                                                      color: Colors.white,
+                                                      boxShadow: [
+                                                        BoxShadow(
+                                                            color: Colors.grey.withOpacity(0.5),
+                                                            offset: const Offset(0, 1),
+                                                            blurRadius: 4,
+                                                            spreadRadius: 0.5)
+                                                      ]
+                                                  ),
+                                                  child: ExpandablePanel(
+                                                      controller: expandableControllerList[index]..addListener(() {
+                                                        setState(() {});
+                                                      }),
+                                                      theme: const ExpandableThemeData(
+                                                          hasIcon: false,
+                                                          useInkWell: false,
+                                                          animationDuration: Duration(milliseconds: 200)),
+                                                      header: Container(
+                                                        decoration: BoxDecoration(
+                                                          borderRadius: expandableControllerList[index].expanded
+                                                              ? const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10))
+                                                              : BorderRadius.circular(10),
+                                                          color: appColorSeaBlueLight,
+                                                        ),
+                                                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                                        child: Row(
+                                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                          children: [
+                                                            Flexible(
+                                                              child: Row(
+                                                                crossAxisAlignment: CrossAxisAlignment.center,
+                                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                children: [
+                                                                  Flexible(
+                                                                    child: Row(
+                                                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                                                      children: [
+                                                                        Text(
+                                                                          (currentDetail.topic?.topicName ?? ''),
+                                                                          style: setTextStyle(16, FontWeight.w600),
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                  ),
+                                                                  if(currentDetail.topic!.duration > 0)
+                                                                    Text('${currentDetail.topic?.duration} ${(currentDetail.topic?.duration ?? 0) > 1? widget.courseCategory.topicAliasPlural: widget.courseCategory.topicAliasSingular}',style: setTextStyle(13, FontWeight.w500),),
+                                                                  if(course.isPrePrimary == false)
+                                                                    Padding(
+                                                                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                                                      child: GestureDetector(
+                                                                        onTap: () async {
+                                                                          showModalBottomSheet(
+                                                                              context: context,
+                                                                              builder: (context) => SizedBox(
+                                                                                width: double.maxFinite,
+                                                                                child: Column(
+                                                                                  mainAxisSize: MainAxisSize.min,
+                                                                                  children: [
+                                                                                    Padding(
+                                                                                      padding: const EdgeInsets.symmetric(vertical: 20),
+                                                                                      child: getCircularProgressIndicator(),
+                                                                                    ),
+                                                                                  ],
+                                                                                ),
+                                                                              )
+                                                                          );
+                                                                          await getGradesAndProgress(details[index].id);
+                                                                          List filteredList = [];
+                                                                          for (int ind = 0; ind < gradesList.length; ind++) {
+                                                                            if (gradesList[ind].keys.first.gradeId ==
+                                                                                widget.course.gradeId.id) {
+                                                                              filteredList.add([
+                                                                                gradesList[ind].keys.first.sectionName,
+                                                                                gradesList[ind][gradesList[ind].keys.first] ==
+                                                                                    CompleteStatus.complete,
+                                                                                gradesList[ind].keys.first.id,
+                                                                                getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
+                                                                              ]);
+                                                                            }
+                                                                          }
+                                                                          popScreen(context);
+                                                                          if(filteredList.isNotEmpty) {
+                                                                            showClassCompletionBottomSheet(context, filteredList, currentDetail.id);
+                                                                          } else {
+                                                                            showNotFoundAlertDialog(context, 'You do not have access to any sections!', 1);
+                                                                          }
+                                                                        },
+                                                                        child: Icon(
+                                                                          Icons.check_circle,
+                                                                          color: (stat == 0)?
+                                                                          Colors.grey:
+                                                                          (stat == 2? Colors.green: Colors.orange),
+                                                                          size: 18,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                  expandableControllerList[index].expanded ?
+                                                                  const Icon(Icons.keyboard_arrow_up_rounded,) :
+                                                                  const Icon(Icons.keyboard_arrow_down_rounded,),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
                                                       ),
-                                                    ),
-                                                    if(currentDetail.topic!.duration > 0)
-                                                      Text('${currentDetail.topic?.duration} ${(currentDetail.topic?.duration ?? 0) > 1? widget.courseCategory.topicAliasPlural: widget.courseCategory.topicAliasSingular}',style: setTextStyle(13, FontWeight.w500),),
-                                                    if(course.isPrePrimary == false)
-                                                      Padding(
-                                                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                                                        child: GestureDetector(
-                                                          onTap: () async {
-                                                            showModalBottomSheet(
-                                                                context: context,
-                                                                builder: (context) => SizedBox(
-                                                                  width: double.maxFinite,
-                                                                  child: Column(
-                                                                    mainAxisSize: MainAxisSize.min,
+                                                      collapsed: Container(),
+                                                      expanded: GestureDetector(
+                                                        onTap: () {
+                                                          // debugPrint('current detail ${jsonEncode(currentDetail)}');
+
+                                                          nextScreen(
+                                                              context,
+                                                              ViewPlannerAllSubtopicsDayWise(
+                                                                  course: course,
+                                                                  details: details,
+                                                                  selectedIndex: index,
+                                                                  courseDetails: courseDetails,
+                                                                  getStaffProgressByCourseCallback: callbackFunction
+                                                              )
+                                                          );
+
+
+                                                          // SubTopicModel? passingSubtopic;
+                                                          // for(var topic in courseDetails.topics) {
+                                                          //   if(topic.id == currentDetail.topic?.id) {
+                                                          //     for(var subtopic in (topic.subTopics)) {
+                                                          //       if(subtopic.id == currentDetail.id) {
+                                                          //         passingSubtopic = subtopic;
+                                                          //         break;
+                                                          //       }
+                                                          //     }
+                                                          //     if(passingSubtopic != null) {
+                                                          //       break;
+                                                          //     }
+                                                          //   }
+                                                          // }
+                                                          // if(passingSubtopic != null) {
+                                                          //   currentSubtopicId = passingSubtopic.id;
+                                                          //   nextScreen(
+                                                          //       context,
+                                                          //       SubTopicDetails(
+                                                          //           course,
+                                                          //           currentDetail.topic?.topicName ?? '',
+                                                          //           passingSubtopic, callbackFunction,
+                                                          //           viewOnly: course.isPrePrimary ?? false,
+                                                          //       )
+                                                          //   );
+                                                          // }
+                                                        },
+                                                        child: Padding(
+                                                          padding: const EdgeInsets.only(top:5, bottom: 5, left: 10, right: 10),
+                                                          child: Column(
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            mainAxisSize: MainAxisSize.min,
+                                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                            children: [
+                                                              Row(
+                                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                children: [
+                                                                  Flexible(
+                                                                    child: SizedBox(
+                                                                      width: double.maxFinite,
+                                                                      child: Padding(
+                                                                        padding: const EdgeInsets.symmetric(vertical: 5),
+                                                                        child: Text(
+                                                                          currentDetail.name?? '',
+                                                                          style: setTextStyle(13, FontWeight.w500,),
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                  const Icon(Icons.chevron_right_rounded)
+                                                                ],
+                                                              ),
+                                                              if(currentDetail.description != null)
+                                                                Padding(
+                                                                  padding: const EdgeInsets.symmetric(vertical: 5),
+                                                                  child: Text(
+                                                                    currentDetail.description!,
+                                                                    style: setTextStyle(11, FontWeight.w500,appColorBlack),
+                                                                    maxLines: 2,
+                                                                    overflow: TextOverflow.ellipsis,
+                                                                  ),
+                                                                ),
+                                                              if(currentDetail.skills.isNotEmpty)
+                                                                Row(
+                                                                  children: [
+                                                                    Text(
+                                                                      'Skills',
+                                                                      style: setTextStyle(13, FontWeight.w600,),
+                                                                      overflow: TextOverflow.ellipsis,
+                                                                    ),
+                                                                    const SizedBox(width: 10),
+                                                                    Expanded(
+                                                                      child: SingleChildScrollView(
+                                                                        scrollDirection: Axis.horizontal,
+                                                                        child: Wrap(
+                                                                            spacing: 8,
+                                                                            children: (currentDetail.skills).map((skill) {
+                                                                              return skill.status != 'Active'?
+                                                                              const SizedBox.shrink():
+                                                                              Tooltip(
+                                                                                message: skill.name,
+                                                                                triggerMode: TooltipTriggerMode.tap,
+                                                                                child: Container(
+                                                                                  height: 40,
+                                                                                  decoration: BoxDecoration(
+                                                                                      shape: BoxShape.circle,
+                                                                                      color: getColorFromHexString(skill.colorCode)
+                                                                                  ),
+                                                                                  padding: const EdgeInsets.all(5),
+                                                                                  child: Image.network(
+                                                                                      ((skill.fileName ?? '').contains('s3') && skill.fileName != null)?
+                                                                                      skill.fileName!:
+                                                                                      Constants.capricsUploadsAPI + (skill.fileName ?? ''),
+                                                                                      fit: BoxFit.fill
+                                                                                  ),
+                                                                                ),
+                                                                              );
+                                                                            }).toList()),
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              if(currentDetail.methodologies.isNotEmpty)
+                                                                Row(
+                                                                  children: [
+                                                                    Text(
+                                                                      'Multiple Intelligence',
+                                                                      style: setTextStyle(13, FontWeight.w600,),
+                                                                      overflow: TextOverflow.ellipsis,
+                                                                    ),
+                                                                    const SizedBox(width: 10),
+                                                                    Expanded(
+                                                                      child: SingleChildScrollView(
+                                                                        scrollDirection: Axis.horizontal,
+                                                                        child: Wrap(
+                                                                            spacing: 8,
+                                                                            children: (currentDetail.methodologies).map((methodology) {
+                                                                              return methodology.status != 'Active'?
+                                                                              const SizedBox.shrink():
+                                                                              Tooltip(
+                                                                                message: methodology.name,
+                                                                                triggerMode: TooltipTriggerMode.tap,
+                                                                                child: Container(
+                                                                                  height: 40,
+                                                                                  decoration: BoxDecoration(
+                                                                                      shape: BoxShape.circle,
+                                                                                      color: getColorFromHexString(methodology.colorCode)
+                                                                                  ),
+                                                                                  clipBehavior: Clip.hardEdge,
+                                                                                  padding: const EdgeInsets.all(5),
+                                                                                  child: Image.network(
+                                                                                      methodology.fileName.contains('s3')?
+                                                                                      methodology.fileName:
+                                                                                      Constants.capricsUploadsAPI + methodology.fileName,
+                                                                                      fit: BoxFit.fill
+                                                                                  ),
+                                                                                ),
+                                                                              );
+                                                                            }).toList()),
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              for (int i = 0; i < ((courseOverview?.topicLevel?.length) ?? 0); i++)
+                                                                if (courseOverview?.topicLevel?[i].topicId?.id == currentDetail.topic?.id)
+                                                                  Column(
                                                                     children: [
-                                                                      Padding(
-                                                                        padding: const EdgeInsets.symmetric(vertical: 20),
-                                                                        child: getCircularProgressIndicator(),
+                                                                      const SizedBox(height: 8),
+                                                                      SingleChildScrollView(
+                                                                        scrollDirection: Axis.horizontal,
+                                                                        child: Wrap(
+                                                                            spacing: 8,
+                                                                            children: courseOverview?.topicLevel?[i].categories
+                                                                                ?.map((e) => GestureDetector(
+                                                                              onTap: () {
+                                                                                int index = courseOverview?.topicLevel?[i].categories?.indexOf(e) ?? 0;
+                                                                                nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.topicLevel![i].categories!, course, index));
+                                                                              },
+                                                                              child: Container(
+                                                                                decoration: BoxDecoration(
+                                                                                  borderRadius: BorderRadius.circular(20),
+                                                                                  color: getColorFromHexString(e.categoryId?.colorCode),
+                                                                                ),
+                                                                                child: Row(
+                                                                                  mainAxisSize: MainAxisSize.min,
+                                                                                  children: [
+                                                                                    Container(
+                                                                                      decoration: const BoxDecoration(
+                                                                                        shape: BoxShape.circle,
+                                                                                      ),
+                                                                                      height: 35,
+                                                                                      padding: const EdgeInsets.all(3),
+                                                                                      child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId?.logo ?? ''))),
+                                                                                    ),
+                                                                                    const SizedBox(width: 4),
+                                                                                    Flexible(
+                                                                                      child: Text(
+                                                                                        '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.topicAliasPlural : e.categoryId!.topicAliasSingular}',
+                                                                                        style: setTextStyle(13, FontWeight.w500),
+                                                                                        overflow: TextOverflow.ellipsis,
+                                                                                      ),
+                                                                                    ),
+                                                                                    const SizedBox(width: 8),
+                                                                                  ],
+                                                                                ),
+                                                                              ),
+                                                                            ))
+                                                                                .toList() ??
+                                                                                []),
                                                                       ),
                                                                     ],
                                                                   ),
-                                                                )
-                                                            );
-                                                            await getGradesAndProgress(details[index].id);
-                                                            List filteredList = [];
-                                                            for (int ind = 0; ind < gradesList.length; ind++) {
-                                                              if (gradesList[ind].keys.first.gradeId ==
-                                                                  widget.course.gradeId.id) {
-                                                                filteredList.add([
-                                                                  gradesList[ind].keys.first.sectionName,
-                                                                  gradesList[ind][gradesList[ind].keys.first] ==
-                                                                      CompleteStatus.complete,
-                                                                  gradesList[ind].keys.first.id,
-                                                                  getCompletionStatus(gradesList[ind][gradesList[ind].keys.first]),
-                                                                ]);
-                                                              }
-                                                            }
-                                                            popScreen(context);
-                                                            if(filteredList.isNotEmpty) {
-                                                              showClassCompletionBottomSheet(context, filteredList, currentDetail.id);
-                                                            } else {
-                                                              showNotFoundAlertDialog(context, 'You do not have access to any sections!', 1);
-                                                            }
-                                                          },
-                                                          child: Icon(
-                                                            Icons.check_circle,
-                                                            color: (stat == 0)?
-                                                            Colors.grey:
-                                                            (stat == 2? Colors.green: Colors.orange),
-                                                            size: 18,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    expandableControllerList[index].expanded ?
-                                                    const Icon(Icons.keyboard_arrow_up_rounded,) :
-                                                    const Icon(Icons.keyboard_arrow_down_rounded,),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        collapsed: Container(),
-                                        expanded: FutureBuilder(
-                                          future: lessonPlanOverview(context, course.id),
-                                          builder: (context, snapshot) {
-                                            if (snapshot.hasError || snapshot.data.toString() == 'error') {
-                                              debugPrint('inside snapshot error: ${snapshot.error}');
-                                              return Text('Failed to load related tags! ${snapshot.hasError}');
-                                            } else if (!snapshot.hasData) {
-                                              return Center(
-                                                child: Padding(
-                                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                                  child: getCircularProgressIndicator(),
-                                                ),
-                                              );
-                                            } else {
-                                              CourseOverviewModel? courseOverview;
-                                              if (snapshot.data.toString() != 'empty') {
-                                                courseOverview = snapshot.data;
-                                              }
-                                              return GestureDetector(
-                                                onTap: () {
-                                                  // debugPrint('current detail ${jsonEncode(currentDetail)}');
-
-                                                  nextScreen(
-                                                      context,
-                                                      ViewPlannerAllSubtopicsDayWise(
-                                                          course: course,
-                                                          details: details,
-                                                          selectedIndex: index,
-                                                          courseDetails: courseDetails,
-                                                          getStaffProgressByCourseCallback: callbackFunction
-                                                      )
-                                                  );
-
-
-                                                  // SubTopicModel? passingSubtopic;
-                                                  // for(var topic in courseDetails.topics) {
-                                                  //   if(topic.id == currentDetail.topic?.id) {
-                                                  //     for(var subtopic in (topic.subTopics)) {
-                                                  //       if(subtopic.id == currentDetail.id) {
-                                                  //         passingSubtopic = subtopic;
-                                                  //         break;
-                                                  //       }
-                                                  //     }
-                                                  //     if(passingSubtopic != null) {
-                                                  //       break;
-                                                  //     }
-                                                  //   }
-                                                  // }
-                                                  // if(passingSubtopic != null) {
-                                                  //   currentSubtopicId = passingSubtopic.id;
-                                                  //   nextScreen(
-                                                  //       context,
-                                                  //       SubTopicDetails(
-                                                  //           course,
-                                                  //           currentDetail.topic?.topicName ?? '',
-                                                  //           passingSubtopic, callbackFunction,
-                                                  //           viewOnly: course.isPrePrimary ?? false,
-                                                  //       )
-                                                  //   );
-                                                  // }
-                                                },
-                                                child: Padding(
-                                                  padding: const EdgeInsets.only(top:5, bottom: 5, left: 10, right: 10),
-                                                  child: Column(
-                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                    mainAxisSize: MainAxisSize.min,
-                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                    children: [
-                                                      Row(
-                                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                        children: [
-                                                          Flexible(
-                                                            child: SizedBox(
-                                                              width: double.maxFinite,
-                                                              child: Padding(
-                                                                padding: const EdgeInsets.symmetric(vertical: 5),
-                                                                child: Text(
-                                                                  currentDetail.name?? '',
-                                                                  style: setTextStyle(13, FontWeight.w500,),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          const Icon(Icons.chevron_right_rounded)
-                                                        ],
-                                                      ),
-                                                      if(currentDetail.description != null)
-                                                        Padding(
-                                                          padding: const EdgeInsets.symmetric(vertical: 5),
-                                                          child: Text(
-                                                            currentDetail.description!,
-                                                            style: setTextStyle(11, FontWeight.w500,appColorBlack),
-                                                            maxLines: 2,
-                                                            overflow: TextOverflow.ellipsis,
-                                                          ),
-                                                        ),
-                                                      if(currentDetail.skills.isNotEmpty)
-                                                        Row(
-                                                          children: [
-                                                            Text(
-                                                              'Skills',
-                                                              style: setTextStyle(13, FontWeight.w600,),
-                                                              overflow: TextOverflow.ellipsis,
-                                                            ),
-                                                            const SizedBox(width: 10),
-                                                            Expanded(
-                                                              child: SingleChildScrollView(
-                                                                scrollDirection: Axis.horizontal,
-                                                                child: Wrap(
-                                                                    spacing: 8,
-                                                                    children: (currentDetail.skills).map((skill) {
-                                                                      return skill.status != 'Active'?
-                                                                      const SizedBox.shrink():
-                                                                      Tooltip(
-                                                                        message: skill.name,
-                                                                        triggerMode: TooltipTriggerMode.tap,
-                                                                        child: Container(
-                                                                          height: 40,
-                                                                          decoration: BoxDecoration(
-                                                                              shape: BoxShape.circle,
-                                                                              color: getColorFromHexString(skill.colorCode)
-                                                                          ),
-                                                                          padding: const EdgeInsets.all(5),
-                                                                          child: Image.network(
-                                                                              ((skill.fileName ?? '').contains('s3') && skill.fileName != null)?
-                                                                              skill.fileName!:
-                                                                              Constants.capricsUploadsAPI + (skill.fileName ?? ''),
-                                                                              fit: BoxFit.fill
-                                                                          ),
-                                                                        ),
-                                                                      );
-                                                                    }).toList()),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      if(currentDetail.methodologies.isNotEmpty)
-                                                        Row(
-                                                          children: [
-                                                            Text(
-                                                              'Multiple Intelligence',
-                                                              style: setTextStyle(13, FontWeight.w600,),
-                                                              overflow: TextOverflow.ellipsis,
-                                                            ),
-                                                            const SizedBox(width: 10),
-                                                            Expanded(
-                                                              child: SingleChildScrollView(
-                                                                scrollDirection: Axis.horizontal,
-                                                                child: Wrap(
-                                                                    spacing: 8,
-                                                                    children: (currentDetail.methodologies).map((methodology) {
-                                                                      return methodology.status != 'Active'?
-                                                                      const SizedBox.shrink():
-                                                                      Tooltip(
-                                                                        message: methodology.name,
-                                                                        triggerMode: TooltipTriggerMode.tap,
-                                                                        child: Container(
-                                                                          height: 40,
-                                                                          decoration: BoxDecoration(
-                                                                              shape: BoxShape.circle,
-                                                                              color: getColorFromHexString(methodology.colorCode)
-                                                                          ),
-                                                                          clipBehavior: Clip.hardEdge,
-                                                                          padding: const EdgeInsets.all(5),
-                                                                          child: Image.network(
-                                                                              methodology.fileName.contains('s3')?
-                                                                              methodology.fileName:
-                                                                              Constants.capricsUploadsAPI + methodology.fileName,
-                                                                              fit: BoxFit.fill
-                                                                          ),
-                                                                        ),
-                                                                      );
-                                                                    }).toList()),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      for (int i = 0; i < ((courseOverview?.topicLevel?.length) ?? 0); i++)
-                                                        if (courseOverview?.topicLevel?[i].topicId?.id == currentDetail.topic?.id)
-                                                          Column(
-                                                            children: [
-                                                              const SizedBox(height: 8),
-                                                              SingleChildScrollView(
-                                                                scrollDirection: Axis.horizontal,
-                                                                child: Wrap(
-                                                                    spacing: 8,
-                                                                    children: courseOverview?.topicLevel?[i].categories
-                                                                        ?.map((e) => GestureDetector(
-                                                                      onTap: () {
-                                                                        int index = courseOverview?.topicLevel?[i].categories?.indexOf(e) ?? 0;
-                                                                        nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.topicLevel![i].categories!, course, index));
-                                                                      },
-                                                                      child: Container(
-                                                                        decoration: BoxDecoration(
-                                                                          borderRadius: BorderRadius.circular(20),
-                                                                          color: getColorFromHexString(e.categoryId?.colorCode),
-                                                                        ),
-                                                                        child: Row(
-                                                                          mainAxisSize: MainAxisSize.min,
-                                                                          children: [
-                                                                            Container(
-                                                                              decoration: const BoxDecoration(
-                                                                                shape: BoxShape.circle,
-                                                                              ),
-                                                                              height: 35,
-                                                                              padding: const EdgeInsets.all(3),
-                                                                              child: ClipRRect(borderRadius: BorderRadius.circular(100), child: Image.network(Constants.capricsUploadsAPI + (e.categoryId?.logo ?? ''))),
-                                                                            ),
-                                                                            const SizedBox(width: 4),
-                                                                            Flexible(
-                                                                              child: Text(
-                                                                                '${e.courses!.length} ${e.courses!.length > 1 ? e.categoryId!.topicAliasPlural : e.categoryId!.topicAliasSingular}',
-                                                                                style: setTextStyle(13, FontWeight.w500),
-                                                                                overflow: TextOverflow.ellipsis,
-                                                                              ),
-                                                                            ),
-                                                                            const SizedBox(width: 8),
-                                                                          ],
-                                                                        ),
-                                                                      ),
-                                                                    ))
-                                                                        .toList() ??
-                                                                        []),
-                                                              ),
                                                             ],
                                                           ),
-                                                    ],
+                                                        ),
+                                                      )
                                                   ),
                                                 ),
                                               );
-                                            }
-
-                                          },
-                                        )
-                                    ),
-                                  ),
-                                );
-                              },
-                            );
-                          }).toList()
+                                            },
+                                          )
+                                        ],
+                                      ),
+                                    );
+                                  }).toList()
+                              );
+                            }
+                          }
                       ),
                     ),
 

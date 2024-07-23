@@ -17,33 +17,28 @@ class CourseOverviewModel {
       this.subtopicLevel});
 
   CourseOverviewModel.fromJson(Map<String, dynamic> json) {
-    debugPrint('enter 1');
     id = json['_id'];
     courseId = json['courseId'] != null
         ? CourseIdModel.fromJson(json['courseId'])
         : null;
-    debugPrint('enter 2');
     if (json['courseLevel'] != null) {
       courseLevelCategories = [];
       json['courseLevel'].forEach((course) {
         courseLevelCategories!.add(Categories.fromJson(course));
       });
     }
-    debugPrint('enter 3');
     if (json['topicLevel'] != null) {
       topicLevel = [];
       json['topicLevel'].forEach((topic) {
         topicLevel!.add(TopicLevelModel.fromJson(topic));
       });
     }
-    debugPrint('enter 4');
     if (json['subTopicLevel'] != null) {
       subtopicLevel = [];
       json['subTopicLevel'].forEach((subtopic) {
         subtopicLevel!.add(SubtopicLevelModel.fromJson(subtopic));
       });
     }
-    debugPrint('enter 5');
   }
 }
 
