@@ -573,7 +573,8 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                           future: lessonPlanOverview(context, course.id),
                                           builder: (context, snapshot) {
                                             if (snapshot.hasError || snapshot.data.toString() == 'error') {
-                                              return const Text('Failed to load related tags!');
+                                              debugPrint('inside snapshot error: ${snapshot.error}');
+                                              return Text('Failed to load related tags! ${snapshot.hasError}');
                                             } else if (!snapshot.hasData) {
                                               return Center(
                                                 child: Padding(
