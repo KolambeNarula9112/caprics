@@ -1,6 +1,6 @@
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_methodologies.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/get_skills.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';

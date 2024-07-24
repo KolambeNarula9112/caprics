@@ -16,7 +16,7 @@ import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/delet
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/viewPlanner/get_planner_by_course_id.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';
@@ -539,12 +539,28 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                                 children: [
                                                                   Flexible(
                                                                     child: Row(
+                                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                                       crossAxisAlignment: CrossAxisAlignment.center,
                                                                       children: [
                                                                         Text(
                                                                           (currentDetail.topic?.topicName ?? ''),
                                                                           style: setTextStyle(16, FontWeight.w600),
                                                                         ),
+                                                                        for (int i = 0; i < ((courseOverview?.topicLevel?.length) ?? 0); i++)
+                                                                          if (courseOverview?.topicLevel?[i].topicId?.id == currentDetail.topic?.id)
+                                                                            GestureDetector(
+                                                                              onTap: (){
+                                                                                (courseOverview?.topicLevel?[i].categories ?? []).removeWhere((element) => element.categoryId == null);
+                                                                                nextScreen(context, CourseOverviewRelatedCourses(courseOverview?.topicLevel?[i].categories ?? [], widget.course, 0));
+                                                                              },
+                                                                              child: const Padding(
+                                                                                padding: EdgeInsets.only(left: 30, right: 10, top: 0),
+                                                                                child: ImageIcon(
+                                                                                  AssetImage('assets/icons/link.png'),
+                                                                                  size: 15,
+                                                                                ),
+                                                                              ),
+                                                                            ),
                                                                       ],
                                                                     ),
                                                                   ),
@@ -769,8 +785,8 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                                     ),
                                                                   ],
                                                                 ),
-                                                              for (int i = 0; i < ((courseOverview?.topicLevel?.length) ?? 0); i++)
-                                                                if (courseOverview?.topicLevel?[i].topicId?.id == currentDetail.topic?.id)
+                                                              for (int i = 0; i < ((courseOverview?.subtopicLevel?.length) ?? 0); i++)
+                                                                if (courseOverview?.subtopicLevel?[i].subTopicId?.id == currentDetail.id)
                                                                   Column(
                                                                     children: [
                                                                       const SizedBox(height: 8),
@@ -778,11 +794,10 @@ class _DailyPlannerState extends State<DailyPlanner> with TickerProviderStateMix
                                                                         scrollDirection: Axis.horizontal,
                                                                         child: Wrap(
                                                                             spacing: 8,
-                                                                            children: courseOverview?.topicLevel?[i].categories
-                                                                                ?.map((e) => GestureDetector(
+                                                                            children: courseOverview?.subtopicLevel?[i].categories?.map((e) => GestureDetector(
                                                                               onTap: () {
-                                                                                int index = courseOverview?.topicLevel?[i].categories?.indexOf(e) ?? 0;
-                                                                                nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.topicLevel![i].categories!, course, index));
+                                                                                int index = courseOverview?.subtopicLevel?[i].categories?.indexOf(e) ?? 0;
+                                                                                nextScreen(context, CourseOverviewRelatedCourses(courseOverview!.subtopicLevel![i].categories!, course, index));
                                                                               },
                                                                               child: Container(
                                                                                 decoration: BoxDecoration(

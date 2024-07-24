@@ -10,7 +10,7 @@ import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/services/digitalLibrary/documents_service_library.dart';
 import 'package:caprics/services/digitalLibrary/get_digital_library_folders.dart';
 import 'package:caprics/services/media/dashboardContent/media_dashboard_content.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';

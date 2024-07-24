@@ -13,7 +13,7 @@ import 'package:caprics/stateManagementProviders/media/recent_viewed_content_pro
 import 'package:caprics/widgets/bottomSheets/media/cast_media.dart';
 import 'package:caprics/screens/media/media_search_delegate.dart';
 import 'package:caprics/services/media/dashboardContent/media_dashboard_content.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/models/mediaModels/recent_viewed_content__models.dart';
 import 'package:caprics/services/media/recentContent/get_content_view_log.dart';
@@ -73,7 +73,7 @@ class _MediaScreenState extends State<MediaScreen>  {
     getGrades().then((allGrades) {
       grades = allGrades;
       gradesFetched = true;
-      initializeData();
+      initializeData(selectedGrades: []);
       if(mounted) {
         setState(() {});
       }
@@ -89,7 +89,7 @@ class _MediaScreenState extends State<MediaScreen>  {
     });
   }
 
-  initializeData({List<Map<String, bool>> selectedGrades = const []}) {
+  initializeData({required List<Map<String, bool>> selectedGrades}) {
     // setState(() {
     //   fetchingContent = true;
     // });
@@ -129,12 +129,11 @@ class _MediaScreenState extends State<MediaScreen>  {
             }
           }
         }
-        debugPrint('!!!!!! $contentCategories');
+        debugPrint('!!!!!! $filteredContent');
         filterContent();
         dataFetched = true;
         if(mounted) {
           setState(() {});
-          debugPrint('!!!!!! $contentCategories');
         }
       } else {
         failedToGetData = true;
@@ -533,7 +532,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                       ),
                       failedToGetData?
                       Center(child: Text('Failed to fetch content!', style: setTextStyle(14, FontWeight.w500),),):
-                      (subjectsFetched && gradesFetched)?
+                      (subjectsFetched && gradesFetched && dataFetched)?
                       (
                           filteredContent.isEmpty ?
                           Center(
@@ -981,7 +980,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                       if(atLeastOneGradeSelected) {
                         await initializeData(selectedGrades: gradesInFetchedContent);
                       } else {
-                        await initializeData();
+                        await initializeData(selectedGrades: []);
                       }
                       await filterContent();
                       popScreen(context);

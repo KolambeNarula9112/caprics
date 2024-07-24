@@ -9,9 +9,6 @@ Future getDailyActivitiesByCourseId(courseId) async{
   dynamic response = await apiCalls.getData(withHeader: true);
   // debugPrint('response of getDailyActivitiesByCourseId: ${response['activityManager']}');
   if(response["status"] == "success") {
-   // print('>>>>RESPONSE ${response.toString()}');
-   // print('>>>>TOKEN ${Constants.accessTokenValue}');
-   // print('>>>>APICALL ${apiCalls.path}');
     List<ActivityManager> activityManager = List.from(response["activityManager"]).map((e) => ActivityManager.fromJson(e)).toList();
    // debugPrint('response of getDailyActivitiesByCourseId: ${activityManager[1].toJson()}');
     return activityManager;

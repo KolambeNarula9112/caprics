@@ -10,6 +10,7 @@ Future lessonPlanOverview(context, courseId) async{
   if(response['success']) {
     List<CourseOverviewModel> courseOverview = List.from(response['courseOverview']).map((e) => CourseOverviewModel.fromJson(e)).toList();
     if(courseOverview.isNotEmpty) {
+      (courseOverview[0].topicLevel ?? []).removeWhere((element) => (element.categories ?? []).isEmpty) ;
       return courseOverview[0];
     }
     return 'empty';

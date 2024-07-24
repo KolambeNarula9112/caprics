@@ -1,7 +1,7 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/createCourseModels/new_course_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/create_or_patch_subtopic.dart';
 import 'package:caprics/services/nurtureLab/myCourses/topic/subtopic/get_subtopic_details.dart';

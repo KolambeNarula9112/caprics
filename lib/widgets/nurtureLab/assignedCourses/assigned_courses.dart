@@ -8,7 +8,7 @@ import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/course
 import 'package:caprics/screens/nurtureLab/assignedCourses/updateProgress/update_progress.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/viewPlanner/view_planner.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/nurtureLab/assignedCourses/recent_courses_horizontal_grid.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';

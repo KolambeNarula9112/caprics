@@ -2,7 +2,7 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/student_by_course_model.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/studentProgress/sectionwise_students_for_assign_course.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/services/studentProgress/get_students_by_course.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/buttons/bottom_sheets_button.dart';

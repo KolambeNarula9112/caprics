@@ -5,7 +5,7 @@ import 'package:caprics/models/digitalLibraryModels/digital_library_folder_conte
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/sub_topic_details.dart';
 import 'package:caprics/services/digitalLibrary/get_digital_library_folder_content.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
