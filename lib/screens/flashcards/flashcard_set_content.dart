@@ -246,7 +246,7 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
         Column(
           children: [
             Container(
-              height: MediaQuery.of(context).size.height - 175 - kToolbarHeight,
+              height: MediaQuery.of(context).size.height - 192 - kToolbarHeight,
               width: double.infinity,
               decoration: BoxDecoration(
                 // color:  flashcardSetProvider.categoryId.color2,

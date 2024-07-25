@@ -191,7 +191,7 @@ class FlashcardProvider extends ChangeNotifier{
     APICalls apiCalls = APICalls(path: APIPath.getAssignedFlashcards+Constants.userIdValue);
     setFlashcardDataError(null);
     await apiCalls.getData(withHeader: true).then((res) {
-      // debugPrint('>>>>>>>>>>>>> ${res.runtimeType} ${res['status']} ${res['message']}');
+      debugPrint('>>>>>>>>>>>>> $res');
       log(res.toString(), name: 'fetchFlashcardData() RESPONSE');
       if (res != null && res is Map<String,dynamic>){
         if (res.containsKey('assignedFlashCards') && res['assignedFlashCards'].isNotEmpty){
