@@ -242,6 +242,61 @@ class _EbookScreensState extends State<EbookScreens> {
                   ),
                 ),
                 vGap(20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Academic Ebook',
+                      style: setTextStyle(18, FontWeight.w600),
+                    ),
+                    // InkWell(
+                    //   onTap: () {},
+                    //   child: Text(
+                    //     'View all',
+                    //     style: setTextStyle(13, FontWeight.w500),
+                    //   ),
+                    // ),
+                  ],
+                ),
+                vGap(10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 15,
+                    children: ebooks.map((eBook) {
+                      return eBook.includeInAcademic?
+                      GestureDetector(
+                        onTap: () {
+                          nextScreen(context,EbookDetails(ebook: eBook));
+                        },
+                        child: SizedBox(
+                          width: 165,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: SizedBox(
+                                    width: 165,
+                                    height: 160,
+                                    child: Image.network(eBook.coverImage, fit: BoxFit.cover)
+                                ),
+                              ),
+                              Text(eBook.title, style: setTextStyle(12, FontWeight.w500,)),
+                              Row(
+                                children: eBook.author.map((e) => Text(e,style: setTextStyle(10, FontWeight.w600,appColorYellow))).toList(),
+                              )
+                            ],
+                          ),
+                        ),
+                      ) :
+                      const SizedBox.shrink();
+
+                    }).toList(),
+                  ),
+                ),
+                vGap(20),
                 SizedBox(
                   width: double.maxFinite,
                   child: Column(
