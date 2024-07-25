@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
@@ -99,7 +97,7 @@ class _MediaScreenState extends State<MediaScreen>  {
         dashboardContentPaginationData = value[1];
         content = [...content, ...value[0]];
         filteredContent = [...filteredContent, ...value[0]];
-        debugPrint('@@@ filteredcontent $filteredContent');
+        // debugPrint('@@@ filteredcontent $filteredContent');
         for(var grade in grades) {
           if(!uniqueGrades.contains(grade.gradeId)) {
             uniqueGrades.add(grade.gradeId);
@@ -129,7 +127,6 @@ class _MediaScreenState extends State<MediaScreen>  {
             }
           }
         }
-        debugPrint('!!!!!! $filteredContent');
         filterContent();
         dataFetched = true;
         if(mounted) {
@@ -741,87 +738,86 @@ class _MediaScreenState extends State<MediaScreen>  {
       else if(selectedTags.contains(tag.keys.first) && !tag.values.first) {
         selectedTags.remove(tag.keys.first);
       }
-      if(selectedTags.isNotEmpty) {
-        filteredContent = content.where((item) {
-          bool addOrNot = false, gradeFilter = false, categoryFilter = false;
-          for(var tag in tagList) {
-            if(tag.values.first && (item.tags ?? []).contains(tag.keys.first)) {
-              addOrNot = true;
+    }
+    if(selectedTags.isNotEmpty) {
+      filteredContent = content.where((item) {
+        bool addOrNot = false, gradeFilter = false, categoryFilter = false;
+        for(var tag in tagList) {
+          if(tag.values.first && (item.tags ?? []).contains(tag.keys.first)) {
+            addOrNot = true;
+            break;
+          }
+        }
+        if(atLeastOneGradeSelected) {
+          for(var gradeIdGrade in item.classId) {
+            for(var grade in gradesInFetchedContent) {
+              if(grade.keys.first == gradeIdGrade.id && grade.values.first) {
+                gradeFilter = true;
+                break;
+              }
+            }
+            if(gradeFilter) {
               break;
             }
           }
-          if(atLeastOneGradeSelected) {
-            for(var gradeIdGrade in item.classId) {
-              for(var grade in gradesInFetchedContent) {
-                if(grade.keys.first == gradeIdGrade.id && grade.values.first) {
-                  gradeFilter = true;
-                  break;
-                }
-              }
-              if(gradeFilter) {
+        } else {
+          gradeFilter = true;
+        }
+        if(atLeastOneContentCategorySelected) {
+          for(var content in contentCategories) {
+            if(item.contentCategory != null) {
+              if(content[2] && content[0] == item.contentCategory?.id) {
+                categoryFilter = true;
                 break;
               }
             }
-          } else {
-            gradeFilter = true;
           }
-          if(atLeastOneContentCategorySelected) {
-            for(var content in contentCategories) {
-              if(item.contentCategory != null) {
-                if(content[2] && content[0] == item.contentCategory?.id) {
-                  categoryFilter = true;
-                  break;
-                }
-              }
-            }
-          }
-          else {
-            categoryFilter = true;
-          }
+        }
+        else {
+          categoryFilter = true;
+        }
 
-          return (addOrNot && gradeFilter && categoryFilter);
-        }).toList();
-      }
-      else {
-        filteredContent = content.where((item) {
-          bool gradeFilter = false, categoryFilter = false;
-          if(atLeastOneGradeSelected) {
-            // debugPrint('atleast one grade selected if');
-            for(var gradeIdGrade in item.classId) {
-              for(var grade in gradesInFetchedContent) {
-                if(grade.keys.first == gradeIdGrade.id && grade.values.first) {
-                  gradeFilter = true;
-                  break;
-                }
-              }
-              if(gradeFilter) {
+        return (addOrNot && gradeFilter && categoryFilter);
+      }).toList();
+    }
+    else {
+      filteredContent = content.where((item) {
+        bool gradeFilter = false, categoryFilter = false;
+        if(atLeastOneGradeSelected) {
+          // debugPrint('atleast one grade selected if');
+          for(var gradeIdGrade in item.classId) {
+            for(var grade in gradesInFetchedContent) {
+              if(grade.keys.first == gradeIdGrade.id && grade.values.first) {
+                gradeFilter = true;
                 break;
               }
             }
-          } else {
-            gradeFilter = true;
+            if(gradeFilter) {
+              break;
+            }
           }
-          if(atLeastOneContentCategorySelected) {
-            debugPrint('atleast one category selected if');
-            for(var content in contentCategories) {
-              if(item.contentCategory != null) {
-                if(content[2] && content[0] == item.contentCategory?.id) {
-                  categoryFilter = true;
-                  break;
-                }
+        } else {
+          gradeFilter = true;
+        }
+        if(atLeastOneContentCategorySelected) {
+          for(var content in contentCategories) {
+            if(item.contentCategory != null) {
+              if(content[2] && content[0] == item.contentCategory?.id) {
+                categoryFilter = true;
+                break;
               }
             }
           }
-          else {
-            categoryFilter = true;
-          }
+        }
+        else {
+          categoryFilter = true;
+        }
 
-          return (gradeFilter && categoryFilter);
-        }).toList();
-      }
-      if(mounted) {
-        setState(() {});
-      }
+        return (gradeFilter && categoryFilter);
+      }).toList();
+    }
+    if(mounted) {
+      setState(() {});
     }
   }
 
