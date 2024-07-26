@@ -269,8 +269,11 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                   itemBuilder: (context, index) {
                     return _buildAnimatedSlide(
                       FlashcardSlide(
-                        frontImg: flashcardSet!.flashcards[index].front.imageMain,
-                        backImg: flashcardSet!.flashcards[index].back?.imageMain,
+                        frontImg: flashcardSet!.flashcards[index].front.contentCardId == 'NA'? flashcardSet!.flashcards[index].front.imageMain: context.read<FlashcardProvider>().libraryContent[flashcardSet!.flashcards[index].front.contentCardId]?.document?.fileName ?? '',
+                        backImg: flashcardSet!.flashcards[index].back?.contentCardId == 'NA'? flashcardSet!.flashcards[index].back?.imageMain: context.read<FlashcardProvider>().libraryContent[flashcardSet!.flashcards[index].back?.contentCardId]?.document?.fileName ?? '',
+
+                        // frontImg: flashcardSet!.flashcards[index].front.imageMain,
+                        // backImg: flashcardSet!.flashcards[index].back?.imageMain,
                         isFlipped: context.read<FlashcardProvider>().isFlipped[index],
                       ),
                       flashcardSet!.flashcards[index].transition,

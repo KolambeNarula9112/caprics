@@ -26,7 +26,7 @@ class _EbookScreensState extends State<EbookScreens> {
 
 
   List<bool> contentCategorySelected = [];
-  bool  ebooksDataFetched = false;
+  bool  ebooksDataFetched = false, failedToFetch = false;
   List continueReading = [
     {
       'tittle': "Lorem ipsum dolor sit ",
@@ -67,6 +67,10 @@ class _EbookScreensState extends State<EbookScreens> {
       }
       ebooksDataFetched = true;
       setState(() {});
+    }).onError((error, stackTrace) {
+      failedToFetch = true;
+      ebooksDataFetched = true;
+      setState(() {});
     });
   }
 
@@ -79,6 +83,10 @@ class _EbookScreensState extends State<EbookScreens> {
       drawer: const CommonDrawer(),
       body: SafeArea(
         child: ebooksDataFetched?
+        (failedToFetch?
+        Center(
+          child: Text('Failed to fetch ebooks!', style: setTextStyle(22, FontWeight.w500),),
+        ):
         SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
@@ -283,7 +291,11 @@ class _EbookScreensState extends State<EbookScreens> {
                                     child: Image.network(eBook.coverImage, fit: BoxFit.cover)
                                 ),
                               ),
-                              Text(eBook.title, style: setTextStyle(12, FontWeight.w500,)),
+                              Row(
+                                children: [
+                                  Text(eBook.title, style: setTextStyle(12, FontWeight.w500,)),
+                                ],
+                              ),
                               Row(
                                 children: eBook.author.map((e) => Text(e,style: setTextStyle(10, FontWeight.w600,appColorYellow))).toList(),
                               )
@@ -402,6 +414,7 @@ class _EbookScreensState extends State<EbookScreens> {
               ],
             ),
           ),
+        )
         ):
         Center(child: getCircularProgressIndicator()),
       ),

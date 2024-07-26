@@ -80,8 +80,7 @@ Future getMediaDashboardContent(List<GradeModel> allGrades,
     returnResponse.removeWhere((element) =>
         (!(element.includeInDigitalLibrary ?? false) ||
             !(element.accessibility?.contains('Instructors') ?? false)));
-    debugPrint('response of get api: $response');
-    debugPrint('response of get api: $returnResponse');
+    // debugPrint('response of get api: $returnResponse');
     return [returnResponse, dashboardContentPaginationData];
   } else {
     return 'failed';

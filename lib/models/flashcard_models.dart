@@ -269,6 +269,7 @@ class FlashcardSideModel{
   final String audioId;
   final String threeDURL;
   final String threeDId;
+  final String contentCardId;
   final int duration;
 
   FlashcardSideModel({
@@ -281,6 +282,7 @@ class FlashcardSideModel{
     required this.audioId,
     required this.threeDURL,
     required this.threeDId,
+    required this.contentCardId,
     required this.duration
   });
 
@@ -295,6 +297,7 @@ class FlashcardSideModel{
       audioId : json.containsKey('audioContentId') && json['audioContentId'] != null ? json['audioContentId'] : 'NA',
       threeDURL : json.containsKey('3dUrl') && json['3dUrl'] != null ? json['3dUrl'] : 'NA',
       threeDId : json.containsKey('3dContentId') && json['3dContentId'] != null ? json['3dContentId'] : 'NA',
+      contentCardId : json.containsKey('contentCardId') && json['contentCardId'] != null ? json['contentCardId'] : 'NA',
       duration : json.containsKey('durationInSec') && json['durationInSec'] != null ? int.tryParse((json['durationInSec'] * 1000).toString())??3000 : 3000,
     );
   }
