@@ -610,7 +610,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                               child: Padding(
                                                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                                                 child: Text(
-                                                                  getGradeName(e.id),
+                                                                  e.name ?? '',
                                                                   style: setTextStyle(10, FontWeight.w500),
                                                                 ),
                                                               ),
@@ -626,7 +626,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                               Container(
                                                                 decoration: BoxDecoration(
                                                                     borderRadius: BorderRadius.circular(40),
-                                                                    color: getColorFromHexString(getSubjectColorCode(e.id))
+                                                                    color: getColorFromHexString(e.colorCode)
                                                                 ),
                                                                 child: Padding(
                                                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
