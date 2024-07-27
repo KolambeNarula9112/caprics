@@ -7,6 +7,7 @@ import 'package:caprics/screens/ebook/ebook_details.dart';
 import 'package:caprics/screens/ebook/ebookSeries/ebook_series_details.dart';
 import 'package:caprics/services/digitalLibrary/eBooks/get_ebook.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/buttons/download_ebook_button.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/common_drawer.dart';
 import 'package:caprics/widgets/painter.dart';
@@ -346,7 +347,16 @@ class _EbookScreensState extends State<EbookScreens> {
                                               child: Image.network(ebook.coverImage, fit: BoxFit.cover)
                                             ),
                                           ),
-                                          Text(ebook.title, style: setTextStyle(12, FontWeight.w500,)),
+                                          Container(
+                                            color: Colors.pink,
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text(ebook.title, style: setTextStyle(12, FontWeight.w500,)),
+                                                const DownloadEbookButton()
+                                              ],
+                                            ),
+                                          ),
                                           Row(
                                             children: ebook.author.map((e) => Text(e,style: setTextStyle(10, FontWeight.w600,appColorYellow))).toList(),
                                           )

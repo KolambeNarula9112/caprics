@@ -12,7 +12,7 @@ import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/assignedCourses/recent_courses_provider.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
 import 'package:caprics/utility/constants.dart';
-import 'package:caprics/widgets/buttons/download_button.dart';
+import 'package:caprics/widgets/buttons/download_course_button.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -269,7 +269,7 @@ class _RecentCoursesHorizontalGridState extends State<RecentCoursesHorizontalGri
                                           children: [
                                             Flexible(child: Text(courses[index].name, maxLines: 2, overflow: TextOverflow.ellipsis, style: setTextStyle(15, FontWeight.w600),)),
                                             if(!Constants.prod)
-                                            DownloadButton(
+                                            DownloadCourseButton(
                                                 courseId: courses[index].id,
                                                 gradeName: getGradeName(courses[index].gradeId.id),
                                                 subjectName: getSchoolAdminSubjectName(courses[index].subjectId.id),

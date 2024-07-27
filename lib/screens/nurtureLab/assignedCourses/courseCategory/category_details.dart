@@ -11,7 +11,7 @@ import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_deta
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/nurtureLab/assign_to_class.dart';
-import 'package:caprics/widgets/buttons/download_button.dart';
+import 'package:caprics/widgets/buttons/download_course_button.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/text_style_widgets.dart';
@@ -434,7 +434,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                                 //   color: appColorYellow,
                                                 // ),
                                                 if(!Constants.prod)
-                                                DownloadButton(
+                                                DownloadCourseButton(
                                                     courseId: filteredCourses[index].id,
                                                     gradeName: getGradeName(filteredCourses[index].gradeId.id),
                                                     subjectName: selectedSubject![0],
