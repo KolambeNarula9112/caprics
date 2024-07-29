@@ -1,3 +1,7 @@
+import 'dart:ui';
+
+import 'package:caprics/models/flashcard_models.dart';
+
 class SectionModel {
   SectionModel({
     required this.subject,
@@ -34,12 +38,14 @@ class Subject {
     required this.id,
     required this.subjectId,
     required this.name,
+    required this.branchId,
     required this.subjectCode,
     required this.colorCode,
     required this.status,
   });
   late final String id;
   late final String subjectId;
+  late final String branchId;
   late final String name;
   late final String subjectCode;
   late final String colorCode;
@@ -49,9 +55,14 @@ class Subject {
     id = json['_id'];
     subjectId = json['subjectId'] ?? '';
     name = json['subjectName'];
+    branchId = json['branchId'] ?? '';
     subjectCode = json['subjectCode'];
     colorCode = json['colorCode'] ?? '';
     status = json['status'];
+  }
+
+  Color? get color {
+    return getColor(colorCode);
   }
 
   Map<String, dynamic> toJson() {
@@ -59,6 +70,7 @@ class Subject {
     data['_id'] = id;
     data['classId'] = subjectId;
     data['name'] = name;
+    data['branchId'] = branchId;
     data['subjectCode'] = subjectCode;
     data['colorCode'] = colorCode;
     data['status'] = status;
