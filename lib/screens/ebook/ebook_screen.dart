@@ -348,12 +348,19 @@ class _EbookScreensState extends State<EbookScreens> {
                                             ),
                                           ),
                                           Container(
-                                            color: Colors.pink,
+                                            width: 165,
+                                            padding: const EdgeInsets.symmetric(vertical: 5),
                                             child: Row(
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
-                                                Text(ebook.title, style: setTextStyle(12, FontWeight.w500,)),
-                                                const DownloadEbookButton()
+                                                Flexible(
+                                                    child: Text(
+                                                        ebook.title,
+                                                        style:
+                                                        setTextStyle(12, FontWeight.w500,)
+                                                    )
+                                                ),
+                                                DownloadEbookButton(ebook: ebook)
                                               ],
                                             ),
                                           ),

@@ -645,7 +645,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                               ),
                                             ),
                                             Padding(
-                                              padding: const EdgeInsets.only(left: 12, top: 5, bottom: 5),
+                                              padding: const EdgeInsets.only(left: 12, bottom: 5),
                                               child: Column(
                                                 mainAxisSize: MainAxisSize.min,
                                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -674,10 +674,11 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                           icon: const Icon(Icons.more_vert_rounded))
                                                     ],
                                                   ),
-                                                  const SizedBox(height: 5),
                                                   Flexible(
                                                     child: Text(
                                                       currentContentItem.description!,
+                                                      maxLines: 2,
+                                                      overflow: TextOverflow.ellipsis,
                                                       style: setTextStyle(12, FontWeight.w400),
                                                     ),
                                                   ),
