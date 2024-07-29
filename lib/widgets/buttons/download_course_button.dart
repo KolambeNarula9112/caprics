@@ -9,17 +9,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:storage_space/storage_space.dart';
 
-class DownloadButton extends StatefulWidget {
+class DownloadCourseButton extends StatefulWidget {
   final String courseId, gradeName, subjectName, subjectColorCode;
   final Map<String, dynamic> courseCategory;
   final List<String> topicDurationAliases;
-  const DownloadButton({super.key, required this.courseId, required this.gradeName, required this.subjectName, required this.subjectColorCode, required this.courseCategory, required this.topicDurationAliases});
+  const DownloadCourseButton({super.key, required this.courseId, required this.gradeName, required this.subjectName, required this.subjectColorCode, required this.courseCategory, required this.topicDurationAliases});
 
   @override
-  State<DownloadButton> createState() => _DownloadButtonState();
+  State<DownloadCourseButton> createState() => _DownloadCourseButtonState();
 }
 
-class _DownloadButtonState extends State<DownloadButton> {
+class _DownloadCourseButtonState extends State<DownloadCourseButton> {
 
   bool tapped = false;
   List<String> downloadedCoursesIds = [];

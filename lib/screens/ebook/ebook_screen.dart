@@ -7,6 +7,7 @@ import 'package:caprics/screens/ebook/ebook_details.dart';
 import 'package:caprics/screens/ebook/ebookSeries/ebook_series_details.dart';
 import 'package:caprics/services/digitalLibrary/eBooks/get_ebook.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/buttons/download_ebook_button.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/common_drawer.dart';
 import 'package:caprics/widgets/painter.dart';
@@ -26,7 +27,7 @@ class _EbookScreensState extends State<EbookScreens> {
 
 
   List<bool> contentCategorySelected = [];
-  bool  ebooksDataFetched = false;
+  bool  ebooksDataFetched = false, failedToFetch = false;
   List continueReading = [
     {
       'tittle': "Lorem ipsum dolor sit ",
@@ -67,6 +68,10 @@ class _EbookScreensState extends State<EbookScreens> {
       }
       ebooksDataFetched = true;
       setState(() {});
+    }).onError((error, stackTrace) {
+      failedToFetch = true;
+      ebooksDataFetched = true;
+      setState(() {});
     });
   }
 
@@ -79,6 +84,10 @@ class _EbookScreensState extends State<EbookScreens> {
       drawer: const CommonDrawer(),
       body: SafeArea(
         child: ebooksDataFetched?
+        (failedToFetch?
+        Center(
+          child: Text('Failed to fetch ebooks!', style: setTextStyle(22, FontWeight.w500),),
+        ):
         SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
@@ -242,6 +251,65 @@ class _EbookScreensState extends State<EbookScreens> {
                   ),
                 ),
                 vGap(20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Academic Ebook',
+                      style: setTextStyle(18, FontWeight.w600),
+                    ),
+                    // InkWell(
+                    //   onTap: () {},
+                    //   child: Text(
+                    //     'View all',
+                    //     style: setTextStyle(13, FontWeight.w500),
+                    //   ),
+                    // ),
+                  ],
+                ),
+                vGap(10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 15,
+                    children: ebooks.map((eBook) {
+                      return eBook.includeInAcademic?
+                      GestureDetector(
+                        onTap: () {
+                          nextScreen(context,EbookDetails(ebook: eBook));
+                        },
+                        child: SizedBox(
+                          width: 165,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: SizedBox(
+                                    width: 165,
+                                    height: 160,
+                                    child: Image.network(eBook.coverImage, fit: BoxFit.cover)
+                                ),
+                              ),
+                              Row(
+                                children: [
+                                  Text(eBook.title, style: setTextStyle(12, FontWeight.w500,)),
+                                ],
+                              ),
+                              Row(
+                                children: eBook.author.map((e) => Text(e,style: setTextStyle(10, FontWeight.w600,appColorYellow))).toList(),
+                              )
+                            ],
+                          ),
+                        ),
+                      ) :
+                      const SizedBox.shrink();
+
+                    }).toList(),
+                  ),
+                ),
+                vGap(20),
                 SizedBox(
                   width: double.maxFinite,
                   child: Column(
@@ -279,7 +347,16 @@ class _EbookScreensState extends State<EbookScreens> {
                                               child: Image.network(ebook.coverImage, fit: BoxFit.cover)
                                             ),
                                           ),
-                                          Text(ebook.title, style: setTextStyle(12, FontWeight.w500,)),
+                                          Container(
+                                            color: Colors.pink,
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text(ebook.title, style: setTextStyle(12, FontWeight.w500,)),
+                                                const DownloadEbookButton()
+                                              ],
+                                            ),
+                                          ),
                                           Row(
                                             children: ebook.author.map((e) => Text(e,style: setTextStyle(10, FontWeight.w600,appColorYellow))).toList(),
                                           )
@@ -347,6 +424,7 @@ class _EbookScreensState extends State<EbookScreens> {
               ],
             ),
           ),
+        )
         ):
         Center(child: getCircularProgressIndicator()),
       ),

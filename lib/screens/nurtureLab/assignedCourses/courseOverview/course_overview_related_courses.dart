@@ -5,7 +5,7 @@ import 'package:caprics/models/courseProgress/course_progress_model.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course_details.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/bottomSheets/nurtureLab/assign_to_class.dart';
@@ -64,11 +64,10 @@ class _CourseOverviewRelatedCoursesState
       }
       if (mounted) {
         setState(() {});
+        courseProgressDetailsModel = Provider.of<CourseProgressDetailsProvider>(context, listen: false);
+        courseProgressDetailsModel.addCourses(allCourses);
+        courseProgressDetailsModel.getProgressOfCourse();
       }
-      courseProgressDetailsModel =
-          Provider.of<CourseProgressDetailsProvider>(context, listen: false);
-      courseProgressDetailsModel.addCourses(allCourses);
-      courseProgressDetailsModel.getProgressOfCourse();
     });
     tabController = TabController(
         length: widget.categories.length,

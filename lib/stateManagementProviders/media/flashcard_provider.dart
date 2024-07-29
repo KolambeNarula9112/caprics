@@ -1,6 +1,8 @@
 import 'package:caprics/models/flashcard_models.dart';
+import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
+import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:flutter/material.dart';
 import 'dart:developer';
@@ -118,6 +120,9 @@ class FlashcardProvider extends ChangeNotifier{
 
   //>>>>>>>>>>>>>>>>>>>>>>>>>Assigned>>>>>>>>>
 
+  Map<String, DashboardContentModel> libraryContent = {};
+  Map<String, DashboardContentModel> get getLibraryContent => libraryContent;
+
   List<AssignedFlashcardModel>? _assignedFlashcardData;
   List<AssignedFlashcardModel>? get data => _assignedFlashcardData;
   setAssignedFlashcardData(List<AssignedFlashcardModel>? flashcardData){
@@ -190,8 +195,8 @@ class FlashcardProvider extends ChangeNotifier{
   fetchAssignedFlashcardData() async {
     APICalls apiCalls = APICalls(path: APIPath.getAssignedFlashcards+Constants.userIdValue);
     setFlashcardDataError(null);
-    await apiCalls.getData(withHeader: true).then((res) {
-      // debugPrint('>>>>>>>>>>>>> ${res.runtimeType} ${res['status']} ${res['message']}');
+    await apiCalls.getData(withHeader: true).then((res) async {
+      debugPrint('>>>>>>>>>>>>> $res');
       log(res.toString(), name: 'fetchFlashcardData() RESPONSE');
       if (res != null && res is Map<String,dynamic>){
         if (res.containsKey('assignedFlashCards') && res['assignedFlashCards'].isNotEmpty){
@@ -206,6 +211,14 @@ class FlashcardProvider extends ChangeNotifier{
             // }
             AssignedFlashcardModel fsm = AssignedFlashcardModel.fromJSON(fs);
             fsmList.add(fsm);
+            for(var flashCardSet in fsm.bundle.flashcardSets) {
+              for( var flashCard in flashCardSet.flashcards) {
+                if(flashCard.front.contentCardId != 'NA') {
+                  DashboardContentModel con = await getContent(flashCard.front.contentCardId);
+                  libraryContent[flashCard.front.contentCardId] = con;
+                }
+              }
+            }
             // if(fs['_id'] == '6673ca5c2d19db13ad29c5bd') {
             //   log('Flashcards length: ${fsm.flashcards.length}', name: fsm.id);
             // }

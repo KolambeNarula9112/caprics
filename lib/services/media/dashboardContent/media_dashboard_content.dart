@@ -2,7 +2,7 @@ import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:flutter/material.dart';
 
 Future getMediaDashboardContent(List<GradeModel> allGrades,
@@ -80,7 +80,7 @@ Future getMediaDashboardContent(List<GradeModel> allGrades,
     returnResponse.removeWhere((element) =>
         (!(element.includeInDigitalLibrary ?? false) ||
             !(element.accessibility?.contains('Instructors') ?? false)));
-    // debugPrint('response of get api: $response');
+    // debugPrint('response of get api: $returnResponse');
     return [returnResponse, dashboardContentPaginationData];
   } else {
     return 'failed';

@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:async';
+
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/viewPlannerModels/activity_manager_by_course_id.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/viewPlanner/get_daily_activites_by_course_id.dart';
@@ -58,7 +61,7 @@ class _DailyActivitiesState extends State<DailyActivities> with TickerProviderSt
               ),
             );
           } else {
-            List<ActivityManager> activityManager = snapshot.data;
+            List<ActivityManager> activityManager = snapshot.data as List<ActivityManager>;
             tabController = TabController(
                 length: activityManager[selectedIndex].tabs?.length ?? 0,
                 initialIndex: tabIndex,

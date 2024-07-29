@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
@@ -13,7 +11,7 @@ import 'package:caprics/stateManagementProviders/media/recent_viewed_content_pro
 import 'package:caprics/widgets/bottomSheets/media/cast_media.dart';
 import 'package:caprics/screens/media/media_search_delegate.dart';
 import 'package:caprics/services/media/dashboardContent/media_dashboard_content.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/models/mediaModels/recent_viewed_content__models.dart';
 import 'package:caprics/services/media/recentContent/get_content_view_log.dart';
@@ -73,7 +71,7 @@ class _MediaScreenState extends State<MediaScreen>  {
     getGrades().then((allGrades) {
       grades = allGrades;
       gradesFetched = true;
-      initializeData();
+      initializeData(selectedGrades: []);
       if(mounted) {
         setState(() {});
       }
@@ -89,7 +87,7 @@ class _MediaScreenState extends State<MediaScreen>  {
     });
   }
 
-  initializeData({List<Map<String, bool>> selectedGrades = const []}) {
+  initializeData({required List<Map<String, bool>> selectedGrades}) {
     // setState(() {
     //   fetchingContent = true;
     // });
@@ -99,6 +97,7 @@ class _MediaScreenState extends State<MediaScreen>  {
         dashboardContentPaginationData = value[1];
         content = [...content, ...value[0]];
         filteredContent = [...filteredContent, ...value[0]];
+        // debugPrint('@@@ filteredcontent $filteredContent');
         for(var grade in grades) {
           if(!uniqueGrades.contains(grade.gradeId)) {
             uniqueGrades.add(grade.gradeId);
@@ -128,7 +127,6 @@ class _MediaScreenState extends State<MediaScreen>  {
             }
           }
         }
-        debugPrint('!!!!!! $contentCategories');
         filterContent();
         dataFetched = true;
         if(mounted) {
@@ -531,13 +529,16 @@ class _MediaScreenState extends State<MediaScreen>  {
                       ),
                       failedToGetData?
                       Center(child: Text('Failed to fetch content!', style: setTextStyle(14, FontWeight.w500),),):
-                      (subjectsFetched && gradesFetched)?
+                      (subjectsFetched && gradesFetched && dataFetched)?
                       (
-                          filteredContent.isEmpty?
-                          Center(child: Padding(
-                            padding: const EdgeInsets.only(top: 20),
-                            child: Text('No Content Found!', style: setTextStyle(20, FontWeight.w500)),
-                          )):
+                          filteredContent.isEmpty ?
+                          Center(
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 20),
+                                child: Text('No Content Found!',
+                                    style: setTextStyle(20, FontWeight.w500)),
+                              )
+                          ) :
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             child: Column(
@@ -609,7 +610,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                               child: Padding(
                                                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                                                 child: Text(
-                                                                  getGradeName(e.id),
+                                                                  e.name ?? '',
                                                                   style: setTextStyle(10, FontWeight.w500),
                                                                 ),
                                                               ),
@@ -625,7 +626,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                                                               Container(
                                                                 decoration: BoxDecoration(
                                                                     borderRadius: BorderRadius.circular(40),
-                                                                    color: getColorFromHexString(getSubjectColorCode(e.id))
+                                                                    color: getColorFromHexString(e.colorCode)
                                                                 ),
                                                                 child: Padding(
                                                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -737,88 +738,86 @@ class _MediaScreenState extends State<MediaScreen>  {
       else if(selectedTags.contains(tag.keys.first) && !tag.values.first) {
         selectedTags.remove(tag.keys.first);
       }
-      if(selectedTags.isNotEmpty) {
-        filteredContent = content.where((item) {
-          bool addOrNot = false, gradeFilter = false, categoryFilter = false;
-          for(var tag in tagList) {
-            if(tag.values.first && (item.tags ?? []).contains(tag.keys.first)) {
-              addOrNot = true;
+    }
+    if(selectedTags.isNotEmpty) {
+      filteredContent = content.where((item) {
+        bool addOrNot = false, gradeFilter = false, categoryFilter = false;
+        for(var tag in tagList) {
+          if(tag.values.first && (item.tags ?? []).contains(tag.keys.first)) {
+            addOrNot = true;
+            break;
+          }
+        }
+        if(atLeastOneGradeSelected) {
+          for(var gradeIdGrade in item.classId) {
+            for(var grade in gradesInFetchedContent) {
+              if(grade.keys.first == gradeIdGrade.id && grade.values.first) {
+                gradeFilter = true;
+                break;
+              }
+            }
+            if(gradeFilter) {
               break;
             }
           }
-          if(atLeastOneGradeSelected) {
-            for(var gradeIdGrade in item.classId) {
-              for(var grade in gradesInFetchedContent) {
-                if(grade.keys.first == gradeIdGrade.id && grade.values.first) {
-                  gradeFilter = true;
-                  break;
-                }
-              }
-              if(gradeFilter) {
+        } else {
+          gradeFilter = true;
+        }
+        if(atLeastOneContentCategorySelected) {
+          for(var content in contentCategories) {
+            if(item.contentCategory != null) {
+              if(content[2] && content[0] == item.contentCategory?.id) {
+                categoryFilter = true;
                 break;
               }
             }
-          } else {
-            gradeFilter = true;
           }
-          if(atLeastOneContentCategorySelected) {
-            for(var content in contentCategories) {
-              if(item.contentCategory != null) {
-                if(content[2] && content[0] == item.contentCategory?.id) {
-                  categoryFilter = true;
-                  break;
-                }
-              }
-            }
-          }
-          else {
-            categoryFilter = true;
-          }
+        }
+        else {
+          categoryFilter = true;
+        }
 
-          return (addOrNot && gradeFilter && categoryFilter);
-        }).toList();
-      }
-      else {
-        filteredContent = content.where((item) {
-          bool gradeFilter = false, categoryFilter = false;
-          if(atLeastOneGradeSelected) {
-            // debugPrint('atleast one grade selected if');
-            for(var gradeIdGrade in item.classId) {
-              for(var grade in gradesInFetchedContent) {
-                if(grade.keys.first == gradeIdGrade.id && grade.values.first) {
-                  gradeFilter = true;
-                  break;
-                }
-              }
-              if(gradeFilter) {
+        return (addOrNot && gradeFilter && categoryFilter);
+      }).toList();
+    }
+    else {
+      filteredContent = content.where((item) {
+        bool gradeFilter = false, categoryFilter = false;
+        if(atLeastOneGradeSelected) {
+          // debugPrint('atleast one grade selected if');
+          for(var gradeIdGrade in item.classId) {
+            for(var grade in gradesInFetchedContent) {
+              if(grade.keys.first == gradeIdGrade.id && grade.values.first) {
+                gradeFilter = true;
                 break;
               }
             }
-          } else {
-            gradeFilter = true;
+            if(gradeFilter) {
+              break;
+            }
           }
-          if(atLeastOneContentCategorySelected) {
-            debugPrint('atleast one category selected if');
-            for(var content in contentCategories) {
-              if(item.contentCategory != null) {
-                if(content[2] && content[0] == item.contentCategory?.id) {
-                  debugPrint('atleast one category selected if 2');
-                  categoryFilter = true;
-                  break;
-                }
+        } else {
+          gradeFilter = true;
+        }
+        if(atLeastOneContentCategorySelected) {
+          for(var content in contentCategories) {
+            if(item.contentCategory != null) {
+              if(content[2] && content[0] == item.contentCategory?.id) {
+                categoryFilter = true;
+                break;
               }
             }
           }
-          else {
-            categoryFilter = true;
-          }
+        }
+        else {
+          categoryFilter = true;
+        }
 
-          return (gradeFilter && categoryFilter);
-        }).toList();
-      }
-      if(mounted) {
-        setState(() {});
-      }
+        return (gradeFilter && categoryFilter);
+      }).toList();
+    }
+    if(mounted) {
+      setState(() {});
     }
   }
 
@@ -977,7 +976,7 @@ class _MediaScreenState extends State<MediaScreen>  {
                       if(atLeastOneGradeSelected) {
                         await initializeData(selectedGrades: gradesInFetchedContent);
                       } else {
-                        await initializeData();
+                        await initializeData(selectedGrades: []);
                       }
                       await filterContent();
                       popScreen(context);

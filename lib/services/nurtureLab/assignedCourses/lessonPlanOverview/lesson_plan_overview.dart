@@ -6,10 +6,11 @@ import 'package:flutter/material.dart';
 Future lessonPlanOverview(context, courseId) async{
   APICalls apiCalls = APICalls(path: '${APIPath.getCourseOverview}/$courseId');
   dynamic response = await apiCalls.getData(withHeader: true);
-  debugPrint('###response of lesson plan: ${response}');
+  // debugPrint('###response of lesson plan: ${response}');
   if(response['success']) {
     List<CourseOverviewModel> courseOverview = List.from(response['courseOverview']).map((e) => CourseOverviewModel.fromJson(e)).toList();
     if(courseOverview.isNotEmpty) {
+      (courseOverview[0].topicLevel ?? []).removeWhere((element) => (element.categories ?? []).isEmpty) ;
       return courseOverview[0];
     }
     return 'empty';

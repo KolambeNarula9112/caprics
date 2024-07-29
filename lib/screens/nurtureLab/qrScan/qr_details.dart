@@ -10,7 +10,7 @@ import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/course
 import 'package:caprics/screens/nurtureLab/qrScan/qr_content.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/services/nurtureLab/get_qr_content.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';

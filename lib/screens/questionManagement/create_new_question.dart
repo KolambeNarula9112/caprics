@@ -8,7 +8,7 @@ import 'package:caprics/services/lookUp/look_ups.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/get_categories.dart';
 import 'package:caprics/services/nurtureLab/get_course_details.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_boards.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/services/nurtureLab/myCourses/get_subjects.dart';
 import 'package:caprics/services/questionManagement/get_topics_and_concepts.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';

@@ -12,7 +12,7 @@ import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_deta
 import 'package:caprics/stateManagementProviders/nurtureLab/assignedCourses/recent_courses_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
-import 'package:caprics/widgets/buttons/download_button.dart';
+import 'package:caprics/widgets/buttons/download_course_button.dart';
 import 'package:caprics/widgets/circular_percent_indicator.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
@@ -258,7 +258,7 @@ class _RecentCoursesViewAllState extends State<RecentCoursesViewAll> {
                                                     ),
                                                 ),
                                                 if(!Constants.prod)
-                                                  DownloadButton(
+                                                  DownloadCourseButton(
                                                       courseId: courses[index].id,
                                                       gradeName: getGradeName(courses[index].gradeId.id),
                                                       subjectName: getSchoolAdminSubjectName(courses[index].subjectId.id),

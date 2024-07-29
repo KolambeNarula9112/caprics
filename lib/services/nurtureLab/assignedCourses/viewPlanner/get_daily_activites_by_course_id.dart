@@ -1,9 +1,9 @@
 import 'package:caprics/models/viewPlannerModels/activity_manager_by_course_id.dart';
 import 'package:caprics/services/api/api_calls.dart';
 import 'package:caprics/services/api/api_path.dart';
-import 'package:flutter/cupertino.dart';
 
-import '../../../../utility/constants.dart';
+import 'package:caprics/utility/constants.dart';
+import 'package:flutter/material.dart';
 
 Future getDailyActivitiesByCourseId(courseId) async{
 
@@ -16,7 +16,7 @@ Future getDailyActivitiesByCourseId(courseId) async{
     print(apiCalls.path);
     debugPrint(response.toString());
     List<ActivityManager> activityManager = List.from(response["activityManager"]).map((e) => ActivityManager.fromJson(e)).toList();
-    // debugPrint('response of getDailyActivitiesByCourseId: ${activityManager[1].toJson()}');
+   // debugPrint('response of getDailyActivitiesByCourseId: ${activityManager[1].toJson()}');
     return activityManager;
   } else {
     return false;

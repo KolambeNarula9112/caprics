@@ -41,29 +41,29 @@ class _EbookReaderState extends State<EbookReader> {
               Constants.locator = jsonDecode(locator);
             });
 
-            // VocsyEpub.highlightStream.listen((event) {
-            //   print('###!@#!@# 1 ${event}');
-            //
-            //   Highlight highlight = Highlight.fromJson(jsonDecode(event));
-            //   print('###!@#!@#HIGHLIGHT!!!: ${(highlight)}');
-            // });
-            // await VocsyEpub.openAsset(
-            //   'assets/Benny-the-Hero-17.epub',
-            //   lastLocation: EpubLocator.fromJson(
-            //     Constants.locator
-            //   ),
-            //     highLights: [Highlight.fromJson({
-            //         "id": "7",
-            //         "bookId": "69d75f08-1b4e-4ab3-8eb8-78060e90f78f",
-            //         "content": "gains",
-            //         "date": "Sat Jul 13 12:29:04 GMT+05:30 2024",
-            //         "type": "highlight_blue",
-            //         "pageNumber": 1,
-            //         "pageId": 1,
-            //         "rangy": "631\$636\$1\$highlight_blue\$",
-            //         "uuid": "519941a0-f54a-47a2-85dd-a5eb8ead3042"
-            //       })
-            //     ]);
+            VocsyEpub.highlightStream.listen((event) {
+              print('###!@#!@# 1 ${event}');
+
+              Highlight highlight = Highlight.fromJson(jsonDecode(event));
+              print('###!@#!@#HIGHLIGHT!!!: ${(highlight)}');
+            });
+            await VocsyEpub.openAsset(
+              'assets/Benny-the-Hero-17.epub',
+              lastLocation: EpubLocator.fromJson(
+                Constants.locator
+              ),
+                highLights: [Highlight.fromJson({
+                    "id": "7",
+                    "bookId": "69d75f08-1b4e-4ab3-8eb8-78060e90f78f",
+                    "content": "gains",
+                    "date": "Sat Jul 13 12:29:04 GMT+05:30 2024",
+                    "type": "highlight_blue",
+                    "pageNumber": 1,
+                    "pageId": 1,
+                    "rangy": "631\$636\$1\$highlight_blue\$",
+                    "uuid": "519941a0-f54a-47a2-85dd-a5eb8ead3042"
+                  })
+                ]);
           },
           child: Text('Open EPUB'),
         ),

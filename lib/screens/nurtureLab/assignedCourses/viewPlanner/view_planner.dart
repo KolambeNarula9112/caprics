@@ -10,7 +10,7 @@ import 'package:caprics/screens/nurtureLab/assignedCourses/viewPlanner/daily_act
 import 'package:caprics/screens/nurtureLab/assignedCourses/viewPlanner/daily_planner.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/viewPlanner/planner_update_progress_get_create_delete.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/viewPlanner/get_all_courses_view_planner.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/course_progress_details_provider.dart';
 import 'package:caprics/stateManagementProviders/nurtureLab/viewPlanner/planner_update_progress_provider.dart';
 import 'package:caprics/utility/constants.dart';

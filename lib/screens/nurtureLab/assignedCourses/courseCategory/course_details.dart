@@ -9,7 +9,7 @@ import 'package:caprics/screens/landing_screen.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseCategory/all_subtopic_%20slider_view.dart';
 import 'package:caprics/screens/nurtureLab/assignedCourses/courseOverview/course_overview_related_courses.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/lessonPlanOverview/lesson_plan_overview.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
@@ -729,6 +729,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                               if (courseOverview?.courseId?.id == courseDetails.id)
                                 GestureDetector(
                                   onTap: (){
+                                    (courseOverview?.courseLevelCategories ?? []).removeWhere((element) => element.categoryId == null);
                                     nextScreen(context, CourseOverviewRelatedCourses(courseOverview?.courseLevelCategories ?? [], widget.course, 0));
                                   },
                                   child: const Padding(

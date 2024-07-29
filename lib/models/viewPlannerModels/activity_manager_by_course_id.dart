@@ -4,7 +4,7 @@ import 'package:caprics/models/course_details_model.dart';
 
 class ActivityManager{
   String? id, name, status;
-  CourseGradeId? grade;
+  List<CourseGradeId>? grade;
   List<SkillsModel>? skills, intelligence;
   List<Tabs>? tabs;
 
@@ -12,7 +12,10 @@ class ActivityManager{
     id = json['id'];
     name = json['name'];
     status = json['status'];
-    grade = json['classId']!= null? CourseGradeId.fromJson(json['classId']): null;
+ //   grade = json['classId']!= null? CourseGradeId.fromJson(json['classId']): null;
+    if(json['grade'] != null) {
+      grade = List.from(json['grade']).map((e) => CourseGradeId.fromJson(e)).toList();
+    }
     if(json['intelligence'] != null) {
       intelligence = List.from(json['intelligence']).map((e) => SkillsModel.fromJson(e)).toList();
     }
@@ -30,7 +33,7 @@ class ActivityManager{
     data['name'] = name;
     data['status'] = status;
     if(grade != null) {
-      data['classId'] = grade!.toJson();
+      data['classId'] = grade!.map((e) => e.toJson()).toList();
     }
     if(intelligence != null) {
       data['intelligence'] = intelligence!.map((v) => v.toJson()).toList();

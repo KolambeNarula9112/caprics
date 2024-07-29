@@ -31,7 +31,7 @@ import 'package:caprics/models/lessonPlanModel/domain_model.dart';
 import 'package:caprics/models/lessonPlanModel/taxanomy_model.dart';
 import 'package:caprics/models/courseModels/course.dart';
 import 'package:caprics/models/gradeModels/grade.dart';
-import 'package:caprics/services/nurtureLab/myCourses/get_grades.dart';
+import 'package:caprics/services/nurtureLab/get_grades.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/create_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/delete_staff_progress.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/updateProgress/get_staff_progress.dart';
@@ -709,6 +709,9 @@ class _LessonPlanState extends State<LessonPlan> {
           }
           else {
             var fileName = jsonDecode(page.content)['file'].toString();
+            List<String> fileNameParts = fileName.split('/').last.replaceAll("%20", " ").split("-");
+            fileNameParts.removeAt(0);
+            String originalFileName = fileNameParts.join();
             contentWidget = InkWell(
               onTap: () {
                 // debugPrint('inApp view $fileName');
@@ -723,9 +726,9 @@ class _LessonPlanState extends State<LessonPlan> {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      fileName.split('/').last.replaceAll('%20', ' '),
+                      originalFileName,
                       // jsonDecode(page.content)['file'],
-                      style: const TextStyle(decoration: TextDecoration.underline),
+                      // style: const TextStyle(decoration: TextDecoration.underline),
                     ),
                   ),
                 ],

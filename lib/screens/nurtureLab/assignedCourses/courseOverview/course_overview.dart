@@ -379,6 +379,8 @@ class _CourseOverviewState extends State<CourseOverview> {
                                                                       CourseOverviewRelatedCourses(courseOverview!.courseLevelCategories!, filteredCourses[index], index));
                                                                   },
                                                                 child:
+                                                                e.categoryId == null?
+                                                                const SizedBox.shrink():
                                                                 Container(
                                                                   decoration: BoxDecoration(
                                                                     borderRadius: BorderRadius.circular(20),
