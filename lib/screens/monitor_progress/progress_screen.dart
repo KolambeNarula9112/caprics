@@ -1,4 +1,5 @@
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/screens/monitor_progress/subjectprogress.dart';
 import 'package:caprics/stateManagementProviders/media/monitor_progress_provider.dart';
 import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
@@ -6,6 +7,7 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:multi_dropdown/multiselect_dropdown.dart';
 import 'package:provider/provider.dart';
 
 import '../../utility/constants.dart';
@@ -20,7 +22,7 @@ class ProgressScreen extends StatefulWidget {
 
 class _ProgressScreenState extends State<ProgressScreen> {
 
-  String? dropdownValue;
+  // String? dropdownValue;
 
   List<String> branchID = <String>['Branch 1','Branch 2','Branch 3','Branch 4','Branch 5','Branch 6','Branch 7','Branch 8','Branch 9','Branch 0',];
   List<String> branchName = <String>['Branch 1','Branch 2','Branch 3','Branch 4','Branch 5','Branch 6','Branch 7','Branch 8','Branch 9','Branch 0',];
@@ -46,45 +48,103 @@ class _ProgressScreenState extends State<ProgressScreen> {
   ValueNotifier<int> classCarouselPage = ValueNotifier<int>(0);
 
   @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      final provider = context.read<MonitorProgressProvider>();
+      if(provider.grades == null || provider.grades!.isEmpty){
+        provider.fetchGrades();
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final provider = context.watch<MonitorProgressProvider>();
     return Scaffold(
       backgroundColor: const Color(0xFFFBFBFB),
-      body: Column(
+      body: provider.gradesError != null
+          ?
+      Center(
+        child: Text(provider.gradesError!),
+      )
+          :
+      provider.grades == null
+          ?
+      const Center(child: CircularProgressIndicator(),)
+          :
+      Column(
         children: [
           commonAppBar(provider.isPrimary ? 'Primary Progress':'Pre - Primary Progress'),
-          SelectableText(Constants.userIdValue),
+          Text(provider.grades!.length.toString()+ 'Grades fetched'),
+
+          // SelectableText(Constants.userIdValue),
           Container(
             margin: const EdgeInsets.all(20),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Expanded(
-                  child: Container(
+                  child: SizedBox(
                     height: 40,
-                    padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFC7C7C7))
-                    ),
-                    child: DropdownButton<String>(
-                      isExpanded: true,
-                      value: dropdownValue,
-                      underline: const SizedBox.shrink(),
-                      items: <String>['A', 'B', 'C', 'D'].map((String value) {
-                        return DropdownMenuItem<String>(
-                          value: value,
-                          child: Text(value),
-                        );
-                      }).toList(),
-                      onChanged: (val) {
-                        setState(() {
-                          dropdownValue = val;
-                        });
+                    child: MultiSelectDropDown(
+                      onOptionSelected: (v){
+                        for (var element in v) {
+                          print(element.value! +' || '+ element.label);
+                        }
                       },
+                      options: List.generate(
+                        provider.grades!.length,
+                        (index) {
+                          return ValueItem(
+                            label: provider.grades![index].gradeName,
+                            value: provider.grades![index].gradeId
+                          );
+                        })
                     ),
                   ),
                 ),
+                // Expanded(
+                //   child: Container(
+                //     height: 40,
+                //     padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
+                //     decoration: BoxDecoration(
+                //       borderRadius: BorderRadius.circular(10),
+                //       border: Border.all(color: const Color(0xFFC7C7C7))
+                //     ),
+                //     child: DropdownButton<String>(
+                //       isExpanded: true,
+                //       value: provider.currentGrade,//dropdownValue,
+                //       underline: const SizedBox.shrink(),
+                //       items: provider.grades!.map((GradeModel grade) {
+                //         return DropdownMenuItem<String>(
+                //           value: grade.gradeId,
+                //           child: Row(
+                //             children: [
+                //               Checkbox(
+                //                 value: provider.toViewBranch[grade.gradeId],
+                //                 tristate: false,
+                //                 onChanged: (k){
+                //                   provider.toggleBranchSelection(grade.gradeId, k);
+                //                   provider.nl();
+                //                 }
+                //               ),
+                //               Text(grade.gradeName),
+                //             ],
+                //           ),
+                //         );
+                //       }).toList(),
+                //       onChanged: (val) {
+                //         provider.setCurrentGrade(val);
+                //         provider.nl();
+                //         // setState(() {
+                //         //   dropdownValue = val;
+                //         // });
+                //       },
+                //     ),
+                //   ),
+                // ),
                 hGap(20),
                 ElevatedButton.icon(
                     onPressed: (){},
@@ -171,7 +231,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               );
             }
           ),
-          Padding(
+          const Padding(
             padding: EdgeInsets.all(20),
             child: Align(
               alignment: Alignment.centerLeft,
@@ -202,7 +262,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           className: branchName[i*3],
                           progress: branchProgress[i*3],
                           isSelected: selected[i*3],
-                          color: color[i*3]
+                          color: color[i*3],
                       ),
                     ),
                     if (i*3 + 1 < branchID.length)
@@ -256,7 +316,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               }
           ),
 
-          Padding(
+          const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             child: Row(
               children: [

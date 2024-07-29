@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:async';
-
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/viewPlannerModels/activity_manager_by_course_id.dart';
 import 'package:caprics/services/nurtureLab/assignedCourses/viewPlanner/get_daily_activites_by_course_id.dart';
@@ -263,7 +261,8 @@ class _DailyActivitiesState extends State<DailyActivities> with TickerProviderSt
                         shape: BoxShape.circle,
                         color: activityManager.indexOf(e) == selectedIndex? appColorYellow: Colors.grey.withOpacity(0.5)
                     ),
-                    height: 8, width: 8,
+                    height: 8,
+                    width: 8,
                   )
                   ).toList(),
                 ),

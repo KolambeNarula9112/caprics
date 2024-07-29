@@ -12,6 +12,8 @@ class MonitorProgressProvider extends ChangeNotifier{
 
   void reset(){
     _currentBranch = _currentGrade = _currentSection = _currentSubject = null;
+    _grades = null;
+    _gradesError = null;
     notifyListeners();
   }
 
@@ -70,7 +72,6 @@ class MonitorProgressProvider extends ChangeNotifier{
     notifyListeners();
   }
 
-
   void fetchGrades() async {
     APICalls apiCalls = APICalls(path: '${APIPath.getGrades}/${Constants.userIdValue}');
     try{
@@ -78,6 +79,10 @@ class MonitorProgressProvider extends ChangeNotifier{
         List<GradeModel> gradesList =
         List.from(response['grades']).map((e) => GradeModel.fromJson(e)).toList();
         setGrades(gradesList);
+        _toViewBranch = {};
+        for (GradeModel grade in grades!) {
+          _toViewBranch[grade.gradeId] = true;
+        }
       });
     } catch(e){
       setGradesError(e.toString());
@@ -91,6 +96,7 @@ class MonitorProgressProvider extends ChangeNotifier{
     notifyListeners();
   }
 
+  //todo
   void fetchCourseProgress(String classId, String sectionId) async {
     APICalls apiCalls = APICalls(path: '${APIPath.getGrades}/${Constants.userIdValue}');
     try{
