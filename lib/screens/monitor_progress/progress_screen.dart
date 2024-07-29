@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
+import '../../utility/constants.dart';
 import 'common_widgets.dart';
 
 class ProgressScreen extends StatefulWidget {
@@ -52,6 +53,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
       body: Column(
         children: [
           commonAppBar(provider.isPrimary ? 'Primary Progress':'Pre - Primary Progress'),
+          SelectableText(Constants.userIdValue),
           Container(
             margin: const EdgeInsets.all(20),
             child: Row(

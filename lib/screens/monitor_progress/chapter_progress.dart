@@ -48,6 +48,7 @@ class _ChapterProgressState extends State<ChapterProgress> {
                 height: 200,
                 viewportFraction: 1,
                 autoPlay: true,
+                autoPlayInterval: const Duration(seconds: 1),
                 onPageChanged: (i, _){
                   _carouselPage.value = i;
                 }
