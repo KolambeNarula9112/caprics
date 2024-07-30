@@ -409,7 +409,7 @@ class _DocumentState extends State<Document> {
                                             () async {
                                               currentDownloadingContent = currentContent.id!;
                                               setState(() {});
-                                              await downloadDocumentData(context, currentContent);
+                                              await downloadDocumentData(context, currentContent.toJson());
                                               Constants.downloadedContent.add(currentContent.id!);
                                               SharedPreferences sf = await SharedPreferences.getInstance();
                                               sf.setStringList(Constants.downloadedContentKey, Constants.downloadedContent);

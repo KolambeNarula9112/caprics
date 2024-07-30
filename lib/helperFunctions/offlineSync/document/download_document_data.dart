@@ -1,13 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:caprics/helperFunctions/offlineSync/course/download_course_data.dart';
+import 'package:caprics/helperFunctions/download_file.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-downloadDocumentData(BuildContext context, DashboardContentModel document) async {
+downloadDocumentData(BuildContext context, Map<String, dynamic> doc) async {
+  DashboardContentModel document = DashboardContentModel.fromJson(doc);
   List<DashboardContentModel> downloadedDocuments = [];
   int documentStorage = 0;
   SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
