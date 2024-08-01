@@ -1,8 +1,11 @@
+import 'package:caprics/helperFunctions/offlineSync/ebook/download_ebook_data.dart';
+import 'package:caprics/models/digitalLibraryModels/ebookModels/assigned_ebooks_and_ebook_series.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:flutter/material.dart';
 
 class DownloadEbookButton extends StatefulWidget {
-  const DownloadEbookButton({super.key});
+  final Ebook ebook;
+  const DownloadEbookButton({super.key, required this.ebook});
 
   @override
   State<DownloadEbookButton> createState() => _DownloadEbookButtonState();
@@ -14,7 +17,9 @@ class _DownloadEbookButtonState extends State<DownloadEbookButton> {
     return IconButton(
         visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
         padding: EdgeInsets.zero,
-        onPressed: (){},
+        onPressed: (){
+          downloadEbookData(context, widget.ebook.toJson());
+        },
         icon: Container(
             decoration: BoxDecoration(
                 shape: BoxShape.circle,

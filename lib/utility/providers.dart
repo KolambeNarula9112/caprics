@@ -1,3 +1,4 @@
+import 'package:caprics/stateManagementProviders/downloads/download_documents_provider.dart';
 import 'package:caprics/stateManagementProviders/downloads/downloaded_courses_provider.dart';
 import 'package:caprics/stateManagementProviders/media/flashcard_provider.dart';
 import 'package:caprics/stateManagementProviders/media/get_all_playlist_provider.dart';
@@ -14,24 +15,23 @@ import 'package:caprics/stateManagementProviders/profile/floating_player_widget_
 import 'package:caprics/stateManagementProviders/profile/new_video_playlist_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
-
-import '../stateManagementProviders/media/monitor_progress_provider.dart';
+import 'package:caprics/stateManagementProviders/media/monitor_progress_provider.dart';
 
 List<SingleChildWidget> providers = [
   ChangeNotifierProvider(create: (_) => StudentProgressDetailsProvider()),
   ChangeNotifierProvider(create: (_) => CourseProgressDetailsProvider()),
   ChangeNotifierProvider(create: (_) => PlannerUpdateProgressProvider()),
   ChangeNotifierProvider(create: (_) => FloatingPlayerWidgetProvider()),
+  ChangeNotifierProvider(create: (_) => DownloadedDocumentsProvider()),
+  ChangeNotifierProvider(create: (_) => RecentViewedContentProvider()),
   ChangeNotifierProvider(create: (_) => DownloadedCoursesProvider()),
   ChangeNotifierProvider(create: (_) => SubtopicsByTopicProvider()),
-  ChangeNotifierProvider(create: (_) => RecentViewedContentProvider()),
+  ChangeNotifierProvider(create: (_) => MonitorProgressProvider()),
   ChangeNotifierProvider(create: (_) => TopicsByCourseProvider()),
   ChangeNotifierProvider(create: (_) => UpdateSaveListProvider()),
   ChangeNotifierProvider(create: (_) => GetAllPlaylistProvider()),
   ChangeNotifierProvider(create: (_) => RecentCoursesProvider()),
   ChangeNotifierProvider(create: (_) => CreatedCourseProvider()),
-  ChangeNotifierProvider(create: (_) => UpdateProvider()),
   ChangeNotifierProvider(create: (_) => FlashcardProvider()),
-  ChangeNotifierProvider(create: (_) => MonitorProgressProvider()),
-
+  ChangeNotifierProvider(create: (_) => UpdateProvider()),
 ];

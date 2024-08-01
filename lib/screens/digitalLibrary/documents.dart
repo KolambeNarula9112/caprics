@@ -4,6 +4,7 @@ import 'package:caprics/helperFunctions/offlineSync/document/download_document_d
 import 'package:caprics/models/gradeModels/grade.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/models/subjectModels/master_subject_model.dart';
+import 'package:caprics/models/subjectModels/school_admin_subject_model.dart';
 import 'package:caprics/screens/digitalLibrary/view_content.dart';
 import 'package:caprics/services/digitalLibrary/documents_service_library.dart';
 import 'package:caprics/services/nurtureLab/get_grades.dart';
@@ -29,7 +30,7 @@ class Document extends StatefulWidget {
 
 class _DocumentState extends State<Document> {
   late List<GradeModel> grades;
-  late List<MasterSubjectModel> subjects;
+  late List<SchoolAdminSubjectModel> subjects;
   bool gradesFetched =false, subjectsFetched = false;
   TextEditingController searchController = TextEditingController();
 
@@ -71,7 +72,7 @@ class _DocumentState extends State<Document> {
         setState(() {});
       }
     });
-    await getMasterSubjects().then((value) {
+    await getSchoolAdminSubjectsByBranchId().then((value) {
       subjects = value;
       subjectsFetched = true;
       if(mounted) {
@@ -364,7 +365,9 @@ class _DocumentState extends State<Document> {
                                         children: currentContent.subjectId.map((e) =>
                                             Container(
                                               decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(40), color: appColorSkyBlue),
+                                                  borderRadius: BorderRadius.circular(40),
+                                                  color: getColorFromHexString(e.colorCode)
+                                              ),
                                               child: Padding(
                                                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                                 child: Text(
@@ -406,7 +409,7 @@ class _DocumentState extends State<Document> {
                                             () async {
                                               currentDownloadingContent = currentContent.id!;
                                               setState(() {});
-                                              await downloadDocumentData(context, currentContent);
+                                              await downloadDocumentData(context, currentContent.toJson());
                                               Constants.downloadedContent.add(currentContent.id!);
                                               SharedPreferences sf = await SharedPreferences.getInstance();
                                               sf.setStringList(Constants.downloadedContentKey, Constants.downloadedContent);

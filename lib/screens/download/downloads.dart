@@ -7,7 +7,8 @@ import 'package:caprics/helperFunctions/offlineSync/document/delete_document_dat
 import 'package:caprics/models/downloads/downloaded_course.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/screens/digitalLibrary/view_content.dart';
-import 'package:caprics/screens/download/downloaded_course_details.dart';
+import 'package:caprics/screens/download/course/downloaded_course_details.dart';
+import 'package:caprics/stateManagementProviders/downloads/download_documents_provider.dart';
 import 'package:caprics/stateManagementProviders/downloads/downloaded_courses_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
@@ -33,8 +34,8 @@ class _DownloadsState extends State<Downloads> {
   @override
   void initState() {
     super.initState();
-    getDownloadedCourses();
     Provider.of<DownloadedCoursesProvider>(context, listen: false).getDownloadedCourses();
+    Provider.of<DownloadedDocumentsProvider>(context, listen: false).getDownloadedDocuments();
   }
 
   getDownloadedCourses() async {
@@ -44,10 +45,8 @@ class _DownloadsState extends State<Downloads> {
     //   downloadedCourses = List.from(jsonDecode(courses)).map((e) => DownloadedCourse.fromJson(e)).toList();
     // }
     if(sharedPreferences.get(Constants.downloadedDocumentsKey) != null) {
-      debugPrint('in here ##### 1');
       String documents = sharedPreferences.getString(Constants.downloadedDocumentsKey)! ;
       downloadedDocuments = List.from(jsonDecode(documents)).map((e) => DashboardContentModel.fromJson(e)).toList();
-      debugPrint('in here ##### 2 ${downloadedDocuments.length}');
     }
     setState(() {});
   }
@@ -207,155 +206,161 @@ class _DownloadsState extends State<Downloads> {
                     const SizedBox.shrink();
                   }
                 ),
-                if(downloadedDocuments.isNotEmpty)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('Document', style: setTextStyle(20, FontWeight.w600)),
-                          // Text('View all', style: setTextStyle(12, FontWeight.w500)),
-                        ],
-                      ),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Wrap(
-                          spacing: 10,
-                          children: downloadedDocuments.map((currentDocument) {
-                            return SizedBox(
-                              width: MediaQuery.of(context).size.width*0.48,
-                              height: 240,
-                              child: GestureDetector(
-                                onTap: (){
-                                  nextScreen(context, ViewContent(content: currentDocument, downloaded: true));
-                                },
-                                child: Card(
-                                  surfaceTintColor: Colors.white,
-                                  color: Colors.white,
-                                  elevation: 4,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Flexible(
-                                        child: Stack(
-                                          fit: StackFit.expand,
-                                          children: [
-                                            Padding(
-                                              padding: const EdgeInsets.all(5.0),
-                                              child: ClipRRect(
-                                                  borderRadius: BorderRadius.circular(8),
-                                                  child: currentDocument.thumbnail != null ?
-                                                  Image.file(File(currentDocument.thumbnail?.fileName ?? ''), fit: BoxFit.cover):
-                                                  Image.asset('assets/images/media1.png',fit: BoxFit.cover)
+                Consumer<DownloadedDocumentsProvider>(
+                  builder: (context, value, child){
+                    downloadedDocuments = value.downloadedDocuments;
+                    return downloadedDocuments.isNotEmpty?
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('Document', style: setTextStyle(20, FontWeight.w600)),
+                            // Text('View all', style: setTextStyle(12, FontWeight.w500)),
+                          ],
+                        ),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Wrap(
+                            spacing: 10,
+                            children: downloadedDocuments.map((currentDocument) {
+                              return SizedBox(
+                                width: MediaQuery.of(context).size.width*0.48,
+                                height: 240,
+                                child: GestureDetector(
+                                  onTap: (){
+                                    nextScreen(context, ViewContent(content: currentDocument, downloaded: true));
+                                  },
+                                  child: Card(
+                                    surfaceTintColor: Colors.white,
+                                    color: Colors.white,
+                                    elevation: 4,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Flexible(
+                                          child: Stack(
+                                            fit: StackFit.expand,
+                                            children: [
+                                              Padding(
+                                                padding: const EdgeInsets.all(5.0),
+                                                child: ClipRRect(
+                                                    borderRadius: BorderRadius.circular(8),
+                                                    child: currentDocument.thumbnail != null ?
+                                                    Image.file(File(currentDocument.thumbnail?.fileName ?? ''), fit: BoxFit.cover):
+                                                    Image.asset('assets/images/media1.png',fit: BoxFit.cover)
+                                                ),
                                               ),
-                                            ),
-                                            Positioned(
-                                                top: 10,
-                                                left: 10,
-                                                child: Wrap(
-                                                  children: currentDocument.classId.map((grade) => Container(
-                                                    decoration: BoxDecoration(
-                                                        borderRadius: BorderRadius.circular(40), color: appColorYellow),
-                                                    child: Padding(
-                                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                                      child: Text(
-                                                        grade.name ?? '',
-                                                        style: setTextStyle(10, FontWeight.w500),
+                                              Positioned(
+                                                  top: 10,
+                                                  left: 10,
+                                                  child: Wrap(
+                                                    children: currentDocument.classId.map((grade) => Container(
+                                                      decoration: BoxDecoration(
+                                                          borderRadius: BorderRadius.circular(40), color: appColorYellow),
+                                                      child: Padding(
+                                                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                                        child: Text(
+                                                          grade.name ?? '',
+                                                          style: setTextStyle(10, FontWeight.w500),
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
-                                                  ).toList(),
-                                                )
+                                                    ).toList(),
+                                                  )
 
-                                            ),
-                                            Positioned(
-                                                bottom: 10,
-                                                left: 10,
-                                                child: Wrap(
-                                                  children: currentDocument.subjectId.map((subject) =>
-                                                      Container(
-                                                        decoration: BoxDecoration(
-                                                            borderRadius: BorderRadius.circular(40), color: appColorSkyBlue),
-                                                        child: Padding(
-                                                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                                          child: Text(
-                                                            subject.name ?? '',
-                                                            style: setTextStyle(10, FontWeight.w500),
+                                              ),
+                                              Positioned(
+                                                  bottom: 10,
+                                                  left: 10,
+                                                  child: Wrap(
+                                                    children: currentDocument.subjectId.map((subject) =>
+                                                        Container(
+                                                          decoration: BoxDecoration(
+                                                              borderRadius: BorderRadius.circular(40), color: appColorSkyBlue),
+                                                          child: Padding(
+                                                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                                            child: Text(
+                                                              subject.name ?? '',
+                                                              style: setTextStyle(10, FontWeight.w500),
+                                                            ),
                                                           ),
                                                         ),
-                                                      ),
-                                                  ).toList(),
-                                                )
+                                                    ).toList(),
+                                                  )
 
-                                            ),
-                                          ],
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Flexible(
-                                                  child: Text(
-                                                    currentDocument.title ?? 'TITLE',
-                                                    maxLines: 2,
-                                                    overflow:
-                                                    TextOverflow.ellipsis,
-                                                    style: setTextStyle(10, FontWeight.w600),
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Flexible(
+                                                    child: Text(
+                                                      currentDocument.title ?? 'TITLE',
+                                                      maxLines: 2,
+                                                      overflow:
+                                                      TextOverflow.ellipsis,
+                                                      style: setTextStyle(10, FontWeight.w600),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              if(currentDocument.visibility != 'Public')
+                                                const SizedBox(height: 5),
+                                              Flexible(
+                                                child: Text(
+                                                  currentDocument.description ?? 'DESCRIPTION',
+                                                  maxLines: 3,
+                                                  overflow:
+                                                  TextOverflow.ellipsis,
+                                                  style: setTextStyle(7, FontWeight.w400,appColorBlack.withOpacity(.50)),
+                                                ),
+                                              ),
+                                              const SizedBox(height: 5),
+                                              Align(
+                                                alignment: AlignmentDirectional.centerEnd,
+                                                child: Padding(
+                                                  padding: const EdgeInsets.only(bottom: 5),
+                                                  child: InkWell(
+                                                      onTap: (){
+                                                        deleteDocumentData(context, currentDocument);
+                                                      },
+                                                      child: Container(
+                                                          decoration: BoxDecoration(
+                                                              color: Colors.red[400],
+                                                              shape: BoxShape.circle
+                                                          ),
+                                                          padding: const EdgeInsets.all(4),
+                                                          child: const Icon(Icons.delete, color: Colors.white, size: 20))
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            if(currentDocument.visibility != 'Public')
-                                              const SizedBox(height: 5),
-                                            Flexible(
-                                              child: Text(
-                                                currentDocument.description ?? 'DESCRIPTION',
-                                                maxLines: 3,
-                                                overflow:
-                                                TextOverflow.ellipsis,
-                                                style: setTextStyle(7, FontWeight.w400,appColorBlack.withOpacity(.50)),
-                                              ),
-                                            ),
-                                            const SizedBox(height: 5),
-                                            Align(
-                                              alignment: AlignmentDirectional.centerEnd,
-                                              child: Padding(
-                                                padding: const EdgeInsets.only(bottom: 5),
-                                                child: InkWell(
-                                                    onTap: (){
-                                                      deleteDocumentData(context, currentDocument);
-                                                    },
-                                                    child: Container(
-                                                        decoration: BoxDecoration(
-                                                            color: Colors.red[400],
-                                                            shape: BoxShape.circle
-                                                        ),
-                                                        padding: const EdgeInsets.all(4),
-                                                        child: const Icon(Icons.delete, color: Colors.white, size: 20))
-                                                ),
-                                              ),
-                                            )
-                                          ],
+                                              )
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                            );
-                          }).toList(),
+                              );
+                            }).toList(),
+                          ),
                         ),
-                      ),
-                      vGap(15),
-                    ],
-                  ),
+                        vGap(15),
+                      ],
+                    ):
+                    const SizedBox.shrink();
+                  },
+                ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

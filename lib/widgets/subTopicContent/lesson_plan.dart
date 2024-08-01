@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:caprics/colors/colors.dart';
+import 'package:caprics/helperFunctions/download_file.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/get_file_icon.dart';
 import 'package:caprics/helperFunctions/offlineSync/course/download_course_data.dart';
@@ -154,9 +155,7 @@ class _LessonPlanState extends State<LessonPlan> {
   }
 
   getContents() async {
-    // debugPrint('get contents');
     for (int i = 0; i < widget.page.length; i++) {
-      // debugPrint('Content ID: ${widget.page[i].contentId}');
       if (widget.page[i].contentId.isNotEmpty) {
         DashboardContentModel con = await getContent(widget.page[i].contentId);
         gotContents[widget.page[i].contentId] = con;
@@ -694,10 +693,15 @@ class _LessonPlanState extends State<LessonPlan> {
                         ),
                       ],
                     ),
-                    Text(
-                      (gotContents[page.contentId]?.title ?? 'Title'),
-                      style:
-                          const TextStyle(decoration: TextDecoration.underline),
+                    Row(
+                      children: [
+                        getFileIcon((gotContents[page.contentId]?.thumbnail?.fileName ?? '').split('.').last),
+                        const SizedBox(width: 8),
+                        Text(
+                          (gotContents[page.contentId]?.title ?? 'Title'),
+                          style: const TextStyle(decoration: TextDecoration.underline),
+                        ),
+                      ],
                     ),
                     Text(
                       (gotContents[page.contentId]?.description ?? 'Description'),

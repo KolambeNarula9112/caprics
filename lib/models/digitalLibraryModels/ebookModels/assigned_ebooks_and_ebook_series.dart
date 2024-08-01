@@ -75,32 +75,32 @@ class Ebook {
     required this.bundleId,
   });
 
-  final String id;
-  final String title;
-  final String description;
-  final String coverImage;
-  final List<String> author;
-  final FlashcardAndEbookCategoryModel? categoryId;
-  final bool addToSeries;
-  final AgeRangeId ageRangeId;
-  final List<String> accessibility;
-  final bool includeInAcademic;
-  final String boardId;
-  final ClassId? classId;
-  final SubjectId? subjectId;
-  final List<String> tags;
-  final bool includeQuiz;
-  final String status;
-  final List<String> questions;
-  final String addedBy;
-  final String updatedBy;
-  final List<Badge> badges;
-  final DateTime? addedAt;
-  final DateTime? updatedAt;
-  final int v;
-  final String audioUrl;
-  final String ebookUrl;
-  final String bundleId;
+  String id;
+  String title;
+  String description;
+  String coverImage;
+  List<String> author;
+  FlashcardAndEbookCategoryModel? categoryId;
+  bool addToSeries;
+  AgeRangeId ageRangeId;
+  List<String> accessibility;
+  bool includeInAcademic;
+  String boardId;
+  ClassId? classId;
+  SubjectId? subjectId;
+  List<String> tags;
+  bool includeQuiz;
+  String status;
+  List<String> questions;
+  String addedBy;
+  String updatedBy;
+  List<Badge> badges;
+  DateTime? addedAt;
+  DateTime? updatedAt;
+  int v;
+  String audioUrl;
+  String ebookUrl;
+  String bundleId;
 
   factory Ebook.fromJson(Map<String, dynamic> json){
     return Ebook(
@@ -131,6 +131,30 @@ class Ebook {
       ebookUrl: json["ebookUrl"] ?? "",
       bundleId: json["bundleId"] ?? "",
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    Map<String, dynamic> data = {};
+    data['id'] = id;
+    data['title'] = title;
+    data['description'] = description;
+    data['coverImage'] = coverImage;
+    data['author'] = author;
+    // data['id'] = categoryId;
+    data['addToSeries'] = addToSeries;
+    data['ageRangeId'] = ageRangeId;
+    data['accessibility'] = accessibility;
+    data['includeInAcademic'] = includeInAcademic;
+    data['boardId'] = boardId;
+    data['classId'] = classId;
+    data['subjectId'] = subjectId;
+    data['tags'] = tags;
+    data['includeQuiz'] = includeQuiz;
+    data['status'] = status;
+    data['questions'] = questions;
+    data['ebookUrl'] = ebookUrl;
+    data['audioUrl'] = audioUrl;
+    return data;
   }
 
 }

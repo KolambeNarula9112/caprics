@@ -30,7 +30,8 @@ class Constants {
       methodologiesKey = 'METHODOLOGIES',
       totalStorageKey = 'TOTAL_STORAGE',
       previousCoursesStorageKey = 'PREVIOUS_COURSES_STORAGE',
-      downloadedContentKey = 'DOWNLOADED_CONTENT';
+      downloadedContentKey = 'DOWNLOADED_CONTENT',
+      downloadedEbooksKey = 'DOWNLOADED_EBOOKS';
 
   static bool isCapricsOffered = false;
   static List<Map<String, SectionAccessModel>> sections = [];
