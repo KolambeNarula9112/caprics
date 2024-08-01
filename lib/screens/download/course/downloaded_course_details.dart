@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:caprics/screens/download/download_subtopic_details.dart';
+import 'package:caprics/screens/download/course/download_subtopic_details.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:expandable/expandable.dart';
 import 'package:html/parser.dart' as html_parser;

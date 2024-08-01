@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:caprics/helperFunctions/download_file.dart';
 import 'package:caprics/models/digitalLibraryModels/ebookModels/assigned_ebooks_and_ebook_series.dart';
 import 'package:caprics/utility/constants.dart';

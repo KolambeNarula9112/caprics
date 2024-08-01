@@ -48,28 +48,13 @@ class _QRDetailsState extends State<QRDetails> with TickerProviderStateMixin {
       assignedCoursesAllCategoriesModel = value;
       for (int i = 0; i < assignedCoursesAllCategoriesModel.length; i++) {
         if (assignedCoursesAllCategoriesModel[i].bundle != null) {
-          for (int j = 0;
-              j <
-                  assignedCoursesAllCategoriesModel[i]
-                      .bundle!
-                      .courseCategoryIds
-                      .length;
-              j++) {
-            if (!uniqueCategories.contains(assignedCoursesAllCategoriesModel[i]
-                .bundle!
-                .courseCategoryIds[j]
-                .id)) {
-              categories.add(assignedCoursesAllCategoriesModel[i]
-                  .bundle!
-                  .courseCategoryIds[j]);
-              uniqueCategories.add(assignedCoursesAllCategoriesModel[i]
-                  .bundle!
-                  .courseCategoryIds[j]
-                  .id);
+          for (int j = 0; j < assignedCoursesAllCategoriesModel[i].bundle!.courseCategoryIds.length; j++) {
+            if (!uniqueCategories.contains(assignedCoursesAllCategoriesModel[i].bundle!.courseCategoryIds[j].id)) {
+              categories.add(assignedCoursesAllCategoriesModel[i].bundle!.courseCategoryIds[j]);
+              uniqueCategories.add(assignedCoursesAllCategoriesModel[i].bundle!.courseCategoryIds[j].id);
             }
           }
-          for (var course
-              in assignedCoursesAllCategoriesModel[i].bundle!.courses) {
+          for (var course in assignedCoursesAllCategoriesModel[i].bundle!.courses) {
             if (!courseIds.contains(course.id)) {
               courseIds.add(course.id);
             }

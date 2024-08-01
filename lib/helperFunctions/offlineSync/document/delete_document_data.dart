@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
+import 'package:caprics/stateManagementProviders/downloads/download_documents_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 deleteDocumentData(BuildContext context, DashboardContentModel document) async {
@@ -42,6 +44,9 @@ deleteDocumentData(BuildContext context, DashboardContentModel document) async {
   String documents = sharedPreferences.getString(Constants.downloadedDocumentsKey)!;
   List<DashboardContentModel> downloadedDocuments = List.from(jsonDecode(documents)).map((e) => DashboardContentModel.fromJson(e)).toList();
   downloadedDocuments.removeWhere((element) => element.id == document.id);
+  Constants.downloadedContent.removeWhere((element) => element == document.id);
   sharedPreferences.setString(Constants.downloadedDocumentsKey, jsonEncode(downloadedDocuments));
   sharedPreferences.setInt(Constants.totalStorageKey, Constants.totalStorage);
+  Provider.of<DownloadedDocumentsProvider>(context, listen: false).getDownloadedDocuments();
+  debugPrint('### after delete: ${downloadedDocuments.length}');
 }
