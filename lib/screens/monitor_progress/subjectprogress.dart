@@ -3,6 +3,7 @@ import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../stateManagementProviders/media/monitor_progress_provider.dart';
+import '../../utility/constants.dart';
 import 'common_widgets.dart';
 
 class SubjectProgress extends StatefulWidget {
@@ -31,11 +32,40 @@ class _SubjectProgressState extends State<SubjectProgress> {
   ];
 
   @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      final provider = context.read<MonitorProgressProvider>();
+      if (provider.currentBranchId == null){
+        provider.setCourseProgressError('Branch ID not found... !');
+      } else if (provider.currentSectionId == null){
+        provider.setCourseProgressError('Section ID not found... !');
+      } else{
+        if(provider.isPrimary){
+          provider.fetchPrimaryCourseProgress(provider.currentBranchId!, provider.currentSectionId!);
+        } else{
+          provider.fetchPrePrimaryCourseProgress(provider.currentBranchId!, provider.currentSectionId!);
+        }
+      }
+    });
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final provider = context.watch<MonitorProgressProvider>();
     return Scaffold(
         backgroundColor: const Color(0xFFFBFBFB),
-        body: Column(
+        body:
+        // provider.courseProgressError != null
+        //     ?
+        //     Text(provider.courseProgressError!)
+        //     :
+        // provider
+
+
+
+
+        Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             commonAppBar(provider.isPrimary ? 'Primary Progress' :'Pre - Primary Progress'),
