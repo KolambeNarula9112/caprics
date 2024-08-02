@@ -3,7 +3,6 @@ import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../stateManagementProviders/media/monitor_progress_provider.dart';
-import '../../utility/constants.dart';
 import 'common_widgets.dart';
 
 class SubjectProgress extends StatefulWidget {
@@ -44,6 +43,7 @@ class _SubjectProgressState extends State<SubjectProgress> {
           provider.fetchPrimaryCourseProgress(provider.currentBranchId!, provider.currentSectionId!);
         } else{
           provider.fetchPrePrimaryCourseProgress(provider.currentBranchId!, provider.currentSectionId!);
+          provider.nl();
         }
       }
     });
@@ -56,15 +56,18 @@ class _SubjectProgressState extends State<SubjectProgress> {
     return Scaffold(
         backgroundColor: const Color(0xFFFBFBFB),
         body:
-        // provider.courseProgressError != null
-        //     ?
-        //     Text(provider.courseProgressError!)
-        //     :
-        // provider
 
-
-
-
+        provider.courseProgressError != null
+            ?
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 50, horizontal: 20),
+              child: Text(provider.courseProgressError!),
+            )
+            :
+        provider.courseProgress == null
+            ?
+            const Center(child: CircularProgressIndicator(),)
+            :
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -95,7 +98,7 @@ class _SubjectProgressState extends State<SubjectProgress> {
                     ),
                     child: Column(
                       children: [
-                        const Text(
+                        Text(
                           'Class Section - Subject',
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                         ),
@@ -141,7 +144,7 @@ class _SubjectProgressState extends State<SubjectProgress> {
               child: ListView.separated(
                 shrinkWrap: true,
                 padding: const EdgeInsets.all(20),
-                itemCount: branchID.length,
+                itemCount: provider.courseProgress!.length,
                 itemBuilder: (context, index){
                   return GestureDetector(
                     onTap: (){
@@ -171,7 +174,7 @@ class _SubjectProgressState extends State<SubjectProgress> {
                                 height: 50,
                                 width: 60,
                                 decoration: BoxDecoration(
-                                  color: Color(0xFFFFFFFF),
+                                  color: const Color(0xFFFFFFFF),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: const FlutterLogo(size: 20,),
@@ -181,10 +184,10 @@ class _SubjectProgressState extends State<SubjectProgress> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(branchID[index], style: const TextStyle(fontSize: 14),),
+                                  Text(provider.courseProgress![index].name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),),
                                   Text(
-                                    branchName[index],
-                                    style: const TextStyle(fontSize: 14),
+                                     '${provider.courseProgress![index].language}, ${provider.courseProgress![index].level}',
+                                    style: const TextStyle(fontSize: 12),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -192,7 +195,9 @@ class _SubjectProgressState extends State<SubjectProgress> {
                               ),
                               const Spacer(),
                               Text(
-                                '${(branchProgress[index]*100).toStringAsFixed(1)}%',
+                                getProgress(provider.courseProgress![index].completedSubtopics, provider.courseProgress![index].totalSubtopics),
+                                // '${provider.courseProgress![index].completedSubtopics} / ${provider.courseProgress![index].totalSubtopics}',
+                                // '${(provider.courseProgress![index].completedSubtopics / provider.courseProgress![index].totalSubtopics).toStringAsFixed(1)}%',
                                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                               ),
                             ],
@@ -200,7 +205,7 @@ class _SubjectProgressState extends State<SubjectProgress> {
                         ),
                         Positioned.fill(
                           child: LinearProgressIndicator(
-                            value: branchProgress[index],
+                            value: double.tryParse(getProgress(provider.courseProgress![index].completedSubtopics, provider.courseProgress![index].totalSubtopics)),//branchProgress[index],
                             backgroundColor: Colors.white.withOpacity(0.1),
                             color: const Color(0x4088FFBB),
                             borderRadius: const BorderRadius.only(
@@ -223,5 +228,12 @@ class _SubjectProgressState extends State<SubjectProgress> {
           ],
         ),
     );
+  }
+
+  String getProgress(int m, int n,){
+    if ( n == 0){
+      return '0';
+    }
+    return (m/n).toStringAsFixed(1);
   }
 }

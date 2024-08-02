@@ -1,10 +1,11 @@
 import 'dart:developer';
-import 'dart:ffi';
 
 import 'package:caprics/main.dart';
+import 'package:caprics/models/courseProgress/course_progress_model2.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/branchModels/branch.dart';
+import '../../models/courseProgress/pre_primary_course_progress.dart';
 import '../../models/gradeModels/grade.dart';
 import '../../services/api/api_calls.dart';
 import '../../services/api/api_path.dart';
@@ -237,35 +238,56 @@ class MonitorProgressProvider extends ChangeNotifier{
     notifyListeners();
   }
 
+  List<PrimaryCourseProgressModel>? _courseProgress;
+  List<PrimaryCourseProgressModel>? get courseProgress => _courseProgress;
+  void setCourseProgress(List<PrimaryCourseProgressModel>? cpm){
+    _courseProgress = cpm;
+    notifyListeners();
+  }
   //todo
-  void fetchPrimaryCourseProgress(String classId, String sectionId) async {
-    APICalls apiCalls = APICalls(path: '${APIPath.getGrades}/${Constants.userIdValue}');
+  void fetchPrimaryCourseProgress(String branchId, String sectionId) async {
+    APICalls apiCalls = APICalls(path: '${APIPath.primaryProgress}$branchId/$sectionId');
     try{
       await apiCalls.getData(withHeader: true).then((response) {
-        List<GradeModel> gradesList =
-        List.from(response['grades']).map((e) => GradeModel.fromJson(e)).toList();
-        setGrades(gradesList);
+        log(response.toString(), name: 'PrimaryCourseProgress RESPONSE');
+        if(response.containsKey('courseProgress') && response['courseProgress'] is List){
+          final cp = response['courseProgress'].map((e) => PrimaryCourseProgressModel.fromJSON(e)).toList().cast<PrimaryCourseProgressModel>();
+          setCourseProgress(cp);
+          log('${courseProgress == null}', name: 'fetchPrimaryCourseProgress()' );
+        }
       });
     } catch(e){
       setCourseProgressError(e.toString());
     }
   }
 
+  String? _PPError;
+  String? get PPError => _PPError;
+  setPPError(String? e){
+    _PPError = e;
+    notifyListeners();
+  }
+
+  List<PPCourseProgress>? _ppCourseProgress;
+  List<PPCourseProgress>? get ppCourseProgress => _ppCourseProgress;
+  setPPCourseProgress(List<PPCourseProgress>? ppcp){
+    _ppCourseProgress = ppcp;
+    notifyListeners();
+  }
+
   void fetchPrePrimaryCourseProgress(String branchId, String sectionId) async {
-    print('>>>>>>>>>>>preprimary course progress ()');
     APICalls apiCalls = APICalls(path: '${APIPath.prePrimaryProgress}$branchId/$sectionId');
     try{
-      print('>>>>>asdjflkaj');
       await apiCalls.getData(withHeader: true).then((response) {
-        print(response.toString());
-        print(response.body.toString());
-        log(response.body.toString(), name: 'PrePrimaryCourseProgress RESPONSE');
-        // List<GradeModel> gradesList =
-        // List.from(response['grades']).map((e) => GradeModel.fromJson(e)).toList();
-        // setGrades(gradesList);
+        log(response.toString(), name: 'PrePrimaryCourseProgress RESPONSE');
+        if(response.containsKey('data') && response['data'] is List){
+          final cp = response['data'].map((e) => PPCourseProgress.fromJSON(e)).toList().cast<PPCourseProgress>();
+          setPPCourseProgress(cp);
+          log('${courseProgress == null}', name: 'fetchPrePrimaryCourseProgress()' );
+        }
       });
     } catch(e){
-      setCourseProgressError(e.toString());
+      setPPError(e.toString());
     }
   }
 }
