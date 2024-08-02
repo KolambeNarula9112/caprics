@@ -106,4 +106,8 @@ class APIPath {
   static String createQuestion = 'question/create';
   static String getAllQuestion = 'question/read/all?isInactive=1';
 
+  /// MONITOR PROGRESS
+  static const String prePrimaryProgress = 'monitor/pre-primary/courses/progress/';
+  static const String primaryProgress = 'monitor/completed/subtopic/progress/';
+
 }

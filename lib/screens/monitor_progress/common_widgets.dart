@@ -1,7 +1,10 @@
 import 'package:caprics/main.dart';
+import 'package:caprics/stateManagementProviders/media/monitor_progress_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:provider/provider.dart';
 
+import '../../models/gradeModels/grade.dart';
 import '../../widgets/containerStyleBorder/containerDecorations.dart';
 
 Container commonAppBar(String appBarTitleText){
@@ -127,12 +130,119 @@ Widget branchCard({
   );
 }
 
+
+class ClassCard extends StatelessWidget {
+  const ClassCard({Key? key, required this.gradeId}) : super(key: key);
+
+  final String gradeId;
+
+  @override
+  Widget build(BuildContext context) {
+    Color color = Color(0xFFFF7890);
+    bool isCurrentGrade = false;
+    final grade = context.select<MonitorProgressProvider, GradeModel?>((pvd){
+      isCurrentGrade = pvd.currentClassId == gradeId;
+      if (pvd.grades == null){
+        return null;
+      }
+      if (pvd.grades!.any((grade) => grade.gradeId == gradeId)){
+        return pvd.grades!.firstWhere((grade) => grade.gradeId == gradeId );
+      } else {
+        return null;
+      }
+    });
+    if (grade == null){
+      return const SizedBox(
+        width: 110,
+        height: 100,
+        child: Text('Grade Not Found')
+      );
+    }
+    return GestureDetector(
+      onTap: (){
+        final provider = context.read<MonitorProgressProvider>();
+        provider.setCurrentClassId(gradeId);
+        provider.nl();
+      },
+      child: Stack(
+        children: [
+          Container(
+            width: 110,
+            height: 100,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              boxShadow : const [
+                BoxShadow(
+                    offset: Offset(0,3),
+                    blurRadius: 6,
+                    color: Color(0x40000029)
+                ),
+              ],
+              color: Colors.white,
+            ),
+          ),
+          Container(
+            width: 110,
+            height: 100,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              gradient: isCurrentGrade
+                  ?
+              LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white, color.withOpacity(0.1)]
+              )
+                  :
+              null,
+              color: isCurrentGrade ? null : Colors.white,
+              border: isCurrentGrade ? Border.all(color: color) : null,
+            ),
+            child: Column(
+              children: [
+                Container(
+                  height: 50,
+                  width: 90,
+                  padding: const EdgeInsets.all(10),
+                  decoration:BoxDecoration(
+                    color: isCurrentGrade ? Colors.white : color.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        '${(0.3*100).toStringAsFixed(1)}%',
+                        style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800),
+                      ),
+                      LinearProgressIndicator(
+                        value: 0.3,
+                        color: color,
+                        backgroundColor: Colors.grey[400],
+                        minHeight: 10,
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                    ],
+                  ),
+                ),
+                vGap(10),
+                Text(grade.gradeName, style: TextStyle(fontSize: 12, fontWeight: isCurrentGrade ? FontWeight.w700 : FontWeight.w300),)
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 Widget classCard({
   required String classId,
   required String className,
   required double progress,
   required Color color,
   required bool isSelected,
+  required Function onTap,
 }){
   return StatefulBuilder(
     builder: (context, setClassCardState) {
@@ -141,6 +251,7 @@ Widget classCard({
           setClassCardState((){
             isSelected = !isSelected;
           });
+          onTap();
         },
         child: Stack(
           children: [
