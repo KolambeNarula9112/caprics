@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/download_file.dart';
-import 'package:caprics/helperFunctions/offlineSync/course/download_course_data.dart';
 import 'package:caprics/models/digitalLibraryModels/ebookModels/assigned_ebooks_and_ebook_series.dart';
 import 'package:caprics/screens/ebook/bookmarks/ebook_bookmark.dart';
 import 'package:caprics/screens/ebook/highlights/ebook_high_light.dart';
@@ -16,7 +15,8 @@ import 'package:vocsy_epub_viewer/epub_viewer.dart';
 
 class EbookDetails extends StatefulWidget {
   final Ebook ebook;
-  const EbookDetails({super.key, required this.ebook});
+  final bool isDownloaded;
+  const EbookDetails({super.key, required this.ebook, this.isDownloaded = false});
 
   @override
   State<EbookDetails> createState() => _EbookDetailsState();
@@ -24,39 +24,13 @@ class EbookDetails extends StatefulWidget {
 
 class _EbookDetailsState extends State<EbookDetails> {
   late final Ebook ebook;
-  // List continueReading = [
-  //   {
-  //     'tittle': "Lorem ipsum dolor sit ",
-  //     'image': "assets/images/continue_book.png",
-  //     'dec': "Ruskin Bond",
-  //   },
-  //   {
-  //     'tittle': "Lorem ipsum dolor sit ",
-  //     'image': "assets/images/continue_book.png",
-  //     'dec': "Ruskin Bond",
-  //   },
-  //   {
-  //     'tittle': "Lorem ipsum dolor sit ",
-  //     'image': "assets/images/continue_book.png",
-  //     'dec': "Ruskin Bond",
-  //   },
-  //   {
-  //     'tittle': "Lorem ipsum dolor sit ",
-  //     'image': "assets/images/continue_book.png",
-  //     'dec': "Ruskin Bond",
-  //   },
-  //   {
-  //     'tittle': "Lorem ipsum dolor sit ",
-  //     'image': "assets/images/continue_book.png",
-  //     'dec': "Ruskin Bond",
-  //   },
-  //
-  // ];
+  bool isDownloaded = false;
 
   @override
   void initState() {
     super.initState();
     ebook = widget.ebook;
+    isDownloaded = widget.isDownloaded;
   }
 
   @override
@@ -76,7 +50,7 @@ class _EbookDetailsState extends State<EbookDetails> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     InkWell(
-                      onTap: () async {
+                      onTap: isDownloaded? (){}: () async {
                         await getFile('ebook.ebookUrl').then((value) async {
                           if(value.isNotEmpty) {
                             String downloadEpubPath = value;
@@ -109,7 +83,9 @@ class _EbookDetailsState extends State<EbookDetails> {
                         child: SizedBox(
                             width: 165,
                             height: 170,
-                            child: Image.network(ebook.coverImage, fit: BoxFit.cover)
+                            child: isDownloaded?
+                            Image.file(File(ebook.coverImage), fit: BoxFit.cover,):
+                            Image.network(ebook.coverImage, fit: BoxFit.cover)
                         ),
                       ),
                     ),

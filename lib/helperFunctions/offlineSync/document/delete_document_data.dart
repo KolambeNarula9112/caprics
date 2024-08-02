@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
-import 'package:caprics/stateManagementProviders/downloads/download_documents_provider.dart';
+import 'package:caprics/stateManagementProviders/downloads/downloaded_documents_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

@@ -1,5 +1,4 @@
 import 'package:caprics/colors/colors.dart';
-import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/models/digitalLibraryModels/ebookModels/assigned_ebooks_and_ebook_series.dart';
 import 'package:caprics/models/flashcard_and_ebook_category_model.dart';
 import 'package:caprics/screens/ebook/category_wise_ebooks.dart';

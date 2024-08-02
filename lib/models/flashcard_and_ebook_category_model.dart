@@ -49,4 +49,21 @@ class FlashcardAndEbookCategoryModel{
     );
   }
 
+  // Map<String, dynamic> toJson() {
+  //   Map<String, dynamic> data = {};
+  //   json['_id'] = id;
+  //   json['boardId'] = boardId;
+  //   json['classId'] = classId;
+  //   json['subjectId']
+  //   json['name']
+  //   json['categoryName']
+  //   json['color1']
+  //   json['color2']
+  //   json['addedBy']
+  //   json['createdAt']
+  //   json['updatedAt']
+  //   json['updatedBy']
+  //   return data;
+  // }
+
 }

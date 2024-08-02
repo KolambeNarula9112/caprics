@@ -8,9 +8,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 downloadEbookData(BuildContext context, Map<String, dynamic> ebookJson) async {
   List<Ebook> downloadedEbooks = [];
   SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
-  downloadedEbooks = List.from(jsonDecode(sharedPreferences.getString(Constants.downloadedEbooksKey)!)).map((e) => Ebook.fromJson(e)).toList();
+  downloadedEbooks = List.from(jsonDecode(sharedPreferences.getString(Constants.downloadedEbooksKey) ?? "[]") ).map((e) => Ebook.fromJson(e)).toList();
 
   Ebook ebook = Ebook.fromJson(ebookJson);
+  await getFile(ebook.coverImage).then((value) {
+    ebook.coverImage = value;
+  });
+
   await getFile(ebook.ebookUrl).then((value) {
     ebook.ebookUrl = value;
   });

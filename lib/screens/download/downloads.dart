@@ -4,12 +4,15 @@ import 'package:caprics/colors/colors.dart';
 import 'package:caprics/helperFunctions/get_color_from_hex_string.dart';
 import 'package:caprics/helperFunctions/offlineSync/course/delete_course_data.dart';
 import 'package:caprics/helperFunctions/offlineSync/document/delete_document_data.dart';
+import 'package:caprics/models/digitalLibraryModels/ebookModels/assigned_ebooks_and_ebook_series.dart';
 import 'package:caprics/models/downloads/downloaded_course.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/screens/digitalLibrary/view_content.dart';
 import 'package:caprics/screens/download/course/downloaded_course_details.dart';
-import 'package:caprics/stateManagementProviders/downloads/download_documents_provider.dart';
+import 'package:caprics/screens/ebook/ebook_details.dart';
+import 'package:caprics/stateManagementProviders/downloads/downloaded_documents_provider.dart';
 import 'package:caprics/stateManagementProviders/downloads/downloaded_courses_provider.dart';
+import 'package:caprics/stateManagementProviders/downloads/downloaded_ebook_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
@@ -30,12 +33,14 @@ class _DownloadsState extends State<Downloads> {
 
   List<DownloadedCourse> downloadedCourses = [];
   List<DashboardContentModel> downloadedDocuments = [];
+  List<Ebook> downloadedEbooks = [];
 
   @override
   void initState() {
     super.initState();
     Provider.of<DownloadedCoursesProvider>(context, listen: false).getDownloadedCourses();
     Provider.of<DownloadedDocumentsProvider>(context, listen: false).getDownloadedDocuments();
+    Provider.of<DownloadedEbookProvider>(context, listen: false).getDownloadedEbooks();
   }
 
   getDownloadedCourses() async {
@@ -349,6 +354,66 @@ class _DownloadsState extends State<Downloads> {
                                         ),
                                       ],
                                     ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                        vGap(15),
+                      ],
+                    ):
+                    const SizedBox.shrink();
+                  },
+                ),
+                Consumer<DownloadedEbookProvider>(
+                  builder: (context, value, child){
+                    downloadedEbooks = value.downloadedEbooks;
+                    return downloadedEbooks.isNotEmpty?
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('Ebooks', style: setTextStyle(20, FontWeight.w600)),
+                            // Text('View all', style: setTextStyle(12, FontWeight.w500)),
+                          ],
+                        ),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Wrap(
+                            spacing: 10,
+                            children: downloadedEbooks.map((currentEbook) {
+                              return SizedBox(
+                                width: MediaQuery.of(context).size.width*0.48,
+                                height: 220,
+                                child: GestureDetector(
+                                  onTap: (){
+                                    nextScreen(context,EbookDetails(ebook: currentEbook, isDownloaded: true));
+                                  },
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: SizedBox(
+                                            width: 165,
+                                            height: 170,
+                                            child: Image.file(File(currentEbook.coverImage), fit: BoxFit.cover)
+                                        ),
+                                      ),
+                                      Flexible(
+                                          child: Text(
+                                              currentEbook.title,
+                                              style:
+                                              setTextStyle(12, FontWeight.w500,)
+                                          )
+                                      ),
+                                      Row(
+                                        children: currentEbook.author.map((e) => Text(e,style: setTextStyle(10, FontWeight.w600,appColorYellow))).toList(),
+                                      )
+                                    ],
                                   ),
                                 ),
                               );

@@ -26,12 +26,12 @@ class Constants {
       taxanomyKey = 'TAXANOMY',
       downloadedCoursesKey = 'DOWNLOADED_COURSES',
       downloadedDocumentsKey = 'DOWNLOADED_DOCUMENTS',
+      downloadedEbooksKey = 'DOWNLOADED_EBOOKS',
       skillsKey = 'SKILLS',
       methodologiesKey = 'METHODOLOGIES',
       totalStorageKey = 'TOTAL_STORAGE',
       previousCoursesStorageKey = 'PREVIOUS_COURSES_STORAGE',
-      downloadedContentKey = 'DOWNLOADED_CONTENT',
-      downloadedEbooksKey = 'DOWNLOADED_EBOOKS';
+      downloadedContentKey = 'DOWNLOADED_CONTENT';
 
   static bool isCapricsOffered = false;
   static List<Map<String, SectionAccessModel>> sections = [];

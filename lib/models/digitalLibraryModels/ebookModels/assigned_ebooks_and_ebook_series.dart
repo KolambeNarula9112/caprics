@@ -142,12 +142,12 @@ class Ebook {
     data['author'] = author;
     // data['id'] = categoryId;
     data['addToSeries'] = addToSeries;
-    data['ageRangeId'] = ageRangeId;
+    data['ageRangeId'] = ageRangeId.toJson();
     data['accessibility'] = accessibility;
     data['includeInAcademic'] = includeInAcademic;
     data['boardId'] = boardId;
-    data['classId'] = classId;
-    data['subjectId'] = subjectId;
+    data['classId'] = classId?.toJson();
+    data['subjectId'] = subjectId?.toJson();
     data['tags'] = tags;
     data['includeQuiz'] = includeQuiz;
     data['status'] = status;
@@ -197,6 +197,21 @@ class AgeRangeId {
       updatedAt: DateTime.tryParse(json["updatedAt"] ?? ""),
       v: json["__v"] ?? 0,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    Map<String, dynamic> data = {};
+    data["_id"] = id;
+    data["title"] = title;
+    data["gt"] = gt;
+    data["lt"] = lt;
+    data["status"] = status;
+    data["addedBy"] = addedBy;
+    data["updatedBy"] = updatedBy;
+    data["addedAt"] = addedAt.toString();
+    data["updatedAt"] = updatedAt.toString();
+    data["__v"] = v;
+    return data;
   }
 
 }
@@ -249,6 +264,15 @@ class Badge {
     );
   }
 
+  Map<String, dynamic> toJson () {
+    Map<String, dynamic> data = {};
+    data["name"] = name;
+    data["pts"] = pts;
+    data["photo"] = photo;
+    data["_id"] = id;
+    return data;
+  }
+
 }
 
 
@@ -266,6 +290,13 @@ class ClassId {
       id: json["_id"] ?? "",
       name: json["name"] ?? "",
     );
+  }
+
+  Map<String, dynamic> toJson () {
+    Map<String, dynamic> data = {};
+    data['_id'] = id;
+    data['name'] = name;
+    return data;
   }
 
 }
@@ -290,6 +321,15 @@ class SubjectId {
       subjectCode: json["subjectCode"] ?? "",
       colorCode: json["colorCode"] ?? "",
     );
+  }
+
+  Map<String, dynamic> toJson () {
+    Map<String, dynamic> data = {};
+    data["_id"] = id;
+    data["name"] = name;
+    data["subjectCode"] = subjectCode;
+    data["colorCode"] = colorCode;
+    return data;
   }
 
 }
