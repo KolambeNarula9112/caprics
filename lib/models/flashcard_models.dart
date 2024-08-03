@@ -116,6 +116,19 @@ class ClassModel{
       color : json.containsKey('colorCode') && json['colorCode'] != null ? getColor(json['colorCode']) : category1Light,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    Map<String, dynamic> data = {};
+    data['_id'] = id;
+    data['boardId'] = boardId;
+    data['status'] = status;
+    data['name'] = name;
+    data['createdByName'] = createdAt.toString();
+    data['createdAt'] = createdAt.toString();
+    data['createdBy'] = createdBy.toString();
+    // json['colorCode'] =
+    return data;
+  }
 }
 
 class SubjectModel{
@@ -157,6 +170,21 @@ class SubjectModel{
       courseCategoryId : json.containsKey('courseCategoryId') && json['courseCategoryId'] != null ? json['courseCategoryId'] : 'NA',
     );
   }
+
+  Map<String, dynamic> toJson() {
+    Map<String, dynamic> data = {};
+    data['_id'] = id;
+    data['classId'] = classId;
+    data['name'] = name;
+    data['subjectCode'] = subjectCode;
+    // data['colorCode'] =
+    data['status'] = status;
+    data['createdAt'] = createdAt.toString();
+    data['createdByName'] = createdByName.toString();
+    data['createdBy'] = createdBy.toString();
+    data['courseCategoryId'] = courseCategoryId;
+    return data;
+  }
 }
 
 class FlashcardSetModel{
@@ -167,7 +195,7 @@ class FlashcardSetModel{
   final SubjectModel subjectId;
   final FlashcardAndEbookCategoryModel categoryId;
   final String title;
-  final String thumbnail;
+  String thumbnail;
   final String description;
   final String theme;
   final List<String> tags;
@@ -228,6 +256,27 @@ class FlashcardSetModel{
       updatedAt: json.containsKey('updatedAt') && json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'])??DateTime(2024) : DateTime(2024),
     );
   }
+
+  Map<String, dynamic> toJson() {
+    Map<String, dynamic> data = {};
+    data['_id'] = id;
+    data['boardId'] = boardId;
+    data['classId'] = classId.toJson;
+    data['subjectId'] = subjectId.toJson;
+    data['categoryId'] = categoryId.toJson;
+    data['title'] = title;
+    data['thumbnail'] = thumbnail;
+    data['description'] = description;
+    data['theme'] = theme;
+    data['tags'] = tags;
+    data['accessibility'] = accessibility;
+    data['pricing'] = isPaid? 'Paid': 'Unpaid';
+    data['orientation'] = isPortrait? 'Portrait': 'Landscape';
+    data['flashcards'] = flashcards.map((e) => e.toJson()).toList();
+    data['createdAt'] = createdAt.toString();
+    data['updatedAt'] = updatedAt.toString();
+    return data;
+  }
 }
 
 class FlashcardModel{
@@ -257,19 +306,27 @@ class FlashcardModel{
       transition: animation
     );
   }
+
+  Map<String, dynamic> toJson() {
+    Map<String, dynamic> data = {};
+    data['nextAnimation'] = transition.name;
+    data['front'] = front.toJson();
+    data['back'] = back?.toJson();
+    return data;
+  }
 }
 
 class FlashcardSideModel{
-  final String imageMain;
-  final String videoURL;
-  final String videoId;
-  final String imageURL;
-  final String imageId;
-  final String audioURL;
-  final String audioId;
-  final String threeDURL;
-  final String threeDId;
-  final String contentCardId;
+  String imageMain,
+  videoURL,
+  videoId,
+  imageURL,
+  imageId,
+  audioURL,
+  audioId,
+  threeDURL,
+  threeDId,
+  contentId;
   final int duration;
 
   FlashcardSideModel({
@@ -282,7 +339,7 @@ class FlashcardSideModel{
     required this.audioId,
     required this.threeDURL,
     required this.threeDId,
-    required this.contentCardId,
+    required this.contentId,
     required this.duration
   });
 
@@ -297,9 +354,25 @@ class FlashcardSideModel{
       audioId : json.containsKey('audioContentId') && json['audioContentId'] != null ? json['audioContentId'] : 'NA',
       threeDURL : json.containsKey('3dUrl') && json['3dUrl'] != null ? json['3dUrl'] : 'NA',
       threeDId : json.containsKey('3dContentId') && json['3dContentId'] != null ? json['3dContentId'] : 'NA',
-      contentCardId : json.containsKey('contentCardId') && json['contentCardId'] != null ? json['contentCardId'] : 'NA',
+      contentId : json.containsKey('contentCardId') && json['contentCardId'] != null ? json['contentCardId'] : 'NA',
       duration : json.containsKey('durationInSec') && json['durationInSec'] != null ? int.tryParse((json['durationInSec'] * 1000).toString())??3000 : 3000,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    Map<String, dynamic> data = {};
+    data['image_main'] = imageMain;
+    data['videoUrl'] = videoURL;
+    data['videoContentId'] = videoId;
+    data['imageUrl'] = imageURL;
+    data['imageContentId'] = imageId;
+    data['audioUrl'] = audioURL;
+    data['audioContentId'] = audioId;
+    data['3dUrl'] = threeDURL;
+    data['3dContentId'] = threeDId;
+    data['contentCardId'] = contentId;
+    data['durationInSec'] = duration;
+    return data;
   }
 }
 

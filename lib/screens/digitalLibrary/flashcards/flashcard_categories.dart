@@ -1,10 +1,10 @@
 import 'package:caprics/models/flashcard_and_ebook_category_model.dart';
 import 'package:caprics/stateManagementProviders/media/flashcard_provider.dart';
+import 'package:caprics/widgets/app_bar_widgets.dart';
+import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:caprics/widgets/painter.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../../widgets/app_bar_widgets.dart';
 import 'flashcard_category_content.dart';
 import 'flashcard_set_card.dart';
 
@@ -39,7 +39,7 @@ class _FlashcardCategoriesScreenState extends State<FlashcardCategoriesScreen> {
           :
       provider.data == null
           ?
-      const Center(child: CircularProgressIndicator())
+      Center(child: getCircularProgressIndicator())
           :
       provider.data!.isEmpty
           ?

@@ -1,12 +1,12 @@
-import 'package:caprics/colors/colors.dart';
-import 'package:caprics/screens/ebook/ebook_dictionary.dart';
-import 'package:caprics/screens/ebook/ebook_reader.dart';
-import 'package:caprics/screens/ebook/ebook_reading_log.dart';
-import 'package:caprics/screens/ebook/highlights/ebook_high_light.dart';
-import 'package:caprics/widgets/screen_navigation_widgets.dart';
-import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:flutter/material.dart';
-import '../screens/ebook/bookmarks/ebook_bookmark.dart';
+import 'package:caprics/colors/colors.dart';
+import 'package:caprics/widgets/text_style_widgets.dart';
+import 'package:caprics/widgets/screen_navigation_widgets.dart';
+import 'package:caprics/screens/digitalLibrary/ebook/ebook_reader.dart';
+import 'package:caprics/screens/digitalLibrary/ebook/ebook_dictionary.dart';
+import 'package:caprics/screens/digitalLibrary/ebook/ebook_reading_log.dart';
+import 'package:caprics/screens/digitalLibrary/ebook/bookmarks/ebook_bookmark.dart';
+import 'package:caprics/screens/digitalLibrary/ebook/highlights/ebook_high_light.dart';
 
 class CommonDrawer extends StatefulWidget {
   const CommonDrawer({super.key});

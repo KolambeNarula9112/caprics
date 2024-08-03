@@ -213,9 +213,9 @@ class FlashcardProvider extends ChangeNotifier{
             fsmList.add(fsm);
             for(var flashCardSet in fsm.bundle.flashcardSets) {
               for( var flashCard in flashCardSet.flashcards) {
-                if(flashCard.front.contentCardId != 'NA') {
-                  DashboardContentModel con = await getContent(flashCard.front.contentCardId);
-                  libraryContent[flashCard.front.contentCardId] = con;
+                if(flashCard.front.contentId != 'NA') {
+                  DashboardContentModel con = await getContent(flashCard.front.contentId);
+                  libraryContent[flashCard.front.contentId] = con;
                 }
               }
             }

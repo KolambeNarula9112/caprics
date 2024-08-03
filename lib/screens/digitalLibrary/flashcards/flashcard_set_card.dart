@@ -1,9 +1,9 @@
-import 'package:caprics/screens/flashcards/flashcard_set_content.dart';
+import 'package:caprics/colors/colors.dart';
+import 'package:caprics/screens/digitalLibrary/flashcards/flashcard_set_content.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:caprics/stateManagementProviders/media/flashcard_provider.dart';
 import 'package:caprics/models/flashcard_models.dart';
-import '../../colors/colors.dart';
 
 class FlashcardSetCard extends StatefulWidget {
   const FlashcardSetCard({Key? key, required this.flashcardSetId}) : super(key: key);

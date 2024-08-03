@@ -1,10 +1,9 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/models/digitalLibraryModels/ebookModels/assigned_ebooks_and_ebook_series.dart';
-import 'package:caprics/screens/ebook/bookmarks/ebook_bookmark.dart';
-import 'package:caprics/screens/ebook/ebookSeries/explore_ebook_series.dart';
-import 'package:caprics/screens/ebook/ebook_details.dart';
-import 'package:caprics/screens/ebook/ebook_preview/ebook_preview.dart';
-import 'package:caprics/screens/ebook/highlights/ebook_high_light.dart';
+import 'package:caprics/screens/digitalLibrary/ebook/bookmarks/ebook_bookmark.dart';
+import 'package:caprics/screens/digitalLibrary/ebook/ebookSeries/explore_ebook_series.dart';
+import 'package:caprics/screens/digitalLibrary/ebook/ebook_details.dart';
+import 'package:caprics/screens/digitalLibrary/ebook/highlights/ebook_high_light.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/screen_navigation_widgets.dart';
 import 'package:caprics/widgets/tag.dart';

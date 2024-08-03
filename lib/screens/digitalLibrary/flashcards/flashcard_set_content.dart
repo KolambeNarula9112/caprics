@@ -1,21 +1,17 @@
-
 import 'dart:async';
-
-import 'package:caprics/screens/flashcards/slideshow_sample.dart';
+import 'package:caprics/widgets/text_style_widgets.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:provider/provider.dart';
-
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/stateManagementProviders/media/flashcard_provider.dart';
 import 'package:caprics/models/flashcard_models.dart';
-
-import '../../widgets/text_style_widgets.dart';
 import 'flashcard_image.dart';
 import 'flashcard_slide.dart';
 import 'flashcard_video.dart';
+import 'slideshow_sample.dart';
 
 class FlashcardSetContentScreen extends StatefulWidget {
   const FlashcardSetContentScreen({Key? key, required this.flashcardSetId}) : super(key: key);
@@ -35,6 +31,9 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
   final AudioPlayer _audioPlayer = AudioPlayer();
 
   bool? isPortraitMode;
+
+  FlashcardSetModel? flashcardSet;
+  String? error;
 
   final ValueNotifier<bool?> _autoPlaying = ValueNotifier<bool?>(null);
 
@@ -106,10 +105,12 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
     }
     final provider = context.read<FlashcardProvider>();
     // print('Index: ${provider.flashcardIndex!} _autoplay2($autoplaystart) _autoPlaying.value ${_autoPlaying.value} isFlipped: ${provider.isCurrentFlashcardFlipped!}');
+    int duration = !provider.isCurrentFlashcardFlipped! ? (flashcardSet!.flashcards[provider.flashcardIndex!].front.duration) : (flashcardSet!.flashcards[provider.flashcardIndex!].back?.duration ?? 1);
+    debugPrint('autoplay duration @@@ : $duration');
     try{
       if(_autoPlaying.value!){
         Future.delayed(
-            const Duration(seconds: 3),
+            Duration(seconds: duration <= 2? duration: 2),
                 (){
               if(!provider.isCurrentFlashcardFlipped!){
                 context.read<FlashcardProvider>().toggleFlip();
@@ -149,9 +150,6 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
       );
     }
   }
-
-  FlashcardSetModel? flashcardSet;
-  String? error;
 
   @override
   Widget build(BuildContext context) {
@@ -269,8 +267,8 @@ class _FlashcardSetContentScreenState extends State<FlashcardSetContentScreen> w
                   itemBuilder: (context, index) {
                     return _buildAnimatedSlide(
                       FlashcardSlide(
-                        frontImg: flashcardSet!.flashcards[index].front.contentCardId == 'NA'? flashcardSet!.flashcards[index].front.imageMain: context.read<FlashcardProvider>().libraryContent[flashcardSet!.flashcards[index].front.contentCardId]?.document?.fileName ?? '',
-                        backImg: flashcardSet!.flashcards[index].back?.contentCardId == 'NA'? flashcardSet!.flashcards[index].back?.imageMain: context.read<FlashcardProvider>().libraryContent[flashcardSet!.flashcards[index].back?.contentCardId]?.document?.fileName ?? '',
+                        frontImg: flashcardSet!.flashcards[index].front.contentId == 'NA'? flashcardSet!.flashcards[index].front.imageMain: context.read<FlashcardProvider>().libraryContent[flashcardSet!.flashcards[index].front.contentId]?.document?.fileName ?? '',
+                        backImg: flashcardSet!.flashcards[index].back?.contentId == 'NA'? flashcardSet!.flashcards[index].back?.imageMain: context.read<FlashcardProvider>().libraryContent[flashcardSet!.flashcards[index].back?.contentId]?.document?.fileName ?? '',
 
                         // frontImg: flashcardSet!.flashcards[index].front.imageMain,
                         // backImg: flashcardSet!.flashcards[index].back?.imageMain,

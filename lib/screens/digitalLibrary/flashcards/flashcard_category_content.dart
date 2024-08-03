@@ -1,10 +1,7 @@
-import 'package:caprics/models/flashcard_models.dart';
-import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
+import 'package:caprics/stateManagementProviders/media/flashcard_provider.dart';
+import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../../stateManagementProviders/media/flashcard_provider.dart';
-import '../../widgets/app_bar_widgets.dart';
 import 'flashcard_set_card.dart';
 
 class FlashcardCategoryContent extends StatefulWidget {

@@ -9,7 +9,7 @@ import 'package:caprics/models/downloads/downloaded_course.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/screens/digitalLibrary/view_content.dart';
 import 'package:caprics/screens/download/course/downloaded_course_details.dart';
-import 'package:caprics/screens/ebook/ebook_details.dart';
+import 'package:caprics/screens/digitalLibrary/ebook/ebook_details.dart';
 import 'package:caprics/stateManagementProviders/downloads/downloaded_documents_provider.dart';
 import 'package:caprics/stateManagementProviders/downloads/downloaded_courses_provider.dart';
 import 'package:caprics/stateManagementProviders/downloads/downloaded_ebook_provider.dart';
