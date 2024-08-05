@@ -62,45 +62,45 @@ class _FlashcardCategoriesScreenState extends State<FlashcardCategoriesScreen> {
                   FlashcardAndEbookCategoryModel? flashcardCat = provider.getCat(provider.catSets.keys.toList()[index]);
                   if(flashcardCat != null){
                     return Padding(
-                    padding: const EdgeInsets.only(right: 10),
-                    child: GestureDetector(
-                      onTap: (){
-                        debugPrint(flashcardCat.id);
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => FlashcardCategoryContent(flashcardCategoryId: flashcardCat.id,)
-                            )
-                        );
-                      },
-                      child: ClipPath(
-                        clipper: FlashcardCategoryShapeClipper(),
-                        child: Container(
-                          height: 60,
-                          width: 60,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                flashcardCat.color1,
-                                flashcardCat.color2,
-                              ],
+                      padding: const EdgeInsets.only(right: 10),
+                      child: GestureDetector(
+                        onTap: (){
+                          debugPrint(flashcardCat.id);
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => FlashcardCategoryContent(flashcardCategoryId: flashcardCat.id,)
+                              )
+                          );
+                        },
+                        child: ClipPath(
+                          clipper: FlashcardCategoryShapeClipper(),
+                          child: Container(
+                            height: 60,
+                            width: 60,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  flashcardCat.color1,
+                                  flashcardCat.color2,
+                                ],
+                              ),
                             ),
-                          ),
-                          clipBehavior: Clip.hardEdge,
-                          alignment: Alignment.center,
-                          child: Text(
-                            flashcardCat.catName,
-                            style: const TextStyle(
-                              fontSize : 10,
-                              color: Colors.black,
+                            clipBehavior: Clip.hardEdge,
+                            alignment: Alignment.center,
+                            child: Text(
+                              flashcardCat.catName,
+                              style: const TextStyle(
+                                fontSize : 10,
+                                color: Colors.black,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  );
+                    );
                   } else {
                     return const Text('Flashcard Category Data not Found!');
                   }
@@ -145,7 +145,7 @@ class _FlashcardCategoriesScreenState extends State<FlashcardCategoriesScreen> {
                         const Text('No Flashcard Sets Available for this Category!')
                       else
                         SizedBox(
-                          height: 120,
+                          height: 145,
                           child: ListView.builder(
                               shrinkWrap: true,
                               itemCount: provider.catSets[catId]!.length,

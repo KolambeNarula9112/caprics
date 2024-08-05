@@ -6,6 +6,7 @@ import 'package:caprics/helperFunctions/offlineSync/course/delete_course_data.da
 import 'package:caprics/helperFunctions/offlineSync/document/delete_document_data.dart';
 import 'package:caprics/models/digitalLibraryModels/ebookModels/assigned_ebooks_and_ebook_series.dart';
 import 'package:caprics/models/downloads/downloaded_course.dart';
+import 'package:caprics/models/flashcard_models.dart';
 import 'package:caprics/models/mediaModels/dashboard_content_model.dart';
 import 'package:caprics/screens/digitalLibrary/view_content.dart';
 import 'package:caprics/screens/download/course/downloaded_course_details.dart';
@@ -13,6 +14,7 @@ import 'package:caprics/screens/digitalLibrary/ebook/ebook_details.dart';
 import 'package:caprics/stateManagementProviders/downloads/downloaded_documents_provider.dart';
 import 'package:caprics/stateManagementProviders/downloads/downloaded_courses_provider.dart';
 import 'package:caprics/stateManagementProviders/downloads/downloaded_ebook_provider.dart';
+import 'package:caprics/stateManagementProviders/downloads/downloaded_flashcard_provider.dart';
 import 'package:caprics/utility/constants.dart';
 import 'package:caprics/widgets/app_bar_widgets.dart';
 import 'package:caprics/widgets/containerStyleBorder/containerDecorations.dart';
@@ -34,6 +36,7 @@ class _DownloadsState extends State<Downloads> {
   List<DownloadedCourse> downloadedCourses = [];
   List<DashboardContentModel> downloadedDocuments = [];
   List<Ebook> downloadedEbooks = [];
+  List<FlashcardSetModel> downloadedFlashcards = [];
 
   @override
   void initState() {
@@ -41,6 +44,7 @@ class _DownloadsState extends State<Downloads> {
     Provider.of<DownloadedCoursesProvider>(context, listen: false).getDownloadedCourses();
     Provider.of<DownloadedDocumentsProvider>(context, listen: false).getDownloadedDocuments();
     Provider.of<DownloadedEbookProvider>(context, listen: false).getDownloadedEbooks();
+    Provider.of<DownloadedFlashcardProvider>(context, listen: false).getDownloadedFlashcards();
   }
 
   getDownloadedCourses() async {
@@ -387,7 +391,7 @@ class _DownloadsState extends State<Downloads> {
                             children: downloadedEbooks.map((currentEbook) {
                               return SizedBox(
                                 width: MediaQuery.of(context).size.width*0.48,
-                                height: 220,
+                                height: 210,
                                 child: GestureDetector(
                                   onTap: (){
                                     nextScreen(context,EbookDetails(ebook: currentEbook, isDownloaded: true));
@@ -426,6 +430,71 @@ class _DownloadsState extends State<Downloads> {
                     const SizedBox.shrink();
                   },
                 ),
+                Consumer<DownloadedFlashcardProvider>(
+                    builder: (context, value, child) {
+                      downloadedFlashcards = value.downloadedFlashcards;
+                      return downloadedFlashcards.isNotEmpty?
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('Flashcards', style: setTextStyle(20, FontWeight.w600)),
+                              // Text('View all', style: setTextStyle(12, FontWeight.w500)),
+                            ],
+                          ),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Wrap(
+                              spacing: 10,
+                              children: downloadedFlashcards.map((currentFlashcard) {
+                                return SizedBox(
+                                  width: MediaQuery.of(context).size.width*0.48,
+                                  height: 210,
+                                  child: GestureDetector(
+                                    onTap: (){
+
+                                    },
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        ClipRRect(
+                                          borderRadius: BorderRadius.circular(10),
+                                          child: SizedBox(
+                                              width: 165,
+                                              height: 170,
+                                              child: Image.file(File(currentFlashcard.thumbnail), fit: BoxFit.cover)
+                                          ),
+                                        ),
+                                        Flexible(
+                                            child: Text(
+                                                currentFlashcard.title,
+                                                style:
+                                                setTextStyle(14, FontWeight.w500,)
+                                            )
+                                        ),
+                                        Flexible(
+                                            child: Text(
+                                                currentFlashcard.description,
+                                                style:
+                                                setTextStyle(11, FontWeight.w500,)
+                                            )
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                          vGap(15),
+                        ],
+                      ):
+                      const SizedBox.shrink();
+                    }
+                ),
+
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

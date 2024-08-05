@@ -1,5 +1,6 @@
 import 'package:caprics/colors/colors.dart';
 import 'package:caprics/screens/digitalLibrary/flashcards/flashcard_set_content.dart';
+import 'package:caprics/widgets/buttons/download_flashcard_button.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:caprics/stateManagementProviders/media/flashcard_provider.dart';
@@ -145,6 +146,9 @@ class _FlashcardSetCardState extends State<FlashcardSetCard> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
+              DownloadFlashcardButton(
+                  flashcardSetModel: flashcardSet!
+              )
             ],
           ),
         ),

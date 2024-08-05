@@ -261,9 +261,9 @@ class FlashcardSetModel{
     Map<String, dynamic> data = {};
     data['_id'] = id;
     data['boardId'] = boardId;
-    data['classId'] = classId.toJson;
-    data['subjectId'] = subjectId.toJson;
-    data['categoryId'] = categoryId.toJson;
+    data['classId'] = classId.toJson();
+    data['subjectId'] = subjectId.toJson();
+    data['categoryId'] = categoryId.toJson();
     data['title'] = title;
     data['thumbnail'] = thumbnail;
     data['description'] = description;

@@ -18,7 +18,7 @@ downloadEbookData(BuildContext context, Map<String, dynamic> ebookJson) async {
   await getFile(ebook.ebookUrl).then((value) {
     ebook.ebookUrl = value;
   });
-  ebook.toJson();
+
   downloadedEbooks.add(ebook);
   sharedPreferences.setString(Constants.downloadedEbooksKey, jsonEncode(downloadedEbooks));
 }

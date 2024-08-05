@@ -1,10 +1,20 @@
+import 'dart:convert';
+
 import 'package:caprics/helperFunctions/download_file.dart';
 import 'package:caprics/models/flashcard_models.dart';
 import 'package:caprics/stateManagementProviders/media/flashcard_provider.dart';
+import 'package:caprics/utility/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 downloadFlashcardData(BuildContext context, Map<String, dynamic> flashSetJson) async {
+
+  List<FlashcardSetModel> downloadedFlashcards = [];
+  SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+  downloadedFlashcards = List.from(jsonDecode(sharedPreferences.getString(Constants.downloadedFlashcardsKey) ?? "[]") ).map((e) => FlashcardSetModel.fromJSON(e)).toList();
+
+  debugPrint('json data:  $flashSetJson');
   FlashcardSetModel flashcardSet = FlashcardSetModel.fromJSON(flashSetJson);
 
   await getFile(flashcardSet.thumbnail).then((value) {
@@ -27,4 +37,6 @@ downloadFlashcardData(BuildContext context, Map<String, dynamic> flashSetJson) a
     }
   }
 
+  downloadedFlashcards.add(flashcardSet);
+  sharedPreferences.setString(Constants.downloadedFlashcardsKey, jsonEncode(downloadedFlashcards));
 }

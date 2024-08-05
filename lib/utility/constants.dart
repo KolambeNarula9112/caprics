@@ -27,6 +27,7 @@ class Constants {
       downloadedCoursesKey = 'DOWNLOADED_COURSES',
       downloadedDocumentsKey = 'DOWNLOADED_DOCUMENTS',
       downloadedEbooksKey = 'DOWNLOADED_EBOOKS',
+      downloadedFlashcardsKey = 'DOWNLOADED_FLASHCARDS',
       skillsKey = 'SKILLS',
       methodologiesKey = 'METHODOLOGIES',
       totalStorageKey = 'TOTAL_STORAGE',

@@ -1,3 +1,4 @@
+import 'package:caprics/helperFunctions/offlineSync/flashcard/download_flashcard_data.dart';
 import 'package:caprics/models/flashcard_models.dart';
 import 'package:caprics/widgets/circular_progress_indicator.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +18,7 @@ class _DownloadFlashcardButtonState extends State<DownloadFlashcardButton> {
         visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
         padding: EdgeInsets.zero,
         onPressed: (){
-
+          downloadFlashcardData(context, widget.flashcardSetModel.toJson());
         },
         icon: Container(
             decoration: BoxDecoration(
